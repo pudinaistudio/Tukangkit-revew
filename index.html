@@ -52,6 +52,9 @@ nav button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
 .gate[hidden]{display:none}
 .gcard{max-width:420px;margin:0 auto}
 button.danger{border-color:var(--org);color:var(--org)}
+.password-field{display:flex;gap:6px;align-items:stretch}
+.password-field input{flex:1;min-width:0}
+.password-field button{flex:0 0 88px;padding:8px 6px;font-size:13px}
 </style>
 </head>
 <body>
@@ -154,7 +157,7 @@ button.danger{border-color:var(--org);color:var(--org)}
 <div id="gauth">
  <div id="gname" hidden><label for="gn">Nama</label><input id="gn" autocomplete="name"></div>
  <label for="ge">Email</label><input id="ge" type="email" autocomplete="email">
- <label for="gp">Kata sandi</label><input id="gp" type="password" autocomplete="current-password">
+ <label for="gp">Kata sandi</label><div class="password-field"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="pw-toggle" data-target="gp" aria-label="Tampilkan kata sandi">Lihat</button></div>
  <p class="hint" id="gerr" role="alert" style="color:var(--org)"></p>
  <div class="row"><button class="main" id="gok">Masuk</button><button id="gsw">Buat akun baru</button></div>
  <button id="gforgot" style="width:100%;margin-bottom:8px">Lupa kata sandi?</button>
@@ -168,8 +171,8 @@ button.danger{border-color:var(--org);color:var(--org)}
  </div>
  <div id="grecovery" hidden>
  <h2>Buat kata sandi baru</h2><p class="hint">Gunakan minimal 8 karakter.</p>
- <label for="grpass">Kata sandi baru</label><input id="grpass" type="password" autocomplete="new-password">
- <label for="grpass2">Ulangi kata sandi baru</label><input id="grpass2" type="password" autocomplete="new-password">
+ <label for="grpass">Kata sandi baru</label><div class="password-field"><input id="grpass" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="grpass" aria-label="Tampilkan kata sandi">Lihat</button></div>
+ <label for="grpass2">Ulangi kata sandi baru</label><div class="password-field"><input id="grpass2" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="grpass2" aria-label="Tampilkan kata sandi">Lihat</button></div>
  <p class="hint" id="grnewmsg" role="alert"></p>
  <button class="main" id="grsave" style="width:100%">Simpan kata sandi baru</button>
  </div></div></div>
@@ -814,6 +817,7 @@ async function loadP(){
 function gate(on){$('#gate').hidden=!on;if(on){$('#gerr').textContent='';$('#ge').focus()}}
 function setGMode(m){gmode=m;const r=m==='reg';$('#gname').hidden=!r;$('#gok').textContent=r?'Daftar':'Masuk';$('#gsw').textContent=r?'Sudah punya akun':'Buat akun baru';$('#gtitle').textContent=r?'Buat akun untuk menyimpan proyek di semua perangkat Anda.':'Masuk untuk menyimpan proyek dan hitungan Anda.';$('#gp').autocomplete=r?'new-password':'current-password'}
 $('#gsw').onclick=()=>setGMode(gmode==='reg'?'login':'reg');
+ document.querySelectorAll('.pw-toggle').forEach(btn=>{btn.addEventListener('click',()=>{const field=document.getElementById(btn.dataset.target);const visible=field.type==='password';field.type=visible?'text':'password';btn.textContent=visible?'Tutup':'Lihat';btn.setAttribute('aria-label',visible?'Sembunyikan kata sandi':'Tampilkan kata sandi');});});
 $('#gguest').onclick=()=>gate(false);
 function showGatePanel(which){
   $('#gauth').hidden=which!=='auth';
