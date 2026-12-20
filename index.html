@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>TukangKit</title>
+<meta name="claude:search" content="TukangKit adalah aplikasi pertukangan untuk HP. Pengguna memotret bidang kerja, menandai benda acuan seperti kertas A4, lalu mengukur panjang dan luas dari foto. Hasilnya masuk ke kalkulator bahan (keramik, cat, bata, beton) dan ada waterpass, Pythagoras, konversi satuan. Tampilan abu beton dengan aksen biru kapur dan oranye pensil. Mirip aplikasi meteran kamera dan kalkulator RAB.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DCDDDA;--surface:#EDEEEB;--ink:#1C2430;--mute:#5B6572;--line:#B9BCB8;--blue:#2456D6;--org:#C8571A;--onblue:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1B2026;--surface:#252C34;--ink:#E7E9E6;--mute:#9AA4AF;--line:#39424C;--blue:#6C93FF;--org:#F08A47;--onblue:#101418;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1B2026;--surface:#252C34;--ink:#E7E9E6;--mute:#9AA4AF;--line:#39424C;--blue:#6C93FF;--org:#F08A47;--onblue:#101418;color-scheme:dark}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif;padding-bottom:88px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;line-height:1.1}
+h1{font-size:34px;font-weight:700}
+h2{font-size:24px;font-weight:700;margin-bottom:8px}
+header{padding:16px 16px 8px;max-width:640px;margin:0 auto}
+header p{margin:4px 0 0;color:var(--mute)}
+main{max-width:640px;margin:0 auto;padding:8px 16px}
+section{display:none}section.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin:12px 0}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+button{font:600 15px Barlow,sans-serif;padding:10px 14px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+button.sel{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row>*{flex:1 1 auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+canvas{width:100%;height:auto;display:block;border-radius:4px;background:var(--line);touch-action:manipulation}
+.hint{margin:8px 0;color:var(--mute)}
+.big{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--org);margin:6px 0}
+table{width:100%;border-collapse:collapse}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font:700 20px "Barlow Condensed",sans-serif}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;min-height:56px;font-size:16px;color:var(--mute)}
+nav button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.lvl{position:relative;width:200px;height:200px;margin:12px auto;border:2px solid var(--ink);border-radius:50%;background:var(--bg)}
+.lvl::before,.lvl::after{content:"";position:absolute;background:var(--line)}
+.lvl::before{left:50%;top:0;bottom:0;width:1px}.lvl::after{top:50%;left:0;right:0;height:1px}
+.ring{position:absolute;left:70px;top:70px;width:60px;height:60px;border:2px solid var(--ink);border-radius:50%}
+.bub{position:absolute;left:80px;top:80px;width:40px;height:40px;border-radius:50%;background:var(--org);opacity:.9}
+.bub.ok{background:#2F9E5F}
+.note{font-size:14px;color:var(--mute)}
+.gate{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px}
+.gate[hidden]{display:none}
+.gcard{max-width:420px;margin:0 auto}
+button.danger{border-color:var(--org);color:var(--org)}
+</style>
+</head>
+<body>
+<header>
+  <h1>TukangKit</h1>
+  <p>Foto bidang kerja, ukur, lalu hitung kebutuhan bahan.</p>
+</header>
+<main>
+
+<section id="ukur" class="on">
+  <h2>Ukur dengan kamera</h2>
+  <div class="card">
+    <label for="ref">Benda acuan di foto</label>
+    <select id="ref">
+      <option value="29.7">Kertas A4 (sisi panjang 29,7 cm)</option>
+      <option value="21">Kertas A4 (sisi pendek 21 cm)</option>
+      <option value="8.56">KTP Indonesia (sisi panjang 8,56 cm)</option>
+      <option value="5.398">KTP Indonesia (sisi pendek 5,398 cm)</option>
+      <option value="8.56">Kartu ATM (sisi panjang 8,56 cm)</option>
+      <option value="0">Ukuran sendiri</option>
+    </select>
+    <div id="custom" hidden><label for="cref">Panjang acuan (cm)</label><input id="cref" type="number" inputmode="decimal" value="100"></div>
+    <div class="row">
+      <button class="main" id="bCam">Ambil foto</button>
+      <button id="bGal">Pilih dari galeri</button>
+      <button id="bAutoRef">Deteksi KTP otomatis</button>
+    </div>
+    <input id="fCam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="fGal" type="file" accept="image/*" hidden>
+  </div>
+  <div class="card">
+    <canvas id="cv" width="640" height="420"></canvas>
+    <p class="hint" id="hint">Ambil atau pilih foto dulu.</p>
+    <div class="row">
+      <button id="mLen" class="sel">Panjang</button>
+      <button id="mHeight">Tinggi</button>
+      <button id="mArea">Luas</button>
+    </div>
+    <div class="big" id="res">–</div>
+    <div class="row">
+      <button id="bUndo">Hapus titik</button>
+      <button id="bRef">Ulang acuan</button>
+      <button id="bUse" class="main" hidden>Pakai luas di Hitung</button>
+    </div>
+    <p class="note">Letakkan KTP terbuka dan terlihat utuh pada bidang yang akan diukur, lalu tekan "Deteksi KTP otomatis". Sistem mencari empat sudut, meluruskan perspektif foto, dan mengkalibrasi skala. Jika gagal, gunakan acuan manual. KTP harus sebidang dengan objek; hasil tetap perkiraan dan perlu diverifikasi dengan meteran.</p>
+  </div>
+</section>
+
+<section id="hitung">
+  <h2>Hitung bahan</h2>
+  <div class="card">
+    <label for="kind">Pekerjaan</label>
+    <select id="kind">
+      <option value="keramik">Keramik / lantai</option>
+      <option value="cat">Cat dinding</option>
+      <option value="bata">Bata / dinding</option>
+      <option value="beton">Beton (campuran 1:2:3)</option>
+    </select>
+    <div id="form"></div>
+  </div>
+  <div class="card"><table id="out"></table><p class="note" id="cnote"></p></div>
+  <div class="card"><label for="price">Harga per satuan utama (Rp)</label><input id="price" type="number" inputmode="numeric"><div class="big" id="total">–</div>
+  <label for="pname">Nama proyek</label><input id="pname" placeholder="Contoh: Lantai ruang tamu">
+  <button class="main" id="psave" style="width:100%;margin-top:10px">Simpan ke proyek</button><p class="hint" id="pmsg"></p></div>
+</section>
+
+<section id="alat">
+  <h2>Alat kerja</h2>
+  <div class="card">
+    <h3>Waterpass</h3>
+    <div class="lvl"><div class="ring"></div><div class="bub" id="bub"></div></div>
+    <div class="big" id="ang" style="text-align:center">0,0°</div>
+    <p class="hint" id="wpmsg" style="text-align:center">Letakkan HP rata di permukaan, lalu aktifkan sensor.</p>
+    <div class="row"><button class="main" id="wp" style="flex:2">Mulai sensor</button><button id="wpCal" disabled>Kalibrasi nol</button><button id="wpStop" hidden>Matikan</button></div><p class="note">Kalibrasi dilakukan saat HP diletakkan pada permukaan yang sudah dipastikan rata. Waterpas HP adalah alat bantu; verifikasi pekerjaan penting dengan waterpas fisik.</p>
+  </div>
+  <div class="card">
+    <h3>Cek siku (Pythagoras)</h3>
+    <div class="grid">
+      <div><label for="pa">Sisi A (cm)</label><input id="pa" type="number" inputmode="decimal" value="300"></div>
+      <div><label for="pb">Sisi B (cm)</label><input id="pb" type="number" inputmode="decimal" value="400"></div>
+    </div>
+    <label for="pc">Diagonal terukur (cm, boleh kosong)</label>
+    <input id="pc" type="number" inputmode="decimal">
+    <p class="hint" id="pout"></p>
+  </div>
+  <div class="card">
+    <h3>Konversi satuan</h3>
+    <div class="grid">
+      <div><label for="cv1">Nilai</label><input id="cv1" type="number" inputmode="decimal" value="1"></div>
+      <div><label for="cu">Satuan</label><select id="cu"><option value="1">mm</option><option value="10">cm</option><option value="1000" selected>m</option><option value="25.4">inci</option><option value="304.8">kaki</option></select></div>
+    </div>
+    <table id="cvout"></table>
+  </div>
+</section>
+
+<section id="proyek"><h2>Proyek</h2><div id="plist"></div><p class="note" id="plimit"></p></section>
+<section id="akun"><h2>Akun</h2><div class="card" id="ainfo"></div></section>
+</main>
+<div id="gate" class="gate" hidden><div class="card gcard"><h1>TukangKit</h1><p class="hint" id="gtitle">Masuk untuk menyimpan proyek dan hitungan Anda.</p>
+<div id="gname" hidden><label for="gn">Nama</label><input id="gn" autocomplete="name"></div>
+<label for="ge">Email</label><input id="ge" type="email" autocomplete="email">
+<label for="gp">Kata sandi</label><input id="gp" type="password" autocomplete="current-password">
+<p class="hint" id="gerr" role="alert" style="color:var(--org)"></p>
+<div class="row"><button class="main" id="gok">Masuk</button><button id="gsw">Buat akun baru</button></div>
+<button id="gguest" style="width:100%">Coba dulu tanpa akun</button></div></div>
+<nav>
+  <button class="on" data-t="ukur">Ukur</button>
+  <button data-t="hitung">Hitung</button>
+  <button data-t="alat">Alat</button>
+  <button data-t="proyek">Proyek</button>
+  <button data-t="akun">Akun</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
+let areaM2=0;var lastRows=[],lastTileRabRows=[],lastTileRabTotal=0;
+
+/* Tab */
+function show(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* Ukur kamera */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let img=null,refPts=[],pts=[],scale=null,step='ref',mode='len';
+const refCm=()=>{const v=parseFloat($('#ref').value);return v>0?v:(parseFloat($('#cref').value)||0)};
+const refName=()=>$('#ref').selectedOptions[0].text.split(' (')[0].toLowerCase();
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function cameraScale(pixelDistance,realCm){
+  if(!Number.isFinite(pixelDistance)||!Number.isFinite(realCm)||pixelDistance<5||realCm<=0)throw new Error('Acuan ukur tidak valid');
+  return realCm/pixelDistance;
+}
+function cameraDistanceCm(a,b,cmPerPixel){
+  if(!a||!b||!Number.isFinite(cmPerPixel)||cmPerPixel<=0)throw new Error('Skala kamera tidak valid');
+  return dist(a,b)*cmPerPixel;
+}
+function orderCardCorners(points){
+  if(!Array.isArray(points)||points.length!==4)throw new Error('Empat sudut KTP diperlukan');
+  const sum=p=>p.x+p.y,diff=p=>p.x-p.y;
+  return [points.reduce((a,b)=>sum(a)<sum(b)?a:b),points.reduce((a,b)=>diff(a)>diff(b)?a:b),points.reduce((a,b)=>sum(a)>sum(b)?a:b),points.reduce((a,b)=>diff(a)<diff(b)?a:b)];
+}
+function cardAspectValid(width,height){
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return false;
+  const ratio=Math.max(width,height)/Math.min(width,height);
+  return ratio>=1.42&&ratio<=1.78;
+}
+let cvPromise=null;
+function loadOpenCv(){
+  if(window.cv&&window.cv.Mat)return Promise.resolve(window.cv);
+  if(cvPromise)return cvPromise;
+  cvPromise=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('Pustaka deteksi belum selesai dimuat. Periksa koneksi internet.')),25000);
+    const script=document.createElement('script');
+    script.src='https://docs.opencv.org/4.x/opencv.js';
+    script.async=true;
+    script.onload=()=>{
+      if(window.cv&&window.cv.Mat){clearTimeout(timer);resolve(window.cv);return}
+      window.cv.onRuntimeInitialized=()=>{clearTimeout(timer);resolve(window.cv)};
+    };
+    script.onerror=()=>{clearTimeout(timer);reject(new Error('Pustaka deteksi KTP gagal dimuat. Gunakan acuan manual.'))};
+    document.head.appendChild(script);
+  }).catch(e=>{cvPromise=null;throw e});
+  return cvPromise;
+}
+async function detectKtp(){
+  if(!img)throw new Error('Ambil foto KTP terlebih dahulu.');
+  const cvlib=await loadOpenCv();
+  const inputCanvas=document.createElement('canvas');inputCanvas.width=cv.width;inputCanvas.height=cv.height;inputCanvas.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  const src=cvlib.imread(inputCanvas),gray=new cvlib.Mat(),blur=new cvlib.Mat(),edges=new cvlib.Mat(),contours=new cvlib.MatVector(),hierarchy=new cvlib.Mat();
+  let best=null,bestArea=0;
+  try{
+    cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);
+    cvlib.GaussianBlur(gray,blur,new cvlib.Size(5,5),0);
+    cvlib.Canny(blur,edges,45,130);
+    cvlib.findContours(edges,contours,hierarchy,cvlib.RETR_LIST,cvlib.CHAIN_APPROX_SIMPLE);
+    for(let i=0;i<contours.size();i++){
+      const c=contours.get(i),per=cvlib.arcLength(c,true),approx=new cvlib.Mat();
+      cvlib.approxPolyDP(c,approx,0.02*per,true);
+      const area=Math.abs(cvlib.contourArea(approx));
+      if(approx.rows===4&&area>src.cols*src.rows*0.025&&cvlib.isContourConvex(approx)&&area>bestArea){
+        const raw=[];for(let j=0;j<4;j++)raw.push({x:approx.intAt(j,0),y:approx.intAt(j,1)});
+        const q=orderCardCorners(raw);
+        const w=(dist(q[0],q[1])+dist(q[3],q[2]))/2,h=(dist(q[0],q[3])+dist(q[1],q[2]))/2;
+        if(cardAspectValid(w,h)){best=q;bestArea=area}
+      }
+      c.delete();approx.delete();
+    }
+    if(!best)throw new Error('Empat sudut KTP belum terbaca. Pastikan seluruh kartu terlihat, tidak tertutup, dan kontras dengan alas.');
+    const dstW=856,dstH=540;
+    const from=cvlib.matFromArray(4,1,cvlib.CV_32FC2,best.flatMap(p=>[p.x,p.y]));
+    const to=cvlib.matFromArray(4,1,cvlib.CV_32FC2,[0,0,dstW-1,0,dstW-1,dstH-1,0,dstH-1]);
+    const transform=cvlib.getPerspectiveTransform(from,to),warped=new cvlib.Mat();
+    cvlib.warpPerspective(src,warped,transform,new cvlib.Size(dstW,dstH));
+    const rectified=document.createElement('canvas');rectified.width=dstW;rectified.height=dstH;cvlib.imshow(rectified,warped);
+    const url=rectified.toDataURL('image/jpeg',0.92),next=new Image();
+    next.onload=()=>{img=next;cv.width=dstW;cv.height=dstH;refPts=[];pts=[];scale=0.01;step='measure';mode='len';$('#mLen').classList.add('sel');$('#mHeight').classList.remove('sel');$('#mArea').classList.remove('sel');$('#hint').textContent='KTP terdeteksi dan perspektif diluruskan. Foto kini dikalibrasi; pilih titik A dan B pada bidang yang sama.';update()};
+    next.src=url;
+    from.delete();to.delete();transform.delete();warped.delete();
+  }finally{src.delete();gray.delete();blur.delete();edges.delete();contours.delete();hierarchy.delete()}
+}
+function polyArea(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a.x*b.y-b.x*a.y}return Math.abs(s)/2}
+function load(f){
+  if(!f)return;
+  const im=new Image();
+  im.onload=()=>{const k=Math.min(1,1280/im.width);cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);img=im;resetAll()};
+  im.src=URL.createObjectURL(f);
+}
+function resetAll(){refPts=[];pts=[];scale=null;step='ref';update()}
+function update(){
+  draw();
+  const h=$('#hint'),r=$('#res'),u=$('#bUse');
+  u.hidden=true;r.textContent='–';
+  if(!img){h.textContent='Ambil atau pilih foto dulu.';return}
+  if(step==='ref'){h.textContent='Ketuk dua ujung '+refName()+' di foto ('+refPts.length+'/2).';return}
+  if(mode==='len'||mode==='height'){
+    h.textContent=mode==='height'?'Tinggi: ketuk titik bawah (A), lalu titik atas (B).':'Panjang: ketuk titik awal (A), lalu titik akhir (B).';
+    if(pts.length===2){const c=cameraDistanceCm(pts[0],pts[1],scale);r.textContent=(mode==='height'?'Tinggi: ':'')+fmt(c)+' cm  ('+fmt(c/100)+' m)'}
+  }else{
+    h.textContent='Ketuk sudut-sudut bidang, minimal 3 titik ('+pts.length+').';
+    if(pts.length>=3){areaM2=polyArea(pts)*scale*scale/10000;r.textContent=fmt(areaM2)+' m²';u.hidden=false}
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!img){ctx.fillStyle='#8a8f93';ctx.font='20px Barlow,sans-serif';ctx.textAlign='center';ctx.fillText('Foto muncul di sini',cv.width/2,cv.height/2);return}
+  ctx.drawImage(img,0,0,cv.width,cv.height);
+  const lw=Math.max(2,cv.width/350);
+  const dot=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,lw*2.4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=lw/2;ctx.stroke()};
+  const path=(a,c,close)=>{if(a.length<2)return;ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();a.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(close)ctx.closePath();ctx.stroke()};
+  path(refPts,'#2456D6');refPts.forEach(p=>dot(p,'#2456D6'));
+  path(pts,'#E8742A',mode==='area'&&pts.length>2);pts.forEach(p=>dot(p,'#E8742A'));
+  if((mode==='len'||mode==='height')&&pts.length===2&&scale){
+    const m={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},t=fmt(cameraDistanceCm(pts[0],pts[1],scale))+' cm';
+    ctx.font='700 '+lw*8+'px Barlow,sans-serif';ctx.textAlign='center';ctx.lineWidth=lw*2;ctx.strokeStyle='#fff';ctx.strokeText(t,m.x,m.y-lw*4);ctx.fillStyle='#1C2430';ctx.fillText(t,m.x,m.y-lw*4);
+    ctx.font='700 '+lw*6+'px Barlow,sans-serif';ctx.fillStyle='#2456D6';ctx.fillText('A',pts[0].x+lw*4,pts[0].y-lw*4);ctx.fillText('B',pts[1].x+lw*4,pts[1].y-lw*4);
+  }
+}
+cv.addEventListener('click',e=>{
+  if(!img)return;
+  const r=cv.getBoundingClientRect(),p={x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};
+  if(step==='ref'){
+    refPts.push(p);
+    if(refPts.length===2){
+      const px=dist(refPts[0],refPts[1]),c=refCm();
+      try{scale=cameraScale(px,c)}catch(err){refPts=[];$('#hint').textContent='Acuan belum valid. Isi ukuran acuan dan ketuk kedua ujung sisinya.';draw();return}
+      step='measure';
+    }
+  }else{
+    if((mode==='len'||mode==='height')&&pts.length>=2)pts=[];
+    pts.push(p);
+  }
+  update();
+});
+$('#bAutoRef').onclick=async()=>{
+  const b=$('#bAutoRef');b.disabled=true;$('#hint').textContent='Memuat deteksi gambar dan mencari empat sudut KTP...';
+  try{await detectKtp()}catch(e){$('#hint').textContent=(e&&e.message?e.message:'KTP belum terdeteksi')+' Anda masih bisa memakai acuan manual.'}
+  b.disabled=false;
+};
+$('#bCam').onclick=()=>$('#fCam').click();
+$('#bGal').onclick=()=>$('#fGal').click();
+$('#fCam').onchange=e=>load(e.target.files[0]);
+$('#fGal').onchange=e=>load(e.target.files[0]);
+$('#ref').onchange=()=>{$('#custom').hidden=$('#ref').value!=='0';if(img)resetAll()};
+$('#cref').oninput=()=>{if(img)resetAll()};
+$('#bUndo').onclick=()=>{if(step==='measure'&&pts.length)pts.pop();else if(refPts.length)refPts.pop();update()};
+$('#bRef').onclick=()=>{if(img)resetAll()};
+function setMode(m){mode=m;pts=[];$('#mLen').classList.toggle('sel',m==='len');$('#mHeight').classList.toggle('sel',m==='height');$('#mArea').classList.toggle('sel',m==='area');update()}
+$('#mLen').onclick=()=>setMode('len');
+$('#mHeight').onclick=()=>setMode('height');
+$('#mArea').onclick=()=>setMode('area');
+$('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$('#kind').value;build(areaM2);show('hitung')};
+
+/* Hitung bahan */
+const defs={
+  keramik:{f:[],c:v=>[],n:'Kebutuhan dihitung per dus berdasarkan isi dus yang Anda masukkan.'},
+  cat:{f:[['luas','Luas dinding (m²)','a'],['lapis','Jumlah lapis',2],['daya','Daya sebar (m² per liter per lapis)',10]],
+    c:v=>{const L=v.luas*v.lapis/v.daya;return[['Kebutuhan cat',fmt(L)+' liter',L,'liter'],['Setara galon 5 liter',fmt(Math.ceil(L/5))+' galon']]},
+    n:'Daya sebar tiap merek berbeda, lihat label kaleng.'},
+  bata:{f:[['luas','Luas dinding (m²)','a'],['bk','Luas pintu dan jendela (m²)',0],['jenis','Jenis bata',70,'sel'],['w','Cadangan (%)',5]],
+    c:v=>{const net=Math.max(0,v.luas-v.bk);return[['Luas bersih',fmt(net)+' m²'],['Jumlah bata',fmt(Math.ceil(net*v.jenis*(1+v.w/100)))+' pcs',Math.ceil(net*v.jenis*(1+v.w/100)),'pcs']]},
+    n:'Perkiraan: bata merah 70 pcs per m², bata ringan 600x200 sekitar 8,3 pcs per m².'},
+  beton:{f:[['p','Panjang (m)',2],['l','Lebar (m)',1],['t','Tebal (m)',0.12],['w','Cadangan (%)',5]],
+    c:v=>{const m=v.p*v.l*v.t*(1+v.w/100);return[['Volume beton',fmt(m)+' m³',m,'m³'],['Semen',fmt(m*326)+' kg ('+fmt(Math.ceil(m*326/50))+' sak 50 kg)'],['Pasir',fmt(m*.52)+' m³'],['Kerikil',fmt(m*.78)+' m³']]},
+    n:'Koefisien campuran 1:2:3 per m³ (semen 326 kg, pasir 0,52 m³, kerikil 0,78 m³). Konsultasikan struktur penting ke ahlinya.'}
+};
+const tileSizes={
+  '20x20':[20,20,25], '25x25':[25,25,16], '30x30':[30,30,11],
+  '25x40':[25,40,10], '30x60':[30,60,6], '40x40':[40,40,8],
+  '50x50':[50,50,4], '58x58':[58,58,4], '60x60':[60,60,4],
+  '60x120':[60,120,2], '80x80':[80,80,2], '40x80':[40,80,4], '50x100':[50,100,2], '100x100':[100,100,1]
+};
+const tileRoomTips={
+  kamar_mandi:'Lantai kamar mandi: prioritaskan permukaan bertekstur/anti-slip dan ukuran yang memudahkan kemiringan ke floor drain. Dinding dihitung terpisah.',
+  shower:'Area shower: pilih ubin lantai bertekstur, ukuran kecil atau mosaik dapat memudahkan kemiringan. Pastikan data ketahanan selip dari produsennya.',
+  ruang:'Ruang tamu/keluarga/kamar tidur: pilih sesuai beban, tampilan, ukuran ruang, dan kerataan dasar.',
+  dapur:'Dapur: pilih lantai yang mudah dibersihkan; area backsplash dihitung sebagai bidang dinding terpisah.',
+  teras:'Teras/halaman: pilih produk yang memang direkomendasikan untuk outdoor dan permukaan tidak licin saat basah.',
+  garasi:'Garasi: pastikan produk dinyatakan cocok untuk beban kendaraan; jangan memilih hanya berdasarkan motif.',
+  dinding:'Dinding interior: gunakan seri yang memang dibuat untuk dinding, bukan otomatis memakai ubin lantai.',
+  kamar_mandi_dinding:'Dinding kamar mandi: gunakan ubin dinding yang sesuai area basah; tetap perhatikan waterproofing di area yang terkena air langsung.',
+  backsplash:'Backsplash dapur: hitung bidang dinding di belakang meja dapur secara terpisah dari lantai.',
+  tangga:'Tangga: hitung bidang pijakan dan tegakan secara terpisah; tambahkan nosing/step tile bila diperlukan.'
+};
+function build(area){
+  const kind=$('#kind').value,d=defs[kind];
+  if(kind==='keramik'){
+    $('#form').innerHTML=`
+      <label for="tileRoom">Area pemasangan</label><select id="tileRoom">
+        <option value="kamar_mandi">Kamar mandi – lantai</option><option value="shower">Area shower</option>
+        <option value="ruang">Ruang tamu / keluarga / kamar tidur</option><option value="dapur">Dapur – lantai</option>
+        <option value="teras">Teras / halaman / balkon</option><option value="garasi">Garasi / carport</option>
+        <option value="kamar_mandi_dinding">Kamar mandi – dinding</option><option value="backsplash">Dapur – backsplash</option><option value="dinding">Dinding interior</option><option value="tangga">Tangga / bordes</option>
+      </select>
+      <label for="tileSurface">Bidang</label><select id="tileSurface"><option value="lantai">Lantai</option><option value="dinding">Dinding</option></select>
+      <label for="tileFinish">Jenis permukaan</label><select id="tileFinish"><option value="standard">Polos / standar</option><option value="motif">Motif / corak</option><option value="antiSlip">Anti-slip / unpolished</option></select>
+      <label for="tileSize">Ukuran ubin (cm)</label><select id="tileSize">
+        <option value="20x20">20 × 20</option><option value="25x25">25 × 25</option><option value="30x30">30 × 30</option>
+        <option value="25x40">25 × 40</option><option value="30x60">30 × 60</option><option value="40x40" selected>40 × 40</option>
+        <option value="50x50">50 × 50</option><option value="58x58">58 × 58</option><option value="60x60">60 × 60</option>
+        <option value="60x120">60 × 120</option><option value="80x80">80 × 80</option><option value="40x80">40 × 80</option><option value="50x100">50 × 100</option><option value="100x100">100 × 100</option><option value="custom">Ukuran lain (isi manual)</option>
+      </select>
+      <div id="tileCustom" class="grid" hidden><div><label for="tileP">Panjang (cm)</label><input id="tileP" type="number" min="1" step="any" value="30"></div><div><label for="tileL">Lebar (cm)</label><input id="tileL" type="number" min="1" step="any" value="30"></div></div>
+      <label for="f_luas">Luas bidang (m²)</label><input id="f_luas" type="number" inputmode="decimal" min="0.01" step="any" value="${area?+area.toFixed(2):''}">
+      <label for="tileBox">Isi ubin per dus (keping)</label><input id="tileBox" type="number" min="1" step="1" value="8">
+      <label for="tileWaste">Cadangan potong / pecah (%)</label><select id="tileWaste"><option value="5">5% – bidang sederhana</option><option value="10" selected>10% – standar</option><option value="15">15% – diagonal / banyak potongan</option><option value="20">20% – pola rumit / banyak sudut</option></select>
+      <label for="tilePattern">Pola pemasangan</label><select id="tilePattern"><option value="lurus">Lurus / sejajar dinding</option><option value="diagonal">Diagonal</option><option value="kombinasi">Motif kombinasi / banyak potongan</option></select>
+      <p class="note" id="tileTip"></p>
+      <label for="tileRegion">Acuan harga resmi</label><select id="tileRegion"><option value="bandung">Kota Bandung – SHS Provinsi 2026</option><option value="kabupaten">Kabupaten Bandung – AHSP 2026</option><option value="sumedang">Kabupaten Sumedang – SHS 2026</option><option value="cimahi">Kota Cimahi – SHS Jabar 2026</option></select>
+      <p class="note" id="tilePriceNote">Acuan SHS Pemprov Jawa Barat 2026 dan listing toko hanya pembanding anggaran, bukan harga pasti. Harga material dapat diedit sesuai toko dan tanggal pembelian.</p>
+      <details class="note"><summary>Contoh harga toko Bandung (referensi listing)</summary>
+        <p>Asia Tile 40×40 Oklahoma Matt: Rp68.000 per dus, listing Bintang Selatan 347 Bandung.</p>
+        <p>Platinum 60×60 Safari Glossy, isi 4 keping / 1,44 m²: Rp130.000 per dus, listing Bintang Selatan 347 Bandung.</p>
+        <p>KIA Rocky 30×30 / 40×40 doff-kasar: tersedia di Adhi Bangunan, Jl. Padasuka No.14, Bandung; isi dus tercantum 11 / 6 keping dan harga perlu dikonfirmasi ke toko.</p>
+        <p>Harga listing dapat berubah, stok/ongkir perlu dikonfirmasi. Angka ini contoh pembanding, bukan jaminan harga atau rekomendasi merek.</p>
+        <p><a href="https://www.blibli.com/p/keramik-lantai-asia-tile-40x40-oklahoma-series-matt/ps--BIS-70066-01082" target="_blank" rel="noopener">Listing Asia Tile 40×40</a> · <a href="https://www.blibli.com/p/keramik-platinum-60x60-safari-brown-grey-darkbrown-rec-glossy/ps--BIS-70066-00659" target="_blank" rel="noopener">Listing Platinum 60×60</a> · <a href="https://www.blibli.com/p/keramik-lantai-30x30cm-40x40cm-kia-rocky-series/is--ADB-70091-00738-00003" target="_blank" rel="noopener">Listing KIA Rocky Bandung</a></p>
+      </details>
+      <details class="note"><summary>Dokumen acuan harga pemerintah 2026</summary>
+        <p><b>Kota Bandung:</b> SHS Provinsi Jawa Barat 2026 mencantumkan keramik 30/30 Rp75.700/m², granite tile 40/40 Rp170.300/m², dan plint keramik 10×30 Rp18.900/buah.</p>
+        <p><b>Kota Cimahi:</b> SHS Provinsi Jawa Barat 2026 mencantumkan keramik 30/30 Rp45.500/m², granite tile 40/40 Rp135.000/m², dan plint keramik 10×30 Rp45.000/buah.</p>
+        <p><b>Plint Kota Bandung:</b> 10×30 Rp18.900/buah; plint granit 10×40 Rp92.100/buah. <b>Plint Kota Cimahi:</b> 10×30 Rp45.000/buah; plint granit 10×40 Rp73.000/buah.</p>
+        <p><b>Plint Kabupaten Sumedang:</b> plint abu-abu 10×30 Rp2.500/buah dan 10×40 Rp3.000/buah; plint warna 10×30 Rp3.400/buah dan 10×40 Rp3.300/buah.</p>
+        <p>Semua angka SHS adalah standar perencanaan pemerintah, bukan harga retail toko.</p>
+        <p><b>Kabupaten Bandung:</b> Perbup 56 Tahun 2025 (HSPK/ASB TA 2026) memuat koefisien dan harga bahan/upah pemasangan keramik ukuran 20×20, 30×30, dan 40×40.</p>
+        <p><b>Kabupaten Sumedang:</b> Perbup 21 Tahun 2025 (SHS TA 2026) memuat harga keramik lantai dan dinding menurut ukuran, merek/jenis, dan permukaan.</p>
+        <p><a href="https://jdih.jabarprov.go.id/page/eksekusi_download/32/2025kg00320319.pdf" target="_blank" rel="noopener">SHS Provinsi Jawa Barat 2026</a> · <a href="https://peraturan.bpk.go.id/Download/388239/Perbup%20Kab%20Bandung%20Nomor%2056%20-%20Tahun%202025.pdf" target="_blank" rel="noopener">Perbup Kabupaten Bandung 56/2025</a> · <a href="https://jdih.sumedangkab.go.id/storage/dokumen/2025PB3211021.pdf" target="_blank" rel="noopener">Perbup Sumedang 21/2025</a></p>
+      </details>
+      <p class="note">Isi per dus otomatis mengikuti ukuran sebagai perkiraan awal. Cocokkan dengan label kardus produk yang benar sebelum membeli.</p>
+      <div class="card" style="margin-top:12px">
+        <h3>RAB pemasangan keramik</h3>
+        <label for="tileMethod">Metode pemasangan</label><select id="tileMethod"><option value="mortar">Perekat keramik / mortar instan</option><option value="konvensional">Semen + pasir (adukan konvensional)</option></select>
+        <div id="tileMortarFields">
+          <label for="tileAdhUse">Kebutuhan perekat (kg/m²)</label><input id="tileAdhUse" type="number" min="0" step="any" value="4">
+          <label for="tileAdhPrice">Harga perekat per sak 25 kg (Rp)</label><input id="tileAdhPrice" type="number" min="0" step="1000" value="0">
+        </div>
+        <div id="tileTraditionalFields" hidden>
+          <label for="tileCementUse">Semen Portland (kg/m²)</label><input id="tileCementUse" type="number" min="0" step="any" value="13.632">
+          <label for="tileCementPrice">Harga semen per sak 50 kg (Rp)</label><input id="tileCementPrice" type="number" min="0" step="1000" value="0">
+          <label for="tileSandUse">Pasir pasang (m³/m²)</label><input id="tileSandUse" type="number" min="0" step="any" value="0.027">
+          <label for="tileSandPrice">Harga pasir per m³ (Rp)</label><input id="tileSandPrice" type="number" min="0" step="1000" value="0">
+        </div>
+        <label for="tileGroutUse">Nat / semen warna (kg/m², sesuaikan metode dan lebar nat)</label><input id="tileGroutUse" type="number" min="0" step="any" value="0.2">
+        <label for="tileGroutPrice">Harga nat per kg (Rp)</label><input id="tileGroutPrice" type="number" min="0" step="500" value="0">
+        <label for="tileLabour">Upah pekerja + tukang per m² (Rp)</label><input id="tileLabour" type="number" min="0" step="1000" value="0">
+        <p class="hint">Acuan upah AHSP Kabupaten Bandung 2026: 20×20 Rp29.787/m², 30×30 Rp31.909/m², 40×40 Rp34.364/m². Nilai ini komponen tenaga kerja pemerintah, bukan tarif tukang borongan toko/perorangan; dapat diedit.</p>
+        <details class="note"><summary>Pekerjaan tambahan (plint, tangga, waterproofing)</summary>
+          <h4>Plint keramik</h4>
+          <label for="tilePlintLength">Panjang plint (m)</label><input id="tilePlintLength" type="number" min="0" step="any" value="0">
+          <label for="tilePlintPiece">Panjang satu keping plint (cm)</label><input id="tilePlintPiece" type="number" min="1" step="any" value="30">
+          <label for="tilePlintPrice">Harga satu keping plint (Rp)</label><input id="tilePlintPrice" type="number" min="0" step="1000" value="0">
+          <label for="tilePlintLabour">Upah pasang plint per meter (Rp)</label><input id="tilePlintLabour" type="number" min="0" step="1000" value="0">
+          <h4>Nosing / pelapis tepi tangga</h4>
+          <label for="tileNosingLength">Panjang tepi tangga (m)</label><input id="tileNosingLength" type="number" min="0" step="any" value="0">
+          <label for="tileNosingPiece">Panjang satu batang nosing (cm)</label><input id="tileNosingPiece" type="number" min="1" step="any" value="120">
+          <label for="tileNosingPrice">Harga satu batang nosing (Rp)</label><input id="tileNosingPrice" type="number" min="0" step="1000" value="0">
+          <label for="tileNosingLabour">Upah pasang nosing per meter (Rp)</label><input id="tileNosingLabour" type="number" min="0" step="1000" value="0">
+          <h4>Waterproofing (opsional)</h4>
+          <label for="tileWaterArea">Luas area waterproofing (m²)</label><input id="tileWaterArea" type="number" min="0" step="any" value="0">
+          <label for="tileWaterLayers">Jumlah lapisan</label><input id="tileWaterLayers" type="number" min="1" max="5" step="1" value="2">
+          <label for="tileWaterCoverage">Daya sebar per kemasan per lapis (m²)</label><input id="tileWaterCoverage" type="number" min="0" step="any" value="0">
+          <label for="tileWaterPrice">Harga per kemasan waterproofing (Rp)</label><input id="tileWaterPrice" type="number" min="0" step="1000" value="0">
+          <label for="tileWaterLabour">Upah waterproofing per m² (Rp)</label><input id="tileWaterLabour" type="number" min="0" step="1000" value="0">
+          <p class="hint">Masukkan daya sebar dari label produk sesuai jumlah lapisan. Area kamar mandi/balkon harus memperhitungkan detail sudut, floor drain, dan waktu pengeringan sesuai petunjuk produsen.</p>
+        </details>
+        <div id="tileRabOutput" class="note">Masukkan harga dari toko/tukang untuk menghitung RAB.</div>
+      </div>`;
+    const size=$('#tileSize'),box=$('#tileBox'),custom=$('#tileCustom');
+    const regionalTileRates={
+      bandung:{lantai:{standard:{'30x30':75700}}},
+      kabupaten:{lantai:{standard:{'20x20':154875,'30x30':130670,'40x40':66286}}},
+      sumedang:{
+        lantai:{
+          standard:{'20x20':74900,'30x30':53700,'40x40':77000,'60x60':227000},
+          motif:{'30x30':44200},
+          antiSlip:{'30x30':82400,'40x40':160000,'60x60':341100}
+        },
+        dinding:{standard:{'30x60':210700,'40x80':382100,'50x100':443500,'60x120':809500}}
+      },
+      cimahi:{lantai:{standard:{'30x30':45500}}}
+    };
+    function applySize(resetBox,refreshPrice=true){
+      const s=size.value,known=tileSizes[s],region=$('#tileRegion').value,surface=$('#tileSurface').value,finish=$('#tileFinish').value;
+      custom.hidden=s!=='custom';
+      if(known&&resetBox)box.value=known[2];
+      const rate=regionalTileRates[region]?.[surface]?.[finish]?.[s];
+      const labourBench={'20x20':29787,'30x30':31909,'40x40':34364}[s];
+      if(region==='kabupaten'&&labourBench&&Number($('#tileLabour').value)===0)$('#tileLabour').value=labourBench;
+      const coverage=known?known[0]*known[1]/10000*Number(box.value):0;
+      if(rate&&coverage>0){
+        if(refreshPrice)$('#price').value=Math.round(rate*coverage);
+        const source=region==='bandung'?'SHS Pemprov Jawa Barat 2026':region==='kabupaten'?'AHSP Kabupaten Bandung 2026':region==='sumedang'?'SHS Kabupaten Sumedang 2026':'SHS Pemprov Jawa Barat 2026 – Kota Cimahi';
+        const finishName={standard:'polos/standar',motif:'motif/corak',antiSlip:'anti-slip/unpolished'}[finish];
+        $('#tilePriceNote').textContent='Acuan '+source+': Rp '+rate.toLocaleString('id-ID')+'/m² untuk '+surface+' '+finishName+' ukuran '+s+'. Estimasi per dus sekitar Rp '+Math.round(rate*coverage).toLocaleString('id-ID')+'; standar pemerintah untuk perencanaan, bukan harga eceran toko terkini.';
+      }else{
+        if(refreshPrice)$('#price').value='';
+        $('#tilePriceNote').textContent='Belum ada acuan resmi yang cocok untuk '+surface+' '+finish+' ukuran '+s+' di wilayah ini. Masukkan harga per dus dari toko dan cocokkan merek, seri, isi dus, serta stok.';
+      }
+      calc();
+    }
+    size.onchange=()=>applySize(true,true);
+    $('#tileRegion').onchange=()=>applySize(false,true);
+    $('#tileSurface').onchange=()=>applySize(false,true);
+    $('#tileFinish').onchange=()=>applySize(false,true);
+    box.oninput=()=>applySize(false,false);
+    $('#tileRoom').onchange=()=>{
+      const r=$('#tileRoom').value;$('#tileTip').textContent=tileRoomTips[r];
+      if(['dinding','kamar_mandi_dinding','backsplash'].includes(r))$('#tileSurface').value='dinding';else $('#tileSurface').value='lantai';
+      $('#tileFinish').value=['kamar_mandi','shower','teras','garasi'].includes(r)?'antiSlip':'standard';
+      applySize(false,true);
+    };
+    $('#tileRoom').dispatchEvent(new Event('change'));
+    ['tileSurface','tileFinish','tileP','tileL','f_luas','tileBox','tileWaste','tilePattern','tileAdhUse','tileAdhPrice','tileCementUse','tileCementPrice','tileSandUse','tileSandPrice','tileGroutUse','tileGroutPrice','tileLabour','tilePlintLength','tilePlintPiece','tilePlintPrice','tilePlintLabour','tileNosingLength','tileNosingPiece','tileNosingPrice','tileNosingLabour','tileWaterArea','tileWaterLayers','tileWaterCoverage','tileWaterPrice','tileWaterLabour'].forEach(id=>$('#'+id).addEventListener('input',calc));
+    $('#tileMethod').onchange=()=>{const mortar=$('#tileMethod').value==='mortar';$('#tileMortarFields').hidden=!mortar;$('#tileTraditionalFields').hidden=mortar;$('#tileGroutUse').value=mortar?'0.2':'1.5';calc()};
+    $('#tilePattern').onchange=()=>{if($('#tilePattern').value==='diagonal')$('#tileWaste').value='15';else if($('#tilePattern').value==='kombinasi')$('#tileWaste').value='20';calc()};
+    applySize(true,true);
+    return;
+  }
+  if(kind==='cat'){
+    $('#form').innerHTML=`
+      <label for="paintProduct">Profil produk (opsional)</label>
+      <select id="paintProduct">
+        <option value="custom">Produk lain / isi sesuai label</option>
+        <option value="vinilex">Nippon Paint Vinilex Pro1000</option>
+        <option value="matex">Nippon Paint Matex</option>
+        <option value="avitex">Avian Avitex Emulsion</option>
+      </select>
+      <label for="paintBrand">Merek / nama produk (bisa diketik manual)</label><input id="paintBrand" type="text" maxlength="80" value="Cat tembok / isi merek sendiri" placeholder="Contoh: merek dan seri cat">
+      <p class="hint" id="paintProductNote">Pilih produk, lalu cocokkan daya sebar dan pengenceran dengan label atau lembar data teknis produk yang dibeli.</p>
+      <label for="f_luas">Luas seluruh dinding (m²)</label><input id="f_luas" type="number" inputmode="decimal" min="0" step="any" value="${area?+area.toFixed(2):''}">
+      <label for="paintOpenings">Total luas pintu dan jendela yang tidak dicat (m²)</label><input id="paintOpenings" type="number" inputmode="decimal" min="0" step="any" value="0">
+      <label for="f_lapis">Jumlah lapisan cat</label><input id="f_lapis" type="number" inputmode="numeric" min="1" max="10" step="1" value="2">
+      <label for="f_daya">Daya sebar (m² per liter per lapis)</label><input id="f_daya" type="number" inputmode="decimal" min="0" step="any" value="12">
+      <label for="paintMethod">Alat aplikasi</label><select id="paintMethod"><option value="roller">Kuas / roller</option><option value="spray">Spray</option><option value="airless">Airless spray</option></select>
+      <label for="paintDilution">Pengenceran air (% dari volume cat; contoh 10 berarti 100 ml air per 1 L cat)</label><input id="paintDilution" type="number" inputmode="decimal" min="0" max="40" step="any" value="0">
+      <label for="paintPack">Isi bersih kemasan (liter ekuivalen)</label><input id="paintPack" type="number" inputmode="decimal" min="0.01" step="any" value="5">
+      <p class="hint">Rumus kebutuhan: luas bersih × jumlah lapisan ÷ daya sebar. Air dihitung terpisah dari volume cat. Persentase pengenceran harus mengikuti label produk dan alat aplikasi; jangan menambahkan air jika produk mensyaratkan tanpa pengenceran.</p>
+      <div class="note" id="paintResultNote">Hasil akan menghitung liter cat, liter air, total campuran, dan jumlah kemasan.</div>
+    `;
+    const presets={
+      vinilex:{coverage:11.5,dilution:7.5,note:'Vinilex Pro1000: daya sebar 10–13 m²/liter/lapis. Pengenceran mengikuti TDS: kuas/rol 5–10%, air spray 10–20%, airless 0–10%. Nilai awal memakai titik tengah tiap rentang; sesuaikan dengan label produk.'},
+      matex:{coverage:18,dilution:7.5,note:'Matex: daya sebar 16–20 m²/liter/lapis. TDS mencantumkan pengenceran kuas/rol 5–10%, air spray 10–20%, dan airless 0–10%. Nilai awal memakai titik tengah tiap rentang; sesuaikan dengan label produk.'},
+      avitex:{coverage:16.5,dilution:0,pack:3.33,note:'Avitex Emulsion: TDS menyebut 10–12 m²/kg/lapis dan berat jenis 1,40–1,60 kg/L. Nilai awal 16,5 m²/L adalah konversi teoritis titik tengah (11 × 1,5), bukan angka label langsung. Kemasan 5 kg diperkirakan setara 3,33 L pada berat jenis 1,5 kg/L. Pengenceran memakai air bersih; persentase tidak ditetapkan di TDS, jadi 0% sampai label produk mengarahkan lain.'},
+      custom:{coverage:10,dilution:0,note:'Produk khusus/manual: masukkan daya sebar dan persentase pengenceran sesuai label atau lembar data teknis. Jangan menganggap semua cat memiliki rasio yang sama.'}
+    };
+    function applyPaintPreset(){
+      const p=presets[$('#paintProduct').value]||presets.custom;
+      const method=$('#paintMethod').value;
+      const dilution=['vinilex','matex'].includes($('#paintProduct').value)?(method==='spray'?15:method==='airless'?5:7.5):p.dilution;
+      $('#f_daya').value=p.coverage;$('#paintDilution').value=dilution;
+      $('#paintProductNote').textContent=p.note;
+      calc();
+    }
+    $('#paintProduct').onchange=()=>{applyPaintPreset();const id=$('#paintProduct').value;const names={vinilex:'Nippon Paint Vinilex Pro1000',matex:'Nippon Paint Matex',avitex:'Avian Avitex Emulsion',custom:''};$('#paintBrand').value=names[id]||'';const p=presets[id]||presets.custom;$('#paintPack').value=p.pack||5;calc()};
+    $('#paintMethod').onchange=applyPaintPreset;
+    ['f_luas','paintOpenings','f_lapis','f_daya','paintDilution','paintPack','paintBrand'].forEach(id=>$('#'+id).addEventListener('input',calc));
+    $('#paintPack').onchange=calc;
+    calc();return;
+  }
+  $('#form').innerHTML=d.f.map(([id,lab,val,type])=>{
+    if(type==='sel')return`<label for="f_${id}">${lab}</label><select id="f_${id}"><option value="70">Bata merah (70 pcs/m²)</option><option value="8.33">Bata ringan (8,3 pcs/m²)</option></select>`;
+    const v=val==='a'?(area?+area.toFixed(2):''):val;
+    return`<label for="f_${id}">${lab}</label><input id="f_${id}" type="number" inputmode="decimal" step="any" value="${v}">`;
+  }).join('');
+  $('#form').querySelectorAll('input,select').forEach(e=>e.oninput=calc);
+  calc();
+}
+function paintRequirement(area,openings,layers,coverage,dilutionPct,packSize){
+  if(![area,openings,layers,coverage,dilutionPct,packSize].every(Number.isFinite)||area<=0||openings<0||openings>area||!Number.isInteger(layers)||layers<1||layers>10||coverage<=0||coverage>100||dilutionPct<0||dilutionPct>40||packSize<=0||packSize>100)throw new Error('Parameter hitungan cat tidak valid');
+  const netArea=area-openings,paintLiters=netArea*layers/coverage,waterLiters=paintLiters*dilutionPct/100,packages=Math.ceil(paintLiters/packSize),boughtLiters=packages*packSize;
+  return {netArea,paintLiters,waterLiters,totalMixLiters:paintLiters+waterLiters,packages,boughtLiters,leftoverLiters:Math.max(0,boughtLiters-paintLiters)};
+}
+function tileRequirement(area,p,l,perBox,waste){
+  if(![area,p,l,perBox,waste].every(Number.isFinite)||area<=0||p<=0||l<=0||perBox<1||!Number.isInteger(perBox)||waste<0)throw new Error('Parameter hitungan keramik tidak valid');
+  const pieceArea=p*l/10000,coverage=pieceArea*perBox;
+  const needed=Math.ceil(area*(1+waste/100)/pieceArea),boxes=Math.ceil(needed/perBox);
+  return {pieceArea,coverage,needed,boxes,buyArea:boxes*coverage};
+}
+function calc(){
+  const kind=$('#kind').value,d=defs[kind],v={},errors=[];
+  if(kind==='keramik'){
+    const size=$('#tileSize').value,known=tileSizes[size];
+    const p=size==='custom'?Number($('#tileP').value):known[0],l=size==='custom'?Number($('#tileL').value):known[1];
+    const area=Number($('#f_luas').value),perBox=Number($('#tileBox').value),waste=Number($('#tileWaste').value);
+    if(!(area>0&&Number.isFinite(area)))errors.push('Luas bidang harus lebih dari 0 m².');
+    if(!(p>0&&p<=300&&l>0&&l<=300))errors.push('Ukuran ubin harus antara 0 dan 300 cm.');
+    if(!(Number.isInteger(perBox)&&perBox>=1&&perBox<=100))errors.push('Isi per dus harus 1–100 keping.');
+    if(!Number.isFinite(waste)||waste<0||waste>30)errors.push('Cadangan harus 0–30%.');
+    if(errors.length){lastRows=[];lastTileRabRows=[];lastTileRabTotal=0;$('#out').innerHTML='<tr><td>'+errors.join('<br>')+'</td><td></td></tr>';$('#cnote').textContent='Periksa kembali ukuran dan isi dus.';$('#tileRabOutput').textContent='RAB belum dihitung karena data utama belum valid.';priceCalc();return}
+    const tileQty=tileRequirement(area,p,l,perBox,waste),pieceArea=tileQty.pieceArea,coverage=tileQty.coverage,needed=tileQty.needed,boxes=tileQty.boxes,buyArea=tileQty.buyArea;
+    lastRows=[['Kebutuhan ubin',fmt(needed)+' keping'],['Kebutuhan pembelian',fmt(boxes)+' dus',boxes,'dus'],['Cakupan per dus',fmt(coverage)+' m²'],['Luas yang terbeli',fmt(buyArea)+' m²'],['Sisa perkiraan',fmt(Math.max(0,buyArea-area))+' m²']];
+    $('#out').innerHTML=lastRows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('');
+    $('#cnote').textContent=tileRoomTips[$('#tileRoom').value]+' Hitungan dus dibulatkan ke atas; jumlah keping dan luas per dus wajib dicocokkan dengan kemasan produk.';
+    priceCalc();tileRabCalc(area,boxes,perBox);return;
+  }
+  if(kind==='cat'){
+    const area=Number($('#f_luas').value),openings=Number($('#paintOpenings').value),layers=Number($('#f_lapis').value),coverage=Number($('#f_daya').value),dilution=Number($('#paintDilution').value),pack=Number($('#paintPack').value);
+    const errors=[];
+    if(!Number.isFinite(area)||area<=0)errors.push('Luas dinding harus lebih dari 0 m².');
+    if(!Number.isFinite(openings)||openings<0||openings>area)errors.push('Luas pintu dan jendela harus 0 sampai tidak melebihi luas dinding.');
+    if(!Number.isInteger(layers)||layers<1||layers>10)errors.push('Jumlah lapisan harus bilangan bulat 1–10.');
+    if(!Number.isFinite(coverage)||coverage<=0||coverage>100)errors.push('Daya sebar harus lebih dari 0 dan maksimal 100 m²/L/lapis.');
+    if(!Number.isFinite(dilution)||dilution<0||dilution>40)errors.push('Pengenceran air harus 0–40%. Periksa petunjuk produk.');
+    if(!Number.isFinite(pack)||pack<=0||pack>100)errors.push('Isi kemasan harus lebih dari 0 dan maksimal 100 liter ekuivalen.');
+    if(errors.length){
+      lastRows=[];$('#out').innerHTML='<tr><td>'+errors.join('<br>')+'</td><td></td></tr>';
+      $('#cnote').textContent='Periksa data cat. Belum ada estimasi yang dapat digunakan.';
+      $('#paintResultNote').textContent='Perhitungan belum tersedia karena input tidak valid.';
+      priceCalc();return;
+    }
+    const estimate=paintRequirement(area,openings,layers,coverage,dilution,pack);
+    const net=estimate.netArea,liters=estimate.paintLiters,water=estimate.waterLiters;
+    const packs=estimate.packages,bought=estimate.boughtLiters;
+    const brand=$('#paintBrand').value.trim()||'Merek belum diisi';
+    lastRows=[
+      ['Merek / produk cat',brand],
+      ['Isi kemasan',fmt(pack)+' liter ekuivalen'],
+      ['Luas dinding bersih',fmt(net)+' m²'],
+      ['Total bidang yang dicat',fmt(net*layers)+' m²-lapis'],
+      ['Kebutuhan cat murni',fmt(liters)+' liter',liters,'liter'],
+      ['Air pengencer',fmt(water)+' liter'],
+      ['Total campuran cat + air',fmt(liters+water)+' liter'],
+      ['Pembelian kemasan '+fmt(pack)+' liter',fmt(packs)+' kaleng',packs,'kaleng'],
+      ['Perkiraan sisa cat murni',fmt(Math.max(0,bought-liters))+' liter']
+    ];
+    $('#out').innerHTML=lastRows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('');
+    $('#paintResultNote').textContent='Untuk '+fmt(net)+' m² bersih × '+layers+' lapis: '+fmt(liters)+' L cat + '+fmt(water)+' L air = '+fmt(liters+water)+' L campuran. Perlu '+packs+' kemasan '+fmt(pack)+' L. Sisa cat murni perkiraan '+fmt(Math.max(0,bought-liters))+' L, sebelum memperhitungkan sisa di alat dan kehilangan aplikasi.';
+    $('#cnote').textContent='Estimasi teoritis. Kondisi tembok, porositas, warna lama/baru, alat aplikasi, dan ketebalan lapisan dapat mengubah pemakaian. Primer/sealer dan dempul belum termasuk.';
+    priceCalc();return;
+  }
+  d.f.forEach(([id,label])=>{
+    const raw=$('#f_'+id).value.trim();
+    v[id]=raw===''?NaN:Number(raw);
+    if(!Number.isFinite(v[id]))errors.push('Isi '+label+' dengan angka yang valid.');
+  });
+  const positive=(id,label,max)=>{if(Number.isFinite(v[id])&&(!(v[id]>0)||v[id]>max))errors.push(label+' harus lebih dari 0'+(max?' dan maksimal '+max:'')+'.')};
+  const range=(id,label,min,max)=>{if(Number.isFinite(v[id])&&(v[id]<min||v[id]>max))errors.push(label+' harus antara '+min+' dan '+max+'.')};
+  if(kind==='keramik'){
+    positive('luas','Luas');positive('p','Panjang ubin',500);positive('l','Lebar ubin',500);range('w','Cadangan',0,100);
+  }else if(kind==='bata'){
+    positive('luas','Luas');range('bk','Luas bukaan',0,Number.isFinite(v.luas)?v.luas:0);
+    if(Number.isFinite(v.jenis)&&![70,8.33].includes(v.jenis))errors.push('Jenis bata tidak valid.');
+    range('w','Cadangan',0,100);
+  }else if(kind==='beton'){
+    positive('p','Panjang',1000);positive('l','Lebar',1000);positive('t','Tebal',2);range('w','Cadangan',0,100);
+  }
+  lastRows=errors.length?[]:d.c(v);
+  if(kind==='keramik'&&errors.length&&$('#tileRabOutput'))$('#tileRabOutput').textContent='RAB belum dihitung karena data utama belum valid.';
+  if(typeof priceCalc==='function')priceCalc();
+  $('#out').innerHTML=errors.length
+    ?'<tr><td>'+errors.join('<br>')+'</td><td></td></tr>'
+    :lastRows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  $('#cnote').textContent=d.n;
+}
+$('#kind').onchange=()=>{build(areaM2);$('#price').value='';priceCalc()};
+build(0);
+
+/* Alat: waterpass */
+let wpListener=null,wpRaw=null,wpZero=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null;
+function readGravity(e){
+  const a=e.accelerationIncludingGravity;
+  if(!a||![a.x,a.y,a.z].every(Number.isFinite))return null;
+  const v={x:a.x,y:a.y,z:a.z};
+  return Math.hypot(v.x,v.y,v.z)>5?v:null;
+}
+function stopWaterpass(){
+  if(wpListener)window.removeEventListener('devicemotion',wpListener);
+  if(wpCalTimer)clearTimeout(wpCalTimer);
+  wpListener=null;wpCalTimer=null;wpCalibrating=false;wpSamples=[];
+  $('#wpStop').hidden=true;$('#wp').hidden=false;$('#wp').textContent='Mulai sensor';
+  $('#wpCal').disabled=true;
+  $('#wpmsg').textContent='Sensor dimatikan. Letakkan HP rata lalu mulai lagi.';
+}
+$('#wp').onclick=async()=>{
+  try{
+    if(!('DeviceMotionEvent' in window)){
+      $('#wpmsg').textContent='Sensor gerak tidak didukung browser/perangkat ini.';
+      return;
+    }
+    if(typeof DeviceMotionEvent.requestPermission==='function'){
+      const permission=await DeviceMotionEvent.requestPermission();
+      if(permission!=='granted'){
+        $('#wpmsg').textContent='Izin sensor belum diberikan. Aktifkan izin lalu coba lagi.';
+        return;
+      }
+    }
+    if(wpListener)window.removeEventListener('devicemotion',wpListener);
+    wpRaw=null;wpZero=null;wpCalibrating=false;wpSamples=[];
+    $('#ang').textContent='—';$('#bub').style.transform='translate(0px,0px)';$('#bub').classList.remove('ok');
+    let got=false;
+    wpListener=e=>{
+      const v=readGravity(e);if(!v)return;
+      got=true;wpRaw=v;$('#wpCal').disabled=false;
+      if(wpCalibrating){wpSamples.push(v);return}
+      if(!wpZero)return;
+      const dot=v.x*wpZero.x+v.y*wpZero.y+v.z*wpZero.z;
+      const mag=Math.hypot(v.x,v.y,v.z)*Math.hypot(wpZero.x,wpZero.y,wpZero.z);
+      const cosine=Math.max(-1,Math.min(1,dot/mag));
+      const tilt=Math.acos(cosine)*180/Math.PI;
+      const dx=v.x-wpZero.x,dy=v.y-wpZero.y,move=Math.hypot(dx,dy);
+      const travel=Math.min(10,move*3),factor=move>0?travel/move:0;
+      $('#bub').style.transform=`translate(${dx*factor}px,${dy*factor}px)`;
+      $('#ang').textContent=fmt(tilt)+'°';
+      const level=tilt<=0.5;
+      $('#bub').classList.toggle('ok',level);
+      $('#wpmsg').textContent=level?'Rata menurut kalibrasi':'Belum rata. Atur HP sampai gelembung kembali ke tengah.';
+    };
+    window.addEventListener('devicemotion',wpListener);
+    $('#wp').hidden=true;$('#wpStop').hidden=false;
+    $('#wpmsg').textContent='Sensor aktif. Letakkan HP pada permukaan yang sudah dipastikan rata, lalu tekan Kalibrasi nol.';
+    setTimeout(()=>{if(!got&&wpListener)$('#wpmsg').textContent='Belum ada data gravitasi. Periksa izin sensor, browser, dan dukungan perangkat.'},2500);
+  }catch(e){
+    $('#wpmsg').textContent='Sensor gagal diaktifkan. Periksa izin sensor dan coba lagi.';
+  }
+};
+$('#wpCal').onclick=()=>{
+  if(!wpRaw){$('#wpmsg').textContent='Menunggu data sensor sebelum kalibrasi.';return}
+  wpCalibrating=true;wpSamples=[];
+  $('#wpmsg').textContent='Mengkalibrasi... tahan HP tetap diam di permukaan rata.';
+  if(wpCalTimer)clearTimeout(wpCalTimer);
+  wpCalTimer=setTimeout(()=>{
+    wpCalibrating=false;wpCalTimer=null;
+    if(wpSamples.length<5){
+      $('#wpmsg').textContent='Kalibrasi belum cukup data. Coba lagi dan tahan HP tetap diam.';
+      return;
+    }
+    wpZero={
+      x:wpSamples.reduce((a,v)=>a+v.x,0)/wpSamples.length,
+      y:wpSamples.reduce((a,v)=>a+v.y,0)/wpSamples.length,
+      z:wpSamples.reduce((a,v)=>a+v.z,0)/wpSamples.length
+    };
+    wpSamples=[];
+    $('#ang').textContent='0,0°';$('#bub').style.transform='translate(0px,0px)';$('#bub').classList.add('ok');
+    $('#wpmsg').textContent='Titik nol tersimpan dari rata-rata sensor. Jangan pindahkan HP dari permukaan acuan saat kalibrasi.';
+  },700);
+};
+$('#wpStop').onclick=stopWaterpass;
+
+/* Alat: Pythagoras */
+function pyth(){
+  const a=parseFloat($('#pa').value),b=parseFloat($('#pb').value),c=parseFloat($('#pc').value);
+  if(!(a>0&&b>0)){$('#pout').textContent='';return}
+  const d=Math.hypot(a,b);
+  let t='Diagonal siku seharusnya '+fmt(d)+' cm.';
+  if(c>0){const s=(c-d)*10;t+=Math.abs(s)<2?' Sudah siku.':' Selisih '+fmt(Math.abs(s))+' mm, sudut '+(s>0?'lebih dari':'kurang dari')+' 90°.'}
+  $('#pout').textContent=t;
+}
+['pa','pb','pc'].forEach(i=>$('#'+i).oninput=pyth);pyth();
+
+/* Alat: konversi */
+function conv(){
+  const mm=(parseFloat($('#cv1').value)||0)*parseFloat($('#cu').value);
+  $('#cvout').innerHTML=[['mm',1],['cm',10],['m',1000],['inci',25.4],['kaki',304.8]].map(([n,k])=>`<tr><td>${n}</td><td>${fmt(mm/k)}</td></tr>`).join('');
+}
+$('#cv1').oninput=conv;$('#cu').onchange=conv;conv();
+update();
+
+/* Akun dan proyek memakai Supabase (proyek tukangkit). Kunci anon memang bersifat publik; data dilindungi RLS di server. */
+var SB='https://jukqakkynabrsgpvupcv.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1a3Fha2t5bmFicnNncHZ1cGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MzcwNDUsImV4cCI6MjExMzMxMzA0NX0.Y4FcZ63k4Ai5JaF_Ufsc1hRXqwu7CqP5hS_RscVSBFI';
+var FREE_LIMIT=3,session=null,plist=[],gmode='login',mem={},plan={paket:'gratis',batas_proyek:3,pro_mulai:null,pro_berakhir:null};
+var store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+var esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+var rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+var PESAN={'User already registered':'Email sudah terdaftar. Silakan masuk.','Invalid login credentials':'Email atau kata sandi salah.','Email not confirmed':'Email belum dikonfirmasi. Buka email Anda dan ketuk tautan konfirmasi.'};
+async function api(path,opt,tok){
+  opt=opt||{};let r;
+  try{r=await fetch(SB+path,{...opt,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+(tok||KEY),...(opt.headers||{})}})}
+  catch(e){throw'Tidak ada koneksi internet. Coba lagi.'}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const m=j&&(j.msg||j.message||j.error_description||j.error)||'';throw PESAN[m]||(/Batas paket/.test(m)?m:(r.status===429?'Terlalu banyak percobaan. Tunggu sebentar.':'Gagal memproses ('+r.status+').'))}
+  return j;
+}
+function keep(j){
+  session={token:j.access_token,refresh:j.refresh_token,exp:Math.floor(Date.now()/1000)+(j.expires_in||3600),email:j.user&&j.user.email||'',nama:j.user&&j.user.user_metadata&&j.user.user_metadata.nama||''};
+  store.set('tk_sb',JSON.stringify(session));
+}
+async function fresh(){
+  if(!session)return null;
+  if(session.exp-60>Date.now()/1000)return session.token;
+  try{const j=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh})});j.user=j.user||{email:session.email,user_metadata:{nama:session.nama}};keep(j);return session.token}
+  catch(e){session=null;store.set('tk_sb','');return null}
+}
+var auth={
+  async register(nama,email,pw){
+    email=email.trim().toLowerCase();
+    if(!nama.trim())throw'Isi nama dulu.';
+    if(!/^\S+@\S+\.\S+$/.test(email))throw'Email belum valid.';
+    if(pw.length<8)throw'Kata sandi minimal 8 karakter.';
+    const j=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:pw,data:{nama:nama.trim()}})});
+    if(j.access_token){keep(j);return true}
+    return false;
+  },
+  async login(email,pw){
+    const j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.trim().toLowerCase(),password:pw})});
+    keep(j);return true;
+  }
+};
+async function loadPlan(){
+  const t=await fresh();if(!t){plan={paket:'gratis',batas_proyek:3,pro_mulai:null,pro_berakhir:null};return}
+  try{plan=await api('/rest/v1/rpc/paket_saya',{method:'POST',body:'{}'},t)}catch(e){plan={paket:'gratis',batas_proyek:3,pro_mulai:null,pro_berakhir:null}}
+}
+async function loadP(){
+  const t=await fresh();if(!t){plist=[];return}
+  try{
+    const a=await api('/rest/v1/projek?select=*&order=dibuat.desc',{},t);
+    plist=a.map(p=>({id:p.id,name:p.nama,kind:p.jenis,date:new Date(p.dibuat).toLocaleDateString('id-ID'),rows:p.baris,total:Number(p.total)}));
+  }catch(e){$('#plimit').textContent=typeof e==='string'?e:'Proyek belum bisa dimuat.'}
+}
+function gate(on){$('#gate').hidden=!on;if(on){$('#gerr').textContent='';$('#ge').focus()}}
+function setGMode(m){gmode=m;const r=m==='reg';$('#gname').hidden=!r;$('#gok').textContent=r?'Daftar':'Masuk';$('#gsw').textContent=r?'Sudah punya akun':'Buat akun baru';$('#gtitle').textContent=r?'Buat akun untuk menyimpan proyek di semua perangkat Anda.':'Masuk untuk menyimpan proyek dan hitungan Anda.';$('#gp').autocomplete=r?'new-password':'current-password'}
+$('#gsw').onclick=()=>setGMode(gmode==='reg'?'login':'reg');
+$('#gguest').onclick=()=>gate(false);
+$('#gok').onclick=async()=>{
+  const b=$('#gok');b.disabled=true;$('#gerr').textContent='';
+  try{
+    let masuk=true;
+    if(gmode==='reg')masuk=await auth.register($('#gn').value,$('#ge').value,$('#gp').value);
+    else await auth.login($('#ge').value,$('#gp').value);
+    if(!masuk){$('#gerr').textContent='Akun dibuat. Buka email Anda, ketuk tautan konfirmasi, lalu masuk.';setGMode('login')}
+    else{$('#gp').value='';gate(false);await loadPlan();await loadP();renderP();renderA()}
+  }catch(x){$('#gerr').textContent=typeof x==='string'?x:'Akun tidak bisa diproses. Coba lagi.'}
+  b.disabled=false;
+};
+function renderA(){
+  const el=$('#ainfo');
+  if(!session){el.innerHTML='<p>Anda belum masuk. Akun dipakai untuk menyimpan proyek.</p><button class="main" id="ago">Masuk atau daftar</button>';$('#ago').onclick=()=>gate(true);return}
+  const p=plan.paket||'gratis',limit=plan.batas_proyek,expiry=plan.pro_berakhir?new Date(plan.pro_berakhir).toLocaleDateString('id-ID'):'—';
+  const status=p==='owner'?'Owner · akses penuh tanpa batas':p==='pro'?'Pro · aktif sampai '+expiry:'Gratis · '+plist.length+' dari '+(limit??FREE_LIMIT)+' proyek tersimpan';
+  el.innerHTML='<h3>'+esc(session.nama||'Pengguna')+'</h3><p class="note">'+esc(session.email)+'</p><p><b>Status paket:</b> '+esc(status)+'</p><p class="note">Paket Pro tersedia 30, 90, 180, atau 365 hari. Aktivasi dilakukan oleh Owner.</p><button id="aout">Keluar</button>';
+  $('#aout').onclick=async()=>{
+    try{await api('/auth/v1/logout',{method:'POST'},session.token)}catch(e){}
+    session=null;plist=[];plan={paket:'gratis',batas_proyek:3};store.set('tk_sb','');renderA();renderP();setGMode('login');gate(true);
+  };
+}
+function renderP(){
+  const l=$('#plist');
+  if(!session){l.innerHTML='<div class="card"><p>Masuk untuk menyimpan dan membuka proyek.</p><button class="main" id="pgo">Masuk atau daftar</button></div>';$('#pgo').onclick=()=>gate(true);$('#plimit').textContent='';return}
+  l.innerHTML=plist.length?plist.map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p class="note">'+esc(p.kind)+', '+esc(p.date)+'</p><table>'+p.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+(p.total?'<div class="big">'+esc(rp(p.total))+'</div>':'')+'<button class="danger" data-id="'+esc(p.id)+'">Hapus</button></div>').join(''):'<div class="card"><p>Belum ada proyek. Simpan hasil hitungan dari tab Hitung.</p></div>';
+  l.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{
+    if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Ketuk lagi untuk menghapus';return}
+    b.disabled=true;
+    try{const t=await fresh();await api('/rest/v1/projek?id=eq.'+encodeURIComponent(b.dataset.id),{method:'DELETE'},t);await loadP()}catch(e){}
+    renderP();renderA();
+  });
+  $('#plimit').textContent='Paket Gratis: '+plist.length+' dari '+FREE_LIMIT+' proyek tersimpan.';
+}
+function priceCalc(){
+  const main=lastRows.find(r=>typeof r[2]==='number'),pr=parseFloat($('#price').value)||0;
+  $('#total').textContent=main&&pr?rp(main[2]*pr)+' untuk '+fmt(main[2])+' '+main[3]:'–';
+  const lab=document.querySelector('label[for="price"]');
+  if(lab)lab.textContent=$('#kind').value==='keramik'?'Harga per dus (Rp)':$('#kind').value==='cat'?'Harga cat per liter (Rp)':'Harga per satuan utama (Rp)';
+  if($('#kind').value==='keramik'&&lastRows.length){
+    const area=Number($('#f_luas').value),boxes=lastRows.find(r=>r[2]&&r[3]==='dus')?.[2];
+    if(Number.isFinite(area)&&area>0&&boxes)tileRabCalc(area,boxes,Number($('#tileBox').value));
+  }
+}
+function tileRabCalc(area,boxes,perBox){
+  const val=id=>Number($('#'+id)?.value),method=$('#tileMethod')?.value||'mortar';
+  const rows=[],savedRows=[];let material=0;
+  lastTileRabRows=[];lastTileRabTotal=0;
+  const add=(name,qty,unit,unitPrice)=>{const cost=qty*unitPrice;rows.push([name,fmt(qty)+' '+unit,unitPrice>0?rp(cost):'Isi harga untuk estimasi']);savedRows.push([name,fmt(qty)+' '+unit,unitPrice>0?rp(cost):'Harga belum diisi']);material+=cost;};
+  const required=['tileGroutUse','tileGroutPrice','tileLabour','price','tilePlintLength','tilePlintPiece','tilePlintPrice','tilePlintLabour','tileNosingLength','tileNosingPiece','tileNosingPrice','tileNosingLabour','tileWaterArea','tileWaterLayers','tileWaterCoverage','tileWaterPrice','tileWaterLabour'];
+  if(method==='mortar')required.push('tileAdhUse','tileAdhPrice');
+  else required.push('tileCementUse','tileCementPrice','tileSandUse','tileSandPrice');
+  const invalid=required.filter(id=>!Number.isFinite(val(id))||val(id)<0);
+  if(invalid.length){$('#tileRabOutput').textContent='Periksa kembali angka konsumsi dan harga. Nilai tidak boleh kosong atau negatif.';return}
+  if(method==='mortar'&&val('tileAdhUse')<=0||method==='konvensional'&&(val('tileCementUse')<=0||val('tileSandUse')<=0)){
+    $('#tileRabOutput').textContent='Masukkan koefisien kebutuhan bahan lebih dari 0.';return;
+  }
+  if(val('tilePlintLength')>0&&val('tilePlintPiece')<=0||val('tileNosingLength')>0&&val('tileNosingPiece')<=0){
+    $('#tileRabOutput').textContent='Panjang satu keping plint atau batang nosing harus lebih dari 0 cm.';return;
+  }
+  const tilePrice=val('price');add('Keramik',boxes,'dus',tilePrice);
+  if(method==='mortar'){
+    const kg=area*val('tileAdhUse'),bags=Math.ceil(kg/25);add('Perekat keramik',bags,'sak 25 kg',val('tileAdhPrice'));
+  }else{
+    const cement=area*val('tileCementUse'),bags=Math.ceil(cement/50);add('Semen',bags,'sak 50 kg',val('tileCementPrice'));
+    const sand=area*val('tileSandUse');add('Pasir pasang',sand,'m³',val('tileSandPrice'));
+  }
+  const grout=area*val('tileGroutUse');add('Nat keramik',grout,'kg',val('tileGroutPrice'));
+  const labour=area*val('tileLabour');rows.push(['Upah pemasangan',fmt(area)+' m²',val('tileLabour')>0?rp(labour):'Isi harga untuk estimasi']);savedRows.push(['Upah pemasangan',fmt(area)+' m²',val('tileLabour')>0?rp(labour):'Harga belum diisi']);
+  let extra=labour;
+  const plint=val('tilePlintLength');
+  if(plint>0){
+    const pieces=Math.ceil(plint*100/val('tilePlintPiece'));
+    add('Material plint',pieces,'keping',val('tilePlintPrice'));
+    const cost=plint*val('tilePlintLabour');rows.push(['Upah pasang plint',fmt(plint)+' m',cost>0?rp(cost):'Isi harga untuk estimasi']);savedRows.push(['Upah pasang plint',fmt(plint)+' m',cost>0?rp(cost):'Harga belum diisi']);extra+=cost;
+  }
+  const nosing=val('tileNosingLength');
+  if(nosing>0){
+    const pieces=Math.ceil(nosing*100/val('tileNosingPiece'));
+    add('Material nosing tangga',pieces,'batang',val('tileNosingPrice'));
+    const cost=nosing*val('tileNosingLabour');rows.push(['Upah pasang nosing',fmt(nosing)+' m',cost>0?rp(cost):'Isi harga untuk estimasi']);savedRows.push(['Upah pasang nosing',fmt(nosing)+' m',cost>0?rp(cost):'Harga belum diisi']);extra+=cost;
+  }
+  const waterArea=val('tileWaterArea'),layers=val('tileWaterLayers');
+  if(waterArea>0){
+    if(!(val('tileWaterCoverage')>0&&Number.isInteger(layers)&&layers>=1&&layers<=5)){
+      $('#tileRabOutput').textContent='Untuk waterproofing, isi daya sebar per kemasan dan jumlah lapisan 1–5.';return;
+    }
+    const packs=Math.ceil(waterArea*layers/val('tileWaterCoverage'));add('Waterproofing',packs,'kemasan',val('tileWaterPrice'));
+    const cost=waterArea*val('tileWaterLabour');rows.push(['Upah waterproofing',fmt(waterArea)+' m²',cost>0?rp(cost):'Isi harga untuk estimasi']);savedRows.push(['Upah waterproofing',fmt(waterArea)+' m²',cost>0?rp(cost):'Harga belum diisi']);extra+=cost;
+  }
+  const total=material+extra;
+  lastTileRabRows=savedRows;lastTileRabTotal=total;
+  $('#tileRabOutput').innerHTML='<b>Rincian estimasi</b>'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span>'+r[0]+'<br><small>'+r[1]+'</small></span><span>'+r[2]+'</span></div>').join('')+'<hr><b>Perkiraan total RAB: '+rp(total)+'</b><p class="hint">Harga yang masih Rp0 belum dihitung. Koefisien konsumsi adalah nilai awal yang dapat diedit; sesuaikan dengan tipe ubin, ketebalan perekat, lebar nat, kondisi dasar, dan petunjuk produk. Belum termasuk pembongkaran, perataan lantai, waterproofing, plint, nosing, pengiriman, dan pekerjaan khusus.</p>';
+}
+$('#price').oninput=priceCalc;
+$('#psave').onclick=async()=>{
+  const m=$('#pmsg');
+  if(!lastRows.length){m.textContent='Isi ukuran dulu sebelum menyimpan.';return}
+  if(!session){gate(true);return}
+  if(plan.paket==='gratis'&&plist.length>=(plan.batas_proyek??FREE_LIMIT)){m.textContent='Batas paket Gratis tercapai ('+(plan.batas_proyek??FREE_LIMIT)+' proyek). Hapus satu proyek di tab Proyek atau hubungi Owner untuk paket Pro.';return}
+  const main=lastRows.find(r=>typeof r[2]==='number'),pr=parseFloat($('#price').value)||0;
+  if($('#kind').value==='keramik'&&!lastTileRabRows.length){m.textContent='Periksa data RAB keramik sebelum menyimpan.';return}
+  const savedLines=lastRows.map(r=>[r[0],r[1]]);
+  if($('#kind').value==='keramik'){
+    lastTileRabRows.forEach(r=>savedLines.push([r[0],r[1]+' — '+r[2]]));
+    savedLines.push(['Status harga','Harga yang belum diisi tidak masuk ke subtotal.']);
+  }
+  const savedTotal=$('#kind').value==='keramik'?lastTileRabTotal:(main&&pr?main[2]*pr:0);
+  const b=$('#psave');b.disabled=true;m.textContent='Menyimpan...';
+  try{
+    const t=await fresh();if(!t)throw'Sesi berakhir. Silakan masuk lagi.';
+    await api('/rest/v1/projek',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({nama:$('#pname').value.trim()||'Proyek tanpa nama',jenis:$('#kind').selectedOptions[0].text,baris:savedLines,total:savedTotal})},t);
+    await loadP();m.textContent='Tersimpan di tab Proyek.';renderP();renderA();
+  }catch(x){m.textContent=typeof x==='string'?x:'Belum bisa menyimpan. Coba lagi.'}
+  b.disabled=false;
+};
+(async function(){
+  try{const s=JSON.parse(store.get('tk_sb')||'null');if(s&&s.token)session=s}catch(e){}
+  if(session&&!(await fresh()))session=null;
+  gate(!session);
+  if(session){await loadPlan();await loadP()}
+  renderP();renderA();priceCalc();
+})();
+</script>
+</body>
+</html>
