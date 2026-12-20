@@ -151,12 +151,28 @@ button.danger{border-color:var(--org);color:var(--org)}
 <section id="akun"><h2>Akun</h2><div class="card" id="ainfo"></div></section>
 </main>
 <div id="gate" class="gate" hidden><div class="card gcard"><h1>TukangKit</h1><p class="hint" id="gtitle">Masuk untuk menyimpan proyek dan hitungan Anda.</p>
-<div id="gname" hidden><label for="gn">Nama</label><input id="gn" autocomplete="name"></div>
-<label for="ge">Email</label><input id="ge" type="email" autocomplete="email">
-<label for="gp">Kata sandi</label><input id="gp" type="password" autocomplete="current-password">
-<p class="hint" id="gerr" role="alert" style="color:var(--org)"></p>
-<div class="row"><button class="main" id="gok">Masuk</button><button id="gsw">Buat akun baru</button></div>
-<button id="gguest" style="width:100%">Coba dulu tanpa akun</button></div></div>
+<div id="gauth">
+ <div id="gname" hidden><label for="gn">Nama</label><input id="gn" autocomplete="name"></div>
+ <label for="ge">Email</label><input id="ge" type="email" autocomplete="email">
+ <label for="gp">Kata sandi</label><input id="gp" type="password" autocomplete="current-password">
+ <p class="hint" id="gerr" role="alert" style="color:var(--org)"></p>
+ <div class="row"><button class="main" id="gok">Masuk</button><button id="gsw">Buat akun baru</button></div>
+ <button id="gforgot" style="width:100%;margin-bottom:8px">Lupa kata sandi?</button>
+ <button id="gguest" style="width:100%">Coba dulu tanpa akun</button>
+ </div>
+ <div id="grequest" hidden>
+ <h2>Reset kata sandi</h2><p class="hint">Masukkan email akun TukangKit. Kami akan mengirim tautan pemulihan jika akun terdaftar.</p>
+ <label for="gremail">Email</label><input id="gremail" type="email" autocomplete="email">
+ <p class="hint" id="grmsg" role="status"></p>
+ <div class="row"><button class="main" id="grsend">Kirim tautan</button><button id="grback">Kembali</button></div>
+ </div>
+ <div id="grecovery" hidden>
+ <h2>Buat kata sandi baru</h2><p class="hint">Gunakan minimal 8 karakter.</p>
+ <label for="grpass">Kata sandi baru</label><input id="grpass" type="password" autocomplete="new-password">
+ <label for="grpass2">Ulangi kata sandi baru</label><input id="grpass2" type="password" autocomplete="new-password">
+ <p class="hint" id="grnewmsg" role="alert"></p>
+ <button class="main" id="grsave" style="width:100%">Simpan kata sandi baru</button>
+ </div></div></div>
 <nav>
   <button class="on" data-t="ukur">Ukur</button>
   <button data-t="hitung">Hitung</button>
@@ -756,6 +772,7 @@ async function fresh(){
   try{const j=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh})});j.user=j.user||{email:session.email,user_metadata:{nama:session.nama}};keep(j);return session.token}
   catch(e){session=null;store.set('tk_sb','');return null}
 }
+var recoveryToken=null;
 var auth={
   async register(nama,email,pw){
     email=email.trim().toLowerCase();
@@ -769,6 +786,18 @@ var auth={
   async login(email,pw){
     const j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.trim().toLowerCase(),password:pw})});
     keep(j);return true;
+  },
+  async requestReset(email){
+    email=email.trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email))throw'Periksa format email.';
+    const redirect=location.origin+location.pathname;
+    await api('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:JSON.stringify({email})});
+  },
+  async updatePassword(password){
+    if(!recoveryToken)throw'Tautan pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru.';
+    await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},recoveryToken);
+    recoveryToken=null;
+    history.replaceState(null,'',location.pathname+location.search);
   }
 };
 async function loadPlan(){
@@ -786,6 +815,43 @@ function gate(on){$('#gate').hidden=!on;if(on){$('#gerr').textContent='';$('#ge'
 function setGMode(m){gmode=m;const r=m==='reg';$('#gname').hidden=!r;$('#gok').textContent=r?'Daftar':'Masuk';$('#gsw').textContent=r?'Sudah punya akun':'Buat akun baru';$('#gtitle').textContent=r?'Buat akun untuk menyimpan proyek di semua perangkat Anda.':'Masuk untuk menyimpan proyek dan hitungan Anda.';$('#gp').autocomplete=r?'new-password':'current-password'}
 $('#gsw').onclick=()=>setGMode(gmode==='reg'?'login':'reg');
 $('#gguest').onclick=()=>gate(false);
+function showGatePanel(which){
+  $('#gauth').hidden=which!=='auth';
+  $('#grequest').hidden=which!=='request';
+  $('#grecovery').hidden=which!=='recovery';
+  if(which==='request'){$('#grmsg').textContent='';$('#gremail').value=$('#ge').value||'';$('#gremail').focus()}
+  if(which==='recovery'){$('#grnewmsg').textContent='';$('#grpass').focus()}
+}
+$('#gforgot').onclick=()=>showGatePanel('request');
+$('#grback').onclick=()=>showGatePanel('auth');
+$('#grsend').onclick=async()=>{
+  const b=$('#grsend');b.disabled=true;$('#grmsg').textContent='Mengirim permintaan...';
+  try{await auth.requestReset($('#gremail').value);$('#grmsg').textContent='Jika email terdaftar, tautan pemulihan akan dikirim. Periksa Kotak Masuk dan Spam.'}
+  catch(e){$('#grmsg').textContent=typeof e==='string'?e:'Permintaan belum berhasil. Coba lagi.'}
+  b.disabled=false;
+};
+$('#grsave').onclick=async()=>{
+  const b=$('#grsave'),p=$('#grpass').value,p2=$('#grpass2').value;b.disabled=true;
+  try{
+    if(p.length<8)throw'Kata sandi minimal 8 karakter.';
+    if(p!==p2)throw'Kedua kata sandi belum sama.';
+    await auth.updatePassword(p);
+    $('#grnewmsg').textContent='Kata sandi berhasil diperbarui. Silakan masuk menggunakan kata sandi baru.';
+    $('#grpass').value='';$('#grpass2').value='';
+    setGMode('login');showGatePanel('auth');
+  }catch(e){$('#grnewmsg').textContent=typeof e==='string'?e:'Kata sandi belum berhasil diperbarui.'}
+  b.disabled=false;
+};
+function readRecoveryLink(){
+  const h=new URLSearchParams(location.hash.replace(/^#/,''));
+  if(h.get('type')==='recovery'&&h.get('access_token')){
+    recoveryToken=h.get('access_token');
+    history.replaceState(null,'',location.pathname+location.search);
+    showGatePanel('recovery');gate(true);$('#gtitle').textContent='Tautan pemulihan diterima. Buat kata sandi baru.';
+    return true;
+  }
+  return false;
+}
 $('#gok').onclick=async()=>{
   const b=$('#gok');b.disabled=true;$('#gerr').textContent='';
   try{
@@ -903,9 +969,12 @@ $('#psave').onclick=async()=>{
   b.disabled=false;
 };
 (async function(){
+  const isRecovery=readRecoveryLink();
   try{const s=JSON.parse(store.get('tk_sb')||'null');if(s&&s.token)session=s}catch(e){}
   if(session&&!(await fresh()))session=null;
-  gate(!session);
+  gate(isRecovery||!session);
+  if(isRecovery)showGatePanel('recovery');
+  else showGatePanel('auth');
   if(session){await loadPlan();await loadP()}
   renderP();renderA();priceCalc();
 })();
