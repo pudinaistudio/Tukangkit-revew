@@ -113,6 +113,8 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 .rab-table-wrap{overflow-x:auto;width:100%}.rab-table{min-width:680px;width:100%;border-collapse:collapse;font-size:12px}.rab-table th,.rab-table td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}.rab-table input,.rab-table select{min-width:68px;padding:8px 6px;font-size:12px}.rab-table .rab-name{min-width:145px}.rab-table .rab-price{min-width:105px}.rab-total{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0 0;border-top:1px solid var(--line)}.rab-total strong{color:var(--green);font-size:18px}.rab-labor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rab-person{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.rab-person h4{margin:0 0 10px;color:var(--green)}.rab-person input{margin-bottom:8px}.rab-person strong{display:block;text-align:right;color:var(--green);font-size:16px;margin-top:6px}.rab-summary>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rab-summary span{font-size:13px}.rab-summary strong{font-size:16px}.rab-summary input{max-width:145px}.rab-summary .grand{display:block;background:var(--soft);padding:14px;border-radius:12px;margin-top:10px}.rab-summary .grand strong{display:block;font-size:25px;color:var(--brick);margin-top:5px}.plan-board{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;touch-action:pan-y}.plan-board canvas{display:block;width:100%;height:auto;touch-action:pan-y}.rab-person label{font-size:12px}
 @media(max-width:520px){.rab-labor{grid-template-columns:1fr}.rab-summary>div{align-items:flex-start}.rab-summary input{max-width:125px}}
 @media print{header,nav,#rab .row button,.rab-person input,#rabAddMaterial,#rab .note{display:none!important}body{background:#fff!important}main{padding:0!important}section{display:none!important}section#rab{display:block!important}.card{box-shadow:none!important;break-inside:avoid}.rab-table{min-width:0}.rab-table input{border:0;padding:0}}
+</style><style>
+.plan-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.plan-tool-icon{min-height:52px;font-size:23px;padding:7px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}.plan-tool-icon.active{outline:2px solid var(--brick);background:var(--card)}.plan-toolbox{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}.plan-toolbox button{font-size:12px}.plan-toolbox button.selected{background:var(--green);color:white}.plan-tool-hint{font-size:12px}.plan-board{touch-action:pan-y}.plan-board canvas{touch-action:pan-y}
 </style></head>
 <body>
 <header>
@@ -281,7 +283,21 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <div><label for="planColor">Warna garis</label><select id="planColor"><option value="#d34b2f">Merah</option><option value="#245c9b">Biru</option><option value="#23764b">Hijau</option><option value="#202020">Hitam</option></select></div>
     </div>
     <label for="planNote">Catatan ukuran / keterangan</label><input id="planNote" placeholder="Contoh: Ruang tamu 4 × 5 meter">
-    <div class="row"><button id="planAddNote">Tambahkan catatan</button><button id="planUndo">Urungkan coretan</button><button class="main" id="planExport">Simpan gambar hasil edit</button></div>
+    <div class="plan-toolbar" aria-label="Peralatan gambar">
+      <button type="button" class="plan-tool-icon" data-toolbox="door" title="Pintu" aria-label="Pintu">🚪</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="window" title="Jendela" aria-label="Jendela">▤</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="wall" title="Dinding" aria-label="Dinding">▰</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="bed" title="Kasur" aria-label="Kasur">🛏</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="table" title="Meja" aria-label="Meja">▦</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="chair" title="Kursi" aria-label="Kursi">🪑</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="closet" title="Lemari" aria-label="Lemari">▥</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="sofa" title="Sofa" aria-label="Sofa">🛋</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="toilet" title="Toilet" aria-label="Toilet">🚽</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="sink" title="Wastafel" aria-label="Wastafel">▱</button>
+    </div>
+    <div id="planToolbox" class="plan-toolbox" hidden></div>
+    <p class="hint" id="planToolHint">Pilih ikon alat, tentukan ukuran, lalu sentuh posisi pada gambar untuk menempatkannya.</p>
+    <div class="row"><button id="planAddNote">Tambahkan catatan</button><button id="planUndo">Urungkan</button><button class="main" id="planExport">Simpan gambar hasil edit</button></div>
     <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas></div>
     <p class="note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
   </div>
@@ -1933,13 +1949,13 @@ var canvas=$('planCanvas'),ctx=canvas.getContext('2d'),base=null,marks=[],drawin
 function paint(){
  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
  if(base){var scale=Math.min(canvas.width/base.width,canvas.height/base.height),w=base.width*scale,h=base.height*scale;ctx.drawImage(base,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
- marks.forEach(function(m){ctx.strokeStyle=m.color||'#d34b2f';ctx.fillStyle=m.color||'#d34b2f';ctx.lineWidth=3;ctx.lineCap='round';if(m.type==='line'){ctx.beginPath();ctx.moveTo(m.x1,m.y1);ctx.lineTo(m.x2,m.y2);ctx.stroke();}else if(m.type==='rect'){ctx.strokeRect(m.x1,m.y1,m.x2-m.x1,m.y2-m.y1);}else if(m.type==='pen'){ctx.beginPath();m.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}else if(m.type==='text'){ctx.font='bold 22px sans-serif';ctx.fillText(m.text,m.x,m.y);}});
+ marks.forEach(function(m){ctx.strokeStyle=m.color||'#d34b2f';ctx.fillStyle=m.color||'#d34b2f';ctx.lineWidth=3;ctx.lineCap='round';if(m.type==='line'){ctx.beginPath();ctx.moveTo(m.x1,m.y1);ctx.lineTo(m.x2,m.y2);ctx.stroke();}else if(m.type==='rect'){ctx.strokeRect(m.x1,m.y1,m.x2-m.x1,m.y2-m.y1);}else if(m.type==='pen'){ctx.beginPath();m.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}else if(m.type==='text'){ctx.font='bold 22px sans-serif';ctx.fillText(m.text,m.x,m.y);}else if(m.type==='symbol'){drawSymbol(m);}});
  if(drawing){marks.push(drawing);drawing=null;paint();}
 }
 $('planUploadBtn').addEventListener('click',function(){$('planUpload').click();});
 $('planUpload').addEventListener('change',function(e){var file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>12000000){alert('Pilih gambar maksimal 12 MB.');return;}var url=URL.createObjectURL(file),img=new Image();img.onload=function(){base=img;marks=[];paint();URL.revokeObjectURL(url);};img.onerror=function(){URL.revokeObjectURL(url);};img.src=url;});
 function point(e){var r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
-canvas.addEventListener('pointerdown',function(e){if(!base&&!marks.length)return;canvas.setPointerCapture(e.pointerId);var p=point(e),type=$('planTool').value;drawing={type:type,x1:p.x,y1:p.y,x2:p.x,y2:p.y,color:$('planColor').value,points:[p]};});
+canvas.addEventListener('pointerdown',function(e){var p=point(e);if(pendingSymbol){var scale=60;marks.push({type:'symbol',kind:pendingSymbol.kind,x:p.x,y:p.y,w:pendingSymbol.w*scale,h:pendingSymbol.h*scale,color:$('planColor').value,label:pendingSymbol.label});pendingSymbol=null;$('planToolHint').textContent='Objek ditempatkan. Pilih ikon untuk menambah objek lain.';document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.remove('active');});paint();return;}if(!base&&!marks.length)return;canvas.setPointerCapture(e.pointerId);var type=$('planTool').value;drawing={type:type,x1:p.x,y1:p.y,x2:p.x,y2:p.y,color:$('planColor').value,points:[p]};});
 canvas.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e);drawing.x2=p.x;drawing.y2=p.y;if(drawing.type==='pen')drawing.points.push(p);ctx.clearRect(0,0,canvas.width,canvas.height);paintPreview();});
 function paintPreview(){var d=drawing;if(!d)return;ctx.strokeStyle=d.color;ctx.lineWidth=3;ctx.beginPath();if(d.type==='rect')ctx.strokeRect(d.x1,d.y1,d.x2-d.x1,d.y2-d.y1);else if(d.type==='line'){ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();}else{d.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}}
 canvas.addEventListener('pointerup',function(){if(drawing){marks.push(drawing);drawing=null;paint();}});
@@ -1947,6 +1963,50 @@ $('planAddNote').addEventListener('click',function(){var text=$('planNote').valu
 $('planUndo').addEventListener('click',function(){marks.pop();paint();});
 $('planClear').addEventListener('click',function(){base=null;marks=[];$('planUpload').value='';paint();});
 $('planExport').addEventListener('click',function(){var a=document.createElement('a');a.download='TukangKit-Gambar-Kerja.png';a.href=canvas.toDataURL('image/png');a.click();});
+var pendingSymbol=null;
+var symbolPresets={
+ door:[['0,9 × 2,1 m',0.9,2.1],['1 × 2,1 m',1,2.1],['1 × 3 m',1,3]],
+ window:[['1,2 × 1,2 m',1.2,1.2],['1,5 × 1,2 m',1.5,1.2],['2 × 1,5 m',2,1.5]],
+ wall:[['Panjang 3 m',3,0.15],['Panjang 4 m',4,0.15],['Panjang 5 m',5,0.15]],
+ bed:[['Single 0,9 × 2 m',0.9,2],['Queen 1,6 × 2 m',1.6,2],['King 1,8 × 2 m',1.8,2]],
+ table:[['Meja 1,2 × 0,7 m',1.2,0.7],['Meja 1,5 × 0,8 m',1.5,0.8],['Meja makan 1,8 × 0,9 m',1.8,0.9]],
+ chair:[['Kursi 0,45 × 0,45 m',0.45,0.45],['Kursi besar 0,6 × 0,6 m',0.6,0.6]],
+ closet:[['Lemari 1,2 × 0,6 m',1.2,0.6],['Lemari 1,8 × 0,6 m',1.8,0.6],['Lemari 2 × 0,6 m',2,0.6]],
+ sofa:[['Sofa 2 dudukan 1,6 × 0,8 m',1.6,0.8],['Sofa 3 dudukan 2,2 × 0,9 m',2.2,0.9]],
+ toilet:[['Closet 0,7 × 0,7 m',0.7,0.7],['Area toilet 0,9 × 1,2 m',0.9,1.2]],
+ sink:[['Wastafel 0,6 × 0,5 m',0.6,0.5],['Wastafel 0,8 × 0,5 m',0.8,0.5]]
+};
+var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel'};
+function drawSymbol(m){
+ var x=m.x,y=m.y,w=m.w,h=m.h,c=m.color||'#245c9b';ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=3;
+ if(m.kind==='door'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h);ctx.arc(x,y,w,Math.PI/2,0,true);ctx.stroke();}
+ else if(m.kind==='window'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2);ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);ctx.stroke();}
+ else if(m.kind==='wall'){ctx.fillRect(x,y,w,Math.max(8,h));}
+ else if(m.kind==='bed'){ctx.strokeRect(x,y,w,h);ctx.strokeRect(x+4,y+4,w/2-6,h*0.22);ctx.strokeRect(x+w/2+2,y+4,w/2-6,h*0.22);}
+ else if(m.kind==='table'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.18,y+h);ctx.lineTo(x+w*.18,y+h+12);ctx.moveTo(x+w*.82,y+h);ctx.lineTo(x+w*.82,y+h+12);ctx.stroke();}
+ else if(m.kind==='chair'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x,y+h*.25);ctx.lineTo(x+w,y+h*.25);ctx.stroke();}
+ else if(m.kind==='closet'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);ctx.stroke();}
+ else if(m.kind==='sofa'){ctx.strokeRect(x,y+h*.2,w,h*.8);ctx.strokeRect(x-5,y+h*.2,10,h*.8);ctx.strokeRect(x+w-5,y+h*.2,10,h*.8);ctx.beginPath();ctx.moveTo(x+w/2,y+h*.2);ctx.lineTo(x+w/2,y+h);ctx.stroke();}
+ else if(m.kind==='toilet'){ctx.strokeRect(x+w*.2,y,w*.6,h*.3);ctx.beginPath();ctx.ellipse(x+w/2,y+h*.62,w*.32,h*.34,0,0,Math.PI*2);ctx.stroke();}
+ else if(m.kind==='sink'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w*.32,h*.3,0,0,Math.PI*2);ctx.stroke();}
+ ctx.font='12px sans-serif';ctx.fillText(m.label+' '+(m.w/60).toFixed(1)+'×'+(m.h/60).toFixed(1)+'m',x,y+h+16);ctx.restore();
+}
+document.querySelectorAll('.plan-tool-icon').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  var kind=btn.dataset.toolbox,panel=$('planToolbox');
+  document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.toggle('active',b===btn);});
+  panel.hidden=false;panel.innerHTML='';
+  (symbolPresets[kind]||[]).forEach(function(preset,i){
+   var b=document.createElement('button');b.type='button';b.textContent=preset[0];b.className=i===0?'selected':'';
+   b.addEventListener('click',function(){
+    panel.querySelectorAll('button').forEach(function(x){x.classList.remove('selected');});b.classList.add('selected');
+    pendingSymbol={kind:kind,w:preset[1],h:preset[2],label:symbolLabels[kind]};
+    $('planToolHint').textContent='Ukuran '+preset[0]+'. Sentuh posisi pada denah untuk menempatkan '+symbolLabels[kind].toLowerCase()+'. Skala gambar 60 piksel per meter.';
+   });panel.appendChild(b);
+  });
+ });
+});
+$('planToolHint').textContent='Pilih ikon, tentukan ukuran standar, lalu sentuh lokasi pada denah. Skala simbol 60 piksel per meter; sesuaikan dengan skala denah sebelum menganggap ukuran presisi.';
 paint();
 })();
 </script></body>
