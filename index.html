@@ -668,7 +668,21 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
  });
  el('brickUndo').onclick=()=>{if(points.length){points.pop();if(points.length<2){cmPerPx=null;stage='ref'}else if(points.length<6)stage='wall';result=null;draw();showResult()}};
  el('brickReset').onclick=()=>{resetPoints();el('brickHint').textContent=photo?'Ketuk dua ujung panjang satu bata sebagai acuan.':'Ambil atau pilih foto dinding.'};
- ['brickLength','brickHeight','brickJoint','brickWaste'].forEach(id=>el(id).onchange=()=>{if(points.length>=6)calculate()});
+ el('brickLength').onchange=()=>{
+   if(points.length>=2){
+     const px=distance(points[0],points[1]),len=Number(el('brickLength').value);
+     if(Number.isFinite(len)&&len>0&&px>=12){
+       cmPerPx=len/px;
+       el('brickHint').textContent='Ukuran bata acuan diperbarui menjadi '+fmtB(len)+' cm; skala foto dihitung ulang.';
+       if(points.length>=6)calculate();
+     }else{
+       cmPerPx=null;result=null;stage='ref';
+       el('brickHint').textContent='Ukuran acuan tidak valid. Periksa panjang bata dan tandai ulang kedua ujungnya.';
+       showResult();
+     }
+   }
+ };
+ ['brickHeight','brickJoint','brickWaste'].forEach(id=>el(id).onchange=()=>{if(points.length>=6)calculate()});
  el('brickUseArea').onclick=()=>{if(!result){el('brickHint').textContent='Selesaikan pengukuran terlebih dahulu.';return}areaM2=result.area;$('#kind').value='bata';build(areaM2);show('hitung');const areaInput=document.getElementById('f_luas');if(areaInput){areaInput.value=result.area;areaInput.dispatchEvent(new Event('input',{bubbles:true}));areaInput.dispatchEvent(new Event('change',{bubbles:true}));} };
  el('brickChatGPT').onclick=async()=>{
    if(!photo){el('brickHint').textContent='Ambil foto dinding terlebih dahulu.';return}
