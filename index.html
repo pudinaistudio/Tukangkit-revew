@@ -162,6 +162,7 @@ button.danger{border-color:var(--org);color:var(--org)}
 
   <div class="card" id="stockCounter">
     <h3>Hitung stok bata (2–3 foto)</h3>
+    <label for="stockMaterial">Jenis material stok</label><select id="stockMaterial"><option value="red">Bata merah</option><option value="hebel">Hebel / bata ringan</option></select>
     <p class="hint">Ambil foto kecil dari depan, samping, dan atas. Foto depan dipakai menghitung bata yang terlihat; dua sudut lain membantu memeriksa susunan dan kedalaman.</p>
     <div class="grid">
       <div><label>1. Foto depan (wajib)</label><button type="button" class="main" id="stockFrontBtn">Ambil/pilih depan</button><input id="stockFront" type="file" accept="image/*" capture="environment" hidden><img id="stockFrontPreview" alt="Pratinjau foto depan" style="display:none;width:100%;margin-top:6px;border-radius:4px"></div>
