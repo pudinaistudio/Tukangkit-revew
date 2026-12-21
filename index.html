@@ -341,19 +341,36 @@ function cardAspectValid(width,height){
 }
 let cvPromise=null;
 function loadOpenCv(){
-  if(window.cv&&window.cv.Mat)return Promise.resolve(window.cv);
+  if(window.cv&&window.cv.calledRun&&window.cv.Mat&&window.cv.imread)return Promise.resolve(window.cv);
   if(cvPromise)return cvPromise;
   cvPromise=new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(new Error('Pustaka deteksi belum selesai dimuat. Periksa koneksi internet.')),25000);
-    const script=document.createElement('script');
-    script.src='https://docs.opencv.org/4.x/opencv.js';
-    script.async=true;
-    script.onload=()=>{
-      if(window.cv&&window.cv.Mat){clearTimeout(timer);resolve(window.cv);return}
-      window.cv.onRuntimeInitialized=()=>{clearTimeout(timer);resolve(window.cv)};
+    let settled=false;
+    const timer=setTimeout(()=>finish(new Error('Pustaka deteksi terlalu lama dimuat. Periksa koneksi internet, lalu coba lagi.')),30000);
+    const finish=(err)=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      if(err)reject(err);
+      else if(window.cv&&window.cv.Mat&&window.cv.imread)resolve(window.cv);
+      else reject(new Error('Pustaka deteksi belum siap. Muat ulang halaman dan coba lagi.'));
     };
-    script.onerror=()=>{clearTimeout(timer);reject(new Error('Pustaka deteksi KTP gagal dimuat. Gunakan acuan manual.'))};
-    document.head.appendChild(script);
+    const ready=()=>{
+      const lib=window.cv;
+      if(!lib){finish(new Error('Pustaka OpenCV tidak tersedia.'));return}
+      if(lib.calledRun&&lib.Mat&&lib.imread){finish();return}
+      const previous=lib.onRuntimeInitialized;
+      lib.onRuntimeInitialized=()=>{
+        try{if(typeof previous==='function')previous()}
+        finally{finish()}
+      };
+      if(lib.calledRun&&lib.Mat&&lib.imread)finish();
+    };
+    if(window.cv)ready();
+    else{
+      const script=document.createElement('script');
+      script.src='https://docs.opencv.org/4.x/opencv.js';script.async=true;
+      script.onload=ready;
+      script.onerror=()=>finish(new Error('Pustaka deteksi gagal diunduh. Periksa koneksi internet.'));
+      document.head.appendChild(script);
+    }
   }).catch(e=>{cvPromise=null;throw e});
   return cvPromise;
 }
@@ -626,44 +643,56 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
   async function autoStraightenWall(){
     const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
     if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
-    btn.disabled=true;status.textContent='Sedang mencari empat sudut bidang dinding...';
+    btn.disabled=true;status.textContent='Menyiapkan foto untuk deteksi ringan di HP...';
     let src,gray,blur,edges,contours,hierarchy,from,to,transform,warped;
     try{
       const cvlib=await loadOpenCv();
-      src=cvlib.imread(c);gray=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();contours=new cvlib.MatVector();hierarchy=new cvlib.Mat();
+      // Batasi ukuran kerja agar perangkat Android tidak kehabisan RAM.
+      const work=document.createElement('canvas'),maxSide=800;
+      const ratio=Math.min(1,maxSide/Math.max(photo.naturalWidth||photo.width,photo.naturalHeight||photo.height));
+      work.width=Math.max(1,Math.round((photo.naturalWidth||photo.width)*ratio));
+      work.height=Math.max(1,Math.round((photo.naturalHeight||photo.height)*ratio));
+      const workCtx=work.getContext('2d',{willReadFrequently:true});
+      if(!workCtx)throw new Error('Perangkat tidak dapat menyiapkan foto. Gunakan penandaan manual.');
+      workCtx.drawImage(photo,0,0,work.width,work.height);
+      src=cvlib.imread(work);gray=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();contours=new cvlib.MatVector();hierarchy=new cvlib.Mat();
       cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);
       cvlib.GaussianBlur(gray,blur,new cvlib.Size(5,5),0);
       cvlib.Canny(blur,edges,45,135);
       cvlib.findContours(edges,contours,hierarchy,cvlib.RETR_LIST,cvlib.CHAIN_APPROX_SIMPLE);
       let best=null,bestArea=0;
       for(let i=0;i<contours.size();i++){
-        const contour=contours.get(i),per=cvlib.arcLength(contour,true),approx=new cvlib.Mat();
-        cvlib.approxPolyDP(contour,approx,0.025*per,true);
-        const area=Math.abs(cvlib.contourArea(approx));
-        if(approx.rows===4&&area>src.cols*src.rows*0.12&&cvlib.isContourConvex(approx)&&area>bestArea){
-          const raw=[];for(let j=0;j<4;j++)raw.push({x:approx.intAt(j,0),y:approx.intAt(j,1)});
-          const q=orderCardCorners(raw),w=(distance(q[0],q[1])+distance(q[3],q[2]))/2,h=(distance(q[0],q[3])+distance(q[1],q[2]))/2;
-          if(w>src.cols*0.25&&h>src.rows*0.2){best=q;bestArea=area}
-        }
-        approx.delete();contour.delete();
+        let contour=null,approx=null;
+        try{
+          contour=contours.get(i);const per=cvlib.arcLength(contour,true);approx=new cvlib.Mat();
+          cvlib.approxPolyDP(contour,approx,0.025*per,true);
+          const area=Math.abs(cvlib.contourArea(approx));
+          if(approx.rows===4&&area>src.cols*src.rows*0.12&&cvlib.isContourConvex(approx)&&area>bestArea){
+            const raw=[];for(let j=0;j<4;j++)raw.push({x:approx.intAt(j,0),y:approx.intAt(j,1)});
+            const q=orderCardCorners(raw),w=(distance(q[0],q[1])+distance(q[3],q[2]))/2,h=(distance(q[0],q[3])+distance(q[1],q[2]))/2;
+            if(w>src.cols*0.25&&h>src.rows*0.2){best=q;bestArea=area}
+          }
+        }finally{if(approx)approx.delete();if(contour)contour.delete()}
       }
-      if(!best)throw new Error('Batas dinding belum terbaca. Pastikan keempat tepi terlihat dan kontras dengan area sekitarnya.');
+      if(!best)throw new Error('Batas dinding belum terbaca. Foto ini memiliki beberapa tepi tertutup atau tidak tegas. Gunakan penandaan manual pada empat sudut dinding.');
       const w=(distance(best[0],best[1])+distance(best[3],best[2]))/2,h=(distance(best[0],best[3])+distance(best[1],best[2]))/2;
-      const scale=Math.min(1,1280/Math.max(w,h)),dstW=Math.max(320,Math.round(w*scale)),dstH=Math.max(240,Math.round(h*scale));
+      const outputScale=Math.min(1,900/Math.max(w,h)),dstW=Math.max(1,Math.round(w*outputScale)),dstH=Math.max(1,Math.round(h*outputScale));
       from=cvlib.matFromArray(4,1,cvlib.CV_32FC2,best.flatMap(p=>[p.x,p.y]));
       to=cvlib.matFromArray(4,1,cvlib.CV_32FC2,[0,0,dstW-1,0,dstW-1,dstH-1,0,dstH-1]);
       transform=cvlib.getPerspectiveTransform(from,to);warped=new cvlib.Mat();
       cvlib.warpPerspective(src,warped,transform,new cvlib.Size(dstW,dstH));
       const straight=document.createElement('canvas');straight.width=dstW;straight.height=dstH;cvlib.imshow(straight,warped);
       const next=new Image();
-      await new Promise((resolve,reject)=>{next.onload=resolve;next.onerror=()=>reject(new Error('Foto hasil pelurusan tidak dapat dibuka.'));next.src=straight.toDataURL('image/jpeg',0.92)});
+      await new Promise((resolve,reject)=>{next.onload=resolve;next.onerror=()=>reject(new Error('Foto hasil pelurusan tidak dapat dibuka.'));next.src=straight.toDataURL('image/jpeg',0.88)});
       photo=next;c.width=dstW;c.height=dstH;resetPoints();
       el('brickHint').textContent='Foto berhasil diluruskan. Tandai dua ujung panjang satu bata sebagai acuan.';
-      status.textContent='Sudut dinding ditemukan. Perspektif foto sudah diluruskan; skala tetap perlu dikalibrasi dengan ukuran bata nyata.';
-    }catch(err){status.textContent=err&&err.message?err.message:'Deteksi otomatis gagal. Silakan gunakan penandaan manual.'}
-    finally{
+      status.textContent='Sudut dinding ditemukan dan foto diluruskan. Kalibrasi skala tetap diperlukan.';
+    }catch(err){
+      status.textContent=err&&err.message?err.message:'Deteksi otomatis gagal. Foto tidak diubah; gunakan penandaan manual.';
+    }finally{
       if(src)src.delete();if(gray)gray.delete();if(blur)blur.delete();if(edges)edges.delete();if(contours)contours.delete();if(hierarchy)hierarchy.delete();
-      if(from)from.delete();if(to)to.delete();if(transform)transform.delete();if(warped)warped.delete();btn.disabled=false;
+      if(from)from.delete();if(to)to.delete();if(transform)transform.delete();if(warped)warped.delete();
+      btn.disabled=false;
     }
   }
    el('brickType').onchange=materialDefaults;
