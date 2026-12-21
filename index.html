@@ -71,12 +71,47 @@ button.danger{border-color:var(--org);color:var(--org)}
 .brick-result{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:4px;margin-top:10px}
 .brick-result strong{color:var(--org)}
 .brick-help{font-size:13px;color:var(--mute)}
+
+/* Tema klasik pertukangan: kertas gambar, besi, hijau alat, dan terakota */
+:root{--bg:#F1EDE3;--surface:#FBF8F0;--ink:#292E2A;--mute:#6F7168;--line:#D1C8B7;--blue:#345A45;--org:#B65D37;--onblue:#FFFDF7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#202722;--surface:#29332C;--ink:#F0EBDD;--mute:#B5B9A9;--line:#465247;--blue:#8EAE8D;--org:#D98A61;--onblue:#172019;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#202722;--surface:#29332C;--ink:#F0EBDD;--mute:#B5B9A9;--line:#465247;--blue:#8EAE8D;--org:#D98A61;--onblue:#172019;color-scheme:dark}
+body{background-color:var(--bg);background-image:linear-gradient(rgba(117,105,78,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(117,105,78,.035) 1px,transparent 1px);background-size:24px 24px;font-family:Barlow,system-ui,sans-serif}
+header{padding:22px 18px 16px;border-bottom:3px solid var(--blue);position:relative}
+.brand-kicker{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--org);margin-bottom:3px}
+header h1{font-size:38px;letter-spacing:.3px;color:var(--ink)}
+.brand-mark{color:var(--org)}
+header p{font-size:13px;letter-spacing:.15px}
+main{padding-top:14px}
+section>h2{padding:0 0 9px;border-bottom:1px solid var(--line);letter-spacing:.2px;color:var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:15px;margin:13px 0;box-shadow:0 2px 5px rgba(47,43,32,.045)}
+.card h3{font-size:20px;letter-spacing:.2px}
+label{color:var(--ink);font-size:13px;letter-spacing:.15px}
+input,select,textarea{border-radius:6px;border-color:var(--line);background:var(--surface)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+button{border-radius:6px;border-color:#9D9A8D;font-weight:600;letter-spacing:.1px;transition:background-color .15s ease,border-color .15s ease,transform .15s ease}
+button.main{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 -2px 0 rgba(0,0,0,.13)}
+button.main:active,button:active{transform:translateY(1px)}
+button.sel{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.big{color:var(--org)}
+.brick-result{border-radius:7px;background:color-mix(in srgb,var(--bg) 72%,var(--surface))}
+canvas,.brick-canvas{border:1px solid var(--line);border-radius:7px}
+nav{background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(42,38,28,.08);padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+nav button{min-width:0;min-height:60px;padding:7px 2px;font-size:12px;font-weight:700;letter-spacing:.1px;color:var(--mute)}
+nav button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--org);background:color-mix(in srgb,var(--blue) 7%,var(--surface))}
+.note,.brick-help{line-height:1.55}
+details{border-top:1px solid var(--line);padding:10px 0}
+details summary{font-weight:700;color:var(--blue);cursor:pointer}
+@media(min-width:520px){header,main{max-width:720px}nav{justify-content:center}nav button{max-width:120px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
 <header>
-  <h1>TukangKit</h1>
-  <p>Foto bidang kerja, ukur, lalu hitung kebutuhan bahan.</p>
+  <div class="brand-kicker">PERALATAN KERJA • ESTIMASI MATERIAL</div>
+  <h1>TukangKit<span class="brand-mark">.</span></h1>
+  <p>Catatan lapangan untuk ukur, hitung, dan pekerjaan bangunan.</p>
 </header>
 <main>
 
