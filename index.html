@@ -127,12 +127,12 @@ button.danger{border-color:var(--org);color:var(--org)}
       <option value="hebel">Hebel / bata ringan</option>
     </select>
     <div class="grid">
-      <div><label for="brickLength">Panjang bata (cm)</label><input id="brickLength" type="number" inputmode="decimal" min="1" step="any" value="19"></div>
+      <div><label for="brickLength">Panjang bata (cm)</label><input id="brickLength" type="number" inputmode="decimal" min="1" step="any" value="20"></div>
       <div><label for="brickHeight">Tinggi muka bata (cm)</label><input id="brickHeight" type="number" inputmode="decimal" min="1" step="any" value="6.5"></div>
     </div>
     <div class="grid">
       <div><label for="brickJoint">Nat/spesi (cm)</label><input id="brickJoint" type="number" inputmode="decimal" min="0" step="any" value="1"></div>
-      <div><label for="brickWaste">Cadangan (%)</label><input id="brickWaste" type="number" inputmode="decimal" min="0" max="50" step="any" value="5"></div>
+      <div><label for="brickWaste">Cadangan (%)</label><input id="brickWaste" type="number" inputmode="decimal" min="0" max="50" step="any" value="10"></div>
     </div>
     <div class="row">
       <button class="main" id="brickCamera">Foto dinding</button>
@@ -457,7 +457,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
  const fmtB=n=>Number.isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
  function materialDefaults(){
    const hebel=el('brickType').value==='hebel';
-   el('brickLength').value=hebel?'60':'19';
+   el('brickLength').value=hebel?'60':'20';
    el('brickHeight').value=hebel?'20':'6.5';
    el('brickJoint').value=hebel?'0.3':'1';
    el('brickHint').textContent=photo?'Ukuran acuan berubah. Silakan tandai ulang panjang satu bata.':'Pilih foto dinding dari arah depan.';
@@ -544,7 +544,7 @@ const defs={
   cat:{f:[['luas','Luas dinding (m²)','a'],['lapis','Jumlah lapis',2],['daya','Daya sebar (m² per liter per lapis)',10]],
     c:v=>{const L=v.luas*v.lapis/v.daya;return[['Kebutuhan cat',fmt(L)+' liter',L,'liter'],['Setara galon 5 liter',fmt(Math.ceil(L/5))+' galon']]},
     n:'Daya sebar tiap merek berbeda, lihat label kaleng.'},
-  bata:{f:[['luas','Luas dinding (m²)','a'],['bk','Luas pintu dan jendela (m²)',0],['jenis','Jenis bata',70,'sel'],['w','Cadangan (%)',5]],
+  bata:{f:[['luas','Luas dinding (m²)','a'],['bk','Luas pintu dan jendela (m²)',0],['jenis','Jenis bata',70,'sel'],['w','Cadangan (%)',10]],
     c:v=>{const net=Math.max(0,v.luas-v.bk);return[['Luas bersih',fmt(net)+' m²'],['Jumlah bata',fmt(Math.ceil(net*v.jenis*(1+v.w/100)))+' pcs',Math.ceil(net*v.jenis*(1+v.w/100)),'pcs']]},
     n:'Perkiraan: bata merah 70 pcs per m², bata ringan 600x200 sekitar 8,3 pcs per m².'},
   beton:{f:[['p','Panjang (m)',2],['l','Lebar (m)',1],['t','Tebal (m)',0.12],['w','Cadangan (%)',5]],
