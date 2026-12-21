@@ -2011,6 +2011,8 @@ document.querySelectorAll('.plan-tool-icon').forEach(function(btn){
   document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.toggle('active',b===btn);});
   panel.hidden=false;panel.innerHTML='';
   var rotate=document.createElement('button');rotate.type='button';rotate.textContent='↻';rotate.title='Putar 90°';rotate.setAttribute('aria-label','Putar 90 derajat');rotate.addEventListener('click',function(){if(pendingSymbol){var temp=pendingSymbol.w;pendingSymbol.w=pendingSymbol.h;pendingSymbol.h=temp;paint();$('planToolHint').textContent='Arah objek diputar 90°. Geser bayangan objek, lalu sentuh untuk menempatkan.';}});panel.appendChild(rotate);
+  function sizeControl(label,factor,title){var ctl=document.createElement('button');ctl.type='button';ctl.textContent=label;ctl.title=title;ctl.setAttribute('aria-label',title);ctl.addEventListener('click',function(){if(pendingSymbol){pendingSymbol.w=Math.max(.15,pendingSymbol.w*factor);pendingSymbol.h=Math.max(.15,pendingSymbol.h*factor);paint();$('planToolHint').textContent='Ukuran objek sementara disesuaikan. Geser bayangan lalu sentuh untuk menempatkan.';}});panel.appendChild(ctl);}
+  sizeControl('－',.9,'Perkecil objek 10%');sizeControl('＋',1.1,'Perbesar objek 10%');
   (symbolPresets[kind]||[]).forEach(function(preset,i){
    var b=document.createElement('button');b.type='button';b.textContent=preset[0];b.className=i===0?'selected':'';
    b.addEventListener('click',function(){
