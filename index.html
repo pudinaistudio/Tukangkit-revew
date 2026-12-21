@@ -662,12 +662,28 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
        cmPerPx=len/px;stage='wall';el('brickHint').textContent='Acuan '+fmtB(len)+' cm tersimpan. Pastikan bata acuan sebidang dengan dinding yang diukur. Sekarang tandai empat sudut: kiri atas, kanan atas, kanan bawah, kiri bawah.';
      }
    }else if(stage==='wall'){
-     points.push(p);if(points.length===6)calculate();
-   }else {points=points.slice(0,2);stage='wall';points.push(p)}
+     patternLines=[];result=null;points.push(p);if(points.length===6)calculate();
+   }else {
+     points=points.slice(0,2);stage='wall';result=null;patternLines=[];
+     el('brickPatternStatus').textContent='Titik dinding berubah. Jalankan pemindaian pola lagi untuk memperbarui garis kuning.';
+     points.push(p);
+   }
    draw();showResult();
  });
- el('brickUndo').onclick=()=>{if(points.length){points.pop();if(points.length<2){cmPerPx=null;stage='ref'}else if(points.length<6)stage='wall';result=null;draw();showResult()}};
- el('brickReset').onclick=()=>{resetPoints();el('brickHint').textContent=photo?'Ketuk dua ujung panjang satu bata sebagai acuan.':'Ambil atau pilih foto dinding.'};
+ el('brickUndo').onclick=()=>{
+   if(points.length){
+     points.pop();result=null;patternLines=[];
+     if(points.length<2){cmPerPx=null;stage='ref'}
+     else if(points.length<6)stage='wall';
+     el('brickPatternStatus').textContent='Titik pengukuran berubah. Jalankan pemindaian pola lagi jika diperlukan.';
+     draw();showResult();
+   }
+ };
+ el('brickReset').onclick=()=>{
+   resetPoints();
+   el('brickPatternStatus').textContent='Analisis pola bersifat perkiraan. Hasilnya harus diperiksa karena nat, bayangan, dan susunan bata dapat memengaruhi deteksi.';
+   el('brickHint').textContent=photo?'Ketuk dua ujung panjang satu bata sebagai acuan.':'Ambil atau pilih foto dinding.';
+ };
  el('brickLength').onchange=()=>{
    if(points.length>=2){
      const px=distance(points[0],points[1]),len=Number(el('brickLength').value);
