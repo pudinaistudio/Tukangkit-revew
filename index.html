@@ -115,7 +115,9 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 @media print{header,nav,#rab .row button,.rab-person input,#rabAddMaterial,#rab .note{display:none!important}body{background:#fff!important}main{padding:0!important}section{display:none!important}section#rab{display:block!important}.card{box-shadow:none!important;break-inside:avoid}.rab-table{min-width:0}.rab-table input{border:0;padding:0}}
 </style><style>
 .plan-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.plan-tool-icon{min-height:52px;font-size:23px;padding:7px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}.plan-tool-icon.active{outline:2px solid var(--brick);background:var(--card)}.plan-toolbox{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}.plan-toolbox button{font-size:12px}.plan-toolbox button.selected{background:var(--green);color:white}.plan-tool-hint{font-size:12px}.plan-board{touch-action:pan-y}.plan-board canvas{touch-action:pan-y}
-.plan-action{flex:0 0 54px!important;width:54px;min-width:54px;height:48px;padding:9px;display:inline-flex;align-items:center;justify-content:center}.plan-action svg{width:25px;height:25px;display:block}.plan-action:focus-visible{outline:3px solid var(--org);outline-offset:2px}</style></head>
+.plan-action{flex:0 0 54px!important;width:54px;min-width:54px;height:48px;padding:9px;display:inline-flex;align-items:center;justify-content:center}.plan-action svg{width:25px;height:25px;display:block}.plan-action:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.plan-editor{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));}.plan-editor[hidden]{display:none!important}.plan-editor-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:4px 2px 8px}.plan-editor-top h2{margin:0;font-size:22px}.plan-editor-controls{flex:none;max-height:42vh;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 8px}.plan-editor .card{margin:0;padding:8px;box-shadow:none}.plan-editor .plan-board{flex:1;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;touch-action:none;overscroll-behavior:contain}.plan-editor .plan-board canvas{width:100%;height:100%;max-height:100%;object-fit:contain;touch-action:none;border:0;border-radius:0}.plan-drawer{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}.plan-drawer summary{font-weight:700;color:var(--blue);padding:5px;cursor:pointer}.plan-drawer[open]{background:var(--surface)}.plan-editor .plan-toolbar{margin:8px 0}.plan-editor .row{margin:6px 0}.plan-editor .hint,.plan-editor .note{font-size:12px;margin:5px 0}.plan-editor .plan-toolbox{margin:6px 0 0}.plan-editor-open{overflow:hidden!important;touch-action:none}@media(max-height:650px){.plan-editor-controls{max-height:36vh}.plan-editor .plan-tool-icon{min-height:42px}}
+</style></head>
 <body>
 <header>
   <div class="brand-kicker">PERALATAN KERJA • ESTIMASI MATERIAL</div>
@@ -255,54 +257,17 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <p class="note">Harga acuan Kota Bandung 2026 berbasis HSD konstruksi. Harga toko, ongkir, merek, kualitas, dan volume pembelian dapat berbeda. Ubah harga satuan sebelum menetapkan anggaran. Sumber: <a href="https://sarjanateknik.id/harga-satuan-daerah/jawa-barat/kota-bandung" target="_blank" rel="noopener">HSD Kota Bandung 2026</a> dan <a href="https://www.tokobesibandung.com/" target="_blank" rel="noopener">Toko Besi Bandung</a>.</p>
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between;align-items:center"><h3>1. Rencana biaya bahan</h3><button id="rabAddMaterial" class="main">+ Tambah bahan</button></div>
-    <div class="rab-table-wrap"><table class="rab-table"><thead><tr><th>Bahan / spesifikasi</th><th>Volume</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Jumlah (Rp)</th><th></th></tr></thead><tbody id="rabMaterials"></tbody></table></div>
-    <p class="rab-total">Total bahan <strong id="rabMaterialTotal">Rp0</strong></p>
+    <div class="row" style="justify-content:space-between;align-items:center"><h3>1. Rincian biaya bahan, material &amp; tenaga kerja</h3><button id="rabAddMaterial" class="main">+ Tambah bahan</button></div>
+    <div class="rab-table-wrap"><table class="rab-table"><thead><tr><th>Bahan / pekerjaan / jasa</th><th>Volume</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Jumlah (Rp)</th><th></th></tr></thead><tbody id="rabMaterials"></tbody></table></div>
+    <p class="rab-total">Total seluruh rincian <strong id="rabMaterialTotal">Rp0</strong></p>
   </div>
   <div class="card">
-    <h3>2. Biaya tenaga kerja</h3>
-    <p class="hint">Upah tukang dan kenek dihitung terpisah. Masukkan jumlah orang, upah per orang per hari, dan lama kerja masing-masing.</p>
-    <div class="rab-labor">
-      <div class="rab-person"><h4>👷 Tukang</h4><label for="rabTukangCount">Jumlah tukang (orang)</label><input id="rabTukangCount" type="number" min="0" step="1" value="2"><label for="rabTukangRate">Upah per orang / hari (Rp)</label><input id="rabTukangRate" type="number" min="0" step="1000" value="230943"><label for="rabTukangDays">Lama kerja (hari)</label><input id="rabTukangDays" type="number" min="0" step="0.5" value="10"><strong id="rabTukangTotal">Rp0</strong></div>
-      <div class="rab-person"><h4>🧱 Kenek / pekerja</h4><label for="rabKenekCount">Jumlah kenek (orang)</label><input id="rabKenekCount" type="number" min="0" step="1" value="2"><label for="rabKenekRate">Upah per orang / hari (Rp)</label><input id="rabKenekRate" type="number" min="0" step="1000" value="221091"><label for="rabKenekDays">Lama kerja (hari)</label><input id="rabKenekDays" type="number" min="0" step="0.5" value="10"><strong id="rabKenekTotal">Rp0</strong></div>
-    </div>
-    <p class="rab-total">Total jasa tenaga kerja <strong id="rabLaborTotal">Rp0</strong></p>
-  </div>
-  <div class="card">
-    <h3>3. Rekap anggaran</h3>
-    <div class="rab-summary"><div><span>Total bahan</span><strong id="rabSumMaterial">Rp0</strong></div><div><span>Total jasa</span><strong id="rabSumLabor">Rp0</strong></div><div><span>Biaya lain-lain / transport (Rp)</span><input id="rabOther" type="number" min="0" value="0"></div><div><span>Cadangan biaya (%)</span><input id="rabReserve" type="number" min="0" max="100" step="0.5" value="10"></div><div class="grand"><span>Perkiraan total keseluruhan</span><strong id="rabGrandTotal">Rp0</strong></div></div>
+    <h3>2. Rekap anggaran</h3>
+    <div class="rab-summary"><div><span>Total bahan, material &amp; tenaga kerja</span><strong id="rabSumMaterial">Rp0</strong></div><div><span>Biaya lain-lain / transport (Rp)</span><input id="rabOther" type="number" min="0" value="0"></div><div><span>Cadangan biaya (%)</span><input id="rabReserve" type="number" min="0" max="100" step="0.5" value="10"></div><div class="grand"><span>Perkiraan total keseluruhan</span><strong id="rabGrandTotal">Rp0</strong></div></div>
     <div class="row"><button class="main" id="rabSave">Simpan RAB di perangkat</button><button id="rabPrint">Cetak / simpan PDF</button></div><p class="hint" id="rabStatus" aria-live="polite">RAB dihitung otomatis saat angka diubah.</p>
   </div>
-  <div class="card">
-    <h3>4. Gambar rancangan / blueprint</h3>
-    <p class="hint">Masukkan gambar denah, blueprint, atau foto sketsa. Tambahkan garis, kotak, dan catatan ukuran di atas gambar. Gambar asli tidak diubah.</p>
-    <div class="row"><button class="main" id="planUploadBtn">Pilih gambar rancangan</button><button type="button" id="planBlank">＋ Denah kosong</button><button id="planClear">Hapus gambar & coretan</button></div>
-    <input id="planUpload" type="file" accept="image/*" hidden>
-    <div class="grid">
-      <div><label for="planTool">Alat gambar</label><select id="planTool"><option value="pen">Pensil / garis bebas</option><option value="line">Garis lurus</option><option value="rect">Kotak / ruangan</option></select></div>
-      <div><label for="planColor">Warna garis</label><select id="planColor"><option value="#d34b2f">Merah</option><option value="#245c9b">Biru</option><option value="#23764b">Hijau</option><option value="#202020">Hitam</option></select></div>
-    </div>
-    <label for="planNote">Catatan ukuran / keterangan</label><input id="planNote" placeholder="Contoh: Ruang tamu 4 × 5 meter">
-    <div class="plan-toolbar" aria-label="Peralatan gambar">
-      <button type="button" class="plan-tool-icon" data-toolbox="door" title="Pintu" aria-label="Pintu">🚪</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="window" title="Jendela" aria-label="Jendela">▤</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="wall" title="Dinding" aria-label="Dinding">▰</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="bed" title="Kasur" aria-label="Kasur">🛏</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="table" title="Meja" aria-label="Meja">▦</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="chair" title="Kursi" aria-label="Kursi">🪑</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="closet" title="Lemari" aria-label="Lemari">▥</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="sofa" title="Sofa" aria-label="Sofa">🛋</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="toilet" title="Toilet" aria-label="Toilet">🚽</button>
-      <button type="button" class="plan-tool-icon" data-toolbox="sink" title="Wastafel" aria-label="Wastafel">▱</button>
-    </div>
-    <div id="planToolbox" class="plan-toolbox" hidden></div>
-    <div class="row"><button type="button" id="planCalibrate">📏 Atur skala denah</button><button type="button" id="planScaleReset">↺ Skala awal</button></div>
-    <p class="hint" id="planScaleStatus">Skala belum dikalibrasi — mode sketsa 60 px/m.</p>
-    <p class="hint" id="planToolHint">Pilih ikon alat, tentukan ukuran, lalu sentuh posisi pada gambar untuk menempatkannya.</p>
-    <div class="row"><button id="planAddNote">Tambahkan catatan</button><button id="planUndo">Urungkan</button><button class="plan-action" id="planPrint" type="button" title="Cetak denah" aria-label="Cetak denah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 11h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><button class="plan-action main" id="planExport" type="button" title="Simpan gambar ke Galeri" aria-label="Simpan gambar ke Galeri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-    <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas></div>
-    <p class="note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
-  </div>
+  <div class="card plan-launch-card"><h3>3. Gambar denah / rancangan</h3><p class="hint">Buka ruang kerja khusus agar layar tidak bergeser saat menggambar. Alat dan simbol tersedia di dalam laci terpisah.</p><button type="button" class="main" id="planOpen" style="width:100%">✎ Buat / edit gambar denah</button><p class="hint" id="planSavedHint">Gambar denah dikerjakan di halaman editor terpisah.</p></div>
+
 </section>
 <section id="alat">
   <h2>Alat kerja</h2>
@@ -413,6 +378,39 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
  <p class="hint" id="grnewmsg" role="alert"></p>
  <button class="main" id="grsave" style="width:100%">Simpan kata sandi baru</button>
  </div></div></div>
+
+<div id="planEditor" class="plan-editor" hidden aria-hidden="true">
+  <div class="plan-editor-top"><h2>Editor gambar denah</h2><button type="button" id="planClose">← Kembali ke RAB</button></div>
+  <div class="plan-editor-controls">
+    <p class="hint">Masukkan gambar denah, blueprint, atau foto sketsa. Tambahkan garis, kotak, dan catatan ukuran di atas gambar. Gambar asli tidak diubah.</p>
+    <div class="row"><button class="main" id="planUploadBtn">Pilih gambar rancangan</button><button type="button" id="planBlank">＋ Denah kosong</button><button id="planClear">Hapus gambar & coretan</button></div>
+    <input id="planUpload" type="file" accept="image/*" hidden>
+    <div class="grid">
+      <div><label for="planTool">Alat gambar</label><select id="planTool"><option value="pen">Pensil / garis bebas</option><option value="line">Garis lurus</option><option value="rect">Kotak / ruangan</option></select></div>
+      <div><label for="planColor">Warna garis</label><select id="planColor"><option value="#d34b2f">Merah</option><option value="#245c9b">Biru</option><option value="#23764b">Hijau</option><option value="#202020">Hitam</option></select></div>
+    </div>
+    <label for="planNote">Catatan ukuran / keterangan</label><input id="planNote" placeholder="Contoh: Ruang tamu 4 × 5 meter">
+    <details class="plan-drawer"><summary>▦ Buka laci alat gambar &amp; objek</summary><div class="plan-toolbar" aria-label="Peralatan gambar">
+      <button type="button" class="plan-tool-icon" data-toolbox="door" title="Pintu" aria-label="Pintu">🚪</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="window" title="Jendela" aria-label="Jendela">▤</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="wall" title="Dinding" aria-label="Dinding">▰</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="bed" title="Kasur" aria-label="Kasur">🛏</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="table" title="Meja" aria-label="Meja">▦</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="chair" title="Kursi" aria-label="Kursi">🪑</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="closet" title="Lemari" aria-label="Lemari">▥</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="sofa" title="Sofa" aria-label="Sofa">🛋</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="toilet" title="Toilet" aria-label="Toilet">🚽</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="sink" title="Wastafel" aria-label="Wastafel">▱</button>
+    </div>
+    <div id="planToolbox" class="plan-toolbox" hidden></div></details>
+    <div class="row"><button type="button" id="planCalibrate">📏 Atur skala denah</button><button type="button" id="planScaleReset">↺ Skala awal</button></div>
+    <p class="hint" id="planScaleStatus">Skala belum dikalibrasi — mode sketsa 60 px/m.</p>
+    <p class="hint" id="planToolHint">Pilih ikon alat, tentukan ukuran, lalu sentuh posisi pada gambar untuk menempatkannya.</p>
+    <div class="row"><button id="planAddNote">Tambahkan catatan</button><button id="planUndo">Urungkan</button><button class="plan-action" id="planPrint" type="button" title="Cetak denah" aria-label="Cetak denah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 11h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><button class="plan-action main" id="planExport" type="button" title="Simpan gambar ke Galeri" aria-label="Simpan gambar ke Galeri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas></div>
+    <p class="note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
+  </div>
+</div>
 <nav>
   <button class="on" data-t="ukur">Ukur</button>
   <button data-t="hitung">Hitung</button>
@@ -1913,17 +1911,16 @@ function renderRows(){
 function value(id){return Math.max(0,Number($(id).value)||0);}
 function calculate(){
  var mat=rows.reduce(function(a,r){return a+r.qty*r.price;},0);
- var tuk=value('rabTukangCount')*value('rabTukangRate')*value('rabTukangDays');
- var ken=value('rabKenekCount')*value('rabKenekRate')*value('rabKenekDays');
- var labor=tuk+ken,other=value('rabOther'),reserve=Math.min(100,value('rabReserve'));
- var subtotal=mat+labor+other,total=subtotal*(1+reserve/100);
- $('rabMaterialTotal').textContent=fmt(mat);$('rabTukangTotal').textContent=fmt(tuk);$('rabKenekTotal').textContent=fmt(ken);$('rabLaborTotal').textContent=fmt(labor);
- $('rabSumMaterial').textContent=fmt(mat);$('rabSumLabor').textContent=fmt(labor);$('rabGrandTotal').textContent=fmt(total);
- $('rabStatus').textContent='Bahan '+fmt(mat)+' + jasa '+fmt(labor)+' + biaya lain '+fmt(other)+' + cadangan '+reserve+'% ('+fmt(subtotal*reserve/100)+').';
- return {materials:mat,tukang:tuk,kenek:ken,labor:labor,other:other,reserve:reserve,total:Math.ceil(total)};
+ var other=value('rabOther'),reserve=Math.min(100,value('rabReserve'));
+ var subtotal=mat+other,total=subtotal*(1+reserve/100);
+ $('rabMaterialTotal').textContent=fmt(mat);$('rabSumMaterial').textContent=fmt(mat);$('rabGrandTotal').textContent=fmt(total);
+ $('rabStatus').textContent='Total rincian '+fmt(mat)+' + biaya lain '+fmt(other)+' + cadangan '+reserve+'% ('+fmt(subtotal*reserve/100)+').';
+ return {materials:mat,labour:0,other:other,reserve:reserve,total:Math.ceil(total)};
 }
 materials.forEach(function(m){addRow(m[0],m[1],m[2],0);});
 addRow('Bata / material lain (ubah sesuai kebutuhan)','buah',0,0);
+addRow('Jasa tukang (jumlah orang × hari kerja)','orang-hari',230943,20);
+addRow('Jasa kenek (jumlah orang × hari kerja)','orang-hari',221091,20);
 try{
  var savedRAB=JSON.parse(localStorage.getItem('tukangkit_rab_latest')||'null');
  if(savedRAB){
@@ -1931,19 +1928,21 @@ try{
   if(savedRAB.name!==undefined)$('rabName').value=savedRAB.name;
   if(savedRAB.date)$('rabDate').value=savedRAB.date;
   if(savedRAB.labour){
-   $('rabTukangCount').value=savedRAB.labour.tukangCount||0;$('rabTukangRate').value=savedRAB.labour.tukangRate||0;$('rabTukangDays').value=savedRAB.labour.tukangDays||0;
-   $('rabKenekCount').value=savedRAB.labour.kenekCount||0;$('rabKenekRate').value=savedRAB.labour.kenekRate||0;$('rabKenekDays').value=savedRAB.labour.kenekDays||0;
+   var oldT=(Number(savedRAB.labour.tukangCount)||0)*(Number(savedRAB.labour.tukangDays)||0),oldK=(Number(savedRAB.labour.kenekCount)||0)*(Number(savedRAB.labour.kenekDays)||0);
+   if(!rows.some(function(r){return r.name==='Jasa tukang (jumlah orang × hari kerja)';}))rows.push({name:'Jasa tukang (jumlah orang × hari kerja)',unit:'orang-hari',price:Number(savedRAB.labour.tukangRate)||230943,qty:oldT});
+   if(!rows.some(function(r){return r.name==='Jasa kenek (jumlah orang × hari kerja)';}))rows.push({name:'Jasa kenek (jumlah orang × hari kerja)',unit:'orang-hari',price:Number(savedRAB.labour.kenekRate)||221091,qty:oldK});
+   renderRows();
   }
   $('rabOther').value=savedRAB.other||0;$('rabReserve').value=savedRAB.reserve===undefined?10:savedRAB.reserve;calculate();
   $('rabStatus').textContent='RAB terakhir berhasil dimuat dari penyimpanan perangkat.';
  }
 }catch(loadError){}
 $('rabAddMaterial').addEventListener('click',function(){addRow('Bahan baru','unit',0,1);});
-['rabTukangCount','rabTukangRate','rabTukangDays','rabKenekCount','rabKenekRate','rabKenekDays','rabOther','rabReserve'].forEach(function(id){$(id).addEventListener('input',calculate);});
+['rabOther','rabReserve'].forEach(function(id){$(id).addEventListener('input',calculate);});
 $('rabDate').value=new Date().toISOString().slice(0,10);
 $('rabSave').addEventListener('click',function(){
- var data={name:$('rabName').value,area:'Kota Bandung',date:$('rabDate').value,rows:rows,labour:{tukangCount:value('rabTukangCount'),tukangRate:value('rabTukangRate'),tukangDays:value('rabTukangDays'),kenekCount:value('rabKenekCount'),kenekRate:value('rabKenekRate'),kenekDays:value('rabKenekDays')},other:value('rabOther'),reserve:value('rabReserve'),totals:calculate(),savedAt:new Date().toISOString()};
- try{localStorage.setItem('tukangkit_rab_latest',JSON.stringify(data));$('rabStatus').textContent='RAB tersimpan di perangkat ini. Data tidak otomatis tersinkron ke perangkat lain.';}catch(e){$('rabStatus').textContent='Penyimpanan gagal. Periksa ruang penyimpanan browser.';}
+ var data={name:$('rabName').value,area:'Kota Bandung',date:$('rabDate').value,rows:rows,labour:null,other:value('rabOther'),reserve:value('rabReserve'),totals:calculate(),savedAt:new Date().toISOString()};
+ try{localStorage.setItem('tukangkit_rab_latest',JSON.stringify(data));$('rabStatus').textContent='RAB bahan, material, tukang, dan kenek tersimpan di perangkat ini.';}catch(e){$('rabStatus').textContent='Penyimpanan gagal. Periksa ruang penyimpanan browser.';}
 });
 $('rabPrint').addEventListener('click',function(){window.print();});
 /* Blueprint canvas: image background with editable drawing overlay */
@@ -1954,14 +1953,17 @@ function paint(){
  marks.forEach(function(m){ctx.strokeStyle=m.color||'#d34b2f';ctx.fillStyle=m.color||'#d34b2f';ctx.lineWidth=3;ctx.lineCap='round';if(m.type==='line'){ctx.beginPath();ctx.moveTo(m.x1,m.y1);ctx.lineTo(m.x2,m.y2);ctx.stroke();}else if(m.type==='rect'){ctx.strokeRect(m.x1,m.y1,m.x2-m.x1,m.y2-m.y1);}else if(m.type==='pen'){ctx.beginPath();m.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}else if(m.type==='text'){ctx.font='bold 22px sans-serif';ctx.fillText(m.text,m.x,m.y);}else if(m.type==='symbol'){drawSymbol(m);}});
  if(drawing){var preview=drawing;drawing=null;marks.push(preview);paint();marks.pop();drawing=preview;}
 }
+function openPlanEditor(){var el=$('planEditor');el.hidden=false;el.setAttribute('aria-hidden','false');document.body.classList.add('plan-editor-open');$('planSavedHint').textContent='Editor denah sedang terbuka.';setTimeout(paint,30);}
+function closePlanEditor(){var el=$('planEditor');el.hidden=true;el.setAttribute('aria-hidden','true');document.body.classList.remove('plan-editor-open');$('planSavedHint').textContent='Kembali ke RAB. Simpan RAB untuk menyimpan perhitungan biaya.';}
+$('planOpen').addEventListener('click',openPlanEditor);$('planClose').addEventListener('click',closePlanEditor);
 $('planCalibrate').addEventListener('click',function(){if(!base){$('planScaleStatus').textContent='Unggah gambar denah terlebih dahulu, lalu pilih dua titik pada jarak yang diketahui.';}calibrationPoints=[];$('planToolHint').textContent='Sentuh dua titik pada gambar yang jaraknya diketahui. Setelah itu masukkan jarak sebenarnya dalam meter.';});
 $('planScaleReset').addEventListener('click',function(){pxPerMeter=60;calibrationPoints=[];$('planScaleStatus').textContent='Skala awal: 60 piksel per meter (mode sketsa).';paint();});
 $('planBlank').addEventListener('click',function(){base=null;marks=[];drawing=null;pendingSymbol=null;calibrationPoints=[];$('planUpload').value='';$('planScaleStatus').textContent='Kanvas putih kosong siap digambar. Skala awal 60 piksel per meter; kalibrasikan bila perlu.';$('planToolHint').textContent='Mulai dari ruang kosong: gambar dinding dengan alat garis/kotak atau pilih simbol pintu dan furnitur.';document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.remove('active');});$('planToolbox').hidden=true;paint();});
 $('planUploadBtn').addEventListener('click',function(){$('planUpload').click();});
 $('planUpload').addEventListener('change',function(e){var file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>12000000){alert('Pilih gambar maksimal 12 MB.');return;}var url=URL.createObjectURL(file),img=new Image();img.onload=function(){base=img;marks=[];paint();URL.revokeObjectURL(url);};img.onerror=function(){URL.revokeObjectURL(url);};img.src=url;});
 function point(e){var r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
-canvas.addEventListener('pointerdown',function(e){var p=point(e);if(calibrationPoints.length){calibrationPoints.push(p);if(calibrationPoints.length===2){var dx=calibrationPoints[1].x-calibrationPoints[0].x,dy=calibrationPoints[1].y-calibrationPoints[0].y,pixels=Math.sqrt(dx*dx+dy*dy),actual=Number(prompt('Masukkan panjang sebenarnya dalam meter (contoh 3):','3'));if(actual>0&&pixels>0){pxPerMeter=pixels/actual;$('planScaleStatus').textContent='Skala terkalibrasi: '+pxPerMeter.toFixed(1)+' piksel per meter. Ukuran simbol mengikuti skala gambar.';}else{$('planScaleStatus').textContent='Kalibrasi dibatalkan. Skala sebelumnya tetap digunakan.';}calibrationPoints=[];paint();}return;}if(pendingSymbol){var scale=pxPerMeter;marks.push({type:'symbol',kind:pendingSymbol.kind,x:p.x,y:p.y,w:pendingSymbol.w*scale,h:pendingSymbol.h*scale,realW:pendingSymbol.w,realH:pendingSymbol.h,color:$('planColor').value,label:pendingSymbol.label});pendingSymbol=null;$('planToolHint').textContent='Objek ditempatkan. Pilih ikon untuk menambah objek lain.';document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.remove('active');});paint();return;}canvas.setPointerCapture(e.pointerId);var type=$('planTool').value;drawing={type:type,x1:p.x,y1:p.y,x2:p.x,y2:p.y,color:$('planColor').value,points:[p]};});
-canvas.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e);drawing.x2=p.x;drawing.y2=p.y;if(drawing.type==='pen')drawing.points.push(p);paint();});
+canvas.addEventListener('pointerdown',function(e){e.preventDefault();var p=point(e);if(calibrationPoints.length){calibrationPoints.push(p);if(calibrationPoints.length===2){var dx=calibrationPoints[1].x-calibrationPoints[0].x,dy=calibrationPoints[1].y-calibrationPoints[0].y,pixels=Math.sqrt(dx*dx+dy*dy),actual=Number(prompt('Masukkan panjang sebenarnya dalam meter (contoh 3):','3'));if(actual>0&&pixels>0){pxPerMeter=pixels/actual;$('planScaleStatus').textContent='Skala terkalibrasi: '+pxPerMeter.toFixed(1)+' piksel per meter. Ukuran simbol mengikuti skala gambar.';}else{$('planScaleStatus').textContent='Kalibrasi dibatalkan. Skala sebelumnya tetap digunakan.';}calibrationPoints=[];paint();}return;}if(pendingSymbol){var scale=pxPerMeter;marks.push({type:'symbol',kind:pendingSymbol.kind,x:p.x,y:p.y,w:pendingSymbol.w*scale,h:pendingSymbol.h*scale,realW:pendingSymbol.w,realH:pendingSymbol.h,color:$('planColor').value,label:pendingSymbol.label});pendingSymbol=null;$('planToolHint').textContent='Objek ditempatkan. Pilih ikon untuk menambah objek lain.';document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.remove('active');});paint();return;}canvas.setPointerCapture(e.pointerId);var type=$('planTool').value;drawing={type:type,x1:p.x,y1:p.y,x2:p.x,y2:p.y,color:$('planColor').value,points:[p]};});
+canvas.addEventListener('pointermove',function(e){if(!drawing)return;e.preventDefault();var p=point(e);drawing.x2=p.x;drawing.y2=p.y;if(drawing.type==='pen')drawing.points.push(p);paint();});
 canvas.addEventListener('pointerup',function(){if(drawing){marks.push(drawing);drawing=null;paint();}});
 $('planAddNote').addEventListener('click',function(){var text=$('planNote').value.trim();if(!text)return;marks.push({type:'text',text:text,x:28,y:40+marks.filter(function(m){return m.type==='text';}).length*30,color:$('planColor').value});paint();});
 $('planUndo').addEventListener('click',function(){marks.pop();paint();});
