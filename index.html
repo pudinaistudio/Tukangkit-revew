@@ -633,8 +633,15 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
         }
         if(hue<0)hue+=360;
         const sat=hi===0?0:delta/hi;
-        // Terima merah-oranye hingga merah tua/kecokelatan, termasuk area lebih gelap.
-        const brickRed=((hue<=58||hue>=325)&&sat>=0.09&&hi>=0.09&&r>=g*1.025&&r>=b*1.035);
+        // Rentang bata dibuat lebih lebar: oranye, merah tua, cokelat bata,
+        // serta warna bata yang sedikit kusam karena lumut/semen/debu.
+        // Syarat merah tetap lebih kuat dari biru agar semen abu-abu polos tidak ikut.
+        const warmBrick=(hue<=84||hue>=345)&&hi>=0.075&&
+          r>=g*0.78&&r>=b*1.075&&
+          (sat>=0.055||(r-b)>=0.035);
+        // Toleransi warna campuran: bata oranye yang pudar masih masuk,
+        // tetapi bidang abu-abu netral dan hijau pekat tetap disaring.
+        const brickRed=warmBrick;
         const lightHebel=hi>=0.43&&hi<=0.99&&sat<=0.34&&delta<=0.27;
         if(isHebel?lightHebel:brickRed)mask[i]=1;
       }
