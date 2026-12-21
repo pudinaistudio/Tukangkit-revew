@@ -323,9 +323,16 @@ function cameraDistanceCm(a,b,cmPerPixel){
   return dist(a,b)*cmPerPixel;
 }
 function orderCardCorners(points){
-  if(!Array.isArray(points)||points.length!==4)throw new Error('Empat sudut KTP diperlukan');
-  const sum=p=>p.x+p.y,diff=p=>p.x-p.y;
-  return [points.reduce((a,b)=>sum(a)<sum(b)?a:b),points.reduce((a,b)=>diff(a)>diff(b)?a:b),points.reduce((a,b)=>sum(a)>sum(b)?a:b),points.reduce((a,b)=>diff(a)<diff(b)?a:b)];
+  if(!Array.isArray(points)||points.length!==4)throw new Error('Empat sudut bidang diperlukan');
+  const cx=points.reduce((n,p)=>n+p.x,0)/4,cy=points.reduce((n,p)=>n+p.y,0)/4;
+  const ordered=points.slice().sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+  let start=0,best=Infinity;
+  for(let i=0;i<4;i++){const score=ordered[i].x+ordered[i].y;if(score<best){best=score;start=i}}
+  const result=ordered.slice(start).concat(ordered.slice(0,start));
+  const cross=(a,b,c)=>(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+  const turns=result.map((p,i)=>cross(p,result[(i+1)%4],result[(i+2)%4]));
+  if(turns.some(v=>Math.abs(v)<1)||!(turns.every(v=>v>0)||turns.every(v=>v<0)))throw new Error('Sudut bidang tidak membentuk segi empat yang jelas');
+  return result;
 }
 function cardAspectValid(width,height){
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return false;
