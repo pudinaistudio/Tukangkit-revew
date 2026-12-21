@@ -694,7 +694,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
    const p=canvasPoint(e),dx=p.x-lastPointer.x,dy=p.y-lastPointer.y,l=patternLines[draggedLine];
    l.x1+=dx;l.x2+=dx;l.y1+=dy;l.y2+=dy;lastPointer=p;draw();e.preventDefault();
  });
- const endLineDrag=()=>{if(draggedLine>=0){draggedLine=-1;lastPointer=null;el('brickAutoStatus').textContent='Posisi garis diperbarui. Garis kuning dapat terus digeser sampai mengikuti nat bata.';suppressCanvasClick=false}};
+ const endLineDrag=()=>{if(draggedLine>=0){draggedLine=-1;lastPointer=null;el('brickAutoStatus').textContent='Posisi garis diperbarui. Garis kuning dapat terus digeser sampai mengikuti nat bata.';setTimeout(()=>{suppressCanvasClick=false},0)}};
  c.addEventListener('pointerup',endLineDrag);c.addEventListener('pointercancel',endLineDrag);
  c.addEventListener('click',e=>{
    if(suppressCanvasClick){suppressCanvasClick=false;return}
