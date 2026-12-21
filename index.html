@@ -592,7 +592,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
     const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
     if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
     btn.disabled=true;patternLines=[];draw();status.textContent='Mencari warna bata merah-oranye pada foto...';
-    let src,hsv,mask,mask2,kernel,contours,hierarchy;
+    let src,rgb,hsv,mask,mask2,kernel,contours,hierarchy;
     try{
       const cvlib=await loadOpenCv();
       const work=document.createElement('canvas'),maxSide=900;
@@ -601,9 +601,9 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
       const workCtx=work.getContext('2d',{willReadFrequently:true});
       if(!workCtx)throw new Error('HP tidak dapat memproses foto. Foto tetap aman; coba lagi.');
       workCtx.drawImage(photo,0,0,work.width,work.height);
-      src=cvlib.imread(work);hsv=new cvlib.Mat();mask=new cvlib.Mat();mask2=new cvlib.Mat();
-      cvlib.cvtColor(src,hsv,cvlib.COLOR_RGBA2RGB);
-      cvlib.cvtColor(hsv,hsv,cvlib.COLOR_RGB2HSV);
+      src=cvlib.imread(work);rgb=new cvlib.Mat();hsv=new cvlib.Mat();mask=new cvlib.Mat();mask2=new cvlib.Mat();
+      cvlib.cvtColor(src,rgb,cvlib.COLOR_RGBA2RGB);
+      cvlib.cvtColor(rgb,hsv,cvlib.COLOR_RGB2HSV);
       // Rentang rona bata merah-oranye; area abu-abu semen tidak ikut ditandai.
       const low1=new cvlib.Mat(hsv.rows,hsv.cols,hsv.type(),new cvlib.Scalar(0,55,45,0));
       const high1=new cvlib.Mat(hsv.rows,hsv.cols,hsv.type(),new cvlib.Scalar(27,255,255,0));
@@ -633,7 +633,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
       status.textContent='Ditemukan '+(found.length/4)+' area bata merah-oranye. Garis kuning membatasi area warna bata. Sentuh salah satu garis lalu geser untuk mengoreksi. Hasil dipengaruhi warna, cahaya, dan bayangan.';
     }catch(err){status.textContent=err&&err.message?err.message:'Deteksi warna gagal. Foto asli tidak berubah; coba lagi.'}
     finally{
-      if(src)src.delete();if(hsv)hsv.delete();if(mask)mask.delete();if(mask2)mask2.delete();if(kernel)kernel.delete();if(contours)contours.delete();if(hierarchy)hierarchy.delete();
+      if(src)src.delete();if(rgb)rgb.delete();if(hsv)hsv.delete();if(mask)mask.delete();if(mask2)mask2.delete();if(kernel)kernel.delete();if(contours)contours.delete();if(hierarchy)hierarchy.delete();
       btn.disabled=false;
     }
   }
