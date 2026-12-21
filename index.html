@@ -143,6 +143,8 @@ button.danger{border-color:var(--org);color:var(--org)}
     <input id="brickFileGallery" type="file" accept="image/*" hidden>
     <canvas id="brickCanvas" class="brick-canvas" width="640" height="420"></canvas>
     <p class="hint" id="brickHint">Belum ada foto. Pastikan seluruh bidang dinding terlihat dan kamera menghadap lurus ke dinding.</p>
+    <div class="row"><button id="brickPatternScan">Bantu hitung pola bata dari foto</button></div>
+    <p class="brick-help" id="brickPatternStatus" aria-live="polite">Analisis pola bersifat perkiraan. Hasilnya harus diperiksa karena nat, bayangan, dan susunan bata dapat memengaruhi deteksi.</p>
     <div class="row">
       <button id="brickUndo">Hapus titik terakhir</button>
       <button id="brickReset">Ulangi foto/titik</button>
@@ -505,6 +507,53 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
    im.onerror=()=>{el('brickHint').textContent='Foto tidak dapat dibuka. Coba pilih foto lain.'};
    im.src=objectUrl;
  }
+  function pointInsidePoly(pt,poly){
+    let inside=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const a=poly[i],b=poly[j];
+      if(((a.y>pt.y)!==(b.y>pt.y))&&(pt.x<(b.x-a.x)*(pt.y-a.y)/(b.y-a.y+1e-9)+a.x))inside=!inside;
+    }
+    return inside;
+  }
+  function clusterPositions(values,tolerance){
+    const sorted=values.slice().sort((a,b)=>a-b),groups=[];
+    for(const v of sorted){
+      const last=groups[groups.length-1];
+      if(last&&Math.abs(v-last.mean)<tolerance){last.values.push(v);last.mean=last.values.reduce((a,b)=>a+b,0)/last.values.length}
+      else groups.push({values:[v],mean:v});
+    }
+    return groups;
+  }
+  async function scanBrickPattern(){
+    const btn=el('brickPatternScan'),status=el('brickPatternStatus');
+    if(!photo||points.length<6||!cmPerPx){status.textContent='Ambil foto, tandai panjang bata, lalu tandai keempat sudut dinding terlebih dahulu.';return}
+    btn.disabled=true;status.textContent='Menganalisis garis nat dan susunan bata...';
+    let src,gray,blur,edges,lines;
+    try{
+      const cvlib=await loadOpenCv();
+      src=cvlib.imread(c);gray=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();lines=new cvlib.Mat();
+      cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);
+      cvlib.GaussianBlur(gray,blur,new cvlib.Size(3,3),0);
+      cvlib.Canny(blur,edges,40,120);
+      const wall=points.slice(2),wallWidth=Math.max(distance(wall[0],wall[1]),distance(wall[3],wall[2])),wallHeight=Math.max(distance(wall[0],wall[3]),distance(wall[1],wall[2]));
+      cvlib.HoughLinesP(edges,lines,1,Math.PI/180,Math.max(25,Math.round(Math.min(wallWidth,wallHeight)*0.08)),Math.max(18,Math.round(Math.min(wallWidth,wallHeight)*0.12)),Math.max(8,Math.round(Math.min(wallWidth,wallHeight)*0.025)));
+      const horizontal=[],vertical=[];
+      for(let i=0;i<lines.rows;i++){
+        const x1=lines.data32S[i*4],y1=lines.data32S[i*4+1],x2=lines.data32S[i*4+2],y2=lines.data32S[i*4+3];
+        const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),mid={x:(x1+x2)/2,y:(y1+y2)/2};
+        if(!pointInsidePoly(mid,wall))continue;
+        if(len>wallWidth*0.12&&Math.abs(dy)<Math.abs(dx)*0.18)horizontal.push(mid.y);
+        else if(len>wallHeight*0.10&&Math.abs(dx)<Math.abs(dy)*0.18)vertical.push(mid.x);
+      }
+      const rows=clusterPositions(horizontal,Math.max(4,wallHeight*0.018));
+      const cols=clusterPositions(vertical,Math.max(4,wallWidth*0.018));
+      const rowCount=Math.max(0,rows.length-1),colCount=Math.max(0,cols.length-1);
+      if(rows.length<2&&cols.length<2)throw new Error('Garis nat belum terbaca cukup jelas. Coba foto lebih terang, fokus, dan tegak lurus; atau lanjutkan hitungan berdasarkan ukuran bata.');
+      const confidence=(horizontal.length+vertical.length)>=18?'sedang': 'rendah';
+      status.textContent='Bantuan visual: terdeteksi sekitar '+rowCount+' garis antarbaris dan '+colCount+' garis antarkolom (keyakinan '+confidence+'). Ini bukan jumlah bata final—susunan selang-seling, nat tertutup, dan bayangan bisa membuat hasil meleset. Angka kebutuhan material utama tetap dihitung dari ukuran bata, luas, dan nat yang Bos masukkan.';
+    }catch(err){status.textContent=err&&err.message?err.message:'Analisis pola gagal. Gunakan hitungan ukuran dan penandaan manual.'}
+    finally{if(src)src.delete();if(gray)gray.delete();if(blur)blur.delete();if(edges)edges.delete();if(lines)lines.delete();btn.disabled=false}
+  }
   async function autoStraightenWall(){
     const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
     if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
@@ -550,6 +599,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
   }
    el('brickType').onchange=materialDefaults;
   el('brickAutoStraighten').onclick=autoStraightenWall;
+  el('brickPatternScan').onclick=scanBrickPattern;
  el('brickCamera').onclick=()=>el('brickFileCamera').click();
  el('brickGallery').onclick=()=>el('brickFileGallery').click();
  el('brickFileCamera').onchange=e=>loadFile(e.target.files[0]);
