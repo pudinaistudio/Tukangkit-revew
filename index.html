@@ -704,7 +704,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
     }finally{btn.disabled=false}
   }
     async function autoStraightenWall(){
-    const btn=el('brickAutoStraighten'),status=el('brickPatternStatus')||el('brickAutoStatus');
+    const btn=el('brickCornerDetect'),status=el('brickPatternStatus')||el('brickAutoStatus');
     if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
     btn.disabled=true;status.textContent='Menyiapkan foto untuk deteksi ringan di HP...';
     let src,gray,blur,edges,contours,hierarchy,from,to,transform,warped;
