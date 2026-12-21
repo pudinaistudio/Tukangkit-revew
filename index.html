@@ -469,7 +469,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
 /* Kamera hitung bata — pengukuran berbantuan titik */
 (()=>{
  const el=id=>document.getElementById(id), c=el('brickCanvas'), g=c.getContext('2d');
- let photo=null, points=[], stage='ref', cmPerPx=null, result=null, objectUrl=null;
+ let photo=null, points=[], stage='ref', cmPerPx=null, result=null, objectUrl=null, patternLines=[];
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const fmtB=n=>Number.isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
  function materialDefaults(){
@@ -480,12 +480,14 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
    el('brickHint').textContent=photo?'Ukuran acuan berubah. Silakan tandai ulang panjang satu bata.':'Pilih foto dinding dari arah depan.';
    resetPoints();
  }
- function resetPoints(){points=[];cmPerPx=null;stage='ref';result=null;draw();showResult()}
+ function resetPoints(){points=[];cmPerPx=null;stage='ref';result=null;patternLines=[];draw();showResult()}
  function draw(){
    g.clearRect(0,0,c.width,c.height);
    if(photo)g.drawImage(photo,0,0,c.width,c.height);
    else {g.fillStyle='#7b858e';g.font='18px sans-serif';g.textAlign='center';g.fillText('Foto dinding muncul di sini',c.width/2,c.height/2);return}
-   g.lineWidth=Math.max(2,c.width/320);g.strokeStyle='#ff8b35';g.fillStyle='#ff8b35';
+   g.lineWidth=Math.max(2,c.width/320);
+   if(patternLines.length){g.save();g.strokeStyle='#facc15';g.lineWidth=Math.max(2,c.width/400);g.beginPath();patternLines.forEach(l=>{g.moveTo(l.x1,l.y1);g.lineTo(l.x2,l.y2)});g.stroke();g.restore()}
+   g.strokeStyle='#ff8b35';g.fillStyle='#ff8b35';
    if(points.length>1){g.beginPath();points.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));if(stage==='done'&&points.length>=6)g.closePath();g.stroke()}
    points.forEach((p,i)=>{g.beginPath();g.arc(p.x,p.y,5,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='bold 14px sans-serif';g.fillText(i<2?(i===0?'A':'B'):['1','2','3','4'][i-2]||'',p.x+9,p.y-8);g.fillStyle='#ff8b35'});
  }
@@ -544,20 +546,21 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
       cvlib.Canny(blur,edges,40,120);
       const wall=points.slice(2),wallWidth=Math.max(distance(wall[0],wall[1]),distance(wall[3],wall[2])),wallHeight=Math.max(distance(wall[0],wall[3]),distance(wall[1],wall[2]));
       cvlib.HoughLinesP(edges,lines,1,Math.PI/180,Math.max(25,Math.round(Math.min(wallWidth,wallHeight)*0.08)),Math.max(18,Math.round(Math.min(wallWidth,wallHeight)*0.12)),Math.max(8,Math.round(Math.min(wallWidth,wallHeight)*0.025)));
-      const horizontal=[],vertical=[];
+      const horizontal=[],vertical=[],detected=[];
       for(let i=0;i<lines.rows;i++){
         const x1=lines.data32S[i*4],y1=lines.data32S[i*4+1],x2=lines.data32S[i*4+2],y2=lines.data32S[i*4+3];
         const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),mid={x:(x1+x2)/2,y:(y1+y2)/2};
         if(!pointInsidePoly(mid,wall))continue;
-        if(len>wallWidth*0.12&&Math.abs(dy)<Math.abs(dx)*0.18)horizontal.push(mid.y);
-        else if(len>wallHeight*0.10&&Math.abs(dx)<Math.abs(dy)*0.18)vertical.push(mid.x);
+        if(len>wallWidth*0.12&&Math.abs(dy)<Math.abs(dx)*0.18){horizontal.push(mid.y);detected.push({x1,y1,x2,y2})}
+        else if(len>wallHeight*0.10&&Math.abs(dx)<Math.abs(dy)*0.18){vertical.push(mid.x);detected.push({x1,y1,x2,y2})}
       }
       const rows=clusterPositions(horizontal,Math.max(4,wallHeight*0.018));
       const cols=clusterPositions(vertical,Math.max(4,wallWidth*0.018));
       const rowCount=Math.max(0,rows.length-1),colCount=Math.max(0,cols.length-1);
       if(rows.length<2&&cols.length<2)throw new Error('Garis nat belum terbaca cukup jelas. Coba foto lebih terang, fokus, dan tegak lurus; atau lanjutkan hitungan berdasarkan ukuran bata.');
       const confidence=(horizontal.length+vertical.length)>=18?'sedang': 'rendah';
-      status.textContent='Bantuan visual: terdeteksi sekitar '+rowCount+' garis antarbaris dan '+colCount+' garis antarkolom (keyakinan '+confidence+'). Ini bukan jumlah bata final—susunan selang-seling, nat tertutup, dan bayangan bisa membuat hasil meleset. Angka kebutuhan material utama tetap dihitung dari ukuran bata, luas, dan nat yang Bos masukkan.';
+      patternLines=detected;draw();
+      status.textContent='Garis kuning pada foto menunjukkan tepi yang terbaca. Perkiraan: '+rowCount+' garis antarbaris dan '+colCount+' garis antarkolom (keyakinan '+confidence+'). Periksa apakah garis kuning benar mengikuti nat bata. Ini bukan jumlah bata final; kebutuhan material utama tetap dihitung dari ukuran bata, luas, dan nat yang dimasukkan.';
     }catch(err){status.textContent=err&&err.message?err.message:'Analisis pola gagal. Gunakan hitungan ukuran dan penandaan manual.'}
     finally{if(src)src.delete();if(gray)gray.delete();if(blur)blur.delete();if(edges)edges.delete();if(lines)lines.delete();btn.disabled=false}
   }
