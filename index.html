@@ -685,12 +685,13 @@ function handleWaterpassVector(v,source){
   const tilt=Math.acos(cosine)*180/Math.PI;
   const dx=v.x-wpZero.x;
   // Filter sensor noise and create a calm center zone around zero.
-  wpFilteredDx=wpFilteredDx*0.82+dx*0.18;
-  const deadZone=0.035;
+  // Redam getaran kecil dan perubahan sensor agar gelembung bergerak lebih tenang.
+  wpFilteredDx=wpFilteredDx*0.94+dx*0.06;
+  const deadZone=0.10;
   const adjusted=Math.sign(wpFilteredDx)*Math.max(0,Math.abs(wpFilteredDx)-deadZone);
   const track=$('.lvl'),bubble=$('#bub');
   const maxTravel=Math.max(0,(track.clientWidth-bubble.offsetWidth)/2-9);
-  const travel=Math.max(-maxTravel,Math.min(maxTravel,(adjusted/0.55)*maxTravel));
+  const travel=Math.max(-maxTravel,Math.min(maxTravel,(adjusted/1.10)*maxTravel));
   bubble.style.transform=`translateX(${travel}px)`;
   $('#ang').textContent=fmt(tilt)+'°';
   const level=tilt<=1.2;
