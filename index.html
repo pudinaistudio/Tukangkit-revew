@@ -158,7 +158,6 @@ button.danger{border-color:var(--org);color:var(--org)}
     <p class="brick-help">Deteksi warna menandai setiap bata atau blok hebel dengan kotak kuning. Sentuh dan geser garis untuk memperbaiki batas masing-masing bata/blok. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Panjang bata acuan harus terlihat utuh dan berada pada bidang dinding yang sama (jangan gunakan bata yang menonjol atau berada di sudut). Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
     <p class="brick-help" id="brickAutoStatus" aria-live="polite">Tips: ambil foto seluruh dinding, usahakan tidak miring, dan pastikan keempat tepi bidang terlihat.</p>
   </div>
-</section>
 
 
   <div class="card" id="stockCounter">
@@ -179,6 +178,7 @@ button.danger{border-color:var(--org);color:var(--org)}
       <p class="brick-help" id="stockNote">Belum dianalisis. Hitungan ini bukan jumlah seluruh isi tumpukan.</p>
     </div>
   </div>
+</section>
 
 <section id="hitung">
   <h2>Hitung bahan</h2>
@@ -323,11 +323,26 @@ let areaM2=0;var lastRows=[],lastTileRabRows=[],lastTileRabTotal=0;
 
 /* Tab */
 function show(t){
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  window.scrollTo(0,0);
+  const target=document.getElementById(t);
+  if(!target||!target.matches('section'))return;
+  document.querySelectorAll('main > section').forEach(s=>{
+    const active=s===target;
+    s.classList.toggle('on',active);
+    s.setAttribute('aria-hidden',String(!active));
+  });
+  document.querySelectorAll('nav button[data-t]').forEach(b=>{
+    const active=b.dataset.t===t;
+    b.classList.toggle('on',active);
+    if(active)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  window.scrollTo({top:0,left:0,behavior:'instant'});
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+document.querySelectorAll('nav button[data-t]').forEach(b=>{
+  b.type='button';
+  b.addEventListener('click',()=>show(b.dataset.t));
+});
+document.querySelectorAll('main > section').forEach(s=>s.setAttribute('aria-hidden',String(!s.classList.contains('on'))));
 
 /* Ukur kamera */
 const cv=$('#cv'),ctx=cv.getContext('2d');
