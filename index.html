@@ -551,7 +551,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
   async function scanBrickPattern(){
     const btn=el('brickPatternScan'),status=el('brickPatternStatus');
     if(!photo||points.length<6||!cmPerPx){status.textContent='Ambil foto, tandai panjang bata, lalu tandai keempat sudut dinding terlebih dahulu.';return}
-    btn.disabled=true;status.textContent='Menganalisis garis nat dan susunan bata...';
+    btn.disabled=true;patternLines=[];draw();status.textContent='Menganalisis garis nat dan susunan bata...';
     let src,gray,enhanced,blur,edges,lines;
     try{
       const cvlib=await loadOpenCv();
