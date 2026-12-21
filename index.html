@@ -1653,7 +1653,7 @@ $('#psave').onclick=async()=>{
       var url=URL.createObjectURL(file),img=new Image();
       img.onload=function(){
         try{
-          var scale=Math.min(1,650/Math.max(img.naturalWidth,img.naturalHeight));
+          var scale=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
           var canvas=document.createElement('canvas');
           canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
           canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
@@ -1661,34 +1661,57 @@ $('#psave').onclick=async()=>{
           if(!ctx)throw new Error('Pemroses foto tidak tersedia.');
           ctx.drawImage(img,0,0,canvas.width,canvas.height);
           var data=ctx.getImageData(0,0,canvas.width,canvas.height).data,w=canvas.width,h=canvas.height;
-          var mask=new Uint8Array(w*h),xs=new Uint32Array(w),ys=new Uint32Array(h),minX=w,minY=h,maxX=-1,maxY=-1;
+          var xs=new Float32Array(w),ys=new Float32Array(h),minX=w,minY=h,maxX=-1,maxY=-1,accepted=0;
           for(var y=0;y<h;y++)for(var x=0;x<w;x++){
             var k=(y*w+x)*4,r=data[k]/255,g=data[k+1]/255,b=data[k+2]/255,hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo,hue=0;
             if(delta){if(hi===r)hue=60*(((g-b)/delta)%6);else if(hi===g)hue=60*((b-r)/delta+2);else hue=60*((r-g)/delta+4);}
             if(hue<0)hue+=360;
             var sat=hi?delta/hi:0;
-            var red=(hue<=88||hue>=340)&&hi>=0.065&&r>=g*0.70&&r>=b*1.02;
-            var hebel=hi>=0.42&&hi<=0.995&&sat<=0.36&&delta<=0.29;
-            if(material==='hebel'?hebel:red){mask[y*w+x]=1;xs[x]++;ys[y]++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
-          }
-          if(maxX<0||maxY<0)throw new Error('Warna material belum terlihat jelas pada foto. Atur pencahayaan atau ambil ulang foto.');
-          function bands(proj,lo,hi,orthogonal){
-            var threshold=Math.max(2,Math.round(orthogonal*0.035)),groups=[],on=false,begin=0;
-            for(var q=lo;q<=hi;q++){
-              var active=proj[q]>=threshold;
-              if(active&&!on){begin=q;on=true;}
-              if(!active&&on){if(q-begin>=2)groups.push([begin,q-1]);on=false;}
+            // Rentang warna dibuat toleran terhadap bata kusam, bayangan, debu dan semen tipis.
+            var red=(hue<=92||hue>=338)&&hi>=0.055&&r>=g*0.66&&r>=b*1.015;
+            var hebel=hi>=0.36&&hi<=0.995&&sat<=0.42&&delta<=0.34;
+            if(material==='hebel'?hebel:red){
+              xs[x]++;ys[y]++;accepted++;
+              if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
             }
-            if(on&&hi+1-begin>=2)groups.push([begin,hi]);
-            // Gabungkan celah tipis akibat bayangan/nat yang tidak sepenuhnya memutus warna bata.
-            var merged=[];
-            groups.forEach(function(g){if(merged.length&&g[0]-merged[merged.length-1][1]<=2)merged[merged.length-1][1]=g[1];else merged.push(g.slice());});
-            return merged.length;
           }
-          var cols=bands(xs,minX,maxX,maxY-minY+1),rows=bands(ys,minY,maxY,maxX-minX+1);
+          if(maxX<0||maxY<0)throw new Error('Warna material belum terlihat jelas. Coba foto dengan pencahayaan merata dan latar yang kontras.');
+          function smooth(proj){
+            var out=new Float32Array(proj.length);
+            for(var i=0;i<proj.length;i++)out[i]=(proj[Math.max(0,i-2)]+proj[Math.max(0,i-1)]+proj[i]+proj[Math.min(proj.length-1,i+1)]+proj[Math.min(proj.length-1,i+2)])/5;
+            return out;
+          }
+          function bands(proj,lo,hi,orthogonal){
+            var sm=smooth(proj),peak=0;
+            for(var q=lo;q<=hi;q++)if(sm[q]>peak)peak=sm[q];
+            // Ambang adaptif: sambungan/nat perlu cukup gelap dibanding bagian bata,
+            // bukan sekadar satu-dua piksel yang kebetulan tidak berwarna.
+            var threshold=Math.max(orthogonal*0.075,peak*0.20),groups=[],on=false,begin=0;
+            for(var z=lo;z<=hi;z++){
+              var active=sm[z]>=threshold;
+              if(active&&!on){begin=z;on=true;}
+              if(!active&&on){if(z-begin>=Math.max(3,Math.round((hi-lo+1)*0.008)))groups.push([begin,z-1]);on=false;}
+            }
+            if(on&&hi+1-begin>=Math.max(3,Math.round((hi-lo+1)*0.008)))groups.push([begin,hi]);
+            // Tutup putus kecil akibat pantulan cahaya dan nat tipis, tetapi pertahankan
+            // celah sambungan bata yang cukup lebar agar baris/kolom tidak tergabung.
+            var merged=[];
+            groups.forEach(function(g){
+              if(merged.length&&g[0]-merged[merged.length-1][1]<=Math.max(2,Math.round((hi-lo+1)*0.006)))merged[merged.length-1][1]=g[1];
+              else merged.push(g.slice());
+            });
+            var gaps=[];
+            for(var n=1;n<merged.length;n++)gaps.push(merged[n][0]-merged[n-1][1]-1);
+            return {count:merged.length,gaps:gaps,peak:peak,threshold:threshold};
+          }
+          var bx=bands(xs,minX,maxX,maxY-minY+1),by=bands(ys,minY,maxY,maxX-minX+1);
           URL.revokeObjectURL(url);
-          if(cols<1||rows<1)throw new Error('Pola baris bata belum terbaca. Coba foto lebih dekat dan tegak lurus.');
-          resolve({cols:cols,rows:rows,coverage:Math.round((maxX-minX+1)*(maxY-minY+1)/(w*h)*100)});
+          if(!bx.count||!by.count)throw new Error('Pola susunan belum terbaca. Ambil foto lebih dekat dan tegak lurus.');
+          var density=accepted/((maxX-minX+1)*(maxY-minY+1));
+          var edgeCount=bx.gaps.length+by.gaps.length;
+          var confidence=Math.round(Math.min(95,Math.max(25,35+density*35+edgeCount*4)));
+          resolve({cols:bx.count,rows:by.count,coverage:Math.round(density*100),confidence:confidence,
+            xGaps:bx.gaps,yGaps:by.gaps,weak:bx.count===1&&by.count===1});
         }catch(e){URL.revokeObjectURL(url);reject(e);}
       };
       img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('Foto tidak dapat dibaca.'));};
@@ -1732,7 +1755,9 @@ $('#psave').onclick=async()=>{
       var total=recalcStock();
       var diffP=Math.abs(results[0].cols-results[2].cols),diffT=Math.abs(results[0].rows-results[1].rows),diffD=Math.abs(results[1].cols-results[2].rows);
       var mismatch=diffP>1||diffT>1||diffD>1;
-      byId('stockNote').textContent='Deteksi tiga arah selesai. Depan membaca lebar '+results[0].cols+' dan tinggi '+results[0].rows+'; samping membaca kedalaman '+results[1].cols+' dan tinggi '+results[1].rows+'; atas membaca lebar '+results[2].cols+' dan kedalaman '+results[2].rows+'. '+(mismatch?'Ada perbedaan antarfoto; periksa dan koreksi angka lebar/tinggi/kedalaman sebelum memakai hasil. ':'Ketiga arah relatif cocok. ')+'Total rumus sementara '+total+' bata/blok. Deteksi warna dan garis proyeksi masih perkiraan, terutama jika bata saling menempel, ada bayangan, nat, lumut, atau tumpukan tidak rata.';
+      var confidence=Math.min(results[0].confidence,results[1].confidence,results[2].confidence);
+      var weak=results.some(function(r){return r.weak;});
+      byId('stockNote').textContent='Deteksi tiga arah selesai. Depan: '+results[0].cols+' × '+results[0].rows+'; samping: '+results[1].cols+' × '+results[1].rows+'; atas: '+results[2].cols+' × '+results[2].rows+'. Keyakinan pola warna sekitar '+confidence+'/100 (indikator kualitas pola, bukan jaminan akurasi). '+(mismatch?'PERINGATAN: hasil antarfoto berbeda; koreksi angka sebelum memakai hasil. ':'Hasil ketiga arah relatif cocok. ')+(weak?'Sebagian foto belum memperlihatkan sambungan bata yang cukup untuk memisahkan setiap baris/kolom. ':'')+'Perkiraan rumus '+total+' bata/blok. Bata yang saling menempel, tertutup, bertumpuk tidak rata, atau memiliki warna mirip latar masih dapat salah terhitung.';
     }catch(e){setCount('—');byId('stockNote').textContent=(e&&e.message?e.message:'Foto belum dapat dianalisis.')+' Periksa ketiga foto atau masukkan dimensi secara manual.';}
     finally{btn.disabled=false;}
   });
