@@ -247,10 +247,10 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <h3>Informasi proyek</h3>
     <label for="rabName">Nama pekerjaan / proyek</label><input id="rabName" placeholder="Contoh: Renovasi rumah 1 lantai">
     <div class="grid">
-      <div><label for="rabArea">Lokasi harga</label><select id="rabArea"><option value="Kota Bandung">Kota Bandung</option><option value="Kabupaten Bandung">Kabupaten Bandung</option><option value="Bandung Raya">Bandung Raya (acuan)</option></select></div>
+      <div><label>Acuan wilayah</label><input value="Kota Bandung • estimasi 2026" readonly></div>
       <div><label for="rabDate">Tanggal acuan harga</label><input id="rabDate" type="date"></div>
     </div>
-    <p class="note">Harga awal adalah referensi estimasi Bandung 2026. Harga toko, ongkir, merek, kualitas, dan volume pembelian dapat berbeda. Ubah harga satuan sebelum menetapkan anggaran.</p>
+    <p class="note">Harga acuan Kota Bandung 2026 berbasis HSD konstruksi. Harga toko, ongkir, merek, kualitas, dan volume pembelian dapat berbeda. Ubah harga satuan sebelum menetapkan anggaran. Sumber: <a href="https://sarjanateknik.id/harga-satuan-daerah/jawa-barat/kota-bandung" target="_blank" rel="noopener">HSD Kota Bandung 2026</a> dan <a href="https://www.tokobesibandung.com/" target="_blank" rel="noopener">Toko Besi Bandung</a>.</p>
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:center"><h3>1. Rencana biaya bahan</h3><button id="rabAddMaterial" class="main">+ Tambah bahan</button></div>
@@ -1873,7 +1873,7 @@ $('#psave').onclick=async()=>{
 var $=function(id){return document.getElementById(id);};
 var fmt=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');};
 var materials=[
- ['Semen Portland 50 kg','zak',77500],['Pasir pasang','m³',280000],['Pasir beton','m³',335000],['Pasir urug','m³',195000],['Bata merah lokal','buah',600],['Bata ringan AAC','m³',703500],['Besi beton (estimasi/kg)','kg',14300],['Kawat bendrat','kg',25000],['Cat tembok interior','kg',45500],['Paku campur','kg',24500],['Mortar perekat hebel 40 kg','zak',73000],['Batu split','m³',420000]
+ ['Semen Portland 50 kg','zak',110451],['Pasir pasang','m³',301230],['Pasir beton','m³',301230],['Pasir urug (perkiraan)','m³',195000],['Bata merah lokal','buah',602],['Bata ringan AAC','m³',706384],['Besi beton polos (estimasi/kg)','kg',15062],['Kawat bendrat','kg',25103],['Cat tembok interior','kg',45687],['Paku campur','kg',25103],['Mortar perekat hebel 40 kg','zak',85951],['Batu split','m³',421722],['Batu belah pondasi','m³',381558],['Multiplek 9 mm','lembar',135554],['Multiplek 12 mm','lembar',175718],['Beton ready mix K-250','m³',1154715]
 ];
 var rows=[];
 function addRow(name,unit,price,qty){rows.push({name:name,unit:unit,price:price,qty:qty});renderRows();}
@@ -1910,7 +1910,7 @@ $('rabAddMaterial').addEventListener('click',function(){addRow('Bahan baru','uni
 ['rabTukangCount','rabTukangRate','rabTukangDays','rabKenekCount','rabKenekRate','rabKenekDays','rabOther','rabReserve'].forEach(function(id){$(id).addEventListener('input',calculate);});
 $('rabDate').value=new Date().toISOString().slice(0,10);
 $('rabSave').addEventListener('click',function(){
- var data={name:$('rabName').value,area:$('rabArea').value,date:$('rabDate').value,rows:rows,labour:{tukangCount:value('rabTukangCount'),tukangRate:value('rabTukangRate'),tukangDays:value('rabTukangDays'),kenekCount:value('rabKenekCount'),kenekRate:value('rabKenekRate'),kenekDays:value('rabKenekDays')},other:value('rabOther'),reserve:value('rabReserve'),totals:calculate(),savedAt:new Date().toISOString()};
+ var data={name:$('rabName').value,area:'Kota Bandung',date:$('rabDate').value,rows:rows,labour:{tukangCount:value('rabTukangCount'),tukangRate:value('rabTukangRate'),tukangDays:value('rabTukangDays'),kenekCount:value('rabKenekCount'),kenekRate:value('rabKenekRate'),kenekDays:value('rabKenekDays')},other:value('rabOther'),reserve:value('rabReserve'),totals:calculate(),savedAt:new Date().toISOString()};
  try{localStorage.setItem('tukangkit_rab_latest',JSON.stringify(data));$('rabStatus').textContent='RAB tersimpan di perangkat ini. Data tidak otomatis tersinkron ke perangkat lain.';}catch(e){$('rabStatus').textContent='Penyimpanan gagal. Periksa ruang penyimpanan browser.';}
 });
 $('rabPrint').addEventListener('click',function(){window.print();});
