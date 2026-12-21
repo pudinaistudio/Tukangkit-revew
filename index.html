@@ -503,7 +503,6 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
      result=null;stage='wall';el('brickHint').textContent='Periksa ukuran bata, tinggi, nat, dan cadangan. Ukuran bata harus lebih dari 0; nat 0 atau lebih; cadangan 0–50%.';showResult();return;
    }
    const cross=p.map((a,i)=>{const b=p[(i+1)%4],d=p[(i+2)%4];return (b.x-a.x)*(d.y-b.y)-(b.y-a.y)*(d.x-b.x)});
-   const convex=cross.every(v=>v>1)&&cross.every(v=>v< -1)===false;
    const sameTurn=cross.every(v=>v>1)||cross.every(v=>v< -1);
    const edges=p.map((a,i)=>distance(a,p[(i+1)%4]));
    if(!sameTurn||edges.some(v=>v<12)){
