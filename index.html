@@ -106,7 +106,14 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 </style>
-</head>
+
+<style>
+/* RAB workspace */
+nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
+.rab-table-wrap{overflow-x:auto;width:100%}.rab-table{min-width:680px;width:100%;border-collapse:collapse;font-size:12px}.rab-table th,.rab-table td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}.rab-table input,.rab-table select{min-width:68px;padding:8px 6px;font-size:12px}.rab-table .rab-name{min-width:145px}.rab-table .rab-price{min-width:105px}.rab-total{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0 0;border-top:1px solid var(--line)}.rab-total strong{color:var(--green);font-size:18px}.rab-labor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rab-person{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.rab-person h4{margin:0 0 10px;color:var(--green)}.rab-person input{margin-bottom:8px}.rab-person strong{display:block;text-align:right;color:var(--green);font-size:16px;margin-top:6px}.rab-summary>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rab-summary span{font-size:13px}.rab-summary strong{font-size:16px}.rab-summary input{max-width:145px}.rab-summary .grand{display:block;background:var(--soft);padding:14px;border-radius:12px;margin-top:10px}.rab-summary .grand strong{display:block;font-size:25px;color:var(--brick);margin-top:5px}.plan-board{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;touch-action:pan-y}.plan-board canvas{display:block;width:100%;height:auto;touch-action:pan-y}.rab-person label{font-size:12px}
+@media(max-width:520px){.rab-labor{grid-template-columns:1fr}.rab-summary>div{align-items:flex-start}.rab-summary input{max-width:125px}}
+@media print{header,nav,#rab .row button,.rab-person input,#rabAddMaterial,#rab .note{display:none!important}body{background:#fff!important}main{padding:0!important}section{display:none!important}section#rab{display:block!important}.card{box-shadow:none!important;break-inside:avoid}.rab-table{min-width:0}.rab-table input{border:0;padding:0}}
+</style></head>
 <body>
 <header>
   <div class="brand-kicker">PERALATAN KERJA • ESTIMASI MATERIAL</div>
@@ -233,6 +240,52 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
   <button class="main" id="psave" style="width:100%;margin-top:10px">Simpan ke proyek</button><p class="hint" id="pmsg"></p></div>
 </section>
 
+<section id="rab">
+  <h2>RAB & Gambar Kerja</h2>
+  <p class="hint">Susun anggaran bahan dan jasa dalam satu lembar. Semua harga dan volume bisa diubah sesuai kondisi proyek.</p>
+  <div class="card" id="rabWorkspace">
+    <h3>Informasi proyek</h3>
+    <label for="rabName">Nama pekerjaan / proyek</label><input id="rabName" placeholder="Contoh: Renovasi rumah 1 lantai">
+    <div class="grid">
+      <div><label for="rabArea">Lokasi harga</label><select id="rabArea"><option value="Kota Bandung">Kota Bandung</option><option value="Kabupaten Bandung">Kabupaten Bandung</option><option value="Bandung Raya">Bandung Raya (acuan)</option></select></div>
+      <div><label for="rabDate">Tanggal acuan harga</label><input id="rabDate" type="date"></div>
+    </div>
+    <p class="note">Harga awal adalah referensi estimasi Bandung 2026. Harga toko, ongkir, merek, kualitas, dan volume pembelian dapat berbeda. Ubah harga satuan sebelum menetapkan anggaran.</p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center"><h3>1. Rencana biaya bahan</h3><button id="rabAddMaterial" class="main">+ Tambah bahan</button></div>
+    <div class="rab-table-wrap"><table class="rab-table"><thead><tr><th>Bahan / spesifikasi</th><th>Volume</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Jumlah (Rp)</th><th></th></tr></thead><tbody id="rabMaterials"></tbody></table></div>
+    <p class="rab-total">Total bahan <strong id="rabMaterialTotal">Rp0</strong></p>
+  </div>
+  <div class="card">
+    <h3>2. Biaya tenaga kerja</h3>
+    <p class="hint">Upah tukang dan kenek dihitung terpisah. Masukkan jumlah orang, upah per orang per hari, dan lama kerja masing-masing.</p>
+    <div class="rab-labor">
+      <div class="rab-person"><h4>👷 Tukang</h4><label for="rabTukangCount">Jumlah tukang (orang)</label><input id="rabTukangCount" type="number" min="0" step="1" value="2"><label for="rabTukangRate">Upah per orang / hari (Rp)</label><input id="rabTukangRate" type="number" min="0" step="1000" value="230943"><label for="rabTukangDays">Lama kerja (hari)</label><input id="rabTukangDays" type="number" min="0" step="0.5" value="10"><strong id="rabTukangTotal">Rp0</strong></div>
+      <div class="rab-person"><h4>🧱 Kenek / pekerja</h4><label for="rabKenekCount">Jumlah kenek (orang)</label><input id="rabKenekCount" type="number" min="0" step="1" value="2"><label for="rabKenekRate">Upah per orang / hari (Rp)</label><input id="rabKenekRate" type="number" min="0" step="1000" value="221091"><label for="rabKenekDays">Lama kerja (hari)</label><input id="rabKenekDays" type="number" min="0" step="0.5" value="10"><strong id="rabKenekTotal">Rp0</strong></div>
+    </div>
+    <p class="rab-total">Total jasa tenaga kerja <strong id="rabLaborTotal">Rp0</strong></p>
+  </div>
+  <div class="card">
+    <h3>3. Rekap anggaran</h3>
+    <div class="rab-summary"><div><span>Total bahan</span><strong id="rabSumMaterial">Rp0</strong></div><div><span>Total jasa</span><strong id="rabSumLabor">Rp0</strong></div><div><span>Biaya lain-lain / transport (Rp)</span><input id="rabOther" type="number" min="0" value="0"></div><div><span>Cadangan biaya (%)</span><input id="rabReserve" type="number" min="0" max="100" step="0.5" value="10"></div><div class="grand"><span>Perkiraan total keseluruhan</span><strong id="rabGrandTotal">Rp0</strong></div></div>
+    <div class="row"><button class="main" id="rabSave">Simpan RAB di perangkat</button><button id="rabPrint">Cetak / simpan PDF</button></div><p class="hint" id="rabStatus" aria-live="polite">RAB dihitung otomatis saat angka diubah.</p>
+  </div>
+  <div class="card">
+    <h3>4. Gambar rancangan / blueprint</h3>
+    <p class="hint">Masukkan gambar denah, blueprint, atau foto sketsa. Tambahkan garis, kotak, dan catatan ukuran di atas gambar. Gambar asli tidak diubah.</p>
+    <div class="row"><button class="main" id="planUploadBtn">Pilih gambar rancangan</button><button id="planClear">Hapus gambar & coretan</button></div>
+    <input id="planUpload" type="file" accept="image/*" hidden>
+    <div class="grid">
+      <div><label for="planTool">Alat gambar</label><select id="planTool"><option value="pen">Pensil / garis bebas</option><option value="line">Garis lurus</option><option value="rect">Kotak / ruangan</option></select></div>
+      <div><label for="planColor">Warna garis</label><select id="planColor"><option value="#d34b2f">Merah</option><option value="#245c9b">Biru</option><option value="#23764b">Hijau</option><option value="#202020">Hitam</option></select></div>
+    </div>
+    <label for="planNote">Catatan ukuran / keterangan</label><input id="planNote" placeholder="Contoh: Ruang tamu 4 × 5 meter">
+    <div class="row"><button id="planAddNote">Tambahkan catatan</button><button id="planUndo">Urungkan coretan</button><button class="main" id="planExport">Simpan gambar hasil edit</button></div>
+    <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas></div>
+    <p class="note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
+  </div>
+</section>
 <section id="alat">
   <h2>Alat kerja</h2>
   <div class="card">
@@ -345,6 +398,7 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
 <nav>
   <button class="on" data-t="ukur">Ukur</button>
   <button data-t="hitung">Hitung</button>
+  <button data-t="rab">RAB</button>
   <button data-t="alat">Alat</button>
   <button data-t="proyek">Proyek</button>
   <button data-t="asisten">ChatGPT</button>
@@ -1811,6 +1865,75 @@ $('#psave').onclick=async()=>{
     }catch(e){setCount('—');byId('stockNote').textContent=(e&&e.message?e.message:'Foto belum dapat dianalisis.')+' Periksa ketiga foto atau masukkan dimensi secara manual.';}
     finally{btn.disabled=false;}
   });
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var fmt=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');};
+var materials=[
+ ['Semen Portland 50 kg','zak',77500],['Pasir pasang','m³',280000],['Pasir beton','m³',335000],['Pasir urug','m³',195000],['Bata merah lokal','buah',600],['Bata ringan AAC','m³',703500],['Besi beton (estimasi/kg)','kg',14300],['Kawat bendrat','kg',25000],['Cat tembok interior','kg',45500],['Paku campur','kg',24500],['Mortar perekat hebel 40 kg','zak',73000],['Batu split','m³',420000]
+];
+var rows=[];
+function addRow(name,unit,price,qty){rows.push({name:name,unit:unit,price:price,qty:qty});renderRows();}
+function renderRows(){
+ var body=$('rabMaterials');body.innerHTML='';
+ rows.forEach(function(r,i){
+  var tr=document.createElement('tr');
+  function cell(node){var td=document.createElement('td');td.appendChild(node);tr.appendChild(td);}
+  var name=document.createElement('input');name.className='rab-name';name.value=r.name;name.setAttribute('aria-label','Nama bahan');name.addEventListener('input',function(){r.name=this.value;});cell(name);
+  var qty=document.createElement('input');qty.type='number';qty.min='0';qty.step='any';qty.value=r.qty;qty.addEventListener('input',function(){r.qty=Math.max(0,Number(this.value)||0);calculate();});cell(qty);
+  var unit=document.createElement('input');unit.value=r.unit;unit.setAttribute('aria-label','Satuan');unit.addEventListener('input',function(){r.unit=this.value;});cell(unit);
+  var price=document.createElement('input');price.type='number';price.min='0';price.step='100';price.className='rab-price';price.value=r.price;price.addEventListener('input',function(){r.price=Math.max(0,Number(this.value)||0);calculate();});cell(price);
+  var sum=document.createElement('strong');sum.textContent=fmt(r.qty*r.price);sum.dataset.sum='1';cell(sum);
+  var del=document.createElement('button');del.type='button';del.textContent='×';del.setAttribute('aria-label','Hapus bahan');del.addEventListener('click',function(){rows.splice(i,1);renderRows();});cell(del);
+  body.appendChild(tr);
+ });
+ calculate();
+}
+function value(id){return Math.max(0,Number($(id).value)||0);}
+function calculate(){
+ var mat=rows.reduce(function(a,r){return a+r.qty*r.price;},0);
+ var tuk=value('rabTukangCount')*value('rabTukangRate')*value('rabTukangDays');
+ var ken=value('rabKenekCount')*value('rabKenekRate')*value('rabKenekDays');
+ var labor=tuk+ken,other=value('rabOther'),reserve=Math.min(100,value('rabReserve'));
+ var subtotal=mat+labor+other,total=subtotal*(1+reserve/100);
+ $('rabMaterialTotal').textContent=fmt(mat);$('rabTukangTotal').textContent=fmt(tuk);$('rabKenekTotal').textContent=fmt(ken);$('rabLaborTotal').textContent=fmt(labor);
+ $('rabSumMaterial').textContent=fmt(mat);$('rabSumLabor').textContent=fmt(labor);$('rabGrandTotal').textContent=fmt(total);
+ $('rabStatus').textContent='Bahan '+fmt(mat)+' + jasa '+fmt(labor)+' + biaya lain '+fmt(other)+' + cadangan '+reserve+'% ('+fmt(subtotal*reserve/100)+').';
+ return {materials:mat,tukang:tuk,kenek:ken,labor:labor,other:other,reserve:reserve,total:Math.ceil(total)};
+}
+materials.forEach(function(m){addRow(m[0],m[1],m[2],0);});
+addRow('Bata / material lain (ubah sesuai kebutuhan)','buah',0,0);
+$('rabAddMaterial').addEventListener('click',function(){addRow('Bahan baru','unit',0,1);});
+['rabTukangCount','rabTukangRate','rabTukangDays','rabKenekCount','rabKenekRate','rabKenekDays','rabOther','rabReserve'].forEach(function(id){$(id).addEventListener('input',calculate);});
+$('rabDate').value=new Date().toISOString().slice(0,10);
+$('rabSave').addEventListener('click',function(){
+ var data={name:$('rabName').value,area:$('rabArea').value,date:$('rabDate').value,rows:rows,labour:{tukangCount:value('rabTukangCount'),tukangRate:value('rabTukangRate'),tukangDays:value('rabTukangDays'),kenekCount:value('rabKenekCount'),kenekRate:value('rabKenekRate'),kenekDays:value('rabKenekDays')},other:value('rabOther'),reserve:value('rabReserve'),totals:calculate(),savedAt:new Date().toISOString()};
+ try{localStorage.setItem('tukangkit_rab_latest',JSON.stringify(data));$('rabStatus').textContent='RAB tersimpan di perangkat ini. Data tidak otomatis tersinkron ke perangkat lain.';}catch(e){$('rabStatus').textContent='Penyimpanan gagal. Periksa ruang penyimpanan browser.';}
+});
+$('rabPrint').addEventListener('click',function(){window.print();});
+/* Blueprint canvas: image background with editable drawing overlay */
+var canvas=$('planCanvas'),ctx=canvas.getContext('2d'),base=null,marks=[],drawing=null;
+function paint(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ if(base){var scale=Math.min(canvas.width/base.width,canvas.height/base.height),w=base.width*scale,h=base.height*scale;ctx.drawImage(base,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
+ marks.forEach(function(m){ctx.strokeStyle=m.color||'#d34b2f';ctx.fillStyle=m.color||'#d34b2f';ctx.lineWidth=3;ctx.lineCap='round';if(m.type==='line'){ctx.beginPath();ctx.moveTo(m.x1,m.y1);ctx.lineTo(m.x2,m.y2);ctx.stroke();}else if(m.type==='rect'){ctx.strokeRect(m.x1,m.y1,m.x2-m.x1,m.y2-m.y1);}else if(m.type==='pen'){ctx.beginPath();m.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}else if(m.type==='text'){ctx.font='bold 22px sans-serif';ctx.fillText(m.text,m.x,m.y);}});
+ if(drawing){marks.push(drawing);drawing=null;paint();}
+}
+$('planUploadBtn').addEventListener('click',function(){$('planUpload').click();});
+$('planUpload').addEventListener('change',function(e){var file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>12000000){alert('Pilih gambar maksimal 12 MB.');return;}var url=URL.createObjectURL(file),img=new Image();img.onload=function(){base=img;marks=[];paint();URL.revokeObjectURL(url);};img.onerror=function(){URL.revokeObjectURL(url);};img.src=url;});
+function point(e){var r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+canvas.addEventListener('pointerdown',function(e){if(!base&&!marks.length)return;canvas.setPointerCapture(e.pointerId);var p=point(e),type=$('planTool').value;drawing={type:type,x1:p.x,y1:p.y,x2:p.x,y2:p.y,color:$('planColor').value,points:[p]};});
+canvas.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e);drawing.x2=p.x;drawing.y2=p.y;if(drawing.type==='pen')drawing.points.push(p);ctx.clearRect(0,0,canvas.width,canvas.height);paintPreview();});
+function paintPreview(){var d=drawing;if(!d)return;ctx.strokeStyle=d.color;ctx.lineWidth=3;ctx.beginPath();if(d.type==='rect')ctx.strokeRect(d.x1,d.y1,d.x2-d.x1,d.y2-d.y1);else if(d.type==='line'){ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();}else{d.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}}
+canvas.addEventListener('pointerup',function(){if(drawing){marks.push(drawing);drawing=null;paint();}});
+$('planAddNote').addEventListener('click',function(){var text=$('planNote').value.trim();if(!text)return;marks.push({type:'text',text:text,x:28,y:40+marks.filter(function(m){return m.type==='text';}).length*30,color:$('planColor').value});paint();});
+$('planUndo').addEventListener('click',function(){marks.pop();paint();});
+$('planClear').addEventListener('click',function(){base=null;marks=[];$('planUpload').value='';paint();});
+$('planExport').addEventListener('click',function(){var a=document.createElement('a');a.download='TukangKit-Gambar-Kerja.png';a.href=canvas.toDataURL('image/png');a.click();});
+paint();
 })();
 </script></body>
 </html>
