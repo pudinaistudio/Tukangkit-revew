@@ -658,7 +658,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
      points.push(p);
      if(points.length===2){
        const px=distance(points[0],points[1]),len=Number(el('brickLength').value);
-       if(!(Number.isFinite(len)&&len>0&&Number.isFinite(px)&&px>=12)){points=[];el('brickHint').textContent='Titik acuan terlalu pendek atau ukuran bata tidak valid. Tandai kedua ujung bata dengan jarak minimal 12 piksel agar skala tidak terlalu sensitif.';draw();return}
+       if(!(Number.isFinite(len)&&len>0&&Number.isFinite(px)&&px>=24)){points=[];el('brickHint').textContent='Titik acuan terlalu pendek atau ukuran bata tidak valid. Tandai kedua ujung bata dengan jarak minimal 24 piksel agar skala lebih stabil.';draw();return}
        cmPerPx=len/px;stage='wall';el('brickHint').textContent='Acuan '+fmtB(len)+' cm tersimpan. Pastikan bata acuan sebidang dengan dinding yang diukur. Sekarang tandai empat sudut: kiri atas, kanan atas, kanan bawah, kiri bawah.';
      }
    }else if(stage==='wall'){
@@ -687,7 +687,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
  el('brickLength').onchange=()=>{
    if(points.length>=2){
      const px=distance(points[0],points[1]),len=Number(el('brickLength').value);
-     if(Number.isFinite(len)&&len>0&&px>=12){
+     if(Number.isFinite(len)&&len>0&&px>=24){
        cmPerPx=len/px;
        el('brickHint').textContent='Ukuran bata acuan diperbarui menjadi '+fmtB(len)+' cm; skala foto dihitung ulang.';
        if(points.length>=6)calculate();
