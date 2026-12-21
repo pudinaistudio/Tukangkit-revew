@@ -221,6 +221,36 @@ button.danger{border-color:var(--org);color:var(--org)}
 </section>
 
 <section id="proyek"><h2>Proyek</h2><div id="plist"></div><p class="note" id="plimit"></p></section>
+<section id="asisten">
+  <h2>Asisten Mandor AI</h2>
+  <div class="card">
+    <p class="hint">Tulis pertanyaan pekerjaan, minta penjelasan bahan, metode pemasangan, pemeriksaan mutu, atau bantuan RAB. TukangKit menyiapkan konteks pekerjaan lalu membagikannya ke ChatGPT.</p>
+    <label for="aiTopic">Topik bantuan</label>
+    <select id="aiTopic">
+      <option value="Hitung kebutuhan bahan dan cadangan">Hitung kebutuhan bahan</option>
+      <option value="Metode kerja dan urutan pemasangan">Metode kerja pemasangan</option>
+      <option value="Pemeriksaan mutu dan kesalahan pekerjaan">Pemeriksaan mutu pekerjaan</option>
+      <option value="Membaca gambar kerja dan ukuran">Membaca gambar kerja</option>
+      <option value="Rencana anggaran biaya (RAB)">RAB dan estimasi biaya</option>
+      <option value="Keselamatan dan kesehatan kerja konstruksi">Keselamatan kerja</option>
+      <option value="Identifikasi material dari foto">Identifikasi material dari foto</option>
+    </select>
+    <label for="aiQuestion">Pertanyaan mandor</label>
+    <textarea id="aiQuestion" rows="4" placeholder="Contoh: Dinding 5 meter × 3 meter, bata merah. Berapa kebutuhan bata termasuk cadangan 10%?"></textarea>
+    <div class="row">
+      <button class="main" id="aiShare">Buka ChatGPT dengan pertanyaan</button>
+      <button id="aiCopy">Salin pertanyaan</button>
+    </div>
+    <p class="hint" id="aiStatus" aria-live="polite">Tidak memerlukan API key. Pertanyaan dibagikan melalui fitur berbagi Android; jawaban dibuat di aplikasi ChatGPT.</p>
+  </div>
+  <div class="card">
+    <h3>Panduan cepat mandor</h3>
+    <details><summary>Estimasi bata merah</summary><p>Masukkan luas bersih dinding, ukuran bata dan nat yang benar. Jumlah per m² berubah menurut ukuran aktual dan tebal nat. Tambahkan cadangan sekitar 10–15% sesuai banyaknya potongan, sudut, dan risiko pecah.</p></details>
+    <details><summary>Estimasi hebel</summary><p>Gunakan ukuran blok pada label produk. Jangan memakai koefisien bata merah untuk hebel. Periksa juga ketebalan dinding dan perekat khusus bata ringan.</p></details>
+    <details><summary>Pengukuran kamera</summary><p>Hasil kamera adalah perkiraan. Gunakan benda acuan yang ukurannya diketahui dan sebidang dengan permukaan. Foto miring dapat menyebabkan kesalahan perspektif; verifikasi ukuran penting dengan meteran.</p></details>
+    <details><summary>Cadangan pembelian</summary><p>Tampilkan kebutuhan dasar, cadangan secara terpisah, lalu total pembelian dibulatkan ke atas. Jangan menyamarkan cadangan sebagai kebutuhan dasar.</p></details>
+  </div>
+</section>
 <section id="akun"><h2>Akun</h2><div class="card" id="ainfo"></div></section>
 </main>
 <div id="gate" class="gate" hidden><div class="card gcard"><h1>TukangKit</h1><p class="hint" id="gtitle">Masuk untuk menyimpan proyek dan hitungan Anda.</p>
@@ -251,6 +281,7 @@ button.danger{border-color:var(--org);color:var(--org)}
   <button data-t="hitung">Hitung</button>
   <button data-t="alat">Alat</button>
   <button data-t="proyek">Proyek</button>
+  <button data-t="asisten">Asisten AI</button>
   <button data-t="akun">Akun</button>
 </nav>
 
@@ -810,6 +841,29 @@ function calc(){
 $('#kind').onchange=()=>{build(areaM2);$('#price').value='';priceCalc()};
 build(0);
 
+/* Asisten Mandor: berbagi pertanyaan ke ChatGPT tanpa API berbayar */
+(()=>{
+ const q=document.getElementById('aiQuestion'),topic=document.getElementById('aiTopic'),status=document.getElementById('aiStatus');
+ const makePrompt=()=>[
+  'Anda adalah asisten mandor konstruksi di Indonesia. Jawab dalam bahasa Indonesia yang praktis dan bertahap.',
+  'Topik: '+topic.value+'.',
+  'Jika menghitung material, tampilkan data yang diketahui, rumus, kebutuhan dasar, cadangan terpisah, dan total pembelian dibulatkan ke atas.',
+  'Jangan mengarang ukuran, harga, atau koefisien. Nyatakan asumsi dan tingkat keyakinan. Untuk pekerjaan struktur atau keselamatan, jelaskan batasan dan perlunya pemeriksaan tenaga ahli.',
+  'Pertanyaan mandor: '+(q.value.trim()||'Bantu saya memahami pekerjaan konstruksi ini.')
+ ].join('\n\n');
+ document.getElementById('aiCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(makePrompt());status.textContent='Pertanyaan dan konteks berhasil disalin. Buka ChatGPT lalu tempel.'}
+  catch(e){status.textContent='Clipboard tidak tersedia. Pilih teks pertanyaan lalu salin secara manual.'}
+ };
+ document.getElementById('aiShare').onclick=async()=>{
+  const text=makePrompt();
+  try{
+   if(navigator.share){await navigator.share({title:'Asisten Mandor TukangKit',text});status.textContent='Menu berbagi dibuka. Pilih ChatGPT jika tersedia.'}
+   else {await navigator.clipboard.writeText(text);window.open('https://chatgpt.com/','_blank','noopener');status.textContent='Pertanyaan disalin. Tempel di ChatGPT.'}
+  }catch(e){if(e.name!=='AbortError')status.textContent='Belum dapat membuka menu berbagi. Gunakan tombol Salin pertanyaan.'}
+ };
+})();
+ 
 /* Alat: waterpass */
 let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null,wpFilteredDx=0,wpFilteredTilt=null,wpWallZeros={vertical:null,horizontal:null},wpWallSamples=[],wpWallCalibrating=false,wpWallTimer=null,wpWallFiltered=0,wpWallMode='vertical',wpWallAlignedState=null;
 function wpNormalize(v){
