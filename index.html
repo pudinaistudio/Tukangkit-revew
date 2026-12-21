@@ -559,9 +559,11 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
       const cols=clusterPositions(vertical,Math.max(4,wallWidth*0.018));
       const rowCount=Math.max(0,rows.length-1),colCount=Math.max(0,cols.length-1);
       if(rows.length<2&&cols.length<2)throw new Error('Garis nat belum terbaca cukup jelas. Coba foto lebih terang, fokus, dan tegak lurus; atau lanjutkan hitungan berdasarkan ukuran bata.');
-      const confidence=(horizontal.length+vertical.length)>=18?'sedang': 'rendah';
+      const rowSupport=rows.filter(group=>group.values.length>=2).length;
+      const colSupport=cols.filter(group=>group.values.length>=2).length;
+      const confidence=(rowSupport>=2&&colSupport>=2)?'sedang':'rendah';
       patternLines=detected;draw();
-      status.textContent='Garis kuning pada foto menunjukkan tepi yang terbaca. Perkiraan: '+rowCount+' garis antarbaris dan '+colCount+' garis antarkolom (keyakinan '+confidence+'). Periksa apakah garis kuning benar mengikuti nat bata. Ini bukan jumlah bata final; kebutuhan material utama tetap dihitung dari ukuran bata, luas, dan nat yang dimasukkan.';
+      status.textContent='Garis kuning pada foto menunjukkan tepi yang terbaca. Perkiraan: '+rowCount+' garis antarbaris dan '+colCount+' garis antarkolom. Dukungan deteksi: '+rowSupport+' kelompok horizontal dan '+colSupport+' kelompok vertikal yang masing-masing didukung beberapa segmen (keyakinan '+confidence+'). Periksa apakah garis kuning benar mengikuti nat bata. Ini bukan jumlah bata final; kebutuhan material utama tetap dihitung dari ukuran bata, luas, dan nat yang dimasukkan.';
     }catch(err){status.textContent=err&&err.message?err.message:'Analisis pola gagal. Gunakan hitungan ukuran dan penandaan manual.'}
     finally{if(src)src.delete();if(gray)gray.delete();if(enhanced)enhanced.delete();if(blur)blur.delete();if(edges)edges.delete();if(lines)lines.delete();btn.disabled=false}
   }
