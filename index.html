@@ -222,9 +222,15 @@ button.danger{border-color:var(--org);color:var(--org)}
 
 <section id="proyek"><h2>Proyek</h2><div id="plist"></div><p class="note" id="plimit"></p></section>
 <section id="asisten">
-  <h2>Asisten Mandor AI</h2>
+  <h2>ChatGPT — Jalur Terpisah</h2>
   <div class="card">
-    <p class="hint">Tulis pertanyaan pekerjaan, minta penjelasan bahan, metode pemasangan, pemeriksaan mutu, atau bantuan RAB. TukangKit menyiapkan konteks pekerjaan lalu membagikannya ke ChatGPT.</p>
+    <p class="hint">Gunakan ChatGPT secara langsung melalui akun ChatGPT milik Anda. Jalur ini terpisah dari kalkulator, kamera, waterpass, dan kuota internal TukangKit. TukangKit tidak mengelola akun, paket, batas pemakaian, atau tagihan ChatGPT.</p>
+    <div class="card" style="border:1px solid var(--line);margin:12px 0">
+      <h3>ChatGPT mandiri</h3>
+      <p class="hint">Jika aplikasi ChatGPT sudah terpasang, tautan dapat menawarkan untuk membukanya. Jika tidak, ChatGPT dibuka melalui browser. Penggunaan mengikuti akun dan ketentuan paket ChatGPT yang Anda pilih; bukan berarti tanpa batas mutlak.</p>
+      <a class="button main" href="https://chatgpt.com/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px">Buka ChatGPT</a>
+    </div>
+    <p class="hint">Opsional: siapkan pertanyaan konstruksi di bawah ini, lalu bagikan ke ChatGPT. Fitur ini hanya menyalin atau membagikan teks; tidak memakai API TukangKit.</p>
     <label for="aiTopic">Topik bantuan</label>
     <select id="aiTopic">
       <option value="Hitung kebutuhan bahan dan cadangan">Hitung kebutuhan bahan</option>
@@ -238,10 +244,10 @@ button.danger{border-color:var(--org);color:var(--org)}
     <label for="aiQuestion">Pertanyaan mandor</label>
     <textarea id="aiQuestion" rows="4" placeholder="Contoh: Dinding 5 meter × 3 meter, bata merah. Berapa kebutuhan bata termasuk cadangan 10%?"></textarea>
     <div class="row">
-      <button class="main" id="aiShare">Buka ChatGPT dengan pertanyaan</button>
+      <button class="main" id="aiShare">Bagikan pertanyaan ke ChatGPT</button>
       <button id="aiCopy">Salin pertanyaan</button>
     </div>
-    <p class="hint" id="aiStatus" aria-live="polite">Tidak memerlukan API key. Pertanyaan dibagikan melalui fitur berbagi Android; jawaban dibuat di aplikasi ChatGPT.</p>
+    <p class="hint" id="aiStatus" aria-live="polite">ChatGPT berjalan terpisah. Batas pemakaian dan biaya, jika ada, ditentukan langsung oleh OpenAI dan paket akun pengguna.</p>
   </div>
   <div class="card">
     <h3>Panduan cepat mandor</h3>
@@ -281,7 +287,7 @@ button.danger{border-color:var(--org);color:var(--org)}
   <button data-t="hitung">Hitung</button>
   <button data-t="alat">Alat</button>
   <button data-t="proyek">Proyek</button>
-  <button data-t="asisten">Asisten AI</button>
+  <button data-t="asisten">ChatGPT</button>
   <button data-t="akun">Akun</button>
 </nav>
 
