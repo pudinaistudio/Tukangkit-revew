@@ -139,6 +139,7 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button id="brickGallery">Pilih foto</button>
     </div>
     <div class="row"><button id="brickAutoStraighten">Deteksi warna bata merah-oranye</button></div>
+    <div class="row"><button id="brickCornerDetect">Deteksi sudut &amp; luruskan foto</button></div>
     <input id="brickFileCamera" type="file" accept="image/*" capture="environment" hidden>
     <input id="brickFileGallery" type="file" accept="image/*" hidden>
     <canvas id="brickCanvas" class="brick-canvas" width="640" height="420"></canvas>
@@ -760,6 +761,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
    el('brickType').onchange=materialDefaults;
   el('brickAutoStraighten').onclick=scanBrickPattern;
   el('brickPatternScan').onclick=scanBrickPattern;
+  el('brickCornerDetect').onclick=autoStraightenWall;
  el('brickCamera').onclick=()=>el('brickFileCamera').click();
  el('brickGallery').onclick=()=>el('brickFileGallery').click();
  el('brickFileCamera').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
