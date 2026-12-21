@@ -1600,5 +1600,52 @@ $('#psave').onclick=async()=>{
   renderP();renderA();priceCalc();
 })();
 </script>
-</body>
+
+<script>
+(function () {
+  var slots = ['Front','Side','Top'];
+  var files = {};
+  var preview = {Front:'stockFrontPreview',Side:'stockSidePreview',Top:'stockTopPreview'};
+  function byId(id) { return document.getElementById(id); }
+  slots.forEach(function (slot) {
+    byId('stock' + slot + 'Btn').addEventListener('click', function () { byId('stock' + slot).click(); });
+    byId('stock' + slot).addEventListener('change', function (event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 15728640 || !file.type.startsWith('image/')) {
+        byId('stockPhotoStatus').textContent = 'Pilih foto JPG/PNG maksimal 15 MB.';
+        return;
+      }
+      files[slot] = file;
+      var url = URL.createObjectURL(file);
+      var img = byId(preview[slot]);
+      img.onload = function () { URL.revokeObjectURL(url); };
+      img.src = url;
+      img.style.display = 'block';
+      byId('stockPhotoStatus').textContent = 'Foto tersimpan: ' + slots.filter(function (x) { return !!files[x]; }).length + ' dari 3.';
+    });
+  });
+  byId('stockClear').addEventListener('click', function () {
+    slots.forEach(function (slot) {
+      delete files[slot];
+      byId('stock' + slot).value = '';
+      byId(preview[slot]).removeAttribute('src');
+      byId(preview[slot]).style.display = 'none';
+    });
+    byId('stockCount').textContent = '0';
+    byId('stockManual').value = '0';
+    byId('stockNote').textContent = 'Foto dihapus.';
+  });
+  byId('stockManual').addEventListener('input', function () {
+    byId('stockNote').textContent = 'Jumlah koreksi manual: ' + Math.max(0, Math.floor(Number(this.value) || 0)) + ' bata.';
+  });
+  byId('stockDetect').addEventListener('click', function () {
+    var n = slots.filter(function (x) { return !!files[x]; }).length;
+    if (!files.Front) { byId('stockNote').textContent = 'Foto depan wajib diisi.'; return; }
+    if (n < 2) { byId('stockNote').textContent = 'Tambahkan minimal satu foto samping atau atas.'; return; }
+    byId('stockNote').textContent = 'Foto depan, samping, dan atas tersimpan. Penghitungan otomatis multi-sudut sedang disiapkan; sementara masukkan jumlah bata yang terlihat pada kolom koreksi manual.';
+    byId('stockCount').textContent = '—';
+  });
+})();
+</script></body>
 </html>
