@@ -1996,6 +1996,7 @@ document.querySelectorAll('.plan-tool-icon').forEach(function(btn){
   var kind=btn.dataset.toolbox,panel=$('planToolbox');
   document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.toggle('active',b===btn);});
   panel.hidden=false;panel.innerHTML='';
+  var rotate=document.createElement('button');rotate.type='button';rotate.textContent='↻';rotate.title='Putar 90°';rotate.setAttribute('aria-label','Putar 90 derajat');rotate.addEventListener('click',function(){if(pendingSymbol){var temp=pendingSymbol.w;pendingSymbol.w=pendingSymbol.h;pendingSymbol.h=temp;$('planToolHint').textContent='Arah objek diputar 90°. Sentuh denah untuk menempatkannya.';}});panel.appendChild(rotate);
   (symbolPresets[kind]||[]).forEach(function(preset,i){
    var b=document.createElement('button');b.type='button';b.textContent=preset[0];b.className=i===0?'selected':'';
    b.addEventListener('click',function(){
