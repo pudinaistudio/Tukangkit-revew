@@ -138,12 +138,12 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button class="main" id="brickCamera">Foto dinding</button>
       <button id="brickGallery">Pilih foto</button>
     </div>
-    <div class="row"><button id="brickAutoStraighten">Deteksi pola garis bata</button></div>
+    <div class="row"><button id="brickAutoStraighten">Deteksi warna bata merah-oranye</button></div>
     <input id="brickFileCamera" type="file" accept="image/*" capture="environment" hidden>
     <input id="brickFileGallery" type="file" accept="image/*" hidden>
     <canvas id="brickCanvas" class="brick-canvas" width="640" height="420"></canvas>
     <p class="hint" id="brickHint">Belum ada foto. Pastikan seluruh bidang dinding terlihat dan kamera menghadap lurus ke dinding.</p>
-    <div class="row"><button id="brickPatternScan">Deteksi ulang pola garis</button></div>
+    <div class="row"><button id="brickPatternScan">Deteksi ulang warna bata</button></div>
     <p class="brick-help" id="brickPatternStatus" aria-live="polite">Analisis pola bersifat perkiraan. Hasilnya harus diperiksa karena nat, bayangan, dan susunan bata dapat memengaruhi deteksi.</p>
     <div class="row">
       <button id="brickUndo">Hapus titik terakhir</button>
@@ -154,7 +154,7 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button class="main" id="brickChatGPT">Kirim foto ke ChatGPT</button>
       <button id="brickUseArea">Gunakan luas di Hitung</button>
     </div>
-    <p class="brick-help">Deteksi pola garis otomatis menampilkan garis bantu pada sambungan bata. Sentuh dan geser garis kuning untuk memperbaiki posisinya. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Panjang bata acuan harus terlihat utuh dan berada pada bidang dinding yang sama (jangan gunakan bata yang menonjol atau berada di sudut). Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
+    <p class="brick-help">Deteksi warna menandai area bata merah-oranye dengan garis kuning. Sentuh dan geser garis untuk memperbaiki batasnya. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Panjang bata acuan harus terlihat utuh dan berada pada bidang dinding yang sama (jangan gunakan bata yang menonjol atau berada di sudut). Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
     <p class="brick-help" id="brickAutoStatus" aria-live="polite">Tips: ambil foto seluruh dinding, usahakan tidak miring, dan pastikan keempat tepi bidang terlihat.</p>
   </div>
 </section>
@@ -591,32 +591,51 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
   async function scanBrickPattern(){
     const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
     if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
-    btn.disabled=true;patternLines=[];draw();status.textContent='Mendeteksi pola garis bata pada foto...';
-    let src,gray,enhanced,blur,edges,lines;
+    btn.disabled=true;patternLines=[];draw();status.textContent='Mencari warna bata merah-oranye pada foto...';
+    let src,hsv,mask,mask2,kernel,contours,hierarchy;
     try{
       const cvlib=await loadOpenCv();
       const work=document.createElement('canvas'),maxSide=900;
       const ratio=Math.min(1,maxSide/Math.max(c.width,c.height));
       work.width=Math.max(1,Math.round(c.width*ratio));work.height=Math.max(1,Math.round(c.height*ratio));
-      const ctx=work.getContext('2d',{willReadFrequently:true});ctx.drawImage(c,0,0,work.width,work.height);
-      src=cvlib.imread(work);gray=new cvlib.Mat();enhanced=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();lines=new cvlib.Mat();
-      cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);cvlib.equalizeHist(gray,enhanced);
-      cvlib.GaussianBlur(enhanced,blur,new cvlib.Size(3,3),0);cvlib.Canny(blur,edges,40,120);
-      const minDim=Math.min(work.width,work.height);
-      cvlib.HoughLinesP(edges,lines,1,Math.PI/180,Math.max(18,Math.round(minDim*0.035)),Math.max(16,Math.round(minDim*0.055)),Math.max(7,Math.round(minDim*0.018)));
-      const found=[];
-      for(let i=0;i<lines.rows;i++){
-        const x1=lines.data32S[i*4]/ratio,y1=lines.data32S[i*4+1]/ratio,x2=lines.data32S[i*4+2]/ratio,y2=lines.data32S[i*4+3]/ratio;
-        const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
-        if(len<Math.min(c.width,c.height)*0.045)continue;
-        const angle=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;
-        if(angle<18||angle>72)found.push({x1,y1,x2,y2,kind:angle<18?'horizontal':'vertical'});
+      const workCtx=work.getContext('2d',{willReadFrequently:true});
+      if(!workCtx)throw new Error('HP tidak dapat memproses foto. Foto tetap aman; coba lagi.');
+      workCtx.drawImage(photo,0,0,work.width,work.height);
+      src=cvlib.imread(work);hsv=new cvlib.Mat();mask=new cvlib.Mat();mask2=new cvlib.Mat();
+      cvlib.cvtColor(src,hsv,cvlib.COLOR_RGBA2RGB);
+      cvlib.cvtColor(hsv,hsv,cvlib.COLOR_RGB2HSV);
+      // Rentang rona bata merah-oranye; area abu-abu semen tidak ikut ditandai.
+      const low1=new cvlib.Mat(hsv.rows,hsv.cols,hsv.type(),new cvlib.Scalar(0,55,45,0));
+      const high1=new cvlib.Mat(hsv.rows,hsv.cols,hsv.type(),new cvlib.Scalar(27,255,255,0));
+      cvlib.inRange(hsv,low1,high1,mask);low1.delete();high1.delete();
+      kernel=cvlib.getStructuringElement(cvlib.MORPH_RECT,new cvlib.Size(3,3));
+      cvlib.morphologyEx(mask,mask2,cvlib.MORPH_CLOSE,kernel);
+      contours=new cvlib.MatVector();hierarchy=new cvlib.Mat();
+      cvlib.findContours(mask2,contours,hierarchy,cvlib.RETR_EXTERNAL,cvlib.CHAIN_APPROX_SIMPLE);
+      const found=[],minArea=Math.max(45,work.width*work.height*0.000035);
+      for(let i=0;i<contours.size();i++){
+        let contour=null;
+        try{
+          contour=contours.get(i);const area=Math.abs(cvlib.contourArea(contour));
+          if(area<minArea||area>work.width*work.height*0.12)continue;
+          const r=cvlib.boundingRect(contour),aspect=r.width/Math.max(1,r.height);
+          if(r.width<12||r.height<5||aspect<1.15||aspect>7)continue;
+          // Garis mengikuti batas area bata berwarna, bukan semua nat/bayangan.
+          const x1=r.x/ratio,y1=r.y/ratio,x2=(r.x+r.width)/ratio,y2=(r.y+r.height)/ratio;
+          found.push({x1,y1,x2,y2,kind:'brick-top'});
+          found.push({x1,y1:y2,x2,y2,kind:'brick-bottom'});
+          found.push({x1,y1,x2:x1,y2,kind:'brick-side'});
+          found.push({x1:x2,y1,x2,y2,kind:'brick-side'});
+        }finally{if(contour)contour.delete()}
       }
-      if(found.length<3)throw new Error('Belum cukup garis nat yang terbaca. Coba foto lebih terang dan lebih dekat ke dinding. Bos tetap bisa memakai titik ukur manual.');
+      if(found.length<4)throw new Error('Warna bata merah-oranye belum cukup terbaca. Coba foto lebih dekat dengan cahaya cukup; garis manual tetap bisa digunakan.');
       patternLines=found;draw();
-      status.textContent='Terdeteksi '+found.length+' segmen garis bantu. Sentuh garis kuning lalu geser untuk mengoreksi posisinya. Garis ini masih perkiraan, bukan hitungan bata final.';
-    }catch(err){status.textContent=err&&err.message?err.message:'Deteksi pola gagal. Foto tetap aman; coba lagi atau gunakan pengukuran manual.'}
-    finally{if(src)src.delete();if(gray)gray.delete();if(enhanced)enhanced.delete();if(blur)blur.delete();if(edges)edges.delete();if(lines)lines.delete();btn.disabled=false}
+      status.textContent='Ditemukan '+(found.length/4)+' area bata merah-oranye. Garis kuning membatasi area warna bata. Sentuh salah satu garis lalu geser untuk mengoreksi. Hasil dipengaruhi warna, cahaya, dan bayangan.';
+    }catch(err){status.textContent=err&&err.message?err.message:'Deteksi warna gagal. Foto asli tidak berubah; coba lagi.'}
+    finally{
+      if(src)src.delete();if(hsv)hsv.delete();if(mask)mask.delete();if(mask2)mask2.delete();if(kernel)kernel.delete();if(contours)contours.delete();if(hierarchy)hierarchy.delete();
+      btn.disabled=false;
+    }
   }
   async function autoStraightenWall(){
     const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
