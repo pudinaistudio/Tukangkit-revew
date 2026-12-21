@@ -537,12 +537,13 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
     const btn=el('brickPatternScan'),status=el('brickPatternStatus');
     if(!photo||points.length<6||!cmPerPx){status.textContent='Ambil foto, tandai panjang bata, lalu tandai keempat sudut dinding terlebih dahulu.';return}
     btn.disabled=true;status.textContent='Menganalisis garis nat dan susunan bata...';
-    let src,gray,blur,edges,lines;
+    let src,gray,enhanced,blur,edges,lines;
     try{
       const cvlib=await loadOpenCv();
-      src=cvlib.imread(c);gray=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();lines=new cvlib.Mat();
+      src=cvlib.imread(c);gray=new cvlib.Mat();enhanced=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();lines=new cvlib.Mat();
       cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);
-      cvlib.GaussianBlur(gray,blur,new cvlib.Size(3,3),0);
+      cvlib.equalizeHist(gray,enhanced);
+      cvlib.GaussianBlur(enhanced,blur,new cvlib.Size(3,3),0);
       cvlib.Canny(blur,edges,40,120);
       const wall=points.slice(2),wallWidth=Math.max(distance(wall[0],wall[1]),distance(wall[3],wall[2])),wallHeight=Math.max(distance(wall[0],wall[3]),distance(wall[1],wall[2]));
       cvlib.HoughLinesP(edges,lines,1,Math.PI/180,Math.max(25,Math.round(Math.min(wallWidth,wallHeight)*0.08)),Math.max(18,Math.round(Math.min(wallWidth,wallHeight)*0.12)),Math.max(8,Math.round(Math.min(wallWidth,wallHeight)*0.025)));
@@ -562,7 +563,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
       patternLines=detected;draw();
       status.textContent='Garis kuning pada foto menunjukkan tepi yang terbaca. Perkiraan: '+rowCount+' garis antarbaris dan '+colCount+' garis antarkolom (keyakinan '+confidence+'). Periksa apakah garis kuning benar mengikuti nat bata. Ini bukan jumlah bata final; kebutuhan material utama tetap dihitung dari ukuran bata, luas, dan nat yang dimasukkan.';
     }catch(err){status.textContent=err&&err.message?err.message:'Analisis pola gagal. Gunakan hitungan ukuran dan penandaan manual.'}
-    finally{if(src)src.delete();if(gray)gray.delete();if(blur)blur.delete();if(edges)edges.delete();if(lines)lines.delete();btn.disabled=false}
+    finally{if(src)src.delete();if(gray)gray.delete();if(enhanced)enhanced.delete();if(blur)blur.delete();if(edges)edges.delete();if(lines)lines.delete();btn.disabled=false}
   }
   async function autoStraightenWall(){
     const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
