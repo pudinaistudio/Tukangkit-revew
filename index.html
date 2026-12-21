@@ -651,61 +651,90 @@ $('#kind').onchange=()=>{build(areaM2);$('#price').value='';priceCalc()};
 build(0);
 
 /* Alat: waterpass */
-let wpListener=null,wpRaw=null,wpZero=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null;
+let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null;
+function wpNormalize(v){
+  if(!v||![v.x,v.y,v.z].every(Number.isFinite))return null;
+  const m=Math.hypot(v.x,v.y,v.z);
+  return m>0.1?{x:v.x/m,y:v.y/m,z:v.z/m}:null;
+}
 function readGravity(e){
   const a=e.accelerationIncludingGravity;
-  if(!a||![a.x,a.y,a.z].every(Number.isFinite))return null;
-  const v={x:a.x,y:a.y,z:a.z};
-  return Math.hypot(v.x,v.y,v.z)>5?v:null;
+  if(!a)return null;
+  const v=wpNormalize({x:a.x,y:a.y,z:a.z});
+  return v;
+}
+function readOrientation(e){
+  if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return null;
+  const beta=e.beta*Math.PI/180,gamma=e.gamma*Math.PI/180;
+  return wpNormalize({x:Math.sin(gamma),y:Math.sin(beta),z:Math.cos(beta)*Math.cos(gamma)});
+}
+function handleWaterpassVector(v,source){
+  if(!v)return;
+  if(!wpSource||(wpSource==='orientation'&&source==='motion')){
+    const changed=!!wpSource&&wpSource!==source;
+    wpSource=source;
+    if(changed){wpZero=null;wpSamples=[];$('#wpCal').disabled=true;$('#wpmsg').textContent='Sensor utama terdeteksi. Kalibrasi ulang pada permukaan rata.';}
+  }
+  if(source!==wpSource)return;
+  wpRaw=v;$('#wpCal').disabled=false;
+  if(wpCalibrating){wpSamples.push(v);return}
+  if(!wpZero)return;
+  const dot=v.x*wpZero.x+v.y*wpZero.y+v.z*wpZero.z;
+  const cosine=Math.max(-1,Math.min(1,dot));
+  const tilt=Math.acos(cosine)*180/Math.PI;
+  const dx=v.x-wpZero.x,dy=v.y-wpZero.y,move=Math.hypot(dx,dy);
+  const travel=Math.min(18,move*28),factor=move>0?travel/move:0;
+  $('#bub').style.transform=`translate(${dx*factor}px,${dy*factor}px)`;
+  $('#ang').textContent=fmt(tilt)+'°';
+  const level=tilt<=0.5;
+  $('#bub').classList.toggle('ok',level);
+  $('#wpmsg').textContent=level?'Rata menurut kalibrasi':'Belum rata. Atur HP sampai gelembung kembali ke tengah.';
 }
 function stopWaterpass(){
-  if(wpListener)window.removeEventListener('devicemotion',wpListener);
+  if(wpMotionListener)window.removeEventListener('devicemotion',wpMotionListener);
+  if(wpOrientationListener)window.removeEventListener('deviceorientation',wpOrientationListener);
   if(wpCalTimer)clearTimeout(wpCalTimer);
-  wpListener=null;wpCalTimer=null;wpCalibrating=false;wpSamples=[];
+  if(wpCheckTimer)clearTimeout(wpCheckTimer);
+  wpMotionListener=null;wpOrientationListener=null;wpCalTimer=null;wpCheckTimer=null;
+  wpSource=null;wpRaw=null;wpZero=null;wpCalibrating=false;wpSamples=[];
   $('#wpStop').hidden=true;$('#wp').hidden=false;$('#wp').textContent='Mulai sensor';
-  $('#wpCal').disabled=true;
+  $('#wpCal').disabled=true;$('#ang').textContent='—';
+  $('#bub').style.transform='translate(0px,0px)';$('#bub').classList.remove('ok');
   $('#wpmsg').textContent='Sensor dimatikan. Letakkan HP rata lalu mulai lagi.';
 }
 $('#wp').onclick=async()=>{
   try{
-    if(!('DeviceMotionEvent' in window)){
-      $('#wpmsg').textContent='Sensor gerak tidak didukung browser/perangkat ini.';
+    const hasMotion='DeviceMotionEvent' in window;
+    const hasOrientation='DeviceOrientationEvent' in window;
+    if(!hasMotion&&!hasOrientation){
+      $('#wpmsg').textContent='Browser tidak menyediakan akses sensor gerak. Coba buka TukangKit melalui Chrome.';
       return;
     }
-    if(typeof DeviceMotionEvent.requestPermission==='function'){
+    if(hasMotion&&typeof DeviceMotionEvent.requestPermission==='function'){
       const permission=await DeviceMotionEvent.requestPermission();
-      if(permission!=='granted'){
-        $('#wpmsg').textContent='Izin sensor belum diberikan. Aktifkan izin lalu coba lagi.';
-        return;
-      }
+      if(permission!=='granted'){ $('#wpmsg').textContent='Izin sensor gerak belum diberikan. Izinkan sensor lalu coba lagi.';return; }
     }
-    if(wpListener)window.removeEventListener('devicemotion',wpListener);
-    wpRaw=null;wpZero=null;wpCalibrating=false;wpSamples=[];
-    $('#ang').textContent='—';$('#bub').style.transform='translate(0px,0px)';$('#bub').classList.remove('ok');
-    let got=false;
-    wpListener=e=>{
-      const v=readGravity(e);if(!v)return;
-      got=true;wpRaw=v;$('#wpCal').disabled=false;
-      if(wpCalibrating){wpSamples.push(v);return}
-      if(!wpZero)return;
-      const dot=v.x*wpZero.x+v.y*wpZero.y+v.z*wpZero.z;
-      const mag=Math.hypot(v.x,v.y,v.z)*Math.hypot(wpZero.x,wpZero.y,wpZero.z);
-      const cosine=Math.max(-1,Math.min(1,dot/mag));
-      const tilt=Math.acos(cosine)*180/Math.PI;
-      const dx=v.x-wpZero.x,dy=v.y-wpZero.y,move=Math.hypot(dx,dy);
-      const travel=Math.min(10,move*3),factor=move>0?travel/move:0;
-      $('#bub').style.transform=`translate(${dx*factor}px,${dy*factor}px)`;
-      $('#ang').textContent=fmt(tilt)+'°';
-      const level=tilt<=0.5;
-      $('#bub').classList.toggle('ok',level);
-      $('#wpmsg').textContent=level?'Rata menurut kalibrasi':'Belum rata. Atur HP sampai gelembung kembali ke tengah.';
-    };
-    window.addEventListener('devicemotion',wpListener);
+    if(hasOrientation&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const permission=await DeviceOrientationEvent.requestPermission();
+      if(permission!=='granted'){ $('#wpmsg').textContent='Izin orientasi perangkat belum diberikan. Izinkan sensor lalu coba lagi.';return; }
+    }
+    if(wpMotionListener)window.removeEventListener('devicemotion',wpMotionListener);
+    if(wpOrientationListener)window.removeEventListener('deviceorientation',wpOrientationListener);
+    wpRaw=null;wpZero=null;wpSource=null;wpCalibrating=false;wpSamples=[];
+    $('#ang').textContent='—';$('#bub').style.transform='translate(0px,0px)';$('#bub').classList.remove('ok');$('#wpCal').disabled=true;
+    wpMotionListener=e=>handleWaterpassVector(readGravity(e),'motion');
+    wpOrientationListener=e=>handleWaterpassVector(readOrientation(e),'orientation');
+    if(hasMotion)window.addEventListener('devicemotion',wpMotionListener);
+    if(hasOrientation)window.addEventListener('deviceorientation',wpOrientationListener);
     $('#wp').hidden=true;$('#wpStop').hidden=false;
-    $('#wpmsg').textContent='Sensor aktif. Letakkan HP pada permukaan yang sudah dipastikan rata, lalu tekan Kalibrasi nol.';
-    setTimeout(()=>{if(!got&&wpListener)$('#wpmsg').textContent='Belum ada data gravitasi. Periksa izin sensor, browser, dan dukungan perangkat.'},2500);
+    $('#wpmsg').textContent='Sensor aktif. Tunggu data masuk, lalu letakkan HP pada permukaan rata dan tekan Kalibrasi nol.';
+    wpCheckTimer=setTimeout(()=>{
+      if(!wpRaw&&(wpMotionListener||wpOrientationListener)){
+        $('#wpmsg').textContent='Belum ada data sensor. Pastikan izin sensor Chrome aktif, matikan mode hemat daya bila perlu, lalu coba lagi.';
+      }
+    },3500);
   }catch(e){
-    $('#wpmsg').textContent='Sensor gagal diaktifkan. Periksa izin sensor dan coba lagi.';
+    $('#wpmsg').textContent='Sensor gagal diaktifkan. Periksa izin sensor di Chrome lalu coba lagi.';
   }
 };
 $('#wpCal').onclick=()=>{
@@ -716,18 +745,19 @@ $('#wpCal').onclick=()=>{
   wpCalTimer=setTimeout(()=>{
     wpCalibrating=false;wpCalTimer=null;
     if(wpSamples.length<5){
-      $('#wpmsg').textContent='Kalibrasi belum cukup data. Coba lagi dan tahan HP tetap diam.';
+      $('#wpmsg').textContent='Data sensor belum cukup. Tahan HP tetap diam sedikit lebih lama, lalu coba lagi.';
       return;
     }
-    wpZero={
+    const avg={
       x:wpSamples.reduce((a,v)=>a+v.x,0)/wpSamples.length,
       y:wpSamples.reduce((a,v)=>a+v.y,0)/wpSamples.length,
       z:wpSamples.reduce((a,v)=>a+v.z,0)/wpSamples.length
     };
-    wpSamples=[];
+    wpZero=wpNormalize(avg);wpSamples=[];
+    if(!wpZero){$('#wpmsg').textContent='Kalibrasi gagal membaca posisi. Silakan ulangi.';return}
     $('#ang').textContent='0,0°';$('#bub').style.transform='translate(0px,0px)';$('#bub').classList.add('ok');
-    $('#wpmsg').textContent='Titik nol tersimpan dari rata-rata sensor. Jangan pindahkan HP dari permukaan acuan saat kalibrasi.';
-  },700);
+    $('#wpmsg').textContent='Titik nol tersimpan. Sensor '+(wpSource==='motion'?'gerak':'orientasi')+' aktif.';
+  },1200);
 };
 $('#wpStop').onclick=stopWaterpass;
 
