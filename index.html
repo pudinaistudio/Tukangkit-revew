@@ -67,7 +67,7 @@ button.danger{border-color:var(--org);color:var(--org)}
 
 
 /* Kamera bata */
-.brick-canvas{width:100%;display:block;background:#b8bec4;border-radius:4px;touch-action:manipulation}
+.brick-canvas{width:100%;display:block;background:#b8bec4;border-radius:4px;touch-action:none}
 .brick-result{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:4px;margin-top:10px}
 .brick-result strong{color:var(--org)}
 .brick-help{font-size:13px;color:var(--mute)}
@@ -138,12 +138,12 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button class="main" id="brickCamera">Foto dinding</button>
       <button id="brickGallery">Pilih foto</button>
     </div>
-    <div class="row"><button id="brickAutoStraighten">Deteksi sudut & luruskan foto</button></div>
+    <div class="row"><button id="brickAutoStraighten">Deteksi pola garis bata</button></div>
     <input id="brickFileCamera" type="file" accept="image/*" capture="environment" hidden>
     <input id="brickFileGallery" type="file" accept="image/*" hidden>
     <canvas id="brickCanvas" class="brick-canvas" width="640" height="420"></canvas>
     <p class="hint" id="brickHint">Belum ada foto. Pastikan seluruh bidang dinding terlihat dan kamera menghadap lurus ke dinding.</p>
-    <div class="row"><button id="brickPatternScan">Bantu hitung pola bata dari foto</button></div>
+    <div class="row"><button id="brickPatternScan">Deteksi ulang pola garis</button></div>
     <p class="brick-help" id="brickPatternStatus" aria-live="polite">Analisis pola bersifat perkiraan. Hasilnya harus diperiksa karena nat, bayangan, dan susunan bata dapat memengaruhi deteksi.</p>
     <div class="row">
       <button id="brickUndo">Hapus titik terakhir</button>
@@ -154,7 +154,7 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button class="main" id="brickChatGPT">Kirim foto ke ChatGPT</button>
       <button id="brickUseArea">Gunakan luas di Hitung</button>
     </div>
-    <p class="brick-help">Deteksi sudut otomatis membantu mencari batas bidang dinding dan meluruskan perspektif jika tepinya terlihat jelas. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Panjang bata acuan harus terlihat utuh dan berada pada bidang dinding yang sama (jangan gunakan bata yang menonjol atau berada di sudut). Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
+    <p class="brick-help">Deteksi pola garis otomatis menampilkan garis bantu pada sambungan bata. Sentuh dan geser garis kuning untuk memperbaiki posisinya. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Panjang bata acuan harus terlihat utuh dan berada pada bidang dinding yang sama (jangan gunakan bata yang menonjol atau berada di sudut). Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
     <p class="brick-help" id="brickAutoStatus" aria-live="polite">Tips: ambil foto seluruh dinding, usahakan tidak miring, dan pastikan keempat tepi bidang terlihat.</p>
   </div>
 </section>
@@ -589,55 +589,33 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
     return groups;
   }
   async function scanBrickPattern(){
-    const btn=el('brickPatternScan'),status=el('brickPatternStatus');
-    if(!photo||points.length<6||!cmPerPx){status.textContent='Ambil foto, tandai panjang bata, lalu tandai keempat sudut dinding terlebih dahulu.';return}
-    btn.disabled=true;patternLines=[];draw();status.textContent='Menganalisis garis nat dan susunan bata...';
+    const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
+    if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
+    btn.disabled=true;patternLines=[];draw();status.textContent='Mendeteksi pola garis bata pada foto...';
     let src,gray,enhanced,blur,edges,lines;
     try{
       const cvlib=await loadOpenCv();
-      src=cvlib.imread(c);gray=new cvlib.Mat();enhanced=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();lines=new cvlib.Mat();
-      cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);
-      cvlib.equalizeHist(gray,enhanced);
-      cvlib.GaussianBlur(enhanced,blur,new cvlib.Size(3,3),0);
-      cvlib.Canny(blur,edges,40,120);
-      const wall=points.slice(2),wallWidth=Math.max(distance(wall[0],wall[1]),distance(wall[3],wall[2])),wallHeight=Math.max(distance(wall[0],wall[3]),distance(wall[1],wall[2]));
-      cvlib.HoughLinesP(edges,lines,1,Math.PI/180,Math.max(25,Math.round(Math.min(wallWidth,wallHeight)*0.08)),Math.max(18,Math.round(Math.min(wallWidth,wallHeight)*0.12)),Math.max(8,Math.round(Math.min(wallWidth,wallHeight)*0.025)));
-      const horizontal=[],vertical=[],detected=[];
+      const work=document.createElement('canvas'),maxSide=900;
+      const ratio=Math.min(1,maxSide/Math.max(c.width,c.height));
+      work.width=Math.max(1,Math.round(c.width*ratio));work.height=Math.max(1,Math.round(c.height*ratio));
+      const ctx=work.getContext('2d',{willReadFrequently:true});ctx.drawImage(c,0,0,work.width,work.height);
+      src=cvlib.imread(work);gray=new cvlib.Mat();enhanced=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();lines=new cvlib.Mat();
+      cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);cvlib.equalizeHist(gray,enhanced);
+      cvlib.GaussianBlur(enhanced,blur,new cvlib.Size(3,3),0);cvlib.Canny(blur,edges,40,120);
+      const minDim=Math.min(work.width,work.height);
+      cvlib.HoughLinesP(edges,lines,1,Math.PI/180,Math.max(18,Math.round(minDim*0.035)),Math.max(16,Math.round(minDim*0.055)),Math.max(7,Math.round(minDim*0.018)));
+      const found=[];
       for(let i=0;i<lines.rows;i++){
-        const x1=lines.data32S[i*4],y1=lines.data32S[i*4+1],x2=lines.data32S[i*4+2],y2=lines.data32S[i*4+3];
+        const x1=lines.data32S[i*4]/ratio,y1=lines.data32S[i*4+1]/ratio,x2=lines.data32S[i*4+2]/ratio,y2=lines.data32S[i*4+3]/ratio;
         const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
-        if(len<1)continue;
-        let first=null,last=null,insideCount=0,firstIndex=-1,lastIndex=-1;
-        for(let sample=0;sample<=40;sample++){
-          const t=sample/40,pt={x:x1+dx*t,y:y1+dy*t};
-          if(pointInsidePoly(pt,wall)){if(first===null){first=t;firstIndex=sample}last=t;lastIndex=sample;insideCount++}
-        }
-        if(first===null||last===null||insideCount<8)continue;
-        const refineBoundary=(outsideT,insideT)=>{
-          let lo=outsideT,hi=insideT;
-          for(let step=0;step<12;step++){
-            const midT=(lo+hi)/2,pt={x:x1+dx*midT,y:y1+dy*midT};
-            if(pointInsidePoly(pt,wall))hi=midT;else lo=midT;
-          }
-          return (lo+hi)/2;
-        };
-        const firstT=firstIndex>0?refineBoundary((firstIndex-1)/40,first):first;
-        const lastT=lastIndex<40?refineBoundary((lastIndex+1)/40,last):last;
-        const ax=x1+dx*firstT,ay=y1+dy*firstT,bx=x1+dx*lastT,by=y1+dy*lastT;
-        const clippedLen=Math.hypot(bx-ax,by-ay),mid={x:(ax+bx)/2,y:(ay+by)/2};
-        if(clippedLen>wallWidth*0.12&&Math.abs(by-ay)<Math.abs(bx-ax)*0.18){horizontal.push(mid.y);detected.push({x1:ax,y1:ay,x2:bx,y2:by})}
-        else if(clippedLen>wallHeight*0.10&&Math.abs(bx-ax)<Math.abs(by-ay)*0.18){vertical.push(mid.x);detected.push({x1:ax,y1:ay,x2:bx,y2:by})}
+        if(len<Math.min(c.width,c.height)*0.045)continue;
+        const angle=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;
+        if(angle<18||angle>72)found.push({x1,y1,x2,y2,kind:angle<18?'horizontal':'vertical'});
       }
-      const rows=clusterPositions(horizontal,Math.max(4,wallHeight*0.018));
-      const cols=clusterPositions(vertical,Math.max(4,wallWidth*0.018));
-      const rowCount=Math.max(0,rows.length-1),colCount=Math.max(0,cols.length-1);
-      if(rows.length<2&&cols.length<2)throw new Error('Garis nat belum terbaca cukup jelas. Coba foto lebih terang, fokus, dan tegak lurus; atau lanjutkan hitungan berdasarkan ukuran bata.');
-      const rowSupport=rows.filter(group=>group.values.length>=2).length;
-      const colSupport=cols.filter(group=>group.values.length>=2).length;
-      const confidence=(rowSupport>=2&&colSupport>=2)?'sedang':'rendah';
-      patternLines=detected;draw();
-      status.textContent='Garis kuning pada foto menunjukkan tepi yang terbaca. Perkiraan: '+rowCount+' garis antarbaris dan '+colCount+' garis antarkolom. Dukungan deteksi: '+rowSupport+' kelompok horizontal dan '+colSupport+' kelompok vertikal yang masing-masing didukung beberapa segmen (keyakinan '+confidence+'). Periksa apakah garis kuning benar mengikuti nat bata. Ini bukan jumlah bata final; kebutuhan material utama tetap dihitung dari ukuran bata, luas, dan nat yang dimasukkan.';
-    }catch(err){status.textContent=err&&err.message?err.message:'Analisis pola gagal. Gunakan hitungan ukuran dan penandaan manual.'}
+      if(found.length<3)throw new Error('Belum cukup garis nat yang terbaca. Coba foto lebih terang dan lebih dekat ke dinding. Bos tetap bisa memakai titik ukur manual.');
+      patternLines=found;draw();
+      status.textContent='Terdeteksi '+found.length+' segmen garis bantu. Sentuh garis kuning lalu geser untuk mengoreksi posisinya. Garis ini masih perkiraan, bukan hitungan bata final.';
+    }catch(err){status.textContent=err&&err.message?err.message:'Deteksi pola gagal. Foto tetap aman; coba lagi atau gunakan pengukuran manual.'}
     finally{if(src)src.delete();if(gray)gray.delete();if(enhanced)enhanced.delete();if(blur)blur.delete();if(edges)edges.delete();if(lines)lines.delete();btn.disabled=false}
   }
   async function autoStraightenWall(){
@@ -696,13 +674,30 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
     }
   }
    el('brickType').onchange=materialDefaults;
-  el('brickAutoStraighten').onclick=autoStraightenWall;
+  el('brickAutoStraighten').onclick=scanBrickPattern;
   el('brickPatternScan').onclick=scanBrickPattern;
  el('brickCamera').onclick=()=>el('brickFileCamera').click();
  el('brickGallery').onclick=()=>el('brickFileGallery').click();
  el('brickFileCamera').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
  el('brickFileGallery').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+ let draggedLine=-1,lastPointer=null,suppressCanvasClick=false;
+ const canvasPoint=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
+ const segmentDistance=(p,l)=>{const dx=l.x2-l.x1,dy=l.y2-l.y1,t=Math.max(0,Math.min(1,((p.x-l.x1)*dx+(p.y-l.y1)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-(l.x1+t*dx),p.y-(l.y1+t*dy))};
+ c.addEventListener('pointerdown',e=>{
+   if(!patternLines.length)return;
+   const p=canvasPoint(e);let nearest=-1,best=Math.max(14,c.width/28);
+   patternLines.forEach((l,i)=>{const d=segmentDistance(p,l);if(d<best){best=d;nearest=i}});
+   if(nearest>=0){draggedLine=nearest;lastPointer=p;suppressCanvasClick=true;c.setPointerCapture(e.pointerId);e.preventDefault()}
+ });
+ c.addEventListener('pointermove',e=>{
+   if(draggedLine<0||!lastPointer)return;
+   const p=canvasPoint(e),dx=p.x-lastPointer.x,dy=p.y-lastPointer.y,l=patternLines[draggedLine];
+   l.x1+=dx;l.x2+=dx;l.y1+=dy;l.y2+=dy;lastPointer=p;draw();e.preventDefault();
+ });
+ const endLineDrag=()=>{if(draggedLine>=0){draggedLine=-1;lastPointer=null;el('brickAutoStatus').textContent='Posisi garis diperbarui. Garis kuning dapat terus digeser sampai mengikuti nat bata.';suppressCanvasClick=false}};
+ c.addEventListener('pointerup',endLineDrag);c.addEventListener('pointercancel',endLineDrag);
  c.addEventListener('click',e=>{
+   if(suppressCanvasClick){suppressCanvasClick=false;return}
    if(!photo)return;
    const r=c.getBoundingClientRect(),p={x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};
    if(stage==='ref'){
