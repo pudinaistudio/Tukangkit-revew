@@ -591,51 +591,62 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
   async function scanBrickPattern(){
     const btn=el('brickAutoStraighten'),status=el('brickPatternStatus')||el('brickAutoStatus');
     if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
-    btn.disabled=true;patternLines=[];draw();status.textContent='Mencari warna bata merah-oranye pada foto...';
-    let src,rgb,hsv,mask,mask2,kernel,contours,hierarchy,low1,high1;
+    btn.disabled=true;patternLines=[];draw();status.textContent='Memeriksa warna merah-oranye pada foto...';
     try{
-      const cvlib=await loadOpenCv();
-      const work=document.createElement('canvas'),maxSide=900;
+      // Pemrosesan warna murni di Canvas: lebih ringan dan tidak perlu memuat OpenCV.
+      const work=document.createElement('canvas'),maxSide=640;
       const ratio=Math.min(1,maxSide/Math.max(c.width,c.height));
       work.width=Math.max(1,Math.round(c.width*ratio));work.height=Math.max(1,Math.round(c.height*ratio));
-      const workCtx=work.getContext('2d',{willReadFrequently:true});
-      if(!workCtx)throw new Error('HP tidak dapat memproses foto. Foto tetap aman; coba lagi.');
-      workCtx.drawImage(photo,0,0,work.width,work.height);
-      src=cvlib.imread(work);rgb=new cvlib.Mat();hsv=new cvlib.Mat();mask=new cvlib.Mat();mask2=new cvlib.Mat();
-      cvlib.cvtColor(src,rgb,cvlib.COLOR_RGBA2RGB);
-      cvlib.cvtColor(rgb,hsv,cvlib.COLOR_RGB2HSV);
-      // Rentang rona bata merah-oranye; area abu-abu semen tidak ikut ditandai.
-      low1=new cvlib.Mat(hsv.rows,hsv.cols,hsv.type(),new cvlib.Scalar(0,55,45,0));
-      high1=new cvlib.Mat(hsv.rows,hsv.cols,hsv.type(),new cvlib.Scalar(27,255,255,0));
-      cvlib.inRange(hsv,low1,high1,mask);low1.delete();low1=null;high1.delete();high1=null;
-      kernel=cvlib.getStructuringElement(cvlib.MORPH_RECT,new cvlib.Size(3,3));
-      cvlib.morphologyEx(mask,mask2,cvlib.MORPH_CLOSE,kernel);
-      contours=new cvlib.MatVector();hierarchy=new cvlib.Mat();
-      cvlib.findContours(mask2,contours,hierarchy,cvlib.RETR_EXTERNAL,cvlib.CHAIN_APPROX_SIMPLE);
-      const found=[],minArea=Math.max(45,work.width*work.height*0.000035);
-      for(let i=0;i<contours.size();i++){
-        let contour=null;
-        try{
-          contour=contours.get(i);const area=Math.abs(cvlib.contourArea(contour));
-          if(area<minArea||area>work.width*work.height*0.12)continue;
-          const r=cvlib.boundingRect(contour),aspect=r.width/Math.max(1,r.height);
-          if(r.width<12||r.height<5||aspect<1.15||aspect>7)continue;
-          // Garis mengikuti batas area bata berwarna, bukan semua nat/bayangan.
-          const x1=r.x/ratio,y1=r.y/ratio,x2=(r.x+r.width)/ratio,y2=(r.y+r.height)/ratio;
-          found.push({x1,y1,x2,y2,kind:'brick-top'});
-          found.push({x1,y1:y2,x2,y2,kind:'brick-bottom'});
-          found.push({x1,y1,x2:x1,y2,kind:'brick-side'});
-          found.push({x1:x2,y1,x2,y2,kind:'brick-side'});
-        }finally{if(contour)contour.delete()}
+      const ctx=work.getContext('2d',{willReadFrequently:true});
+      if(!ctx)throw new Error('HP tidak dapat membuka pemroses foto. Foto asli tetap aman.');
+      ctx.drawImage(photo,0,0,work.width,work.height);
+      const frame=ctx.getImageData(0,0,work.width,work.height),data=frame.data;
+      const total=work.width*work.height,mask=new Uint8Array(total),seen=new Uint8Array(total),queue=new Int32Array(total);
+      for(let i=0,p=0;i<total;i++,p+=4){
+        const r=data[p]/255,g=data[p+1]/255,b=data[p+2]/255;
+        const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
+        let h=0;
+        if(delta>0){
+          if(hi===r)h=60*(((g-b)/delta)%6);
+          else if(hi===g)h=60*((b-r)/delta+2);
+          else h=60*((r-g)/delta+4);
+        }
+        if(h<0)h+=360;
+        const sat=hi===0?0:delta/hi;
+        if((h<=42||h>=350)&&sat>=0.22&&hi>=0.20)mask[i]=1;
       }
-      if(found.length<4)throw new Error('Warna bata merah-oranye belum cukup terbaca. Coba foto lebih dekat dengan cahaya cukup; garis manual tetap bisa digunakan.');
-      patternLines=found;draw();
-      status.textContent='Ditemukan '+(found.length/4)+' area bata merah-oranye. Garis kuning membatasi area warna bata. Sentuh salah satu garis lalu geser untuk mengoreksi. Hasil dipengaruhi warna, cahaya, dan bayangan.';
-    }catch(err){status.textContent=err&&err.message?err.message:'Deteksi warna gagal. Foto asli tidak berubah; coba lagi.'}
-    finally{
-      if(src)src.delete();if(rgb)rgb.delete();if(hsv)hsv.delete();if(mask)mask.delete();if(mask2)mask2.delete();if(kernel)kernel.delete();if(contours)contours.delete();if(hierarchy)hierarchy.delete();if(low1)low1.delete();if(high1)high1.delete();
-      btn.disabled=false;
-    }
+      const found=[],minArea=Math.max(22,total*0.00010),maxArea=total*0.16;
+      for(let seed=0;seed<total;seed++){
+        if(!mask[seed]||seen[seed])continue;
+        let head=0,tail=0,minX=work.width,maxX=0,minY=work.height,maxY=0;
+        seen[seed]=1;queue[tail++]=seed;
+        while(head<tail){
+          const at=queue[head++],x=at%work.width,y=(at/work.width)|0;
+          if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+          const left=x>0?at-1:-1,right=x+1<work.width?at+1:-1,up=y>0?at-work.width:-1,down=y+1<work.height?at+work.width:-1;
+          if(left>=0&&mask[left]&&!seen[left]){seen[left]=1;queue[tail++]=left}
+          if(right>=0&&mask[right]&&!seen[right]){seen[right]=1;queue[tail++]=right}
+          if(up>=0&&mask[up]&&!seen[up]){seen[up]=1;queue[tail++]=up}
+          if(down>=0&&mask[down]&&!seen[down]){seen[down]=1;queue[tail++]=down}
+        }
+        const bw=maxX-minX+1,bh=maxY-minY+1,aspect=bw/Math.max(1,bh);
+        if(tail<minArea||tail>maxArea||bw<9||bh<4||aspect<1.12||aspect>8)continue;
+        const x1=minX/ratio,y1=minY/ratio,x2=(maxX+1)/ratio,y2=(maxY+1)/ratio;
+        found.push({x1,y1,x2,y2});
+      }
+      if(!found.length)throw new Error('Belum ditemukan bidang merah-oranye yang cukup jelas. Coba foto lebih dekat, hindari bayangan, atau gunakan garis manual.');
+      patternLines=found.flatMap(r=>[
+        {x1:r.x1,y1:r.y1,x2:r.x2,y2:r.y1,kind:'brick-top'},
+        {x1:r.x1,y1:r.y2,x2:r.x2,y2:r.y2,kind:'brick-bottom'},
+        {x1:r.x1,y1:r.y1,x2:r.x1,y2:r.y2,kind:'brick-side'},
+        {x1:r.x2,y1:r.y1,x2:r.x2,y2:r.y2,kind:'brick-side'}
+      ]);
+      draw();
+      status.textContent='Terlihat '+found.length+' area warna merah-oranye. Garis kuning membatasi area terdeteksi; sentuh garis lalu geser untuk mengoreksi. Ini perkiraan warna, bukan pengenalan bata.';
+    }catch(err){
+      patternLines=[];draw();
+      status.textContent=err&&err.message?err.message:'Deteksi warna gagal. Foto asli tidak berubah; coba lagi.';
+    }finally{btn.disabled=false}
   }
   async function autoStraightenWall(){
     const btn=el('brickAutoStraighten'),status=el('brickPatternStatus')||el('brickAutoStatus');
