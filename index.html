@@ -154,7 +154,7 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button class="main" id="brickChatGPT">Kirim foto ke ChatGPT</button>
       <button id="brickUseArea">Gunakan luas di Hitung</button>
     </div>
-    <p class="brick-help">Deteksi warna menandai area bata merah-oranye dengan garis kuning. Sentuh dan geser garis untuk memperbaiki batasnya. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Panjang bata acuan harus terlihat utuh dan berada pada bidang dinding yang sama (jangan gunakan bata yang menonjol atau berada di sudut). Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
+    <p class="brick-help">Deteksi warna menandai setiap bata atau blok hebel dengan kotak kuning. Sentuh dan geser garis untuk memperbaiki batas masing-masing bata/blok. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Panjang bata acuan harus terlihat utuh dan berada pada bidang dinding yang sama (jangan gunakan bata yang menonjol atau berada di sudut). Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
     <p class="brick-help" id="brickAutoStatus" aria-live="polite">Tips: ambil foto seluruh dinding, usahakan tidak miring, dan pastikan keempat tepi bidang terlihat.</p>
   </div>
 </section>
@@ -593,9 +593,8 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
     if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
     btn.disabled=true;patternLines=[];draw();
     const isHebel=el('brickType').value==='hebel';
-    status.textContent=isHebel?'Memeriksa area putih/abu muda hebel...':'Mencari seluruh bidang bata merah termasuk bagian gelap...';
+    status.textContent=isHebel?'Mendeteksi setiap blok hebel...':'Mendeteksi setiap bata merah, termasuk yang gelap...';
     try{
-      // Analisis warna di kanvas kecil agar tetap ringan di Android.
       const work=document.createElement('canvas'),maxSide=640;
       const ratio=Math.min(1,maxSide/Math.max(c.width,c.height));
       work.width=Math.max(1,Math.round(c.width*ratio));work.height=Math.max(1,Math.round(c.height*ratio));
@@ -604,7 +603,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
       ctx.drawImage(photo,0,0,work.width,work.height);
       const frame=ctx.getImageData(0,0,work.width,work.height),data=frame.data;
       const total=work.width*work.height,w=work.width,hgt=work.height;
-      let mask=new Uint8Array(total),seen=new Uint8Array(total),queue=new Int32Array(total);
+      let mask=new Uint8Array(total);
       for(let i=0,p=0;i<total;i++,p+=4){
         const r=data[p]/255,g=data[p+1]/255,b=data[p+2]/255;
         const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
@@ -616,25 +615,31 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
         }
         if(hue<0)hue+=360;
         const sat=hi===0?0:delta/hi;
-        // Rentang bata diperlebar ke merah tua, merah kecokelatan, dan oranye.
-        // Hebel tetap memakai rentang putih/abu terang.
-        const brickRed=((hue<=58||hue>=330)&&sat>=0.12&&hi>=0.12);
-        const lightHebel=(hi>=0.43&&hi<=0.99&&sat<=0.34&&delta<=0.27);
+        // Terima merah-oranye hingga merah tua/kecokelatan, termasuk area lebih gelap.
+        const brickRed=((hue<=58||hue>=325)&&sat>=0.09&&hi>=0.09&&r>=g*1.025&&r>=b*1.035);
+        const lightHebel=hi>=0.43&&hi<=0.99&&sat<=0.34&&delta<=0.27;
         if(isHebel?lightHebel:brickRed)mask[i]=1;
       }
-      // Tutup celah kecil di nat agar bata yang berdampingan terbaca sebagai satu bidang,
-      // bukan kotak-kotak terpisah. Dilatasi 3x3 dua putaran, tetap dibatasi tepi foto.
-      for(let pass=0;pass<2;pass++){
-        const grown=mask.slice();
-        for(let y=0;y<hgt;y++)for(let x=0;x<w;x++){
-          const at=y*w+x;if(!mask[at])continue;
-          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-            const nx=x+dx,ny=y+dy;if(nx>=0&&nx<w&&ny>=0&&ny<hgt)grown[ny*w+nx]=1;
-          }
+      // Tutup lubang kecil di dalam permukaan bata tanpa sengaja melebur banyak bata.
+      const dilated=new Uint8Array(total);
+      for(let y=0;y<hgt;y++)for(let x=0;x<w;x++){
+        let on=false;
+        for(let dy=-1;dy<=1&&!on;dy++)for(let dx=-1;dx<=1;dx++){
+          const nx=x+dx,ny=y+dy;if(nx>=0&&nx<w&&ny>=0&&ny<hgt&&mask[ny*w+nx]){on=true;break}
         }
-        mask=grown;
+        if(on)dilated[y*w+x]=1;
       }
-      const found=[],minArea=Math.max(28,total*0.00012),maxArea=total*0.88;
+      const closed=new Uint8Array(total);
+      for(let y=0;y<hgt;y++)for(let x=0;x<w;x++){
+        let all=true;
+        for(let dy=-1;dy<=1&&all;dy++)for(let dx=-1;dx<=1;dx++){
+          const nx=x+dx,ny=y+dy;if(nx<0||nx>=w||ny<0||ny>=hgt||!dilated[ny*w+nx]){all=false;break}
+        }
+        if(all)closed[y*w+x]=1;
+      }
+      mask=closed;
+      const seen=new Uint8Array(total),queue=new Int32Array(total),found=[];
+      const minArea=Math.max(18,total*0.000035),maxArea=total*0.08;
       for(let seed=0;seed<total;seed++){
         if(!mask[seed]||seen[seed])continue;
         let head=0,tail=0,minX=w,maxX=0,minY=hgt,maxY=0;
@@ -642,34 +647,23 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
         while(head<tail){
           const at=queue[head++],x=at%w,y=(at/w)|0;
           if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
-          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-            if(!dx&&!dy)continue;
-            const nx=x+dx,ny=y+dy;if(nx<0||nx>=w||ny<0||ny>=hgt)continue;
-            const ni=ny*w+nx;if(mask[ni]&&!seen[ni]){seen[ni]=1;queue[tail++]=ni}
-          }
+          const neighbors=[x>0?at-1:-1,x+1<w?at+1:-1,y>0?at-w:-1,y+1<hgt?at+w:-1];
+          for(const ni of neighbors)if(ni>=0&&mask[ni]&&!seen[ni]){seen[ni]=1;queue[tail++]=ni}
         }
         const bw=maxX-minX+1,bh=maxY-minY+1,aspect=bw/Math.max(1,bh);
-        if(tail<minArea||tail>maxArea||bw<12||bh<6||aspect<0.55||aspect>12)continue;
+        if(tail<minArea||tail>maxArea||bw<7||bh<4||aspect<0.45||aspect>9)continue;
         found.push({x1:minX/ratio,y1:minY/ratio,x2:(maxX+1)/ratio,y2:(maxY+1)/ratio,area:tail});
       }
-      if(!found.length)throw new Error('Warna '+(isHebel?'putih/abu muda hebel':'merah-oranye bata termasuk yang gelap')+' belum terlihat jelas. Coba foto lebih terang atau gunakan garis manual.');
-      // Satukan semua kelompok berdekatan menjadi satu batas bidang besar jika saling terpisah.
-      found.sort((a,b)=>b.area-a.area);
-      let regions=found;
-      if(found.length>1){
-        const largest=found[0],near=found.filter(r=>r.x1<=largest.x2+work.width*0.10&&r.x2>=largest.x1-work.width*0.10&&r.y1<=largest.y2+work.height*0.10&&r.y2>=largest.y1-work.height*0.10);
-        if(near.length>1){
-          regions=[{x1:Math.min(...near.map(r=>r.x1)),y1:Math.min(...near.map(r=>r.y1)),x2:Math.max(...near.map(r=>r.x2)),y2:Math.max(...near.map(r=>r.y2))}];
-        }
-      }
-      patternLines=regions.flatMap(r=>[
+      if(!found.length)throw new Error('Belum ada bata/blok yang cukup jelas terdeteksi. Coba tambah pencahayaan atau gunakan garis manual.');
+      // Setiap komponen menjadi kotak sendiri agar dapat dihitung dan dikoreksi satu per satu.
+      patternLines=found.flatMap(r=>[
         {x1:r.x1,y1:r.y1,x2:r.x2,y2:r.y1,kind:'brick-top'},
         {x1:r.x1,y1:r.y2,x2:r.x2,y2:r.y2,kind:'brick-bottom'},
         {x1:r.x1,y1:r.y1,x2:r.x1,y2:r.y2,kind:'brick-side'},
         {x1:r.x2,y1:r.y1,x2:r.x2,y2:r.y2,kind:'brick-side'}
       ]);
       draw();
-      status.textContent='Terdeteksi '+regions.length+' bidang utama '+(isHebel?'hebel putih/abu muda':'bata merah-oranye, termasuk warna lebih gelap')+'. Garis kuning mengelilingi bidang; geser garis untuk merapikan batas. Periksa hasil karena warna dinding lain dapat ikut terbaca.';
+      status.textContent='Terdeteksi '+found.length+' area '+(isHebel?'hebel':'bata merah, termasuk warna gelap')+'. Setiap bata/blok diberi kotak kuning sendiri. Geser garis untuk mengoreksi; periksa area yang tertutup bayangan atau nat.';
     }catch(err){
       patternLines=[];draw();status.textContent=err&&err.message?err.message:'Deteksi warna gagal. Foto asli tidak berubah; coba lagi.';
     }finally{btn.disabled=false}
