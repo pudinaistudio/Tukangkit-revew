@@ -498,12 +498,28 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
  }
  function calculate(){
    const p=points.slice(2), len=Number(el('brickLength').value), h=Number(el('brickHeight').value), joint=Number(el('brickJoint').value), waste=Number(el('brickWaste').value);
-   if(p.length!==4||!cmPerPx||!(len>0&&h>0)||joint<0||waste<0||waste>50)return;
+   if(p.length!==4||!cmPerPx)return;
+   if(!(Number.isFinite(len)&&len>0&&Number.isFinite(h)&&h>0&&Number.isFinite(joint)&&joint>=0&&Number.isFinite(waste)&&waste>=0&&waste<=50)){
+     result=null;stage='wall';el('brickHint').textContent='Periksa ukuran bata, tinggi, nat, dan cadangan. Ukuran bata harus lebih dari 0; nat 0 atau lebih; cadangan 0–50%.';showResult();return;
+   }
+   const cross=p.map((a,i)=>{const b=p[(i+1)%4],d=p[(i+2)%4];return (b.x-a.x)*(d.y-b.y)-(b.y-a.y)*(d.x-b.x)});
+   const convex=cross.every(v=>v>1)&&cross.every(v=>v< -1)===false;
+   const sameTurn=cross.every(v=>v>1)||cross.every(v=>v< -1);
+   const edges=p.map((a,i)=>distance(a,p[(i+1)%4]));
+   if(!sameTurn||edges.some(v=>v<12)){
+     result=null;stage='wall';el('brickHint').textContent='Urutan sudut belum membentuk bidang dinding yang valid. Tandai ulang: kiri atas, kanan atas, kanan bawah, lalu kiri bawah.';showResult();return;
+   }
    const top=distance(p[0],p[1]),bottom=distance(p[3],p[2]),left=distance(p[0],p[3]),right=distance(p[1],p[2]);
    const width=((top+bottom)/2)*cmPerPx/100, height=((left+right)/2)*cmPerPx/100;
    const poly=Math.abs(p.reduce((sum,a,i)=>{const b=p[(i+1)%p.length];return sum+a.x*b.y-b.x*a.y},0))/2;
+   if(!Number.isFinite(poly)||poly<c.width*c.height*0.005){
+     result=null;stage='wall';el('brickHint').textContent='Bidang dinding terlalu kecil atau titik saling bertumpuk. Tandai ulang keempat sudut.';showResult();return;
+   }
    const area=poly*cmPerPx*cmPerPx/10000;
    const coverage=((len+joint)*(h+joint))/10000;
+   if(!(Number.isFinite(area)&&area>0&&Number.isFinite(coverage)&&coverage>0)){
+     result=null;stage='wall';el('brickHint').textContent='Ukuran menghasilkan nilai yang tidak valid. Periksa ulang titik acuan dan ukuran bata.';showResult();return;
+   }
    const base=Math.ceil(area/coverage),extra=Math.ceil(base*waste/100);
    result={width,height,area,base,extra,total:base+extra,waste,material:el('brickType').value,len,h,joint};
    stage='done';el('brickHint').textContent='Pengukuran selesai. Periksa titik sudut dan pastikan foto diambil lurus dari depan.';showResult();
