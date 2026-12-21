@@ -697,9 +697,10 @@ function handleWaterpassVector(v,source){
   const travel=Math.max(-maxTravel,Math.min(maxTravel,(adjusted/1.10)*maxTravel));
   bubble.style.transform=`translateX(${travel}px)`;
   $('#ang').textContent=fmt(shownTilt)+'°';
-  const level=tilt<=1.2;
+  // Gunakan sudut yang sudah dihaluskan agar indikator hijau tidak berkedip karena noise sesaat.
+  const level=shownTilt<=1.2;
   $('#bub').classList.toggle('ok',level);
-  $('#wpmsg').textContent=level?'Rata menurut kalibrasi':'Belum rata. Atur HP sampai gelembung kembali ke tengah.';
+  $('#wpmsg').textContent=level?'Zona hijau tercapai (maks. 1,2° dari titik kalibrasi).':'Belum masuk zona hijau. Atur HP perlahan sampai gelembung mendekati tengah.';
 }
 function stopWaterpass(){
   if(wpMotionListener)window.removeEventListener('devicemotion',wpMotionListener);
