@@ -567,13 +567,23 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
         const x1=lines.data32S[i*4],y1=lines.data32S[i*4+1],x2=lines.data32S[i*4+2],y2=lines.data32S[i*4+3];
         const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
         if(len<1)continue;
-        let first=null,last=null,insideCount=0;
-        for(let sample=0;sample<=20;sample++){
-          const t=sample/20,pt={x:x1+dx*t,y:y1+dy*t};
-          if(pointInsidePoly(pt,wall)){if(first===null)first=t;last=t;insideCount++}
+        let first=null,last=null,insideCount=0,firstIndex=-1,lastIndex=-1;
+        for(let sample=0;sample<=40;sample++){
+          const t=sample/40,pt={x:x1+dx*t,y:y1+dy*t};
+          if(pointInsidePoly(pt,wall)){if(first===null){first=t;firstIndex=sample}last=t;lastIndex=sample;insideCount++}
         }
-        if(first===null||last===null||insideCount<5)continue;
-        const ax=x1+dx*first,ay=y1+dy*first,bx=x1+dx*last,by=y1+dy*last;
+        if(first===null||last===null||insideCount<8)continue;
+        const refineBoundary=(outsideT,insideT)=>{
+          let lo=outsideT,hi=insideT;
+          for(let step=0;step<12;step++){
+            const midT=(lo+hi)/2,pt={x:x1+dx*midT,y:y1+dy*midT};
+            if(pointInsidePoly(pt,wall))hi=midT;else lo=midT;
+          }
+          return (lo+hi)/2;
+        };
+        const firstT=firstIndex>0?refineBoundary((firstIndex-1)/40,first):first;
+        const lastT=lastIndex<40?refineBoundary((lastIndex+1)/40,last):last;
+        const ax=x1+dx*firstT,ay=y1+dy*firstT,bx=x1+dx*lastT,by=y1+dy*lastT;
         const clippedLen=Math.hypot(bx-ax,by-ay),mid={x:(ax+bx)/2,y:(ay+by)/2};
         if(clippedLen>wallWidth*0.12&&Math.abs(by-ay)<Math.abs(bx-ax)*0.18){horizontal.push(mid.y);detected.push({x1:ax,y1:ay,x2:bx,y2:by})}
         else if(clippedLen>wallHeight*0.10&&Math.abs(bx-ax)<Math.abs(by-ay)*0.18){vertical.push(mid.x);detected.push({x1:ax,y1:ay,x2:bx,y2:by})}
