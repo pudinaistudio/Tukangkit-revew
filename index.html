@@ -621,7 +621,7 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
       ctx.drawImage(photo,0,0,work.width,work.height);
       const frame=ctx.getImageData(0,0,work.width,work.height),data=frame.data;
       const total=work.width*work.height,w=work.width,hgt=work.height;
-      let mask=new Uint8Array(total);
+      let mask=new Uint8Array(total),strong=new Uint8Array(total),soft=new Uint8Array(total);
       for(let i=0,p=0;i<total;i++,p+=4){
         const r=data[p]/255,g=data[p+1]/255,b=data[p+2]/255;
         const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
@@ -633,17 +633,26 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
         }
         if(hue<0)hue+=360;
         const sat=hi===0?0:delta/hi;
-        // Rentang bata dibuat lebih lebar: oranye, merah tua, cokelat bata,
-        // serta warna bata yang sedikit kusam karena lumut/semen/debu.
-        // Syarat merah tetap lebih kuat dari biru agar semen abu-abu polos tidak ikut.
-        const warmBrick=(hue<=84||hue>=345)&&hi>=0.075&&
-          r>=g*0.78&&r>=b*1.075&&
-          (sat>=0.055||(r-b)>=0.035);
-        // Toleransi warna campuran: bata oranye yang pudar masih masuk,
-        // tetapi bidang abu-abu netral dan hijau pekat tetap disaring.
-        const brickRed=warmBrick;
         const lightHebel=hi>=0.43&&hi<=0.99&&sat<=0.34&&delta<=0.27;
-        if(isHebel?lightHebel:brickRed)mask[i]=1;
+        if(isHebel){if(lightHebel)strong[i]=1;continue}
+        // Piksel bata kuat: jingga, merah tua, atau cokelat bata.
+        const confident=(hue<=84||hue>=345)&&hi>=0.075&&r>=g*0.78&&r>=b*1.075&&(sat>=0.055||(r-b)>=0.035);
+        // Kandidat kusam: hanya boleh masuk bila menempel pada warna bata kuat.
+        // Ini membantu bata yang sebagian tertutup debu/semen tanpa meluaskan
+        // deteksi ke bidang semen abu-abu yang jauh dari bata.
+        const faded=(hue<=100||hue>=332)&&hi>=0.065&&r>=g*0.70&&r>=b*1.025&&(r-b)>=0.018;
+        if(confident)strong[i]=1;
+        else if(faded)soft[i]=1;
+      }
+      if(isHebel)mask=strong;
+      else{
+        mask.set(strong);
+        for(let y=1;y<hgt-1;y++)for(let x=1;x<w-1;x++){
+          const i=y*w+x;if(!soft[i])continue;
+          let support=0;
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&strong[(y+dy)*w+x+dx])support++;
+          if(support>=2)mask[i]=1;
+        }
       }
       // Tutup lubang kecil di dalam permukaan bata tanpa sengaja melebur banyak bata.
       const dilated=new Uint8Array(total);
