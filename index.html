@@ -296,6 +296,8 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <button type="button" class="plan-tool-icon" data-toolbox="sink" title="Wastafel" aria-label="Wastafel">▱</button>
     </div>
     <div id="planToolbox" class="plan-toolbox" hidden></div>
+    <div class="row"><button type="button" id="planCalibrate">📏 Atur skala denah</button><button type="button" id="planScaleReset">↺ Skala awal</button></div>
+    <p class="hint" id="planScaleStatus">Skala belum dikalibrasi — mode sketsa 60 px/m.</p>
     <p class="hint" id="planToolHint">Pilih ikon alat, tentukan ukuran, lalu sentuh posisi pada gambar untuk menempatkannya.</p>
     <div class="row"><button id="planAddNote">Tambahkan catatan</button><button id="planUndo">Urungkan</button><button class="main" id="planExport">Simpan gambar hasil edit</button></div>
     <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas></div>
@@ -1945,19 +1947,20 @@ $('rabSave').addEventListener('click',function(){
 });
 $('rabPrint').addEventListener('click',function(){window.print();});
 /* Blueprint canvas: image background with editable drawing overlay */
-var canvas=$('planCanvas'),ctx=canvas.getContext('2d'),base=null,marks=[],drawing=null;
+var canvas=$('planCanvas'),ctx=canvas.getContext('2d'),base=null,marks=[],drawing=null,pxPerMeter=60,calibrationPoints=[];
 function paint(){
  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
  if(base){var scale=Math.min(canvas.width/base.width,canvas.height/base.height),w=base.width*scale,h=base.height*scale;ctx.drawImage(base,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
  marks.forEach(function(m){ctx.strokeStyle=m.color||'#d34b2f';ctx.fillStyle=m.color||'#d34b2f';ctx.lineWidth=3;ctx.lineCap='round';if(m.type==='line'){ctx.beginPath();ctx.moveTo(m.x1,m.y1);ctx.lineTo(m.x2,m.y2);ctx.stroke();}else if(m.type==='rect'){ctx.strokeRect(m.x1,m.y1,m.x2-m.x1,m.y2-m.y1);}else if(m.type==='pen'){ctx.beginPath();m.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}else if(m.type==='text'){ctx.font='bold 22px sans-serif';ctx.fillText(m.text,m.x,m.y);}else if(m.type==='symbol'){drawSymbol(m);}});
- if(drawing){marks.push(drawing);drawing=null;paint();}
+ if(drawing){var preview=drawing;drawing=null;marks.push(preview);paint();marks.pop();drawing=preview;}
 }
+$('planCalibrate').addEventListener('click',function(){if(!base){$('planScaleStatus').textContent='Unggah gambar denah terlebih dahulu, lalu pilih dua titik pada jarak yang diketahui.';}calibrationPoints=[];$('planToolHint').textContent='Sentuh dua titik pada gambar yang jaraknya diketahui. Setelah itu masukkan jarak sebenarnya dalam meter.';});
+$('planScaleReset').addEventListener('click',function(){pxPerMeter=60;calibrationPoints=[];$('planScaleStatus').textContent='Skala awal: 60 piksel per meter (mode sketsa).';paint();});
 $('planUploadBtn').addEventListener('click',function(){$('planUpload').click();});
 $('planUpload').addEventListener('change',function(e){var file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>12000000){alert('Pilih gambar maksimal 12 MB.');return;}var url=URL.createObjectURL(file),img=new Image();img.onload=function(){base=img;marks=[];paint();URL.revokeObjectURL(url);};img.onerror=function(){URL.revokeObjectURL(url);};img.src=url;});
 function point(e){var r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
-canvas.addEventListener('pointerdown',function(e){var p=point(e);if(pendingSymbol){var scale=60;marks.push({type:'symbol',kind:pendingSymbol.kind,x:p.x,y:p.y,w:pendingSymbol.w*scale,h:pendingSymbol.h*scale,color:$('planColor').value,label:pendingSymbol.label});pendingSymbol=null;$('planToolHint').textContent='Objek ditempatkan. Pilih ikon untuk menambah objek lain.';document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.remove('active');});paint();return;}if(!base&&!marks.length)return;canvas.setPointerCapture(e.pointerId);var type=$('planTool').value;drawing={type:type,x1:p.x,y1:p.y,x2:p.x,y2:p.y,color:$('planColor').value,points:[p]};});
-canvas.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e);drawing.x2=p.x;drawing.y2=p.y;if(drawing.type==='pen')drawing.points.push(p);ctx.clearRect(0,0,canvas.width,canvas.height);paintPreview();});
-function paintPreview(){var d=drawing;if(!d)return;ctx.strokeStyle=d.color;ctx.lineWidth=3;ctx.beginPath();if(d.type==='rect')ctx.strokeRect(d.x1,d.y1,d.x2-d.x1,d.y2-d.y1);else if(d.type==='line'){ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();}else{d.points.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();}}
+canvas.addEventListener('pointerdown',function(e){var p=point(e);if(calibrationPoints.length){calibrationPoints.push(p);if(calibrationPoints.length===2){var dx=calibrationPoints[1].x-calibrationPoints[0].x,dy=calibrationPoints[1].y-calibrationPoints[0].y,pixels=Math.sqrt(dx*dx+dy*dy),actual=Number(prompt('Masukkan panjang sebenarnya dalam meter (contoh 3):','3'));if(actual>0&&pixels>0){pxPerMeter=pixels/actual;$('planScaleStatus').textContent='Skala terkalibrasi: '+pxPerMeter.toFixed(1)+' piksel per meter. Ukuran simbol mengikuti skala gambar.';}else{$('planScaleStatus').textContent='Kalibrasi dibatalkan. Skala sebelumnya tetap digunakan.';}calibrationPoints=[];paint();}return;}if(pendingSymbol){var scale=pxPerMeter;marks.push({type:'symbol',kind:pendingSymbol.kind,x:p.x,y:p.y,w:pendingSymbol.w*scale,h:pendingSymbol.h*scale,realW:pendingSymbol.w,realH:pendingSymbol.h,color:$('planColor').value,label:pendingSymbol.label});pendingSymbol=null;$('planToolHint').textContent='Objek ditempatkan. Pilih ikon untuk menambah objek lain.';document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.remove('active');});paint();return;}if(!base&&!marks.length)return;canvas.setPointerCapture(e.pointerId);var type=$('planTool').value;drawing={type:type,x1:p.x,y1:p.y,x2:p.x,y2:p.y,color:$('planColor').value,points:[p]};});
+canvas.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e);drawing.x2=p.x;drawing.y2=p.y;if(drawing.type==='pen')drawing.points.push(p);paint();});
 canvas.addEventListener('pointerup',function(){if(drawing){marks.push(drawing);drawing=null;paint();}});
 $('planAddNote').addEventListener('click',function(){var text=$('planNote').value.trim();if(!text)return;marks.push({type:'text',text:text,x:28,y:40+marks.filter(function(m){return m.type==='text';}).length*30,color:$('planColor').value});paint();});
 $('planUndo').addEventListener('click',function(){marks.pop();paint();});
@@ -1989,7 +1992,7 @@ function drawSymbol(m){
  else if(m.kind==='sofa'){ctx.strokeRect(x,y+h*.2,w,h*.8);ctx.strokeRect(x-5,y+h*.2,10,h*.8);ctx.strokeRect(x+w-5,y+h*.2,10,h*.8);ctx.beginPath();ctx.moveTo(x+w/2,y+h*.2);ctx.lineTo(x+w/2,y+h);ctx.stroke();}
  else if(m.kind==='toilet'){ctx.strokeRect(x+w*.2,y,w*.6,h*.3);ctx.beginPath();ctx.ellipse(x+w/2,y+h*.62,w*.32,h*.34,0,0,Math.PI*2);ctx.stroke();}
  else if(m.kind==='sink'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w*.32,h*.3,0,0,Math.PI*2);ctx.stroke();}
- ctx.font='12px sans-serif';ctx.fillText(m.label+' '+(m.w/60).toFixed(1)+'×'+(m.h/60).toFixed(1)+'m',x,y+h+16);ctx.restore();
+ ctx.font='12px sans-serif';ctx.fillText(m.label+' '+(m.realW||m.w/pxPerMeter).toFixed(2)+'×'+(m.realH||m.h/pxPerMeter).toFixed(2)+'m',x,y+h+16);ctx.restore();
 }
 document.querySelectorAll('.plan-tool-icon').forEach(function(btn){
  btn.addEventListener('click',function(){
@@ -2002,12 +2005,12 @@ document.querySelectorAll('.plan-tool-icon').forEach(function(btn){
    b.addEventListener('click',function(){
     panel.querySelectorAll('button').forEach(function(x){x.classList.remove('selected');});b.classList.add('selected');
     pendingSymbol={kind:kind,w:preset[1],h:preset[2],label:symbolLabels[kind]};
-    $('planToolHint').textContent='Ukuran '+preset[0]+'. Sentuh posisi pada denah untuk menempatkan '+symbolLabels[kind].toLowerCase()+'. Skala gambar 60 piksel per meter.';
+    $('planToolHint').textContent='Ukuran '+preset[0]+'. Sentuh posisi pada denah untuk menempatkan '+symbolLabels[kind].toLowerCase()+'. Skala mengikuti kalibrasi denah ('+pxPerMeter.toFixed(1)+' px/m).';
    });panel.appendChild(b);
   });
  });
 });
-$('planToolHint').textContent='Pilih ikon, tentukan ukuran standar, lalu sentuh lokasi pada denah. Skala simbol 60 piksel per meter; sesuaikan dengan skala denah sebelum menganggap ukuran presisi.';
+$('planToolHint').textContent='Pilih ikon, tentukan ukuran standar, lalu sentuh lokasi pada denah. Skala awal 60 px/m. Gunakan Atur skala denah dengan dua titik berjarak diketahui agar ukuran simbol lebih sesuai.';
 paint();
 })();
 </script></body>
