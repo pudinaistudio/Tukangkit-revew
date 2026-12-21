@@ -652,7 +652,7 @@ $('#kind').onchange=()=>{build(areaM2);$('#price').value='';priceCalc()};
 build(0);
 
 /* Alat: waterpass */
-let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null,wpFilteredDx=0;
+let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null,wpFilteredDx=0,wpFilteredTilt=null;
 function wpNormalize(v){
   if(!v||![v.x,v.y,v.z].every(Number.isFinite))return null;
   const m=Math.hypot(v.x,v.y,v.z);
@@ -683,6 +683,9 @@ function handleWaterpassVector(v,source){
   const dot=v.x*wpZero.x+v.y*wpZero.y+v.z*wpZero.z;
   const cosine=Math.max(-1,Math.min(1,dot));
   const tilt=Math.acos(cosine)*180/Math.PI;
+  // Angka derajat memakai filter lebih kuat daripada gelembung agar tidak berkedip.
+  wpFilteredTilt=wpFilteredTilt===null?tilt:(wpFilteredTilt*0.96+tilt*0.04);
+  const shownTilt=wpFilteredTilt;
   const dx=v.x-wpZero.x;
   // Filter sensor noise and create a calm center zone around zero.
   // Redam getaran kecil dan perubahan sensor agar gelembung bergerak lebih tenang.
@@ -693,7 +696,7 @@ function handleWaterpassVector(v,source){
   const maxTravel=Math.max(0,(track.clientWidth-bubble.offsetWidth)/2-9);
   const travel=Math.max(-maxTravel,Math.min(maxTravel,(adjusted/1.10)*maxTravel));
   bubble.style.transform=`translateX(${travel}px)`;
-  $('#ang').textContent=fmt(tilt)+'°';
+  $('#ang').textContent=fmt(shownTilt)+'°';
   const level=tilt<=1.2;
   $('#bub').classList.toggle('ok',level);
   $('#wpmsg').textContent=level?'Rata menurut kalibrasi':'Belum rata. Atur HP sampai gelembung kembali ke tengah.';
@@ -704,7 +707,7 @@ function stopWaterpass(){
   if(wpCalTimer)clearTimeout(wpCalTimer);
   if(wpCheckTimer)clearTimeout(wpCheckTimer);
   wpMotionListener=null;wpOrientationListener=null;wpCalTimer=null;wpCheckTimer=null;
-  wpSource=null;wpRaw=null;wpZero=null;wpCalibrating=false;wpSamples=[];wpFilteredDx=0;
+  wpSource=null;wpRaw=null;wpZero=null;wpCalibrating=false;wpSamples=[];wpFilteredDx=0;wpFilteredTilt=null;
   $('#wpStop').hidden=true;$('#wp').hidden=false;$('#wp').textContent='Mulai sensor';
   $('#wpCal').disabled=true;$('#ang').textContent='—';
   $('#bub').style.transform='translate(0px,0px)';$('#bub').classList.remove('ok');
@@ -761,7 +764,7 @@ $('#wpCal').onclick=()=>{
       y:wpSamples.reduce((a,v)=>a+v.y,0)/wpSamples.length,
       z:wpSamples.reduce((a,v)=>a+v.z,0)/wpSamples.length
     };
-    wpZero=wpNormalize(avg);wpSamples=[];wpFilteredDx=0;
+    wpZero=wpNormalize(avg);wpSamples=[];wpFilteredDx=0;wpFilteredTilt=0;
     if(!wpZero){$('#wpmsg').textContent='Kalibrasi gagal membaca posisi. Silakan ulangi.';return}
     $('#ang').textContent='0,0°';$('#bub').style.transform='translate(0px,0px)';$('#bub').classList.add('ok');
     $('#wpmsg').textContent='Titik nol tersimpan. Sensor '+(wpSource==='motion'?'gerak':'orientasi')+' aktif.';
