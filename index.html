@@ -676,8 +676,8 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
        el('brickHint').textContent='Ukuran bata acuan diperbarui menjadi '+fmtB(len)+' cm; skala foto dihitung ulang.';
        if(points.length>=6)calculate();
      }else{
-       cmPerPx=null;result=null;stage='ref';
-       el('brickHint').textContent='Ukuran acuan tidak valid. Periksa panjang bata dan tandai ulang kedua ujungnya.';
+       cmPerPx=null;result=null;points=[];stage='ref';draw();
+       el('brickHint').textContent='Ukuran acuan tidak valid. Periksa panjang bata lalu tandai ulang kedua ujungnya.';
        showResult();
      }
    }
