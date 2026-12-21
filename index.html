@@ -154,14 +154,19 @@ button.danger{border-color:var(--org);color:var(--org)}
     <p class="wall-note">Tempelkan tepi samping HP pada bidang. Pilih vertikal untuk dinding atau horizontal untuk lantai. Sejajarkan garis merah dengan hijau.</p>
   </div>
 <div class="card">
-    <h3>Cek siku (Pythagoras)</h3>
+    <h3>Cek siku 90°</h3>
+    <p class="note">Ukur dua sisi yang bertemu di sudut, lalu ukur diagonal dari ujung ke ujung. Masukkan semua ukuran dalam cm.</p>
     <div class="grid">
-      <div><label for="pa">Sisi A (cm)</label><input id="pa" type="number" inputmode="decimal" value="300"></div>
-      <div><label for="pb">Sisi B (cm)</label><input id="pb" type="number" inputmode="decimal" value="400"></div>
+      <div><label for="pa">Sisi A (cm)</label><input id="pa" type="number" inputmode="decimal" min="0.1" step="any" value="300"></div>
+      <div><label for="pb">Sisi B (cm)</label><input id="pb" type="number" inputmode="decimal" min="0.1" step="any" value="400"></div>
     </div>
-    <label for="pc">Diagonal terukur (cm, boleh kosong)</label>
-    <input id="pc" type="number" inputmode="decimal">
-    <p class="hint" id="pout"></p>
+    <label for="pc">Diagonal hasil ukur (cm)</label>
+    <input id="pc" type="number" inputmode="decimal" min="0.1" step="any" placeholder="Contoh: 500">
+    <div class="grid" style="margin-top:10px">
+      <button type="button" id="pPreset">Contoh 3–4–5</button>
+      <button type="button" id="pReset">Kosongkan diagonal</button>
+    </div>
+    <div class="hint" id="pout" aria-live="polite">Masukkan diagonal untuk memeriksa apakah sudut sudah 90°.</div>
   </div>
   <div class="card">
     <h3>Konversi satuan</h3>
@@ -839,16 +844,41 @@ $('#wpWallCal').onclick=()=>{
   },2000);
 };
 
-/* Alat: Pythagoras */
+/* Alat: Cek siku 90° dengan Pythagoras */
 function pyth(){
-  const a=parseFloat($('#pa').value),b=parseFloat($('#pb').value),c=parseFloat($('#pc').value);
-  if(!(a>0&&b>0)){$('#pout').textContent='';return}
-  const d=Math.hypot(a,b);
-  let t='Diagonal siku seharusnya '+fmt(d)+' cm.';
-  if(c>0){const s=(c-d)*10;t+=Math.abs(s)<2?' Sudah siku.':' Selisih '+fmt(Math.abs(s))+' mm, sudut '+(s>0?'lebih dari':'kurang dari')+' 90°.'}
-  $('#pout').textContent=t;
+  const a=Number($('#pa').value),b=Number($('#pb').value),raw=$('#pc').value.trim(),c=raw===''?NaN:Number(raw);
+  const out=$('#pout');
+  if(!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<=0){
+    out.textContent='Isi sisi A dan B dengan ukuran lebih dari 0 cm.';return;
+  }
+  const expected=Math.hypot(a,b);
+  if(!Number.isFinite(expected)||expected<=0){out.textContent='Ukuran sisi tidak valid.';return}
+  if(raw===''){
+    out.textContent='Diagonal ideal untuk sudut 90°: '+fmt(expected)+' cm. Ukur diagonal di lapangan, lalu masukkan hasilnya.';
+    return;
+  }
+  if(!Number.isFinite(c)||c<=0){out.textContent='Diagonal harus berupa angka lebih dari 0 cm.';return}
+  const deltaMm=(c-expected)*10;
+  const cosine=Math.max(-1,Math.min(1,(a*a+b*b-c*c)/(2*a*b)));
+  const angle=Math.acos(cosine)*180/Math.PI;
+  const deviation=Math.abs(deltaMm);
+  let verdict,detail;
+  if(deviation<=2){
+    verdict='SUDAH SIKU';
+    detail='Hasil mendekati 90° (selisih diagonal '+fmt(deviation)+' mm).';
+  }else if(deltaMm>0){
+    verdict='SUDUT LEBIH DARI 90°';
+    detail='Diagonal terlalu panjang '+fmt(deviation)+' mm. Sudut terukur sekitar '+fmt(angle)+'°.';
+  }else{
+    verdict='SUDUT KURANG DARI 90°';
+    detail='Diagonal terlalu pendek '+fmt(deviation)+' mm. Sudut terukur sekitar '+fmt(angle)+'°.';
+  }
+  out.textContent='Diagonal ideal: '+fmt(expected)+' cm. Diagonal hasil ukur: '+fmt(c)+' cm. '+verdict+'. '+detail+' Toleransi pemeriksaan: ±2 mm.';
 }
-['pa','pb','pc'].forEach(i=>$('#'+i).oninput=pyth);pyth();
+['pa','pb','pc'].forEach(i=>$('#'+i).oninput=pyth);
+$('#pPreset').onclick=()=>{$('#pa').value='300';$('#pb').value='400';$('#pc').value='500';pyth()};
+$('#pReset').onclick=()=>{$('#pc').value='';pyth()};
+pyth();
 
 /* Alat: konversi */
 function conv(){
