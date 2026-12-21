@@ -65,6 +65,12 @@ button.danger{border-color:var(--org);color:var(--org)}
 .wall-green{position:absolute;inset:0;background:#38e477;box-shadow:0 0 12px #38e47788}.wall-red{position:absolute;inset:0;background:#ff4438;box-shadow:0 0 12px #ff443888;transform:rotate(0deg);transition:transform .12s linear}
 .wall-status{text-align:center;color:#d3e0e8;min-height:42px;font-size:14px}.wall-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wall-actions button{min-height:48px}.wall-note{font-size:13px;color:#bdcbd5;text-align:center;margin:10px 0 0}
 
+
+/* Kamera bata */
+.brick-canvas{width:100%;display:block;background:#b8bec4;border-radius:4px;touch-action:manipulation}
+.brick-result{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:4px;margin-top:10px}
+.brick-result strong{color:var(--org)}
+.brick-help{font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -110,6 +116,42 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button id="bUse" class="main" hidden>Pakai luas di Hitung</button>
     </div>
     <p class="note">Letakkan KTP terbuka dan terlihat utuh pada bidang yang akan diukur, lalu tekan "Deteksi KTP otomatis". Sistem mencari empat sudut, meluruskan perspektif foto, dan mengkalibrasi skala. Jika gagal, gunakan acuan manual. KTP harus sebidang dengan objek; hasil tetap perkiraan dan perlu diverifikasi dengan meteran.</p>
+  </div>
+
+  <div class="card" id="brickTool">
+    <h3>Kamera hitung bata</h3>
+    <p class="hint">Foto dinding dari arah depan. Pilih jenis bata, tandai panjang satu bata sebagai acuan, lalu tandai empat sudut bidang dinding.</p>
+    <label for="brickType">Jenis material</label>
+    <select id="brickType">
+      <option value="red">Bata merah</option>
+      <option value="hebel">Hebel / bata ringan</option>
+    </select>
+    <div class="grid">
+      <div><label for="brickLength">Panjang bata (cm)</label><input id="brickLength" type="number" inputmode="decimal" min="1" step="any" value="19"></div>
+      <div><label for="brickHeight">Tinggi muka bata (cm)</label><input id="brickHeight" type="number" inputmode="decimal" min="1" step="any" value="6.5"></div>
+    </div>
+    <div class="grid">
+      <div><label for="brickJoint">Nat/spesi (cm)</label><input id="brickJoint" type="number" inputmode="decimal" min="0" step="any" value="1"></div>
+      <div><label for="brickWaste">Cadangan (%)</label><input id="brickWaste" type="number" inputmode="decimal" min="0" max="50" step="any" value="5"></div>
+    </div>
+    <div class="row">
+      <button class="main" id="brickCamera">Foto dinding</button>
+      <button id="brickGallery">Pilih foto</button>
+    </div>
+    <input id="brickFileCamera" type="file" accept="image/*" capture="environment" hidden>
+    <input id="brickFileGallery" type="file" accept="image/*" hidden>
+    <canvas id="brickCanvas" class="brick-canvas" width="640" height="420"></canvas>
+    <p class="hint" id="brickHint">Belum ada foto. Pastikan seluruh bidang dinding terlihat dan kamera menghadap lurus ke dinding.</p>
+    <div class="row">
+      <button id="brickUndo">Hapus titik terakhir</button>
+      <button id="brickReset">Ulangi foto/titik</button>
+    </div>
+    <div class="brick-result" id="brickResult" aria-live="polite">Hasil pengukuran akan tampil di sini.</div>
+    <div class="row">
+      <button class="main" id="brickChatGPT">Kirim foto ke ChatGPT</button>
+      <button id="brickUseArea">Gunakan luas di Hitung</button>
+    </div>
+    <p class="brick-help">Tahap awal ini menggunakan bantuan penandaan titik, bukan pengenalan bata otomatis penuh. Foto harus hampir tegak lurus dan bata acuan harus berada pada bidang dinding yang sama. Hasil perkiraan perlu dicek dengan meteran. Tombol ChatGPT membagikan foto dan instruksi melalui menu berbagi Android; hasil AI tidak otomatis masuk kembali ke TukangKit.</p>
   </div>
 </section>
 
@@ -374,6 +416,96 @@ $('#mLen').onclick=()=>setMode('len');
 $('#mHeight').onclick=()=>setMode('height');
 $('#mArea').onclick=()=>setMode('area');
 $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$('#kind').value;build(areaM2);show('hitung')};
+
+
+/* Kamera hitung bata — pengukuran berbantuan titik */
+(()=>{
+ const el=id=>document.getElementById(id), c=el('brickCanvas'), g=c.getContext('2d');
+ let photo=null, points=[], stage='ref', cmPerPx=null, result=null, objectUrl=null;
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const fmtB=n=>Number.isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
+ function materialDefaults(){
+   const hebel=el('brickType').value==='hebel';
+   el('brickLength').value=hebel?'60':'19';
+   el('brickHeight').value=hebel?'20':'6.5';
+   el('brickJoint').value=hebel?'0.3':'1';
+   el('brickHint').textContent=photo?'Ukuran acuan berubah. Silakan tandai ulang panjang satu bata.':'Pilih foto dinding dari arah depan.';
+   resetPoints();
+ }
+ function resetPoints(){points=[];cmPerPx=null;stage='ref';result=null;draw();showResult()}
+ function draw(){
+   g.clearRect(0,0,c.width,c.height);
+   if(photo)g.drawImage(photo,0,0,c.width,c.height);
+   else {g.fillStyle='#7b858e';g.font='18px sans-serif';g.textAlign='center';g.fillText('Foto dinding muncul di sini',c.width/2,c.height/2);return}
+   g.lineWidth=Math.max(2,c.width/320);g.strokeStyle='#ff8b35';g.fillStyle='#ff8b35';
+   if(points.length>1){g.beginPath();points.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));if(stage==='done'&&points.length>=6)g.closePath();g.stroke()}
+   points.forEach((p,i)=>{g.beginPath();g.arc(p.x,p.y,5,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='bold 14px sans-serif';g.fillText(i<2?(i===0?'A':'B'):['1','2','3','4'][i-2]||'',p.x+9,p.y-8);g.fillStyle='#ff8b35'});
+ }
+ function showResult(){
+   const box=el('brickResult');
+   if(!result){box.textContent=stage==='ref'?'Langkah 1: ketuk dua ujung panjang satu bata yang terlihat jelas.':stage==='wall'?'Langkah 2: ketuk empat sudut dinding secara berurutan: kiri atas, kanan atas, kanan bawah, kiri bawah.':'Belum ada hasil.';return}
+   box.innerHTML='<b>Perkiraan hasil</b><br>Lebar dinding: <strong>'+fmtB(result.width)+' m</strong><br>Tinggi dinding: <strong>'+fmtB(result.height)+' m</strong><br>Luas dinding: <strong>'+fmtB(result.area)+' m²</strong><br>Jumlah bata sebelum cadangan: <strong>'+fmtB(result.base)+' buah</strong><br>Cadangan '+fmtB(result.waste)+'%: <strong>'+fmtB(result.extra)+' buah</strong><br>Total kebutuhan: <strong>'+fmtB(result.total)+' buah</strong><p class="brick-help">Hitungan memakai ukuran muka bata + nat/spesi yang dipilih. Bukaan pintu dan jendela belum dikurangi.</p>';
+ }
+ function calculate(){
+   const p=points.slice(2), len=Number(el('brickLength').value), h=Number(el('brickHeight').value), joint=Number(el('brickJoint').value), waste=Number(el('brickWaste').value);
+   if(p.length!==4||!cmPerPx||!(len>0&&h>0)||joint<0||waste<0||waste>50)return;
+   const top=distance(p[0],p[1]),bottom=distance(p[3],p[2]),left=distance(p[0],p[3]),right=distance(p[1],p[2]);
+   const width=((top+bottom)/2)*cmPerPx/100, height=((left+right)/2)*cmPerPx/100;
+   const poly=Math.abs(p.reduce((sum,a,i)=>{const b=p[(i+1)%p.length];return sum+a.x*b.y-b.x*a.y},0))/2;
+   const area=poly*cmPerPx*cmPerPx/10000;
+   const coverage=((len+joint)*(h+joint))/10000;
+   const base=Math.ceil(area/coverage),extra=Math.ceil(base*waste/100);
+   result={width,height,area,base,extra,total:base+extra,waste,material:el('brickType').value,len,h,joint};
+   stage='done';el('brickHint').textContent='Pengukuran selesai. Periksa titik sudut dan pastikan foto diambil lurus dari depan.';showResult();
+ }
+ function loadFile(file){
+   if(!file)return;
+   if(objectUrl)URL.revokeObjectURL(objectUrl);
+   objectUrl=URL.createObjectURL(file);const im=new Image();
+   im.onload=()=>{const k=Math.min(1,1280/im.width);c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);photo=im;resetPoints();el('brickHint').textContent='Foto siap. Ketuk dua ujung panjang satu bata sebagai acuan.'};
+   im.onerror=()=>{el('brickHint').textContent='Foto tidak dapat dibuka. Coba pilih foto lain.'};
+   im.src=objectUrl;
+ }
+ el('brickType').onchange=materialDefaults;
+ el('brickCamera').onclick=()=>el('brickFileCamera').click();
+ el('brickGallery').onclick=()=>el('brickFileGallery').click();
+ el('brickFileCamera').onchange=e=>loadFile(e.target.files[0]);
+ el('brickFileGallery').onchange=e=>loadFile(e.target.files[0]);
+ c.addEventListener('click',e=>{
+   if(!photo)return;
+   const r=c.getBoundingClientRect(),p={x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};
+   if(stage==='ref'){
+     points.push(p);
+     if(points.length===2){
+       const px=distance(points[0],points[1]),len=Number(el('brickLength').value);
+       if(!(len>0&&px>5)){points=[];el('brickHint').textContent='Titik acuan tidak valid. Tandai ulang kedua ujung bata.';draw();return}
+       cmPerPx=len/px;stage='wall';el('brickHint').textContent='Acuan tersimpan. Sekarang tandai empat sudut dinding: kiri atas, kanan atas, kanan bawah, kiri bawah.';
+     }
+   }else if(stage==='wall'){
+     points.push(p);if(points.length===6)calculate();
+   }else {points=points.slice(0,2);stage='wall';points.push(p)}
+   draw();showResult();
+ });
+ el('brickUndo').onclick=()=>{if(points.length){points.pop();if(points.length<2){cmPerPx=null;stage='ref'}else if(points.length<6)stage='wall';result=null;draw();showResult()}};
+ el('brickReset').onclick=()=>{resetPoints();el('brickHint').textContent=photo?'Ketuk dua ujung panjang satu bata sebagai acuan.':'Ambil atau pilih foto dinding.'};
+ ['brickLength','brickHeight','brickJoint','brickWaste'].forEach(id=>el(id).onchange=()=>{if(points.length>=6)calculate()});
+ el('brickUseArea').onclick=()=>{if(!result){el('brickHint').textContent='Selesaikan pengukuran terlebih dahulu.';return}areaM2=result.area;$('#kind').value='bata';build(areaM2);show('hitung');const areaInput=document.getElementById('f_luas');if(areaInput){areaInput.value=result.area;areaInput.dispatchEvent(new Event('input',{bubbles:true}));areaInput.dispatchEvent(new Event('change',{bubbles:true}));} };
+ el('brickChatGPT').onclick=async()=>{
+   if(!photo){el('brickHint').textContent='Ambil foto dinding terlebih dahulu.';return}
+   const prompt='Tolong analisis foto dinding ini untuk pekerjaan konstruksi. Identifikasi apakah susunannya bata merah atau hebel, perkirakan ukuran muka bata dan pola nat, serta jelaskan bagian mana yang perlu diukur. Jangan mengarang ukuran dari perspektif foto; sebutkan tingkat keyakinan dan minta ukuran acuan jika tidak jelas.';
+   try{
+     const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',0.9));
+     if(!blob)throw new Error('Foto tidak bisa disiapkan');
+     const file=new File([blob],'foto-dinding-tukangkit.jpg',{type:'image/jpeg'});
+     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+       await navigator.share({title:'Analisis dinding TukangKit',text:prompt,files:[file]});
+     }else if(navigator.share){await navigator.share({title:'Analisis dinding TukangKit',text:prompt});}
+     else if(navigator.clipboard){await navigator.clipboard.writeText(prompt);el('brickHint').textContent='Instruksi disalin. Buka ChatGPT, tempel instruksi, lalu lampirkan foto dinding dari galeri.';}
+     else {el('brickHint').textContent='Buka ChatGPT dan lampirkan foto dari galeri. Instruksi: '+prompt;}
+   }catch(err){if(err.name!=='AbortError')el('brickHint').textContent='Berbagi foto belum didukung browser ini. Buka ChatGPT dan lampirkan foto dari galeri.';}
+ };
+ draw();showResult();
+})();
 
 /* Hitung bahan */
 const defs={
