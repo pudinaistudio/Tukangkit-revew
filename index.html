@@ -674,7 +674,7 @@ $('#kind').onchange=()=>{build(areaM2);$('#price').value='';priceCalc()};
 build(0);
 
 /* Alat: waterpass */
-let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null,wpFilteredDx=0,wpFilteredTilt=null,wpWallZeros={vertical:null,horizontal:null},wpWallSamples=[],wpWallCalibrating=false,wpWallTimer=null,wpWallFiltered=0,wpWallMode='vertical';
+let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null,wpFilteredDx=0,wpFilteredTilt=null,wpWallZeros={vertical:null,horizontal:null},wpWallSamples=[],wpWallCalibrating=false,wpWallTimer=null,wpWallFiltered=0,wpWallMode='vertical',wpWallAlignedState=null;
 function wpNormalize(v){
   if(!v||![v.x,v.y,v.z].every(Number.isFinite))return null;
   const m=Math.hypot(v.x,v.y,v.z);
@@ -707,10 +707,16 @@ function handleWaterpassVector(v,source){
     const current=Math.atan2(v.x,v.y),baseline=Math.atan2(wallZero.x,wallZero.y);
     let delta=(current-baseline)*180/Math.PI;
     while(delta>90)delta-=180;while(delta<-90)delta+=180;
-    wpWallFiltered=wpWallFiltered*0.88+delta*0.12;
+    // Redam getaran sensor dan buat zona tenang kecil di sekitar garis acuan.
+    const stableDelta=Math.abs(delta)<0.35?0:Math.sign(delta)*(Math.abs(delta)-0.35);
+    wpWallFiltered=wpWallFiltered*0.94+stableDelta*0.06;
     $('#wpWallRed').style.transform='rotate('+Math.max(-35,Math.min(35,wpWallFiltered))+'deg)';
-    const aligned=Math.abs(wpWallFiltered)<0.7;
-    $('#wpWallStatus').textContent=aligned?'Garis sudah sejajar. Posisi mendekati acuan.':'Atur posisi HP sampai garis merah sejajar dengan garis hijau.';
+    // Histeresis mencegah status berkedip saat garis berada dekat titik sejajar.
+    const aligned=wpWallAlignedState===true?Math.abs(wpWallFiltered)<1.35:Math.abs(wpWallFiltered)<0.75;
+    if(aligned!==wpWallAlignedState){
+      wpWallAlignedState=aligned;
+      $('#wpWallStatus').textContent=aligned?'Garis sudah sejajar. Posisi mendekati acuan.':'Atur posisi HP sampai garis merah sejajar dengan garis hijau.';
+    }
   }
   if(wpCalibrating){wpSamples.push(v);return}
   if(!wpZero)return;
@@ -811,7 +817,7 @@ $('#wpStop').onclick=stopWaterpass;
 function setWallMode(mode){
   wpWallMode=mode;$('#wpWallGuide').classList.toggle('vertical',mode==='vertical');$('#wpWallGuide').classList.toggle('horizontal',mode==='horizontal');
   $('#wpWallVertical').classList.toggle('sel',mode==='vertical');$('#wpWallHorizontal').classList.toggle('sel',mode==='horizontal');
-  wpWallFiltered=0;$('#wpWallRed').style.transform='rotate(0deg)';
+  wpWallFiltered=0;wpWallAlignedState=null;$('#wpWallRed').style.transform='rotate(0deg)';
   $('#wpWallStatus').textContent=wpWallZeros[mode]?'Acuan mode ini sudah tersimpan. Sejajarkan kedua garis.':'Kalibrasikan pada acuan '+(mode==='vertical'?'yang benar-benar tegak.':'yang benar-benar rata.');
 }
 $('#wpWallVertical').onclick=()=>setWallMode('vertical');$('#wpWallHorizontal').onclick=()=>setWallMode('horizontal');
@@ -828,7 +834,7 @@ $('#wpWallCal').onclick=()=>{
     const avg={x:wpWallSamples.reduce((a,v)=>a+v.x,0)/wpWallSamples.length,y:wpWallSamples.reduce((a,v)=>a+v.y,0)/wpWallSamples.length,z:wpWallSamples.reduce((a,v)=>a+v.z,0)/wpWallSamples.length};
     const zero=wpNormalize(avg);wpWallSamples=[];
     if(!zero){$('#wpWallStatus').textContent='Kalibrasi gagal. Silakan ulangi.';return;}
-    wpWallZeros[wpWallMode]=zero;wpWallFiltered=0;$('#wpWallRed').style.transform='rotate(0deg)';
+    wpWallZeros[wpWallMode]=zero;wpWallFiltered=0;wpWallAlignedState=null;$('#wpWallRed').style.transform='rotate(0deg)';
     $('#wpWallStatus').textContent='Acuan tersimpan. Sekarang sejajarkan garis merah dengan hijau pada bidang yang diperiksa.';
   },2000);
 };
