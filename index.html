@@ -1906,6 +1906,20 @@ function calculate(){
 }
 materials.forEach(function(m){addRow(m[0],m[1],m[2],0);});
 addRow('Bata / material lain (ubah sesuai kebutuhan)','buah',0,0);
+try{
+ var savedRAB=JSON.parse(localStorage.getItem('tukangkit_rab_latest')||'null');
+ if(savedRAB){
+  if(Array.isArray(savedRAB.rows)){rows=savedRAB.rows;renderRows();}
+  if(savedRAB.name!==undefined)$('rabName').value=savedRAB.name;
+  if(savedRAB.date)$('rabDate').value=savedRAB.date;
+  if(savedRAB.labour){
+   $('rabTukangCount').value=savedRAB.labour.tukangCount||0;$('rabTukangRate').value=savedRAB.labour.tukangRate||0;$('rabTukangDays').value=savedRAB.labour.tukangDays||0;
+   $('rabKenekCount').value=savedRAB.labour.kenekCount||0;$('rabKenekRate').value=savedRAB.labour.kenekRate||0;$('rabKenekDays').value=savedRAB.labour.kenekDays||0;
+  }
+  $('rabOther').value=savedRAB.other||0;$('rabReserve').value=savedRAB.reserve===undefined?10:savedRAB.reserve;calculate();
+  $('rabStatus').textContent='RAB terakhir berhasil dimuat dari penyimpanan perangkat.';
+ }
+}catch(loadError){}
 $('rabAddMaterial').addEventListener('click',function(){addRow('Bahan baru','unit',0,1);});
 ['rabTukangCount','rabTukangRate','rabTukangDays','rabKenekCount','rabKenekRate','rabKenekDays','rabOther','rabReserve'].forEach(function(id){$(id).addEventListener('input',calculate);});
 $('rabDate').value=new Date().toISOString().slice(0,10);
