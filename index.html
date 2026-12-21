@@ -163,14 +163,14 @@ button.danger{border-color:var(--org);color:var(--org)}
   <div class="card" id="stockCounter">
     <h3>Hitung stok bata (2–3 foto)</h3>
     <label for="stockMaterial">Jenis material stok</label><select id="stockMaterial"><option value="red">Bata merah</option><option value="hebel">Hebel / bata ringan</option></select>
-    <p class="hint">Ambil foto kecil dari depan, samping, dan atas. Foto depan dipakai menghitung bata yang terlihat; dua sudut lain membantu memeriksa susunan dan kedalaman.</p>
+    <p class="hint">Ambil foto kecil dari depan, samping, dan atas. Foto depan menjadi foto utama; foto samping dan atas memberi sudut tambahan untuk memeriksa susunan serta kedalaman.</p>
     <div class="grid">
       <div><label>1. Foto depan (wajib)</label><button type="button" class="main" id="stockFrontBtn">Ambil/pilih depan</button><input id="stockFront" type="file" accept="image/*" capture="environment" hidden><img id="stockFrontPreview" alt="Pratinjau foto depan" style="display:none;width:100%;margin-top:6px;border-radius:4px"></div>
       <div><label>2. Foto samping</label><button type="button" id="stockSideBtn">Ambil/pilih samping</button><input id="stockSide" type="file" accept="image/*" capture="environment" hidden><img id="stockSidePreview" alt="Pratinjau foto samping" style="display:none;width:100%;margin-top:6px;border-radius:4px"></div>
       <div><label>3. Foto atas (opsional)</label><button type="button" id="stockTopBtn">Ambil/pilih atas</button><input id="stockTop" type="file" accept="image/*" capture="environment" hidden><img id="stockTopPreview" alt="Pratinjau foto atas" style="display:none;width:100%;margin-top:6px;border-radius:4px"></div>
     </div>
     <p class="brick-help" id="stockPhotoStatus">Foto depan wajib; minimal 2 foto agar susunan bisa diperiksa dari sudut lain.</p>
-    <div class="row"><button class="main" id="stockDetect">Deteksi bata di foto depan</button><button id="stockClear">Hapus semua foto</button></div>
+    <div class="row"><button class="main" id="stockDetect">Periksa kelengkapan foto</button><button id="stockClear">Hapus semua foto</button></div>
     <div class="brick-result"><div class="hint">Bata terlihat terdeteksi dari depan</div><div class="big" id="stockCount">0</div>
       <label for="stockManual">Jumlah setelah koreksi manual</label><input id="stockManual" type="number" min="0" step="1" value="0">
       <p class="brick-help" id="stockNote">Belum dianalisis. Hitungan ini bukan jumlah seluruh isi tumpukan.</p>
