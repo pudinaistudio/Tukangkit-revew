@@ -56,6 +56,8 @@ button.danger{border-color:var(--org);color:var(--org)}
 .password-field{display:flex;gap:6px;align-items:stretch}
 .password-field input{flex:1;min-width:0}
 .password-field button{flex:0 0 88px;padding:8px 6px;font-size:13px}
+
+.wall-full{position:fixed;inset:0;z-index:50;background:#101820;color:#f4f7fa;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}.wall-full[hidden]{display:none}.wall-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.wall-top h2{margin:0;color:#fff}.wall-stage{position:relative;flex:1;min-height:300px;display:flex;align-items:center;justify-content:center;margin:18px 0}.wall-ruler{position:relative;width:112px;height:min(58vh,440px);min-height:260px;border-radius:22px;background:linear-gradient(90deg,#ffffff12,#ffffff05);border:1px solid #ffffff35;box-shadow:inset 0 0 24px #0008}.wall-ruler:before,.wall-ruler:after{content:"";position:absolute;top:12px;bottom:12px;width:5px;border-radius:6px}.wall-ruler:before{left:42px;background:#31c779;box-shadow:0 0 12px #31c77988}.wall-ruler:after{right:42px;background:#f2a33a;box-shadow:0 0 12px #f2a33a88}.wall-cross{position:absolute;left:-24px;right:-24px;top:50%;height:38px;margin-top:-19px;border:2px solid #d9f4ff;border-radius:22px;background:linear-gradient(180deg,#bdeeffcc,#4da9d8aa);box-shadow:0 0 18px #54bce988;transition:transform .12s linear}.wall-cross:after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:4px;margin-left:-2px;background:#fff;border-radius:4px}.wall-number{font:700 54px/1 "Barlow Condensed",sans-serif;text-align:center;color:#fff;margin:4px 0}.wall-status{text-align:center;color:#d3e0e8;min-height:44px}.wall-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wall-actions button{min-height:48px}.wall-note{font-size:13px;color:#bdcbd5;text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -131,7 +133,20 @@ button.danger{border-color:var(--org);color:var(--org)}
     <p class="hint" id="wpmsg" style="text-align:center">Gelembung bergerak lebih halus. Zona tengah memberi toleransi agar mudah menemukan posisi rata.</p>
     <div class="row"><button class="main" id="wp" style="flex:2">Mulai sensor</button><button id="wpCal" disabled>Kalibrasi nol</button><button id="wpStop" hidden>Matikan</button></div><p class="note">Kalibrasi dilakukan saat HP diletakkan pada permukaan yang sudah dipastikan rata. Waterpas HP adalah alat bantu; verifikasi pekerjaan penting dengan waterpas fisik.</p>
   </div>
-  <div class="card">
+    <div class="card">
+    <h3>Waterpass layar penuh – ketegakan tembok</h3>
+    <p class="hint">Tampilan besar dengan dua garis panduan warna di tengah layar untuk membantu memeriksa kemiringan dinding.</p>
+    <button class="main" id="wpWallOpen" style="width:100%">Buka waterpass layar penuh</button>
+  </div>
+  <div class="wall-full" id="wpWallFull" hidden>
+    <div class="wall-top"><h2>Waterpass Dinding</h2><button id="wpWallClose">Tutup</button></div>
+    <div class="wall-number" id="wpWallAngle">—°</div>
+    <div class="wall-stage"><div class="wall-ruler"><div class="wall-cross" id="wpWallCross"></div></div></div>
+    <div class="wall-status" id="wpWallStatus">Mulai sensor, lalu kalibrasi pada acuan yang benar-benar tegak.</div>
+    <div class="wall-actions"><button class="main" id="wpWallStart">Mulai sensor</button><button id="wpWallCal" disabled>Kalibrasi garis tegak</button></div>
+    <p class="wall-note">Tempelkan sisi panjang HP sejajar arah tinggi dinding. Kalibrasi pada kusen atau acuan yang sudah dipastikan tegak. Angka menunjukkan selisih dari acuan tersebut.</p>
+  </div>
+<div class="card">
     <h3>Cek siku (Pythagoras)</h3>
     <div class="grid">
       <div><label for="pa">Sisi A (cm)</label><input id="pa" type="number" inputmode="decimal" value="300"></div>
@@ -652,7 +667,7 @@ $('#kind').onchange=()=>{build(areaM2);$('#price').value='';priceCalc()};
 build(0);
 
 /* Alat: waterpass */
-let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null,wpFilteredDx=0,wpFilteredTilt=null;
+let wpMotionListener=null,wpOrientationListener=null,wpRaw=null,wpZero=null,wpSource=null,wpCalibrating=false,wpSamples=[],wpCalTimer=null,wpCheckTimer=null,wpFilteredDx=0,wpFilteredTilt=null,wpWallZero=null,wpWallSamples=[],wpWallCalibrating=false,wpWallTimer=null,wpWallFiltered=0;
 function wpNormalize(v){
   if(!v||![v.x,v.y,v.z].every(Number.isFinite))return null;
   const m=Math.hypot(v.x,v.y,v.z);
@@ -678,6 +693,19 @@ function handleWaterpassVector(v,source){
   }
   if(source!==wpSource)return;
   wpRaw=v;$('#wpCal').disabled=false;
+  if(!$('#wpWallFull').hidden)$('#wpWallCal').disabled=false;
+  if(wpWallCalibrating)wpWallSamples.push(v);
+  if(wpWallZero&&!wpWallCalibrating){
+    const wd=Math.max(-1,Math.min(1,v.x*wpWallZero.x+v.y*wpWallZero.y+v.z*wpWallZero.z));
+    const wa=Math.acos(wd)*180/Math.PI;
+    wpWallFiltered=wpWallFiltered*0.94+wa*0.06;
+    $('#wpWallAngle').textContent=fmt(wpWallFiltered)+'°';
+    const shift=Math.max(-95,Math.min(95,(v.x-wpWallZero.x)*420));
+    $('#wpWallCross').style.transform='translateY('+shift+'px)';
+    const ok=wpWallFiltered<=0.5;
+    $('#wpWallStatus').textContent=ok?'Dekat dengan garis acuan tegak.':'Ada kemiringan dari garis acuan. Geser posisi sampai indikator mendekati tengah.';
+    $('#wpWallCross').style.borderColor=ok?'#31c779':'#d9f4ff';
+  }
   if(wpCalibrating){wpSamples.push(v);return}
   if(!wpZero)return;
   const dot=v.x*wpZero.x+v.y*wpZero.y+v.z*wpZero.z;
@@ -772,6 +800,12 @@ $('#wpCal').onclick=()=>{
   },1800);
 };
 $('#wpStop').onclick=stopWaterpass;
+
+/* Waterpass layar penuh – kalibrasi mandiri terhadap acuan tegak */
+$('#wpWallOpen').onclick=()=>{$('#wpWallFull').hidden=false;$('#wpWallStatus').textContent=wpRaw?'Sensor aktif. Tempelkan HP pada acuan tegak lalu kalibrasi.':'Tekan Mulai sensor untuk mengaktifkan sensor HP.';$('#wpWallStart').textContent=wpRaw?'Sensor aktif':'Mulai sensor';$('#wpWallCal').disabled=!wpRaw;};
+$('#wpWallClose').onclick=()=>{$('#wpWallFull').hidden=true;};
+$('#wpWallStart').onclick=()=>{if(wpRaw){$('#wpWallStatus').textContent='Sensor aktif. Tempelkan HP pada acuan tegak lalu kalibrasi.';return;}$('#wp').click();$('#wpWallStatus').textContent='Meminta izin sensor. Jika diminta, izinkan akses gerak perangkat.';setTimeout(()=>{if(wpRaw){$('#wpWallCal').disabled=false;$('#wpWallStart').textContent='Sensor aktif';$('#wpWallStatus').textContent='Sensor aktif. Tempelkan HP pada acuan tegak lalu kalibrasi.';}},1200);};
+$('#wpWallCal').onclick=()=>{if(!wpRaw){$('#wpWallStatus').textContent='Sensor belum mengirim data. Mulai sensor terlebih dahulu.';return;}wpWallCalibrating=true;wpWallSamples=[];$('#wpWallStatus').textContent='Mengambil acuan tegak selama 2 detik. Tahan HP diam.';if(wpWallTimer)clearTimeout(wpWallTimer);wpWallTimer=setTimeout(()=>{wpWallCalibrating=false;wpWallTimer=null;if(wpWallSamples.length<5){$('#wpWallStatus').textContent='Data belum cukup. Ulangi kalibrasi sambil menahan HP diam.';return;}const avg={x:wpWallSamples.reduce((a,v)=>a+v.x,0)/wpWallSamples.length,y:wpWallSamples.reduce((a,v)=>a+v.y,0)/wpWallSamples.length,z:wpWallSamples.reduce((a,v)=>a+v.z,0)/wpWallSamples.length};wpWallZero=wpNormalize(avg);wpWallSamples=[];wpWallFiltered=0;if(!wpWallZero){$('#wpWallStatus').textContent='Kalibrasi gagal. Silakan ulangi.';return;}$('#wpWallAngle').textContent='0,00°';$('#wpWallCross').style.transform='translateY(0px)';$('#wpWallCross').style.borderColor='#31c779';$('#wpWallStatus').textContent='Acuan tegak tersimpan. Sekarang periksa sisi dinding yang ingin diukur.';},2000);};
 
 /* Alat: Pythagoras */
 function pyth(){
