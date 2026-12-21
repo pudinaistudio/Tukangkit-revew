@@ -494,7 +494,8 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
  function showResult(){
    const box=el('brickResult');
    if(!result){box.textContent=stage==='ref'?'Langkah 1: ketuk dua ujung panjang satu bata yang terlihat jelas.':stage==='wall'?'Langkah 2: ketuk empat sudut dinding secara berurutan: kiri atas, kanan atas, kanan bawah, kiri bawah.':'Belum ada hasil.';return}
-   box.innerHTML='<b>Perkiraan hasil</b><br>Lebar dinding: <strong>'+fmtB(result.width)+' m</strong><br>Tinggi dinding: <strong>'+fmtB(result.height)+' m</strong><br>Luas dinding: <strong>'+fmtB(result.area)+' m²</strong><br>Jumlah bata sebelum cadangan: <strong>'+fmtB(result.base)+' buah</strong><br>Cadangan '+fmtB(result.waste)+'%: <strong>'+fmtB(result.extra)+' buah</strong><br>Total kebutuhan: <strong>'+fmtB(result.total)+' buah</strong><p class="brick-help">Hitungan memakai ukuran muka bata + nat/spesi yang dipilih. Bukaan pintu dan jendela belum dikurangi.</p>';
+   const materialName=result.material==='hebel'?'Hebel / bata ringan':'Bata merah';
+   box.innerHTML='<b>Perkiraan hasil</b><br>Material: <strong>'+materialName+'</strong><br>Ukuran muka bata: <strong>'+fmtB(result.len)+' × '+fmtB(result.h)+' cm</strong><br>Nat/spesi: <strong>'+fmtB(result.joint)+' cm</strong><br>Lebar dinding: <strong>'+fmtB(result.width)+' m</strong><br>Tinggi dinding: <strong>'+fmtB(result.height)+' m</strong><br>Luas dinding: <strong>'+fmtB(result.area)+' m²</strong><br>Jumlah bata sebelum cadangan: <strong>'+fmtB(result.base)+' buah</strong><br>Cadangan '+fmtB(result.waste)+'%: <strong>'+fmtB(result.extra)+' buah</strong><br>Total kebutuhan: <strong>'+fmtB(result.total)+' buah</strong><p class="brick-help">Perkiraan memakai skala dari panjang bata acuan pada bidang yang sama dengan dinding. Bukaan pintu dan jendela belum dikurangi. Verifikasi ukuran dengan meteran sebelum membeli material.</p>';
  }
  function calculate(){
    const p=points.slice(2), len=Number(el('brickLength').value), h=Number(el('brickHeight').value), joint=Number(el('brickJoint').value), waste=Number(el('brickWaste').value);
@@ -657,8 +658,8 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
      points.push(p);
      if(points.length===2){
        const px=distance(points[0],points[1]),len=Number(el('brickLength').value);
-       if(!(len>0&&px>5)){points=[];el('brickHint').textContent='Titik acuan tidak valid. Tandai ulang kedua ujung bata.';draw();return}
-       cmPerPx=len/px;stage='wall';el('brickHint').textContent='Acuan tersimpan. Sekarang tandai empat sudut dinding: kiri atas, kanan atas, kanan bawah, kiri bawah.';
+       if(!(Number.isFinite(len)&&len>0&&Number.isFinite(px)&&px>=12)){points=[];el('brickHint').textContent='Titik acuan terlalu pendek atau ukuran bata tidak valid. Tandai kedua ujung bata dengan jarak minimal 12 piksel agar skala tidak terlalu sensitif.';draw();return}
+       cmPerPx=len/px;stage='wall';el('brickHint').textContent='Acuan '+fmtB(len)+' cm tersimpan. Pastikan bata acuan sebidang dengan dinding yang diukur. Sekarang tandai empat sudut: kiri atas, kanan atas, kanan bawah, kiri bawah.';
      }
    }else if(stage==='wall'){
      points.push(p);if(points.length===6)calculate();
