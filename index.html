@@ -138,6 +138,7 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button class="main" id="brickCamera">Foto dinding</button>
       <button id="brickGallery">Pilih foto</button>
     </div>
+    <div class="row"><button id="brickAutoStraighten">Deteksi sudut & luruskan foto</button></div>
     <input id="brickFileCamera" type="file" accept="image/*" capture="environment" hidden>
     <input id="brickFileGallery" type="file" accept="image/*" hidden>
     <canvas id="brickCanvas" class="brick-canvas" width="640" height="420"></canvas>
@@ -151,7 +152,8 @@ button.danger{border-color:var(--org);color:var(--org)}
       <button class="main" id="brickChatGPT">Kirim foto ke ChatGPT</button>
       <button id="brickUseArea">Gunakan luas di Hitung</button>
     </div>
-    <p class="brick-help">Tahap awal ini menggunakan bantuan penandaan titik, bukan pengenalan bata otomatis penuh. Foto harus hampir tegak lurus dan bata acuan harus berada pada bidang dinding yang sama. Hasil perkiraan perlu dicek dengan meteran. Tombol ChatGPT membagikan foto dan instruksi melalui menu berbagi Android; hasil AI tidak otomatis masuk kembali ke TukangKit.</p>
+    <p class="brick-help">Deteksi sudut otomatis membantu mencari batas bidang dinding dan meluruskan perspektif jika tepinya terlihat jelas. Setelah itu, tandai panjang bata sebagai acuan dan empat sudut bidang. Fitur ini belum mengenali jenis bata secara otomatis. Jika deteksi gagal, gunakan penandaan manual. Hasil perkiraan perlu dicek dengan meteran.</p>
+    <p class="brick-help" id="brickAutoStatus" aria-live="polite">Tips: ambil foto seluruh dinding, usahakan tidak miring, dan pastikan keempat tepi bidang terlihat.</p>
   </div>
 </section>
 
@@ -503,7 +505,51 @@ $('#bUse').onclick=()=>{$('#kind').value=$('#kind').value==='beton'?'keramik':$(
    im.onerror=()=>{el('brickHint').textContent='Foto tidak dapat dibuka. Coba pilih foto lain.'};
    im.src=objectUrl;
  }
- el('brickType').onchange=materialDefaults;
+  async function autoStraightenWall(){
+    const btn=el('brickAutoStraighten'),status=el('brickAutoStatus');
+    if(!photo){status.textContent='Ambil atau pilih foto dinding terlebih dahulu.';return}
+    btn.disabled=true;status.textContent='Sedang mencari empat sudut bidang dinding...';
+    let src,gray,blur,edges,contours,hierarchy,from,to,transform,warped;
+    try{
+      const cvlib=await loadOpenCv();
+      src=cvlib.imread(c);gray=new cvlib.Mat();blur=new cvlib.Mat();edges=new cvlib.Mat();contours=new cvlib.MatVector();hierarchy=new cvlib.Mat();
+      cvlib.cvtColor(src,gray,cvlib.COLOR_RGBA2GRAY);
+      cvlib.GaussianBlur(gray,blur,new cvlib.Size(5,5),0);
+      cvlib.Canny(blur,edges,45,135);
+      cvlib.findContours(edges,contours,hierarchy,cvlib.RETR_LIST,cvlib.CHAIN_APPROX_SIMPLE);
+      let best=null,bestArea=0;
+      for(let i=0;i<contours.size();i++){
+        const contour=contours.get(i),per=cvlib.arcLength(contour,true),approx=new cvlib.Mat();
+        cvlib.approxPolyDP(contour,approx,0.025*per,true);
+        const area=Math.abs(cvlib.contourArea(approx));
+        if(approx.rows===4&&area>src.cols*src.rows*0.12&&cvlib.isContourConvex(approx)&&area>bestArea){
+          const raw=[];for(let j=0;j<4;j++)raw.push({x:approx.intAt(j,0),y:approx.intAt(j,1)});
+          const q=orderCardCorners(raw),w=(distance(q[0],q[1])+distance(q[3],q[2]))/2,h=(distance(q[0],q[3])+distance(q[1],q[2]))/2;
+          if(w>src.cols*0.25&&h>src.rows*0.2){best=q;bestArea=area}
+        }
+        approx.delete();contour.delete();
+      }
+      if(!best)throw new Error('Batas dinding belum terbaca. Pastikan keempat tepi terlihat dan kontras dengan area sekitarnya.');
+      const w=(distance(best[0],best[1])+distance(best[3],best[2]))/2,h=(distance(best[0],best[3])+distance(best[1],best[2]))/2;
+      const scale=Math.min(1,1280/Math.max(w,h)),dstW=Math.max(320,Math.round(w*scale)),dstH=Math.max(240,Math.round(h*scale));
+      from=cvlib.matFromArray(4,1,cvlib.CV_32FC2,best.flatMap(p=>[p.x,p.y]));
+      to=cvlib.matFromArray(4,1,cvlib.CV_32FC2,[0,0,dstW-1,0,dstW-1,dstH-1,0,dstH-1]);
+      transform=cvlib.getPerspectiveTransform(from,to);warped=new cvlib.Mat();
+      cvlib.warpPerspective(src,warped,transform,new cvlib.Size(dstW,dstH));
+      const straight=document.createElement('canvas');straight.width=dstW;straight.height=dstH;cvlib.imshow(straight,warped);
+      const next=new Image();
+      await new Promise((resolve,reject)=>{next.onload=resolve;next.onerror=()=>reject(new Error('Foto hasil pelurusan tidak dapat dibuka.'));next.src=straight.toDataURL('image/jpeg',0.92)});
+      photo=next;c.width=dstW;c.height=dstH;resetPoints();
+      el('brickHint').textContent='Foto berhasil diluruskan. Tandai dua ujung panjang satu bata sebagai acuan.';
+      status.textContent='Sudut dinding ditemukan. Perspektif foto sudah diluruskan; skala tetap perlu dikalibrasi dengan ukuran bata nyata.';
+    }catch(err){status.textContent=err&&err.message?err.message:'Deteksi otomatis gagal. Silakan gunakan penandaan manual.'}
+    finally{
+      if(src)src.delete();if(gray)gray.delete();if(blur)blur.delete();if(edges)edges.delete();if(contours)contours.delete();if(hierarchy)hierarchy.delete();
+      if(from)from.delete();if(to)to.delete();if(transform)transform.delete();if(warped)warped.delete();btn.disabled=false;
+    }
+  }
+   el('brickType').onchange=materialDefaults;
+  el('brickAutoStraighten').onclick=autoStraightenWall;
  el('brickCamera').onclick=()=>el('brickFileCamera').click();
  el('brickGallery').onclick=()=>el('brickFileGallery').click();
  el('brickFileCamera').onchange=e=>loadFile(e.target.files[0]);
