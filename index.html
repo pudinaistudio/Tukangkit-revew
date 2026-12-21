@@ -1710,7 +1710,7 @@ $('#psave').onclick=async()=>{
     });
     setCount(0); byId('stockManual').value = '0'; ['stockP','stockT','stockD'].forEach(function(id){byId(id).value='';});
     byId('stockNote').textContent = 'Foto dihapus.';
-    byId('stockPhotoStatus').textContent = 'Foto depan wajib; minimal 2 foto agar susunan bisa diperiksa dari sudut lain.';
+    byId('stockPhotoStatus').textContent = 'Ketiga foto wajib: depan, samping, dan atas.';
   });
   byId('stockManual').addEventListener('input', function () {
     var n=Math.max(0,Math.floor(Number(this.value)||0));setCount(n);
