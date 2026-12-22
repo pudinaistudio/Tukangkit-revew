@@ -20,4 +20,4 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check engine/design-engine.js && node --check engine/sketch-to-plan.js
       - name: Test design geometry and material quantities
-        run: node engine/design-engine.test.cjs && node engine/sketch-to-plan.test.cjs
+        run: node engine/design-engine.test.cjs && node engine/sketch-to-plan.test.cjs && node engine/construction-package.test.cjs
