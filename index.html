@@ -2150,7 +2150,7 @@ $('planAiGenerate').addEventListener('click',function(){
  function obj(kind,x,y,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:left+x*scale-ww/2,y:top+y*scale-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
  if(preset==='twoFloor'||preset==='houseFull'){
   var two=preset==='twoFloor',floorW=two?Math.min(350,w*32):Math.min(720,w*42),floorH=Math.min(440,h*42),sc=Math.min(two?32:42,floorW/w,floorH/h),fw=w*sc,fh=h*sc;
-  var starts=two?[45,505]:[(canvas.width-fw)/2],topY=115;
+  var starts=two?[45,505]:[(canvas.width-fw)/2],topY=115;scale=sc;pxPerMeter=sc;
   function room(x,y,rw,rh,name,kind){
    marks.push({type:'rect',x1:x,y1:y,x2:x+rw,y2:y+rh,color:'#526b58'});
    marks.push({type:'text',x:x+8,y:y+22,text:name,color:'#263b2b'});
