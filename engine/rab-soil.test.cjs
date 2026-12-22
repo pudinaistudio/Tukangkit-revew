@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict');const {assess}=require('./rab-soil.js');
+let a=assess({soil:'unknown',terrain:'flat',water:'unknown'});assert.equal(a.risk.includes('Perlu'),true);assert.ok(a.actions.length);assert.ok(a.foundationStatus.includes('tidak dihitung'));
+a=assess({soil:'soft',terrain:'sloped',water:'often',hardDepth:'4.5',sondir:'12'});assert.equal(a.risk,'Perlu pemeriksaan lanjutan');assert.ok(a.actions.some(x=>x.includes('dewatering')));assert.ok(a.actions.some(x=>x.includes('4.5 m')));assert.ok(a.actions.some(x=>x.includes('12 kg/cm²')));
+a=assess({soil:'dense',terrain:'flat',water:'never',hardDepth:'-1',sondir:'0'});assert.equal(a.hardDepth,null);assert.equal(a.sondir,null);assert.equal(a.risk,'Risiko awal relatif lebih rendah; tetap perlu verifikasi');
+console.log('PASS: RAB soil assessment, terrain/water risk, optional test inputs, and safe foundation limits.');
