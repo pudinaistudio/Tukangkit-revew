@@ -186,7 +186,9 @@ function analyzeCirculation(d) {
     else if(Math.abs(a.y+a.h-b.y)<0.03){length=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));sideA='belakang';}
     else if(Math.abs(b.y+b.h-a.y)<0.03){length=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));sideA='depan';}
     if(length>=0.85) {
-      edges.push({from:a.name,to:b.name,sharedWall:Math.round(length*100)/100,doorCandidate:true});
+      var start=(sideA==='kiri'||sideA==='kanan')?Math.max(a.y,b.y):Math.max(a.x,b.x);
+      var center=start+length/2;
+      edges.push({from:a.name,to:b.name,side:sideA,sharedWall:Math.round(length*100)/100,doorCandidate:true,opening:{center:center,width:0.85},swingClearanceVerified:false});
       adjacency[a.id].push(b.id);adjacency[b.id].push(a.id);
     }
   }
@@ -202,7 +204,7 @@ function analyzeCirculation(d) {
       if(other&&(other.kind==='kitchen'||other.kind==='bath')) privacyConflicts.push(r.name+' berbatasan langsung dengan '+other.name);
     });
   });
-  return {edges:edges,connectedFromLiving:unreachable.length===0,unreachable:unreachable,privacyConflicts:privacyConflicts,edgeCount:edges.length,doorClearWidth:0.85};
+  return {edges:edges,connectedFromLiving:unreachable.length===0,unreachable:unreachable,privacyConflicts:privacyConflicts,edgeCount:edges.length,doorClearWidth:0.85,doorSwingClearanceVerified:false,notes:['Bukaan pintu 0,85 m adalah kandidat pada dinding bersama; arah ayun, kusen, dan ruang bebas belum diverifikasi.']};
 }
 function validateDesign(d,p) {
   var issues=[], warnings=[], overlap=0;
