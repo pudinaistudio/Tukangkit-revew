@@ -2081,8 +2081,9 @@ function planAiSetPreset(){
  },t=templates[preset];$('planAiWidth').value=t.w;$('planAiHeight').value=t.h;$('planAiPrompt').value=t.p;
 }
 $('planAiPreset').addEventListener('change',planAiSetPreset);
-$('planAiFab').addEventListener('click',function(){$('planAiPanel').hidden=!$('planAiPanel').hidden;});
-$('planAiClose').addEventListener('click',function(){$('planAiPanel').hidden=true;});
+var planAiFab=$('planAiFab'),planAiPanel=$('planAiPanel');
+planAiFab.onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel.hidden=!planAiPanel.hidden;planAiFab.setAttribute('aria-expanded',String(!planAiPanel.hidden));};
+$('planAiClose').onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel.hidden=true;planAiFab.setAttribute('aria-expanded','false');};
 $('planAiGenerate').addEventListener('click',function(){
  var w=Number($('planAiWidth').value),h=Number($('planAiHeight').value),preset=$('planAiPreset').value;
  if(!Number.isFinite(w)||!Number.isFinite(h)||w<1.5||h<1.5||w>30||h>30){$('planAiStatus').textContent='Ukuran harus antara 1,5 sampai 30 meter.';return;}
