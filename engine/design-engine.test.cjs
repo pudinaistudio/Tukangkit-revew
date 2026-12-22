@@ -31,6 +31,16 @@ for (const d of designs) {
   assert.equal(d.metrics.connectedFromLiving, d.circulation.connectedFromLiving, 'connectivity metric must match analysis');
   assert.ok(d.circulation.edges.every(edge => edge.sharedWall >= 0.85), 'door candidates need at least 0.85m shared boundary');
   assert.equal(d.metrics.unreachable, d.circulation.unreachable.length, 'unreachable room count must match details');
+  assert.ok(d.rooms.every(r => Array.isArray(r.furniture)), 'each room must expose a furniture layout');
+  for (const r of d.rooms) for (const item of r.furniture) {
+    assert.ok(item.x >= r.x - .01 && item.y >= r.y - .01, 'furniture must stay inside its room');
+    assert.ok(item.x + item.w <= r.x + r.w + .02 && item.y + item.h <= r.y + r.h + .02, 'furniture must fit its room');
+  }
+  assert.ok(Array.isArray(d.siteFeatures), 'site landscape and access features must be listed');
+  for (const item of d.siteFeatures) {
+    assert.ok(item.x >= 0 && item.y >= 0 && item.x + item.w <= input.plotW + .01 && item.y + item.h <= input.plotH + .01, 'site feature must stay inside plot');
+    assert.ok(!(item.x < d.building.x + d.building.w && item.x + item.w > d.building.x && item.y < d.building.y + d.building.h && item.y + item.h > d.building.y), 'site features must not overlap building');
+  }
   const mt = engine.materialTakeoff(d, input);
   assert.ok(mt.rows.length >= 5, 'material estimate rows must exist');
   assert.ok(mt.rows.every(r => Number.isFinite(r.base) && r.base >= 0), 'material quantities must be finite and nonnegative');
