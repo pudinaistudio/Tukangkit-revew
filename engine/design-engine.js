@@ -141,21 +141,34 @@ function sunAdvice(p,d) {
   return advice+' Mesin belum mengetahui lokasi persis, lintasan matahari, arah angin aktual, bangunan tetangga, atau bayangan pohon; ini bukan simulasi iklim lokasi.';
 }
 function materialTakeoff(d,p) {
-  var a=d.building.area, perimeter=2*(d.building.w+d.building.h), wallArea=perimeter*p.wallH;
-  var openings=Math.max(0,d.rooms.length*0.8*2.0 + p.bedrooms*1.5*1.2);
-  var netWall=Math.max(0,wallArea-openings);
+  var a=d.building.area, perimeter=2*(d.building.w+d.building.h), grossOuter=perimeter*p.wallH;
+  var outerOpenings=Math.min(grossOuter,d.rooms.length*0.8*2.0 + p.bedrooms*1.5*1.2);
+  var netOuter=Math.max(0,grossOuter-outerOpenings);
+  var sharedLength=0;
+  for(var i=0;i<d.rooms.length;i++)for(var j=i+1;j<d.rooms.length;j++){
+    var xTouch=Math.abs(d.rooms[i].x+d.rooms[i].w-d.rooms[j].x)<0.02||Math.abs(d.rooms[j].x+d.rooms[j].w-d.rooms[i].x)<0.02;
+    var yOverlap=Math.max(0,Math.min(d.rooms[i].y+d.rooms[i].h,d.rooms[j].y+d.rooms[j].h)-Math.max(d.rooms[i].y,d.rooms[j].y));
+    var yTouch=Math.abs(d.rooms[i].y+d.rooms[i].h-d.rooms[j].y)<0.02||Math.abs(d.rooms[j].y+d.rooms[j].h-d.rooms[i].y)<0.02;
+    var xOverlap=Math.max(0,Math.min(d.rooms[i].x+d.rooms[i].w,d.rooms[j].x+d.rooms[j].w)-Math.max(d.rooms[i].x,d.rooms[j].x));
+    if(xTouch)sharedLength+=yOverlap;
+    if(yTouch)sharedLength+=xOverlap;
+  }
+  var partitionGross=sharedLength*p.wallH;
   var floor=a*p.floors, roof=a*1.12;
-  var wallUnits=p.wallType==='hebel'?{name:'Bata ringan AAC',unit:'m³',qty:netWall*0.1}:{name:'Bata merah',unit:'buah',qty:netWall*70};
+  var wallUnits=p.wallType==='hebel'?{name:'Bata ringan AAC',unit:'m³',factor:0.1}:{name:'Bata merah',unit:'buah',factor:70};
   var rows=[
-    {name:'Penutup lantai keramik',unit:'m²',base:floor,rate:null,formula:'Luas lantai bangunan × jumlah lantai'},
-    {name:wallUnits.name,unit:wallUnits.unit,base:wallUnits.qty,rate:null,formula:'Luas dinding bersih × koefisien awal; verifikasi ukuran dan sistem pasangan'},
-    {name:'Plester + acian (dua sisi)',unit:'m²',base:netWall*2,rate:null,formula:'Luas dinding bersih × 2 sisi; area basah/finishing khusus perlu koreksi'},
-    {name:'Pengecatan dinding',unit:'m²',base:netWall*2,rate:null,formula:'Luas dinding bersih × 2 sisi; belum termasuk detail warna/lapisan'},
-    {name:'Penutup atap',unit:'m²',base:roof,rate:null,formula:'Luas proyeksi atap × faktor awal 1,12; perlu bentuk dan kemiringan atap'},
-    {name:'Plafon',unit:'m²',base:floor,rate:null,formula:'Luas lantai sebagai pendekatan awal'}
+    {name:'Penutup lantai keramik',unit:'m²',base:floor,rate:null,formula:'Luas tapak bangunan × jumlah lantai; belum dikurangi area tertutup/perabot'},
+    {name:wallUnits.name+' — dinding luar',unit:wallUnits.unit,base:netOuter*wallUnits.factor,rate:null,formula:'Keliling bangunan × tinggi dinding, dikurangi asumsi bukaan awal'},
+    {name:wallUnits.name+' — partisi dalam',unit:wallUnits.unit,base:partitionGross*wallUnits.factor,rate:null,formula:'Panjang sisi ruang yang saling berbatasan × tinggi dinding; bukaan pintu partisi belum dikurangi'},
+    {name:'Plester + acian dinding luar (dua sisi)',unit:'m²',base:netOuter*2,rate:null,formula:'Luas dinding luar bersih × 2 sisi; asumsi bukaan awal'},
+    {name:'Plester + acian partisi (dua sisi)',unit:'m²',base:partitionGross*2,rate:null,formula:'Luas partisi dalam × 2 sisi; belum dikurangi pintu'},
+    {name:'Pengecatan dinding luar (dua sisi)',unit:'m²',base:netOuter*2,rate:null,formula:'Luas dinding luar bersih × 2 sisi'},
+    {name:'Pengecatan partisi (dua sisi)',unit:'m²',base:partitionGross*2,rate:null,formula:'Luas partisi dalam × 2 sisi'},
+    {name:'Penutup atap',unit:'m²',base:roof,rate:null,formula:'Luas tapak × faktor awal 1,12; perlu bentuk, overstek, dan kemiringan atap'},
+    {name:'Plafon',unit:'m²',base:floor,rate:null,formula:'Luas tapak sebagai pendekatan awal'}
   ];
   rows.forEach(function(r){r.reserve=p.reserve;r.purchase=r.base*(1+p.reserve/100);r.subtotal=null;});
-  return {rows:rows,assumptions:['Perhitungan ini adalah estimasi konseptual dari geometri denah, bukan quantity takeoff gambar kerja final.','Bukaan pintu/jendela memakai asumsi awal; perlu ukuran aktual.','Pondasi, besi tulangan, begel, sloof, kolom, balok, beton struktural, dan bekisting belum dihitung karena memerlukan data tanah dan desain struktur yang disahkan.','Instalasi listrik, plumbing, septic tank, drainase, upah, dan harga pasar belum dimasukkan.']};
+  return {rows:rows,assumptions:['Perhitungan ini adalah estimasi konseptual dari geometri denah, bukan quantity takeoff gambar kerja final.','Panjang partisi dihitung dari sisi ruang yang berbatasan; bukaan pintu partisi belum dikurangi.','Bukaan pintu/jendela dinding luar memakai asumsi awal; perlu ukuran aktual.','Pondasi, besi tulangan, begel, sloof, kolom, balok, beton struktural, dan bekisting belum dihitung karena memerlukan data tanah dan desain struktur yang disahkan.','Instalasi listrik, plumbing, septic tank, drainase, upah, dan harga pasar belum dimasukkan.']};
 }
 function svgFor(d) {
   var W=d.plot.w,H=d.plot.h,scale=420/Math.max(W,H),pad=26,sw=W*scale,sh=H*scale;
