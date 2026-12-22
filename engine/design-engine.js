@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var VERSION = '0.3.0';
+var VERSION = '0.4.0';
 var $ = function (id) { return document.getElementById(id); };
 var fmt = function (n, d) { return Number(n).toLocaleString('id-ID', {maximumFractionDigits:d == null ? 2 : d}); };
 var money = function (n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); };
@@ -85,6 +85,46 @@ function packRooms(rooms, maxW, maxH) {
   });
   return placed;
 }
+function furnishRoom(r) {
+  var x=r.x,y=r.y,w=r.w,h=r.h,items=[];
+  function add(type,rx,ry,rw,rh,label){if(rw>0&&rh>0&&rx>=0&&ry>=0&&rx+rw<=w+0.01&&ry+rh<=h+0.01)items.push({type:type,x:x+rx,y:y+ry,w:rw,h:rh,label:label});}
+  if(r.kind==='bed'){
+    add('bed',0.18,0.18,Math.min(1.45,w-0.36),Math.min(1.95,h-0.36),'Kasur');
+    add('wardrobe',Math.max(0.18,w-0.72),0.18,0.54,Math.min(1.2,h-0.36),'Lemari');
+  } else if(r.kind==='living'){
+    add('sofa',0.18,0.18,Math.min(1.9,w-0.36),0.72,'Sofa');
+    add('table',Math.max(0.25,(w-0.75)/2),Math.min(h-0.75,1.05),0.75,0.48,'Meja');
+  } else if(r.kind==='kitchen'){
+    add('counter',0.12,0.12,Math.min(w-0.24,1.9),0.58,'Meja dapur');
+    add('dining',Math.max(0.18,w-1.15),Math.max(0.75,h-0.85),0.95,0.65,'Makan');
+  } else if(r.kind==='bath'){
+    add('shower',0.12,0.12,Math.min(0.8,w-0.24),Math.min(0.8,h-0.24),'Shower');
+    add('toilet',Math.max(0.12,w-0.58),Math.max(0.12,h-0.62),0.46,0.5,'WC');
+  } else if(r.kind==='laundry'){
+    add('washer',0.12,0.12,Math.min(0.65,w-0.24),Math.min(0.65,h-0.24),'Mesin cuci');
+    add('counter',0.12,Math.max(0.78,h-0.62),Math.min(w-0.24,1.25),0.5,'Bak cuci');
+  }
+  return items;
+}
+function makeSiteFeatures(p,d) {
+  var features=[], front=d.building.y, center=d.building.x+d.building.w/2;
+  var path={type:'walkway',x:Math.max(0.1,center-0.42),y:0.25,w:0.84,h:Math.max(0.8,front-0.45),label:'Akses masuk'};
+  if(!intersects(path,d.building)&&(!d.carport||!intersects(path,d.carport)))features.push(path);
+  if(p.garden){
+    var garden={type:'garden',x:0.25,y:0.45,w:Math.min(2.1,p.plotW*0.25),h:Math.max(1.2,Math.min(3.4,front-0.8)),label:'Taman depan'};
+    if(garden.x+garden.w<p.plotW-0.2&& !intersects(garden,d.building)&&(!d.carport||!intersects(garden,d.carport))) {
+      features.push(garden);
+      features.push({type:'tree',x:garden.x+0.35,y:garden.y+0.45,w:0.7,h:0.7,label:'Pohon peneduh'});
+      features.push({type:'tree',x:garden.x+garden.w-0.95,y:garden.y+garden.h-1.0,w:0.7,h:0.7,label:'Pohon'});
+      if(p.koi&&garden.w>=1.6&&garden.h>=2.0)features.push({type:'pond',x:garden.x+0.55,y:garden.y+0.95,w:Math.min(1.15,garden.w-0.7),h:Math.min(1.25,garden.h-1.1),label:'Kolam ikan'});
+    }
+  }
+  if(p.motorcycles>0){
+    var moto={type:'motorcycle',x:Math.max(0.15,d.building.x-0.9),y:0.55,w:0.72,h:1.65,label:'Parkir motor'};
+    if(moto.x+moto.w<=p.plotW-0.1&&!intersects(moto,d.building)&&(!d.carport||!intersects(moto,d.carport)))features.push(moto);
+  }
+  return features;
+}
 function generateOne(p, variant, label, goal) {
   var side=variant===1?0.8:1.0;
   var usableW=p.plotW-2*side;
@@ -104,6 +144,8 @@ function generateOne(p, variant, label, goal) {
   var openArea=p.plotW*p.plotH-buildingArea;
   var carport=p.carport?{x:Math.max(0.2,p.plotW-3.2),y:0.5,w:2.8,h:5.0}:null;
   var design={id:'alt-'+variant,title:label,goal:goal,plot:{w:p.plotW,h:p.plotH,north:p.north},building:{x:x0,y:y0,w:bW,h:bD,area:buildingArea,floors:p.floors},rooms:packed.map(function(r){return Object.assign({},r,{x:r.x+x0,y:r.y+y0});}),missing:missing.map(function(r){return r.name;}),openArea:openArea,carport:carport,flags:[],score:0,metrics:{}};
+  design.rooms.forEach(function(r){r.furniture=furnishRoom(r);});
+  design.siteFeatures=makeSiteFeatures(p,design);
   design.rooms.forEach(function(r){
     r.exteriorSides=[];
     if(Math.abs(r.x-x0)<0.15)r.exteriorSides.push('kiri');
@@ -225,6 +267,14 @@ function svgFor(d) {
   var out=['<svg viewBox="0 0 '+(sw+pad*2)+' '+(sh+pad*2)+'" role="img" aria-label="Denah konsep '+escapeHtml(d.title)+'">'];
   out.push('<rect x="'+pad+'" y="'+pad+'" width="'+sw+'" height="'+sh+'" fill="#f5f4ee" stroke="#293b30" stroke-width="2"/>');
   out.push('<text x="'+(pad+5)+'" y="17" font-size="10" fill="#263b2b">UTARA ↑ (orientasi perlu dikonfirmasi)</text>');
+  (d.siteFeatures||[]).forEach(function(f){
+    var fx=pad+f.x*scale,fy=pad+f.y*scale,fw=f.w*scale,fh=f.h*scale;
+    if(f.type==='garden')out.push('<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+fh+'" rx="4" fill="#d9e8d0" stroke="#66845b" stroke-dasharray="3 2"/>');
+    else if(f.type==='walkway')out.push('<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+fh+'" fill="#d7d3c9" stroke="#9c978a"/>');
+    else if(f.type==='pond')out.push('<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+fh+'" rx="5" fill="#8ec8dc" stroke="#277da1" stroke-width="1.5"/><text x="'+(fx+fw/2)+'" y="'+(fy+fh/2)+'" font-size="7" text-anchor="middle" fill="#164d63">KOLAM</text>');
+    else if(f.type==='tree')out.push('<circle cx="'+(fx+fw/2)+'" cy="'+(fy+fh/2)+'" r="'+(Math.min(fw,fh)/2)+'" fill="#6d9b63" stroke="#365d3c"/><circle cx="'+(fx+fw/2)+'" cy="'+(fy+fh/2)+'" r="'+(Math.min(fw,fh)/5)+'" fill="#8b6a45"/>');
+    else if(f.type==='motorcycle')out.push('<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+fh+'" rx="4" fill="#d6dce1" stroke="#52616c"/><text x="'+(fx+fw/2)+'" y="'+(fy+fh/2)+'" font-size="6" text-anchor="middle" fill="#263b4b">MOTOR</text>');
+  });
   out.push('<rect x="'+(pad+d.building.x*scale)+'" y="'+(pad+d.building.y*scale)+'" width="'+(d.building.w*scale)+'" height="'+(d.building.h*scale)+'" fill="#e7e4d8" stroke="#263b2b" stroke-width="3"/>');
   d.rooms.forEach(function(r){
     var x=pad+r.x*scale,y=pad+r.y*scale,w=r.w*scale,h=r.h*scale;
@@ -252,6 +302,10 @@ function svgFor(d) {
       if(r.windowSideName==='depan'||r.windowSideName==='belakang'){wy=r.windowSideName==='depan'?y:y+h;out.push('<path d="M '+(wx-ww/2)+' '+wy+' L '+(wx+ww/2)+' '+wy+'" stroke="#277da1" stroke-width="4"/>');}
       else{wx=r.windowSideName==='kiri'?x:x+w;var wh=Math.min(1.2,Math.max(.7,r.h*.45))*scale;out.push('<path d="M '+wx+' '+(wy-wh/2)+' L '+wx+' '+(wy+wh/2)+'" stroke="#277da1" stroke-width="4"/>');}
     }
+    (r.furniture||[]).forEach(function(f){
+      var fx=pad+f.x*scale,fy=pad+f.y*scale,fw=f.w*scale,fh=f.h*scale;
+      out.push('<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+fh+'" rx="2" fill="'+(f.type==='bed'?'#b9c9df':f.type==='sofa'?'#b9d7c0':f.type==='pond'?'#8ec8dc':'#d6d0c2')+'" stroke="#68736d" stroke-width=".8"/>');
+    });
   });
   if(d.carport){out.push('<rect x="'+(pad+d.carport.x*scale)+'" y="'+(pad+d.carport.y*scale)+'" width="'+(d.carport.w*scale)+'" height="'+(d.carport.h*scale)+'" fill="#dce4e8" stroke="#456"/>');out.push('<text x="'+(pad+(d.carport.x+d.carport.w/2)*scale)+'" y="'+(pad+(d.carport.y+d.carport.h/2)*scale)+'" font-size="9" text-anchor="middle" fill="#243b4b">CARPORT</text>');}
   out.push('<text x="'+(pad+sw/2)+'" y="'+(pad+sh+15)+'" font-size="9" text-anchor="middle" fill="#333">Lebar '+W+' m</text>');
@@ -271,7 +325,7 @@ function renderDetails() {
   if(!host)return;
   if(!d){host.innerHTML='<p class="tkde-muted">Pilih salah satu alternatif untuk melihat analisis dan estimasi material.</p>';return;}
   var p=state.lastInput,mt=materialTakeoff(d,p);
-  host.innerHTML='<h3>Analisis '+escapeHtml(d.title)+'</h3><p>'+escapeHtml(sunAdvice(p,d))+'</p><h4>Pemeriksaan geometri</h4><ul><li>Luas tanah: '+fmt(p.plotW*p.plotH,1)+' m²</li><li>Luas tapak bangunan: '+fmt(d.building.area,1)+' m²</li><li>Ruang terbuka bruto: '+fmt(d.openArea,1)+' m²</li><li>Jumlah ruang yang tertampung: '+d.rooms.length+'</li><li>Status: '+escapeHtml(d.status)+'</li></ul><h4>Sirkulasi dan privasi ruang</h4><p>'+ (d.circulation.connectedFromLiving?'Jaringan ruang terhubung dari zona keluarga pada pemeriksaan sisi berbatasan.':'Belum semua ruang terhubung dari zona keluarga.') +'</p><p class="tkde-muted">Sisi berbatasan minimal 0,85 m dipakai sebagai kandidat hubungan pintu, bukan bukti pintu benar-benar dapat dipasang. Kandidat hubungan: '+d.circulation.edges.map(function(e){return escapeHtml(e.from)+' ↔ '+escapeHtml(e.to)+' ('+fmt(e.sharedWall,2)+' m)';}).join('; ')+'</p>'+(d.circulation.unreachable.length?'<p class="tkde-muted">Belum terjangkau: '+d.circulation.unreachable.map(escapeHtml).join(', ')+'</p>':'')+(d.circulation.privacyConflicts.length?'<p class="tkde-muted">Catatan privasi: '+d.circulation.privacyConflicts.map(escapeHtml).join('; ')+'</p>':'')+'<h4>Target bukaan cahaya dan ventilasi per ruang</h4><p class="tkde-muted">Acuan awal: <a href="https://pkp.go.id/s3/website-perumahan/prod-storage/p2p-jawa-ii/produk/buku-saku-rumah-layak-huni/01k0tn7dqg4j9h42qs0qrxf1sp.pdf" target="_blank" rel="noopener">Panduan Rumah Layak Huni Kementerian PKP</a> (pencahayaan 10%, penghawaan 5%) dan <a href="https://dpkp.palangkaraya.go.id/wp-content/uploads/sites/51/2021/06/SNI-03-6572-2001.pdf" target="_blank" rel="noopener">SNI 03-6572-2001</a> untuk prinsip ventilasi alami. Periksa edisi standar yang berlaku dan ketentuan daerah sebelum desain final. Angka berikut adalah target awal, bukan bukti kinerja.</p><div class="tkde-table-wrap"><table><thead><tr><th>Ruang</th><th>Luas lantai</th><th>Target bukaan cahaya (10%)</th><th>Target ventilasi (5%)</th><th>Akses sisi luar</th></tr></thead><tbody>'+d.rooms.map(function(r){return '<tr><td>'+escapeHtml(r.name)+'</td><td>'+fmt(r.floorArea,2)+' m²</td><td>'+fmt(r.daylightOpeningTarget,2)+' m²</td><td>'+fmt(r.ventilationOpeningTarget,2)+' m²</td><td>'+ (r.windowSide?escapeHtml(r.exteriorSides.join(', ')):'Tidak langsung')+'</td></tr>';}).join('')+'</tbody></table></div><p class="tkde-muted">Ketersediaan sisi luar tidak otomatis menjamin ventilasi silang. Posisi pintu, jendela yang dapat dibuka, arah angin, ukuran halaman/void, dan penghalang harus dirancang.</p><h4>Estimasi awal material</h4><div class="tkde-table-wrap"><table><thead><tr><th>Material</th><th>Dasar</th><th>Cadangan</th><th>Total</th><th>Harga satuan Rp</th><th>Subtotal</th></tr></thead><tbody>'+mt.rows.map(function(r,i){return '<tr><td>'+escapeHtml(r.name)+'<small>'+escapeHtml(r.formula)+'</small></td><td>'+fmt(r.base,2)+' '+r.unit+'</td><td>'+p.reserve+'%</td><td>'+fmt(r.purchase,2)+' '+r.unit+'</td><td><input type="number" min="0" step="any" placeholder="Isi harga" data-rate="'+i+'" aria-label="Harga '+escapeHtml(r.name)+'"></td><td id="tkde-sub-'+i+'">—</td></tr>';}).join('')+'</tbody></table></div><div class="tkde-cost-box"><h4>Estimasi jasa tenaga kerja</h4><p class="tkde-muted">Masukkan hari kerja dan upah berdasarkan harga tukang setempat atau penawaran mandor.</p><div class="tkde-labor-grid"><label>Hari tukang<input id="tkde-mason-days" type="number" min="0" step=".5" value="0"></label><label>Upah tukang / hari (Rp)<input id="tkde-mason-rate" type="number" min="0" step="1000" value="0"></label><label>Hari pekerja<input id="tkde-helper-days" type="number" min="0" step=".5" value="0"></label><label>Upah pekerja / hari (Rp)<input id="tkde-helper-rate" type="number" min="0" step="1000" value="0"></label></div><div class="tkde-cost-total" id="tkde-cost-total">Isi harga material dan upah untuk menghitung estimasi biaya.</div></div><h4>Tahapan konstruksi berikutnya</h4><ol><li>Persiapan dan pengukuran tapak — volume pekerjaan perlu data kondisi lahan.</li><li>Galian dan pondasi — menunggu tipe pondasi, data tanah, dan gambar struktur.</li><li>Sloof, kolom, balok dan struktur — menunggu perhitungan insinyur struktur.</li><li>Dinding, lantai, atap, plafon dan finishing — estimasi konseptual material di atas.</li><li>Listrik, air, sanitasi dan drainase — perlu gambar instalasi dan spesifikasi.</li></ol><h4>Batas perhitungan</h4><ul>'+mt.assumptions.map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('')+'</ul><button type="button" class="tkde-export" id="tkde-export">Unduh data desain + estimasi (JSON)</button>';
+  host.innerHTML='<h3>Analisis '+escapeHtml(d.title)+'</h3><p>'+escapeHtml(sunAdvice(p,d))+'</p><h4>Pemeriksaan geometri</h4><ul><li>Luas tanah: '+fmt(p.plotW*p.plotH,1)+' m²</li><li>Luas tapak bangunan: '+fmt(d.building.area,1)+' m²</li><li>Ruang terbuka bruto: '+fmt(d.openArea,1)+' m²</li><li>Jumlah ruang yang tertampung: '+d.rooms.length+'</li><li>Status: '+escapeHtml(d.status)+'</li></ul><h4>Perabot dan area luar</h4><p class="tkde-muted">Denah menampilkan perkiraan posisi perabot utama sebagai uji ruang, bukan ukuran produk final. Area luar: '+(d.siteFeatures||[]).map(function(f){return escapeHtml(f.label);}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'</p><h4>Sirkulasi dan privasi ruang</h4><p>'+ (d.circulation.connectedFromLiving?'Jaringan ruang terhubung dari zona keluarga pada pemeriksaan sisi berbatasan.':'Belum semua ruang terhubung dari zona keluarga.') +'</p><p class="tkde-muted">Sisi berbatasan minimal 0,85 m dipakai sebagai kandidat hubungan pintu, bukan bukti pintu benar-benar dapat dipasang. Kandidat hubungan: '+d.circulation.edges.map(function(e){return escapeHtml(e.from)+' ↔ '+escapeHtml(e.to)+' ('+fmt(e.sharedWall,2)+' m)';}).join('; ')+'</p>'+(d.circulation.unreachable.length?'<p class="tkde-muted">Belum terjangkau: '+d.circulation.unreachable.map(escapeHtml).join(', ')+'</p>':'')+(d.circulation.privacyConflicts.length?'<p class="tkde-muted">Catatan privasi: '+d.circulation.privacyConflicts.map(escapeHtml).join('; ')+'</p>':'')+'<h4>Target bukaan cahaya dan ventilasi per ruang</h4><p class="tkde-muted">Acuan awal: <a href="https://pkp.go.id/s3/website-perumahan/prod-storage/p2p-jawa-ii/produk/buku-saku-rumah-layak-huni/01k0tn7dqg4j9h42qs0qrxf1sp.pdf" target="_blank" rel="noopener">Panduan Rumah Layak Huni Kementerian PKP</a> (pencahayaan 10%, penghawaan 5%) dan <a href="https://dpkp.palangkaraya.go.id/wp-content/uploads/sites/51/2021/06/SNI-03-6572-2001.pdf" target="_blank" rel="noopener">SNI 03-6572-2001</a> untuk prinsip ventilasi alami. Periksa edisi standar yang berlaku dan ketentuan daerah sebelum desain final. Angka berikut adalah target awal, bukan bukti kinerja.</p><div class="tkde-table-wrap"><table><thead><tr><th>Ruang</th><th>Luas lantai</th><th>Target bukaan cahaya (10%)</th><th>Target ventilasi (5%)</th><th>Akses sisi luar</th></tr></thead><tbody>'+d.rooms.map(function(r){return '<tr><td>'+escapeHtml(r.name)+'</td><td>'+fmt(r.floorArea,2)+' m²</td><td>'+fmt(r.daylightOpeningTarget,2)+' m²</td><td>'+fmt(r.ventilationOpeningTarget,2)+' m²</td><td>'+ (r.windowSide?escapeHtml(r.exteriorSides.join(', ')):'Tidak langsung')+'</td></tr>';}).join('')+'</tbody></table></div><p class="tkde-muted">Ketersediaan sisi luar tidak otomatis menjamin ventilasi silang. Posisi pintu, jendela yang dapat dibuka, arah angin, ukuran halaman/void, dan penghalang harus dirancang.</p><h4>Estimasi awal material</h4><div class="tkde-table-wrap"><table><thead><tr><th>Material</th><th>Dasar</th><th>Cadangan</th><th>Total</th><th>Harga satuan Rp</th><th>Subtotal</th></tr></thead><tbody>'+mt.rows.map(function(r,i){return '<tr><td>'+escapeHtml(r.name)+'<small>'+escapeHtml(r.formula)+'</small></td><td>'+fmt(r.base,2)+' '+r.unit+'</td><td>'+p.reserve+'%</td><td>'+fmt(r.purchase,2)+' '+r.unit+'</td><td><input type="number" min="0" step="any" placeholder="Isi harga" data-rate="'+i+'" aria-label="Harga '+escapeHtml(r.name)+'"></td><td id="tkde-sub-'+i+'">—</td></tr>';}).join('')+'</tbody></table></div><div class="tkde-cost-box"><h4>Estimasi jasa tenaga kerja</h4><p class="tkde-muted">Masukkan hari kerja dan upah berdasarkan harga tukang setempat atau penawaran mandor.</p><div class="tkde-labor-grid"><label>Hari tukang<input id="tkde-mason-days" type="number" min="0" step=".5" value="0"></label><label>Upah tukang / hari (Rp)<input id="tkde-mason-rate" type="number" min="0" step="1000" value="0"></label><label>Hari pekerja<input id="tkde-helper-days" type="number" min="0" step=".5" value="0"></label><label>Upah pekerja / hari (Rp)<input id="tkde-helper-rate" type="number" min="0" step="1000" value="0"></label></div><div class="tkde-cost-total" id="tkde-cost-total">Isi harga material dan upah untuk menghitung estimasi biaya.</div></div><h4>Tahapan konstruksi berikutnya</h4><ol><li>Persiapan dan pengukuran tapak — volume pekerjaan perlu data kondisi lahan.</li><li>Galian dan pondasi — menunggu tipe pondasi, data tanah, dan gambar struktur.</li><li>Sloof, kolom, balok dan struktur — menunggu perhitungan insinyur struktur.</li><li>Dinding, lantai, atap, plafon dan finishing — estimasi konseptual material di atas.</li><li>Listrik, air, sanitasi dan drainase — perlu gambar instalasi dan spesifikasi.</li></ol><h4>Batas perhitungan</h4><ul>'+mt.assumptions.map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('')+'</ul><button type="button" class="tkde-export" id="tkde-export">Unduh data desain + estimasi (JSON)</button>';
   function updateCosts(){var materialTotal=0,hasMaterial=false;mt.rows.forEach(function(r,i){var input=host.querySelector('[data-rate="'+i+'"]'),rate=input&&input.value!==''?Number(input.value):NaN,cell=$('tkde-sub-'+i);if(Number.isFinite(rate)&&rate>=0){var sub=rate*r.purchase;materialTotal+=sub;hasMaterial=true;cell.textContent=money(sub);}else cell.textContent='—';});var md=Number($('tkde-mason-days').value)||0,mr=Number($('tkde-mason-rate').value)||0,hd=Number($('tkde-helper-days').value)||0,hr=Number($('tkde-helper-rate').value)||0,labor=md*mr+hd*hr;var complete=mt.rows.every(function(r,i){var el=host.querySelector('[data-rate="'+i+'"]');return el&&el.value!==''&&Number.isFinite(Number(el.value))&&Number(el.value)>=0;});$('tkde-cost-total').textContent='Material: '+(hasMaterial?money(materialTotal):'belum dihitung')+' · Jasa: '+(labor?money(labor):'belum dihitung')+' · Total terisi: '+(hasMaterial||labor?money(materialTotal+labor):'—')+(complete?'':' · Harga material belum lengkap');}
   host.querySelectorAll('[data-rate],#tkde-mason-days,#tkde-mason-rate,#tkde-helper-days,#tkde-helper-rate').forEach(function(el){el.addEventListener('input',updateCosts);});
   updateCosts();
