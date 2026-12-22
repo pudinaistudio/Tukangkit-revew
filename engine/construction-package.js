@@ -86,15 +86,92 @@ function derive(model,opts){
  return {plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
 }
 function svg(model,pkg,stage){
- const W=Math.max(1,pkg.plot.w),H=Math.max(1,pkg.plot.h),scale=520/Math.max(W,H),pad=34,sw=W*scale,sh=H*scale,rooms=model.rooms||[],b=pkg.bounds;
- const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+(sw+pad*2)+'" height="'+(sh+pad*2+28)+'" viewBox="0 0 '+(sw+pad*2)+' '+(sh+pad*2+28)+'"><rect width="100%" height="100%" fill="#fffdf7"/><text x="'+pad+'" y="18" font-size="12" font-weight="bold" fill="#25382b">TUKANGKIT · '+esc(stage.name)+'</text><g transform="translate('+pad+' '+(pad+12)+')">'];
- out.push('<rect x="0" y="0" width="'+(W*scale)+'" height="'+(H*scale)+'" fill="#faf8f0" stroke="#303d34" stroke-width="2"/>');
- rooms.forEach(r=>{const x=r.x*scale,y=r.y*scale,w=r.w*scale,h=r.h*scale;out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e8eadf" stroke="#34483a" stroke-width="2"/>');out.push('<text x="'+(x+w/2)+'" y="'+(y+h/2-3)+'" text-anchor="middle" font-size="11" fill="#26362b">'+esc(r.name)+'</text><text x="'+(x+w/2)+'" y="'+(y+h/2+10)+'" text-anchor="middle" font-size="8" fill="#536257">'+r.w.toFixed(1)+' × '+r.h.toFixed(1)+' m</text>');});
- if(stage.drawing==='foundation'||stage.drawing==='tiebeam'||stage.drawing==='frame'){const x=b.x*scale,y=b.y*scale,w=b.w*scale,h=b.h*scale;out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#9a6944" stroke-width="'+(stage.drawing==='foundation'?7:4)+'" stroke-dasharray="'+(stage.drawing==='foundation'?'7 4':'none')+'"/>');const nx=Math.max(2,Math.round(b.w/3)+1),ny=Math.max(2,Math.round(b.h/3)+1);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const cx=x+w*i/(nx-1),cy=y+h*j/(ny-1);out.push('<rect x="'+(cx-4)+'" y="'+(cy-4)+'" width="8" height="8" fill="#b65d37"/>');}}
- if(stage.drawing==='openings'){pkg.doors.forEach(d=>{const x=d.x*scale,y=d.y*scale;out.push('<circle cx="'+x+'" cy="'+y+'" r="5" fill="#fff" stroke="#225f9a" stroke-width="2"/><path d="M '+(x-5)+' '+y+' h 10" stroke="#225f9a" stroke-width="2"/>')});pkg.windows.forEach(w=>{const x=w.x*scale,y=w.y*scale;out.push('<circle cx="'+x+'" cy="'+y+'" r="5" fill="#8ed3e8" stroke="#176d8b" stroke-width="2"/>')});pkg.doors.forEach((d,i)=>out.push('<text x="5" y="'+(16+i*14)+'" font-size="9" fill="#205a9b">Pintu '+(i+1)+': '+esc(d.from)+' ↔ '+esc(d.to)+' ('+d.width+'m)</text>'));pkg.windows.forEach((w,i)=>out.push('<text x="250" y="'+(16+i*14)+'" font-size="9" fill="#247b9a">Jendela '+(i+1)+': '+esc(w.room)+' ('+w.side+')</text>'));if(pkg.stairs){const sx=Math.max(0,(b.x+b.w-1.1)*scale),sy=Math.max(0,(b.y+b.h-3.4)*scale);out.push('<rect x="'+sx+'" y="'+sy+'" width="'+Math.min(1.0,b.w)*scale+'" height="'+Math.min(3.0,b.h)*scale+'" fill="#f4dfbd" stroke="#9a4e32" stroke-width="2"/>');for(let k=1;k<8;k++){const yy=sy+Math.min(3.0,b.h)*scale*k/8;out.push('<path d="M '+sx+' '+yy+' h '+Math.min(1.0,b.w)*scale+'" stroke="#9a4e32" stroke-width="1"/>')}out.push('<text x="'+(sx+4)+'" y="'+(sy-4)+'" font-size="9" fill="#743e29">TANGGA KONSEP</text>')}}
- if(stage.drawing==='roof')out.push('<path d="M '+(b.x*scale)+' '+(b.y*scale)+' L '+((b.x+b.w/2)*scale)+' '+((b.y-0.45)*scale)+' L '+((b.x+b.w)*scale)+' '+(b.y*scale)+' M '+(b.x*scale)+' '+((b.y+b.h)*scale)+' L '+((b.x+b.w/2)*scale)+' '+((b.y+b.h+0.45)*scale)+' L '+((b.x+b.w)*scale)+' '+((b.y+b.h)*scale)+'" fill="none" stroke="#9b5537" stroke-width="3"/>');
- out.push('</g><text x="'+pad+'" y="'+(sh+pad*2+7)+'" font-size="10" fill="#4a554c">Skematik konsept · bukan gambar struktur siap bangun · ukuran dalam meter</text></svg>');
- return out.join('');
+ const W=Math.max(1,pkg.plot.w),H=Math.max(1,pkg.plot.h),rooms=model.rooms||[],b=pkg.bounds;
+ const pad=86,top=76,bottom=112,usableW=900,usableH=650,scale=Math.min(usableW/W,usableH/H),sw=W*scale,sh=H*scale;
+ const ox=pad+(usableW-sw)/2,oy=top+(usableH-sh)/2;
+ const X=v=>ox+v*scale,Y=v=>oy+v*scale,out=[];
+ const line=(x1,y1,x2,y2,stroke,width,dash)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+ const txt=(x,y,t,size,anchor,weight,fill)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="'+size+'" text-anchor="'+(anchor||'start')+'" font-weight="'+(weight||'normal')+'" fill="'+(fill||'#202820')+'">'+esc(t)+'</text>';
+ const dimH=(x1,x2,y,label)=>{const yy=y<oy?y:y;return line(x1,yy,x2,yy,'#384d40',1,'')+line(x1,yy-7,x1,yy+7,'#384d40',1,'')+line(x2,yy-7,x2,yy+7,'#384d40',1,'')+txt((x1+x2)/2,yy-6,label,12,'middle','bold','#26392d')};
+ const dimV=(y1,y2,x,label)=>line(x,y1,x,y2,'#384d40',1,'')+line(x-7,y1,x+7,y1,'#384d40',1,'')+line(x-7,y2,x+7,y2,'#384d40',1,'')+txt(x-8,(y1+y2)/2,label,12,'middle','bold','#26392d');
+ const title=stage.name||'Gambar kerja';
+ out.push('<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900"><rect width="1100" height="900" fill="#fff"/>');
+ out.push(txt(64,42,'TUKANGKIT · '+title.toUpperCase(),22,'start','bold','#172c20'));
+ out.push(txt(64,62,'MODEL: '+W.toFixed(2)+' × '+H.toFixed(2)+' m  |  SATUAN: METER  |  SKALA GRAFIS: 1:'+Math.max(1,Math.round(1000/scale)),12,'start','normal','#536257'));
+ out.push('<rect x="'+ox+'" y="'+oy+'" width="'+sw+'" height="'+sh+'" fill="#fff" stroke="#263a2d" stroke-width="2"/>');
+ // Sheet-specific geometry
+ if(stage.drawing==='site'){
+  out.push('<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+(W*scale)+'" height="'+(H*scale)+'" fill="#f7f8f3" stroke="#263a2d" stroke-width="4"/>');
+  out.push(txt(ox+sw/2,oy+sh/2,'BATAS LAHAN',16,'middle','bold','#718074'));
+  out.push(dimH(X(0),X(W),oy-26,W.toFixed(2)+' m'));
+  out.push(dimV(Y(0),Y(H),ox-30,H.toFixed(2)+' m'));
+ }else{
+  rooms.forEach(r=>{
+   const x=X(r.x),y=Y(r.y),w=r.w*scale,h=r.h*scale;
+   if(stage.drawing==='foundation'){
+    out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#faf8f1" stroke="#9b7654" stroke-width="2" stroke-dasharray="8 5"/>');
+   }else if(stage.drawing==='tiebeam'){
+    out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#a45d37" stroke-width="7"/>');
+   }else if(stage.drawing==='frame'){
+    out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#657b6c" stroke-width="2"/>');
+   }else{
+    out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fff" stroke="#263a2d" stroke-width="4"/>');
+   }
+   if(stage.drawing==='masonry'||stage.drawing==='openings'||stage.drawing==='utilities'||stage.drawing==='floor'||stage.drawing==='ceiling'){
+    out.push(txt(x+w/2,y+h/2-3,r.name,14,'middle','bold','#263a2d'));
+    out.push(txt(x+w/2,y+h/2+16,r.w.toFixed(2)+' × '+r.h.toFixed(2)+' m',11,'middle','normal','#536257'));
+   }
+  });
+  if(['foundation','tiebeam','frame'].includes(stage.drawing)){
+   // Axes are derived from existing room-wall coordinates, not invented structural dimensions.
+   const xs=[...new Set(rooms.flatMap(r=>[r.x,r.x+r.w]).map(v=>Number(v.toFixed(3))))].sort((a,b)=>a-b);
+   const ys=[...new Set(rooms.flatMap(r=>[r.y,r.y+r.h]).map(v=>Number(v.toFixed(3))))].sort((a,b)=>a-b);
+   xs.forEach((v,i)=>{out.push(line(X(v),oy-18,X(v),oy+sh+18,'#7c8b80',1,'5 5'));out.push('<circle cx="'+X(v)+'" cy="'+(oy-34)+'" r="13" fill="#fff" stroke="#506657"/>'+txt(X(v),oy-30,String.fromCharCode(65+i),12,'middle','bold','#304638'));});
+   ys.forEach((v,i)=>{out.push(line(ox-18,Y(v),ox+sw+18,Y(v),'#7c8b80',1,'5 5'));out.push('<circle cx="'+(ox-34)+'" cy="'+Y(v)+'" r="13" fill="#fff" stroke="#506657"/>'+txt(ox-34,Y(v)+4,String(i+1),12,'middle','bold','#304638'));});
+   xs.forEach((v,i)=>{if(i<xs.length-1)out.push(dimH(X(v),X(xs[i+1]),oy+sh+34,(xs[i+1]-v).toFixed(2)+' m'));});
+   ys.forEach((v,i)=>{if(i<ys.length-1)out.push(dimV(Y(v),Y(ys[i+1]),ox+sw+36,(ys[i+1]-v).toFixed(2)+' m'));});
+   if(stage.drawing==='foundation'){
+    // Reference points only; actual footing type, size, depth and reinforcement require structural design.
+    const nodes=[];
+    rooms.forEach(r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].forEach(p=>{const k=p[0].toFixed(3)+','+p[1].toFixed(3);if(!nodes.some(n=>n.k===k))nodes.push({k,x:p[0],y:p[1]});}));
+    nodes.forEach((p,i)=>{out.push('<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="7" fill="#fff" stroke="#b54e2e" stroke-width="3"/>');out.push(txt(X(p.x)+10,Y(p.y)-9,'T'+(i+1),10,'start','bold','#9c3e25'));});
+   }
+   if(stage.drawing==='tiebeam')out.push(txt(ox+sw/2,oy+sh/2,'JALUR SLOOF / BALOK PENGIKAT — GEOMETRI ACUAN',14,'middle','bold','#9b4f2e'));
+   if(stage.drawing==='frame')out.push(txt(ox+sw/2,oy+sh/2,'Sumbu ruang sebagai acuan koordinasi struktur',14,'middle','bold','#536b5b'));
+  }
+  if(stage.drawing==='openings'){
+   (pkg.doors||[]).forEach((d,i)=>{out.push('<circle cx="'+X(d.x)+'" cy="'+Y(d.y)+'" r="6" fill="#fff" stroke="#246a9a" stroke-width="3"/>');out.push(txt(X(d.x)+8,Y(d.y)-8,'P'+(i+1),11,'start','bold','#246a9a'));});
+   (pkg.windows||[]).forEach((w,i)=>{const xx=X(w.x),yy=Y(w.y);out.push('<circle cx="'+xx+'" cy="'+yy+'" r="6" fill="#d8f2f7" stroke="#1686a4" stroke-width="3"/>');out.push(txt(xx+8,yy+15,'J'+(i+1),11,'start','bold','#1686a4'));});
+  }
+  if(stage.drawing==='roof'){
+   out.push(line(X(b.x),Y(b.y),X(b.x+b.w),Y(b.y+b.h),'#a04f31',4,''));
+   out.push(line(X(b.x+b.w),Y(b.y),X(b.x),Y(b.y+b.h),'#a04f31',4,''));
+   out.push(txt(ox+sw/2,oy+sh/2,'ARAH KONSEP BIDANG ATAP',14,'middle','bold','#8b492f'));
+  }
+  out.push(dimH(X(0),X(W),oy-26,W.toFixed(2)+' m'));
+  out.push(dimV(Y(0),Y(H),ox-30,H.toFixed(2)+' m'));
+ }
+ // Technical note block: no unverified structural values are fabricated.
+ const notes={
+  site:'Acuan batas lahan dan posisi ruang. Verifikasi ukuran lapangan dan elevasi.',
+  foundation:'Titik T = acuan koordinasi dari sudut/pertemuan dinding, BUKAN ukuran atau keputusan pondasi. Jenis, dimensi, tebal, kedalaman, tulangan dan elevasi pondasi menunggu data tanah serta desain struktur.',
+  tiebeam:'Jalur garis menunjukkan geometri koordinasi sloof. Dimensi penampang, elevasi, mutu beton dan tulangan belum ditentukan.',
+  frame:'Sumbu ruang untuk koordinasi kolom/balok. Posisi dan ukuran elemen struktur wajib ditetapkan melalui analisis beban dan desain struktur.',
+  masonry:'Denah ruang dan geometri dinding berdasarkan input sketsa. Periksa ketebalan dinding, bukaan, sambungan dan kondisi lapangan.',
+  openings:'P = kandidat pintu; J = kandidat jendela. Arah ayun, ukuran final, ventilasi dan detail kusen perlu diverifikasi.',
+  utilities:'Acuan koordinasi jalur instalasi. Rute pipa/kabel dan ukuran belum dirancang.',
+  floor:'Acuan bidang lantai dari geometri ruang. Elevasi, kemiringan area basah dan detail waterproofing belum dirancang.',
+  ceiling:'Acuan bidang plafon. Elevasi, rangka dan akses servis belum dirancang.',
+  roof:'Arah garis atap hanya skema awal. Bentuk, kemiringan, rangka, sambungan dan drainase atap belum dihitung.'
+ };
+ const note=notes[stage.drawing]||'Gambar konsep untuk koordinasi awal.';
+ out.push('<rect x="64" y="770" width="972" height="74" fill="#f5f6f2" stroke="#87958a"/>');
+ out.push(txt(78,792,'CATATAN GAMBAR',12,'start','bold','#263a2d'));
+ out.push(txt(78,814,note,11,'start','normal','#3f4c42'));
+ out.push('<rect x="64" y="858" width="972" height="1" fill="#263a2d"/>');
+ out.push(txt(64,880,'TUKANGKIT · GAMBAR KONSEP TERUKUR — BUKAN DOKUMEN STRUKTUR SIAP BANGUN',11,'start','bold','#263a2d'));
+ out.push(txt(1036,880,'LEMBAR '+String(stage.id||'').toUpperCase(),11,'end','bold','#263a2d'));
+ out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings:p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}))})}
 window.TukangKitConstructionPackage={version:'1.0.0',generate,derive,svg};
