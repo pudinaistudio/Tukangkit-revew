@@ -173,6 +173,55 @@ function svg(model,pkg,stage){
  out.push(txt(1036,880,'LEMBAR '+String(stage.id||'').toUpperCase(),11,'end','bold','#263a2d'));
  out.push('</svg>');return out.join('');
 }
-function generate(model,opts){const p=derive(model,opts||{});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings:p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}))})}
+function detailSvg(kind,pkg){
+ const head=kind==='foundation-detail'?'DETAIL POTONGAN PONDASI & STEK KOLOM':kind==='column-detail'?'DETAIL PENULANGAN KOLOM (SKEMA)': 'DETAIL HUBUNGAN KOLOM – SLOOF (SKEMA)';
+ const out=['<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900"><rect width="1100" height="900" fill="#fff"/>'];
+ const t=(x,y,s,z)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="'+z+'" fill="#26382d">'+esc(s)+'</text>';
+ const ln=(x1,y1,x2,y2,col,w,d)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
+ out.push(t(64,42,'TUKANGKIT · '+head,22));
+ if(kind==='foundation-detail'){
+  out.push(ln(120,270,710,270,'#435849',3));
+  out.push('<path d="M 300 270 L 300 500 L 600 500 L 600 270" fill="#eee9dc" stroke="#806b53" stroke-width="3"/>');
+  out.push('<rect x="340" y="455" width="220" height="35" fill="#c9c9c2" stroke="#555" stroke-width="2"/>');
+  out.push('<path d="M 350 455 L 380 405 L 520 405 L 550 455 Z" fill="#b8b8b2" stroke="#444" stroke-width="3"/>');
+  out.push('<rect x="405" y="330" width="90" height="75" fill="#c6c6bf" stroke="#444" stroke-width="3"/>');
+  out.push('<rect x="425" y="150" width="50" height="180" fill="#c6c6bf" stroke="#444" stroke-width="3"/>');
+  [435,450,465].forEach(x=>out.push(ln(x,145,x,420,'#a33f2c',3)));
+  out.push(ln(300,270,600,270,'#283d30',2,'8 5'));
+  out.push(t(730,185,'KOLOM / STEK TULANGAN',15));out.push(ln(490,220,710,180,'#536b5b',2));
+  out.push(t(730,280,'MUKA TANAH / ±0.00',15));out.push(ln(600,270,710,275,'#536b5b',2));
+  out.push(t(730,425,'TELAPAK / PONDASI',15));out.push(ln(550,430,710,420,'#536b5b',2));
+  out.push(t(730,480,'LANTAI KERJA',15));out.push(ln(560,470,710,475,'#536b5b',2));
+  out.push(t(130,535,'Kedalaman galian: BELUM DITENTUKAN',16));
+  out.push(t(130,565,'Ukuran / tebal telapak: BELUM DITENTUKAN',16));
+  out.push(t(130,595,'Ukuran pedestal & kolom: BELUM DITENTUKAN',16));
+  out.push(t(130,625,'Diameter / jumlah / jarak tulangan: BELUM DITENTUKAN',16));
+ }else if(kind==='column-detail'){
+  out.push('<rect x="250" y="150" width="220" height="430" fill="#f0eee7" stroke="#3d4d42" stroke-width="3"/>');
+  [280,440].forEach(x=>out.push(ln(x,165,x,565,'#a13f2d',5)));
+  [310,350,390,430].forEach(y=>out.push('<rect x="270" y="'+y+'" width="180" height="10" fill="none" stroke="#315b77" stroke-width="3"/>'));
+  out.push('<rect x="610" y="180" width="180" height="180" fill="#f0eee7" stroke="#3d4d42" stroke-width="3"/>');
+  [[635,205],[765,205],[635,335],[765,335]].forEach(p=>out.push('<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#a13f2d"/>'));
+  out.push('<rect x="630" y="200" width="140" height="140" fill="none" stroke="#315b77" stroke-width="5"/>');
+  out.push(t(250,620,'Dimensi kolom: BELUM DITENTUKAN',17));
+  out.push(t(250,650,'Jumlah / diameter tulangan pokok: BELUM DITENTUKAN',17));
+  out.push(t(250,680,'Diameter / jarak sengkang dan selimut: BELUM DITENTUKAN',17));
+  out.push(t(610,390,'POTONGAN SKEMATIK',14));
+ }else{
+  out.push('<rect x="420" y="150" width="100" height="430" fill="#d0d0c9" stroke="#3d4d42" stroke-width="3"/>');
+  out.push('<rect x="180" y="390" width="580" height="110" fill="#d0d0c9" stroke="#3d4d42" stroke-width="3"/>');
+  [440,470,500].forEach(x=>out.push(ln(x,130,x,560,'#a13f2d',4)));
+  [410,440,470].forEach(y=>out.push(ln(200,y,740,y,'#315b77',3)));
+  out.push(t(180,620,'Dimensi sloof dan kolom: BELUM DITENTUKAN',17));
+  out.push(t(180,650,'Tulangan, kait, panjang penyaluran dan sambungan: BELUM DITENTUKAN',17));
+ }
+ out.push('<rect x="64" y="750" width="972" height="95" fill="#fff7e8" stroke="#a36a35"/>');
+ out.push(t(82,780,'PERINGATAN TEKNIS',15));
+ out.push(t(82,808,'Ilustrasi ini hanya menunjukkan elemen dan hubungan geometrinya. Bukan detail untuk langsung dibangun.',14));
+ out.push(t(82,830,'Semua dimensi, mutu bahan, kedalaman dan tulangan harus ditentukan dari data proyek serta desain struktur.',14));
+ out.push(t(64,880,'TUKANGKIT · SKEMA DETAIL — WAJIB DISESUAIKAN DENGAN PERHITUNGAN STRUKTUR',12));
+ out.push('</svg>');return out.join('');
+}
+function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
 window.TukangKitConstructionPackage={version:'1.0.0',generate,derive,svg};
 })();
