@@ -106,10 +106,24 @@ function generateOne(p, variant, label, goal) {
     if(Math.abs(r.y-y0)<0.15)r.exteriorSides.push('depan');
     if(Math.abs(r.y+r.h-(y0+bD))<0.15)r.exteriorSides.push('belakang');
     r.windowSide=r.exteriorSides.length>0;
+    r.windowSideName=r.exteriorSides[0]||null;
     r.floorArea=r.w*r.h;
     r.daylightOpeningTarget=r.floorArea*0.10;
     r.ventilationOpeningTarget=Math.max(r.kind==='bath'?0.15:0.5,r.floorArea*0.05);
     r.crossVentilationVerified=false;
+    var best=null,bestOverlap=0;
+    design.rooms.forEach(function(q){
+      if(q===r)return;
+      var side=null,overlap=0;
+      if(Math.abs(r.x+r.w-q.x)<0.02){side='kanan';overlap=Math.max(0,Math.min(r.y+r.h,q.y+q.h)-Math.max(r.y,q.y));}
+      else if(Math.abs(q.x+q.w-r.x)<0.02){side='kiri';overlap=Math.max(0,Math.min(r.y+r.h,q.y+q.h)-Math.max(r.y,q.y));}
+      else if(Math.abs(r.y+r.h-q.y)<0.02){side='belakang';overlap=Math.max(0,Math.min(r.x+r.w,q.x+q.w)-Math.max(r.x,q.x));}
+      else if(Math.abs(q.y+q.h-r.y)<0.02){side='depan';overlap=Math.max(0,Math.min(r.x+r.w,q.x+q.w)-Math.max(r.x,q.x));}
+      if(overlap>bestOverlap){bestOverlap=overlap;best={side:side,other:q};}
+    });
+    r.doorSide=best?best.side:null;
+    r.doorConnectedRoom=best?best.other.name:null;
+    r.doorPosition=best?(best.side==='kiri'||best.side==='kanan'?Math.max(r.y,best.other.y)+bestOverlap/2:Math.max(r.x,best.other.x)+bestOverlap/2):null;
   });
   return design;
 }
@@ -181,6 +195,27 @@ function svgFor(d) {
     out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(r.zone==='privat'?'#e6e9f0':r.zone==='servis'?'#f2e6d9':'#e4eee4')+'" stroke="#44544a" stroke-width="1.5"/>');
     out.push('<text x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" font-size="'+clamp(Math.min(w,h)*0.12,7,11)+'" text-anchor="middle" fill="#202820">'+escapeHtml(r.name)+'</text>');
     out.push('<text x="'+(x+w/2)+'" y="'+(y+h/2+9)+'" font-size="7" text-anchor="middle" fill="#48534b">'+fmt(r.w,1)+'×'+fmt(r.h,1)+' m</text>');
+    var doorW=Math.min(0.85,Math.max(0.65,Math.min(r.w,r.h)*0.35))*scale;
+    if(r.doorSide&&r.doorPosition!=null){
+      var dc=(r.doorPosition-(r.doorSide==='kiri'||r.doorSide==='kanan'?r.y:r.x))*scale;
+      var dx=x,dy=y;
+      if(r.doorSide==='kiri'||r.doorSide==='kanan'){
+        dx=r.doorSide==='kiri'?x:x+w;dy=y+dc;
+        out.push('<path d="M '+dx+' '+(dy-doorW/2)+' L '+dx+' '+(dy+doorW/2)+'" stroke="#f5f4ee" stroke-width="4"/>');
+        out.push('<path d="M '+dx+' '+(dy-doorW/2)+' L '+(dx+(r.doorSide==='kiri'?doorW:-doorW))+' '+(dy-doorW/2)+'" stroke="#725b42" stroke-width="1.5" fill="none"/>');
+        out.push('<path d="M '+(dx+(r.doorSide==='kiri'?doorW:-doorW))+' '+(dy-doorW/2)+' A '+doorW+' '+doorW+' 0 0 '+(r.doorSide==='kiri'?1:0)+' '+dx+' '+(dy+doorW/2)+'" stroke="#9a8062" stroke-width="1" fill="none"/>');
+      }else{
+        dx=x+dc;dy=r.doorSide==='depan'?y:y+h;
+        out.push('<path d="M '+(dx-doorW/2)+' '+dy+' L '+(dx+doorW/2)+' '+dy+'" stroke="#f5f4ee" stroke-width="4"/>');
+        out.push('<path d="M '+(dx-doorW/2)+' '+dy+' L '+(dx-doorW/2)+' '+(dy+(r.doorSide==='depan'?doorW:-doorW))+'" stroke="#725b42" stroke-width="1.5" fill="none"/>');
+        out.push('<path d="M '+(dx-doorW/2)+' '+(dy+(r.doorSide==='depan'?doorW:-doorW))+' A '+doorW+' '+doorW+' 0 0 '+(r.doorSide==='depan'?0:1)+' '+(dx+doorW/2)+' '+dy+'" stroke="#9a8062" stroke-width="1" fill="none"/>');
+      }
+    }
+    if(r.windowSideName){
+      var wx=x+w/2,wy=y+h/2,ww=Math.min(1.2,Math.max(.7,r.w*.45))*scale;
+      if(r.windowSideName==='depan'||r.windowSideName==='belakang'){wy=r.windowSideName==='depan'?y:y+h;out.push('<path d="M '+(wx-ww/2)+' '+wy+' L '+(wx+ww/2)+' '+wy+'" stroke="#277da1" stroke-width="4"/>');}
+      else{wx=r.windowSideName==='kiri'?x:x+w;var wh=Math.min(1.2,Math.max(.7,r.h*.45))*scale;out.push('<path d="M '+wx+' '+(wy-wh/2)+' L '+wx+' '+(wy+wh/2)+'" stroke="#277da1" stroke-width="4"/>');}
+    }
   });
   if(d.carport){out.push('<rect x="'+(pad+d.carport.x*scale)+'" y="'+(pad+d.carport.y*scale)+'" width="'+(d.carport.w*scale)+'" height="'+(d.carport.h*scale)+'" fill="#dce4e8" stroke="#456"/>');out.push('<text x="'+(pad+(d.carport.x+d.carport.w/2)*scale)+'" y="'+(pad+(d.carport.y+d.carport.h/2)*scale)+'" font-size="9" text-anchor="middle" fill="#243b4b">CARPORT</text>');}
   out.push('<text x="'+(pad+sw/2)+'" y="'+(pad+sh+15)+'" font-size="9" text-anchor="middle" fill="#333">Lebar '+W+' m</text>');
