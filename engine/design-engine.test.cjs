@@ -48,3 +48,15 @@ for (const d of designs) {
   assert.ok(mt.rows.every(r => Number.isFinite(r.base) && r.base >= 0), 'material quantities must be finite and nonnegative');
 }
 console.log('PASS: 3 alternatives, room bounds, non-overlap, carport separation, and material quantities.');
+
+const compact = engine.generate({ ...input, plotW:6, plotH:10, bedrooms:2, bathrooms:1, occupants:3, carport:false, motorcycles:0, garden:true, koi:false, laundry:false });
+const spacious = engine.generate({ ...input, plotW:16, plotH:24, bedrooms:3, bathrooms:2, occupants:5, carport:true });
+const compactBeds = compact[0].rooms.filter(r => r.kind === 'bed');
+const spaciousBeds = spacious[0].rooms.filter(r => r.kind === 'bed');
+assert.ok(compactBeds.length > 0 && spaciousBeds.length > 0, 'adaptive room sizing must retain bedroom definitions');
+assert.ok(compactBeds.every(r => r.w <= 2.6 && r.h <= 2.7), 'compact-land bedrooms must not keep oversized fixed dimensions');
+assert.ok(spaciousBeds.some(r => r.w > compactBeds[0].w || r.h > compactBeds[0].h), 'larger sites should allow more generous bedroom proportions');
+const layoutSignature = d => d.rooms.map(r => [r.name, r.x.toFixed(2), r.y.toFixed(2), r.w.toFixed(2), r.h.toFixed(2)].join(':')).sort().join('|');
+assert.notEqual(layoutSignature(designs[0]), layoutSignature(designs[1]), 'concept A and B must use different room layouts');
+assert.notEqual(layoutSignature(designs[1]), layoutSignature(designs[2]), 'concept B and C must use different room layouts');
+console.log('PASS: adaptive bedroom sizing and distinct concept layouts.');
