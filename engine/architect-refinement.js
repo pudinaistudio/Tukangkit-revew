@@ -53,8 +53,22 @@ function draw(model,pkg){
  out.push('<text x="'+pad+'" y="'+(H-7)+'" font-size="9" fill="#65736a">Simbol furnitur, sanitair, bukaan dan pagar bersifat konsep; verifikasi akses, ventilasi, privasi, struktur dan aturan setempat.</text></svg>');
  return out.join('');
 }
+
+function editableObjects(model,pkg){
+ const out=[];
+ (pkg.doors||[]).forEach((d,i)=>out.push({id:'ai-door-'+i,kind:'door',name:'Pintu '+(i+1),x:d.x-.45,y:d.y-.06,w:.9,h:.12,room:d.to||''}));
+ (pkg.windows||[]).forEach((w,i)=>out.push({id:'ai-window-'+i,kind:'window',name:'Jendela '+(i+1),x:w.x-(w.side==='left'||w.side==='right'?.06:w.width/2),y:w.y-(w.side==='left'||w.side==='right'?w.width/2:.06),w:w.side==='left'||w.side==='right'?.12:w.width,h:w.side==='left'||w.side==='right'?w.width:.12,room:w.room||''}));
+ (model.rooms||[]).forEach((r,i)=>{const n=String(r.name||'').toLowerCase();
+  if(/mandi|toilet|wc/.test(n)){out.push({id:'ai-toilet-'+i,kind:'toilet',name:'Kloset · '+r.name,x:r.x+r.w*.18,y:r.y+r.h*.58,w:Math.min(.55,r.w*.3),h:Math.min(.65,r.h*.3)});out.push({id:'ai-sink-'+i,kind:'sink',name:'Wastafel · '+r.name,x:r.x+r.w*.58,y:r.y+r.h*.58,w:Math.min(.55,r.w*.28),h:Math.min(.4,r.h*.2)});}
+  else if(/kamar tidur|bedroom/.test(n))out.push({id:'ai-bed-'+i,kind:'bed',name:'Tempat tidur · '+r.name,x:r.x+r.w*.22,y:r.y+r.h*.25,w:r.w*.56,h:r.h*.42});
+  else if(/dapur/.test(n))out.push({id:'ai-kitchen-'+i,kind:'kitchen',name:'Kitchen set · '+r.name,x:r.x+r.w*.12,y:r.y+r.h*.68,w:r.w*.76,h:Math.min(.55,r.h*.18)});
+  else if(/keluarga|tamu/.test(n))out.push({id:'ai-sofa-'+i,kind:'sofa',name:'Sofa · '+r.name,x:r.x+r.w*.24,y:r.y+r.h*.58,w:r.w*.52,h:Math.min(.65,r.h*.22)});
+ });
+ out.push({id:'ai-fence',kind:'fence',name:'Pagar batas lahan',x:0,y:0,w:Number(pkg.plot.w),h:Number(pkg.plot.h)});
+ return out;
+}
 function refine(model,pkg){
- const svg=draw(model,pkg);
+ const svg=draw(model,pkg); pkg.editableObjects=editableObjects(model,pkg);
  pkg.architecturalReview={
   status:'conceptual-complete',
   title:'Denah arsitektural konsep hasil penyempurnaan sketsa',
@@ -64,5 +78,5 @@ function refine(model,pkg){
  pkg.drawings=pkg.drawings.map(d=>Object.assign({},d,{svg:svg}));
  return pkg;
 }
-window.TukangKitArchitectRefinement={version:'1.0.0',refine,draw};
+window.TukangKitArchitectRefinement={version:'1.1.0',refine,draw,editableObjects};
 })();
