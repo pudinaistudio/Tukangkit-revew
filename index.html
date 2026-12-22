@@ -473,6 +473,9 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <button type="button" data-ai-preset="living">🛋 Ruang tamu</button>
       <button type="button" data-ai-preset="kitchen">🍳 Dapur</button>
       <button type="button" data-ai-preset="bathroom">🚿 Kamar mandi</button>
+      <button type="button" data-ai-preset="landscape">🌳 Halaman & taman</button>
+      <button type="button" data-ai-preset="houseYard">🏡 Rumah + halaman</button>
+      <button type="button" data-ai-preset="pool">🏊 Kolam renang</button>
     </div>
     <label for="planAiPreset">Pilihan rancangan</label>
     <select id="planAiPreset">
@@ -482,6 +485,9 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <option value="living">Ruang tamu / keluarga</option>
       <option value="kitchen">Dapur</option>
       <option value="bathroom">Kamar mandi</option>
+      <option value="landscape">Halaman, taman, kolam ikan & carport</option>
+      <option value="houseYard">Rumah lengkap + halaman</option>
+      <option value="pool">Kolam renang & area santai</option>
       <option value="house">Rumah sederhana 2 kamar</option>
       <option value="garage">Garasi mobil dan motor</option>
       <option value="yard">Halaman dengan pagar</option>
@@ -2106,9 +2112,19 @@ var symbolPresets={
  stove:[['Kompor 0,6 × 0,6 m',0.6,0.6],['Kompor besar 0,9 × 0,7 m',0.9,0.7]],
  fence:[['Pagar 3 × 0,15 m',3,0.15],['Pagar 5 × 0,15 m',5,0.15],['Pagar 10 × 0,15 m',10,0.15]],
  car:[['Mobil 1,8 × 4,5 m',1.8,4.5],['Mobil besar 2 × 5 m',2,5]],
- motorcycle:[['Motor 0,8 × 2 m',0.8,2],['Motor besar 0,9 × 2,2 m',0.9,2.2]]
+ motorcycle:[['Motor 0,8 × 2 m',0.8,2],['Motor besar 0,9 × 2,2 m',0.9,2.2]],
+ tree:[['Pohon kecil Ø 1,5 m',1.5,1.5],['Pohon sedang Ø 2,5 m',2.5,2.5],['Pohon besar Ø 4 m',4,4]],
+ pool:[['Kolam renang 3 × 5 m',3,5],['Kolam renang 4 × 8 m',4,8],['Kolam renang 5 × 10 m',5,10]],
+ fishpond:[['Kolam ikan 2 × 3 m',2,3],['Kolam ikan 3 × 4 m',3,4],['Kolam ikan 4 × 5 m',4,5]],
+ carport:[['Carport 3 × 5 m',3,5],['Carport 5,5 × 5,5 m',5.5,5.5],['Carport 6 × 6 m',6,6]],
+ gate:[['Gerbang 3 m',3,.25],['Gerbang 4 m',4,.25],['Gerbang 5 m',5,.25]],
+ garden:[['Taman 2 × 2 m',2,2],['Taman 3 × 4 m',3,4],['Taman 4 × 5 m',4,5]],
+ stairs:[['Tangga 2,5 × 4 m',2.5,4],['Tangga 3 × 4 m',3,4]],
+ washingmachine:[['Mesin cuci 0,6 × 0,6 m',.6,.6],['Mesin cuci besar 0,7 × 0,7 m',.7,.7]],
+ shower:[['Area shower 0,9 × 0,9 m',.9,.9],['Area shower 1,2 × 1,2 m',1.2,1.2]],
+ tv:[['TV 1,2 × 0,15 m',1.2,.15],['TV besar 1,6 × 0,15 m',1.6,.15]]
 };
-var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor'};
+var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV'};
 function planAiSetPreset(){
  var preset=$('planAiPreset').value,templates={
  houseFull:{w:12,h:9,p:'Rancang rumah lengkap 1 lantai dengan ruang tamu, 3 kamar tidur, 2 kamar mandi, dapur, ruang makan, ruang keluarga, area cuci, dan teras. Beri label setiap ruang dan isi dengan furnitur.'},
@@ -2119,21 +2135,30 @@ function planAiSetPreset(){
  bathroom:{w:3,h:2.5,p:'Buat kamar mandi 3 × 2,5 meter dengan closet, wastafel, area shower, pintu, dan garis ukuran.'},
  house:{w:10,h:8,p:'Buat denah rumah sederhana 10 × 8 meter dengan dua kamar tidur, ruang keluarga, dapur, kamar mandi, pintu, jendela, dan garis ukuran.'},
  garage:{w:6,h:6,p:'Buat garasi 6 × 6 meter dengan mobil, motor, pintu garasi, dan ruang gerak kendaraan.'},
- yard:{w:10,h:6,p:'Buat halaman 10 × 6 meter dengan pagar keliling, gerbang, area parkir mobil dan motor.'}
+ yard:{w:10,h:6,p:'Buat halaman 10 × 6 meter dengan pagar keliling, gerbang, area parkir mobil dan motor.'},
+ landscape:{w:18,h:12,p:'Buat halaman 18 × 12 meter lengkap dengan pagar, gerbang, carport 2 mobil, pohon peneduh, taman, kolam ikan, jalur pejalan kaki dan area duduk.'},
+ houseYard:{w:20,h:15,p:'Buat rumah lengkap beserta halaman: rumah, teras, carport 2 mobil, taman, pohon, kolam ikan, pagar dan gerbang. Beri label area.'},
+ pool:{w:15,h:10,p:'Buat area kolam renang 4 × 8 meter, dek, taman, 2 pohon, area duduk, pagar pengaman dan jalur jalan.'}
  },t=templates[preset];$('planAiWidth').value=t.w;$('planAiHeight').value=t.h;$('planAiPrompt').value=t.p;
 }
 $('planAiPreset').addEventListener('change',planAiSetPreset);
 document.querySelectorAll('[data-ai-preset]').forEach(function(btn){btn.addEventListener('click',function(){ $('planAiPreset').value=btn.dataset.aiPreset;planAiSetPreset();$('planAiAnswer').textContent='Pilihan '+btn.textContent.replace(/^.+?\s/,'')+' disiapkan. Ubah ukuran atau tulis kebutuhan tambahan, lalu buat denah.';});});
 $('planAiAsk').addEventListener('click',function(){
  var q=$('planAiQuestion').value.trim();if(!q){$('planAiAnswer').textContent='Tuliskan kebutuhan rumah terlebih dahulu.';return;}
- var low=q.toLowerCase(),reply='Saya tangkap kebutuhan: '+q+'\n\nSaran: tentukan ukuran lahan, jumlah penghuni, kebutuhan kamar, kamar mandi, dapur, dan parkir. Denah yang dibuat tetap konsep awal dan bisa diedit.';
- if(/2\s*lantai|dua lantai|tingkat/.test(low)){$('planAiPreset').value='twoFloor';planAiSetPreset();reply+='\n\nSaya pilih rancangan L1 + L2 berdampingan.';}
- else if(/rumah|kamar tidur|kamar mandi/.test(low)){$('planAiPreset').value='houseFull';planAiSetPreset();reply+='\n\nSaya siapkan template rumah lengkap 1 lantai.';}
- var bed=low.match(/(\d+)\s*kamar tidur/),bath=low.match(/(\d+)\s*kamar mandi/);
+ var low=q.toLowerCase(),reply='Saya tangkap kebutuhan: '+q+'\n\n';
+ var floors=/2\s*lantai|dua lantai|tingkat/.test(low),hasPool=/kolam renang/.test(low),hasFish=/kolam ikan|kolam koi/.test(low),hasTree=/pohon|pepohonan/.test(low),hasCarport=/carport|parkir/.test(low),hasHouse=/rumah|kamar tidur|kamar mandi/.test(low);
+ var chosen=floors?'twoFloor':(hasPool?'pool':((hasFish||hasTree||hasCarport)?'landscape':(hasHouse?'houseFull':'landscape')));
+ $('planAiPreset').value=chosen;planAiSetPreset();
+ reply+='Paket aset yang disiapkan: ';
+ var assets=[];if(hasTree)assets.push('pohon');if(hasPool)assets.push('kolam renang');if(hasFish)assets.push('kolam ikan');if(hasCarport)assets.push('carport');if(/taman/.test(low))assets.push('taman');if(/gerbang|pagar/.test(low))assets.push('pagar dan gerbang');
+ reply+=(assets.length?assets.join(', '):'furnitur dan perlengkapan ruang standar')+'.';
+ var bed=low.match(/(\d+)\s*kamar tidur/),bath=low.match(/(\d+)\s*kamar mandi/),cars=low.match(/(\d+)\s*mobil/);
  if(bed)reply+='\nJumlah kamar tidur yang diminta: '+bed[1]+'.';
  if(bath)reply+='\nJumlah kamar mandi yang diminta: '+bath[1]+'.';
- $('planAiPrompt').value=q+'\nTambahkan label semua ruang, furnitur, pintu, jendela, dan ukuran.';
- $('planAiAnswer').textContent=reply+'\n\nCatatan: sesi tanya jawab ini adalah asisten aturan lokal, bukan AI online yang memahami semua kalimat bebas. Integrasi AI online dapat ditambahkan kelak setelah sumber API dan biaya disetujui.';
+ if(cars)reply+='\nKapasitas parkir diminta: '+cars[1]+' mobil.';
+ reply+='\n\nMohon pastikan ukuran lahan (lebar × panjang meter) dan jumlah kamar. Anda dapat mengubah ukuran di atas sebelum membuat denah.';
+ $('planAiPrompt').value=q+'\nSertakan label seluruh ruang dan area luar, furnitur, perlengkapan, pintu, jendela, pagar, ukuran, serta sirkulasi. Jangan sampai objek saling bertabrakan.';
+ $('planAiAnswer').textContent=reply+'\n\nCatatan: asisten ini memakai pemetaan kebutuhan dan aset lokal gratis, bukan AI generatif online. Ukuran dan posisi adalah konsep awal yang harus diperiksa sebelum pembangunan.';
 });
 
 var planAiFab=$('planAiFab'),planAiPanel=$('planAiPanel');
@@ -2190,7 +2215,12 @@ $('planAiGenerate').addEventListener('click',function(){
  }else if(preset==='garage'){
   obj('car',w*.38,h*.48,1.8,4.5,'Mobil');obj('motorcycle',w*.78,h*.5,.8,2,'Motor');obj('door',w*.12,h-.12,1.2,1.2,'Pintu garasi');
  }else if(preset==='yard'){
-  obj('fence',w*.5,.08,w,.15,'Pagar belakang');obj('fence',w*.5,h-.08,w,.15,'Pagar depan');obj('fence',.08,h*.5,.15,h,'Pagar kiri');obj('fence',w-.08,h*.5,.15,h,'Pagar kanan');obj('car',w*.35,h*.48,1.8,4.5,'Mobil');obj('motorcycle',w*.72,h*.5,.8,2,'Motor');
+  obj('fence',w*.5,.08,w,.15,'Pagar belakang');obj('fence',w*.5,h-.08,w,.15,'Pagar depan');obj('fence',.08,h*.5,.15,h,'Pagar kiri');obj('fence',w-.08,h*.5,.15,h,'Pagar kanan');obj('gate',w*.5,h-.08,3,.25,'Gerbang');obj('carport',w*.32,h*.38,5.5,5.5,'Carport');obj('car',w*.32,h*.38,1.8,4.5,'Mobil');obj('motorcycle',w*.7,h*.65,.8,2,'Motor');obj('tree',w*.78,h*.22,2.5,2.5,'Pohon');obj('garden',w*.72,h*.78,2.5,2.5,'Taman');
+ }else if(preset==='landscape'||preset==='houseYard'||preset==='pool'){
+  obj('fence',w*.5,.08,w,.15,'Pagar belakang');obj('fence',w*.5,h-.08,w,.15,'Pagar depan');obj('fence',.08,h*.5,.15,h,'Pagar kiri');obj('fence',w-.08,h*.5,.15,h,'Pagar kanan');obj('gate',w*.5,h-.08,3,.25,'Gerbang');
+  if(preset==='pool'){obj('pool',w*.52,h*.45,4,8,'Kolam renang');obj('garden',w*.18,h*.28,3,3,'Taman');obj('tree',w*.14,h*.72,2.5,2.5,'Pohon');obj('tree',w*.84,h*.2,2.5,2.5,'Pohon');obj('sofa',w*.78,h*.72,2.2,.9,'Area duduk');}
+  else if(preset==='houseYard'){obj('carport',w*.78,h*.72,5.5,5.5,'Carport');obj('car',w*.78,h*.72,1.8,4.5,'Mobil');obj('tree',w*.16,h*.22,2.5,2.5,'Pohon');obj('tree',w*.18,h*.72,2.5,2.5,'Pohon');obj('fishpond',w*.48,h*.78,2,3,'Kolam ikan');obj('garden',w*.48,h*.22,3,3,'Taman');obj('stairs',w*.5,h*.48,2.5,4,'Tangga');}
+  else{obj('carport',w*.78,h*.72,5.5,5.5,'Carport');obj('car',w*.78,h*.72,1.8,4.5,'Mobil');obj('tree',w*.16,h*.22,2.5,2.5,'Pohon');obj('tree',w*.18,h*.72,2.5,2.5,'Pohon');obj('fishpond',w*.25,h*.75,2,3,'Kolam ikan');obj('pool',w*.62,h*.4,4,8,'Kolam renang');obj('garden',w*.25,h*.4,3,3,'Taman');}
  }else{
   // Denah konsep rumah: sekat ruang dan perabot dasar tetap menjadi objek terpisah.
   marks.push({type:'line',x1:left+w*.5*scale,y1:top,x2:left+w*.5*scale,y2:top+rh,color:'#345a45'});
@@ -2232,6 +2262,15 @@ function drawSymbol(m){
  else if(m.kind==='fence'){ctx.strokeRect(x,y,w,h);var vertical=w>=h;ctx.beginPath();if(vertical){for(var fx=x+10;fx<x+w;fx+=Math.max(12,w/12)){ctx.moveTo(fx,y);ctx.lineTo(fx,y+h);}}else{for(var fy=y+10;fy<y+h;fy+=Math.max(12,h/8)){ctx.moveTo(x,fy);ctx.lineTo(x+w,fy);}}ctx.stroke();}
  else if(m.kind==='car'){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+w*.18,y+h*.04,w*.64,h*.92,Math.min(w,h)*.2);else ctx.rect(x+w*.18,y+h*.04,w*.64,h*.92);ctx.stroke();ctx.strokeRect(x+w*.25,y+h*.22,w*.5,h*.22);ctx.strokeRect(x+w*.25,y+h*.58,w*.5,h*.2);ctx.fillRect(x+w*.1,y+h*.18,w*.1,h*.18);ctx.fillRect(x+w*.8,y+h*.18,w*.1,h*.18);ctx.fillRect(x+w*.1,y+h*.66,w*.1,h*.18);ctx.fillRect(x+w*.8,y+h*.66,w*.1,h*.18);}
  else if(m.kind==='motorcycle'){ctx.beginPath();ctx.arc(x+w/2,y+h*.18,Math.max(4,w*.28),0,Math.PI*2);ctx.arc(x+w/2,y+h*.82,Math.max(4,w*.28),0,Math.PI*2);ctx.moveTo(x+w/2,y+h*.18);ctx.lineTo(x+w*.25,y+h*.5);ctx.lineTo(x+w/2,y+h*.82);ctx.lineTo(x+w*.75,y+h*.5);ctx.lineTo(x+w/2,y+h*.18);ctx.moveTo(x+w*.25,y+h*.5);ctx.lineTo(x+w*.75,y+h*.5);ctx.stroke();}
+ else if(m.kind==='tree'){ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)*.43,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(x+w/2,y+h*.35);ctx.lineTo(x+w/2,y+h*.65);ctx.moveTo(x+w*.35,y+h/2);ctx.lineTo(x+w*.65,y+h/2);ctx.stroke();}
+ else if(m.kind==='pool'||m.kind==='fishpond'){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,Math.min(w,h)*.12);else ctx.rect(x,y,w,h);ctx.stroke();ctx.beginPath();for(var wave=0;wave<3;wave++){var yy=y+h*(.3+wave*.2);ctx.moveTo(x+w*.12,yy);ctx.quadraticCurveTo(x+w*.25,yy-5,x+w*.38,yy);ctx.quadraticCurveTo(x+w*.52,yy+5,x+w*.65,yy);ctx.quadraticCurveTo(x+w*.78,yy-5,x+w*.88,yy);}ctx.stroke();if(m.kind==='fishpond'){ctx.beginPath();ctx.ellipse(x+w*.5,y+h*.5,w*.1,h*.055,0,0,Math.PI*2);ctx.moveTo(x+w*.58,y+h*.5);ctx.lineTo(x+w*.68,y+h*.42);ctx.lineTo(x+w*.68,y+h*.58);ctx.closePath();ctx.stroke();}}
+ else if(m.kind==='carport'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.12,y+h*.12);ctx.lineTo(x+w*.12,y+h*.88);ctx.moveTo(x+w*.88,y+h*.12);ctx.lineTo(x+w*.88,y+h*.88);ctx.stroke();ctx.setLineDash([5,4]);ctx.strokeRect(x+w*.2,y+h*.18,w*.6,h*.64);ctx.setLineDash([]);}
+ else if(m.kind==='gate'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.5,y);ctx.lineTo(x+w*.5,y+h);ctx.stroke();}
+ else if(m.kind==='garden'){ctx.strokeRect(x,y,w,h);ctx.beginPath();for(var gx=1;gx<4;gx++){ctx.moveTo(x+w*gx/4,y+h*.12);ctx.lineTo(x+w*gx/4,y+h*.88);}for(var gy=1;gy<4;gy++){ctx.moveTo(x+w*.12,y+h*gy/4);ctx.lineTo(x+w*.88,y+h*gy/4);}ctx.stroke();}
+ else if(m.kind==='stairs'){ctx.strokeRect(x,y,w,h);ctx.beginPath();for(var st=1;st<7;st++){var sy=y+h*st/7;ctx.moveTo(x+w*.12,sy);ctx.lineTo(x+w*.88,sy);}ctx.stroke();ctx.beginPath();ctx.moveTo(x+w*.5,y+h*.82);ctx.lineTo(x+w*.5,y+h*.18);ctx.lineTo(x+w*.42,y+h*.3);ctx.moveTo(x+w*.5,y+h*.18);ctx.lineTo(x+w*.58,y+h*.3);ctx.stroke();}
+ else if(m.kind==='washingmachine'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.arc(x+w/2,y+h*.58,Math.min(w,h)*.27,0,Math.PI*2);ctx.stroke();}
+ else if(m.kind==='shower'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.arc(x+w*.72,y+h*.25,Math.min(w,h)*.12,0,Math.PI*2);ctx.moveTo(x+w*.72,y+h*.37);ctx.lineTo(x+w*.35,y+h*.7);ctx.stroke();}
+ else if(m.kind==='tv'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.5,y+h);ctx.lineTo(x+w*.5,y+h+8);ctx.moveTo(x+w*.25,y+h+8);ctx.lineTo(x+w*.75,y+h+8);ctx.stroke();}
  if(m.kind!=='door'){ctx.font='12px sans-serif';ctx.fillText(m.label+' '+(m.realW||m.w/pxPerMeter).toFixed(2)+'×'+(m.realH||m.h/pxPerMeter).toFixed(2)+'m',x,y+h+16);}ctx.restore();
 }
 function symbolAt(p){for(var i=marks.length-1;i>=0;i--){var m=marks[i];if(m.type!=='symbol')continue;var dx=p.x-(m.x+m.w/2),dy=p.y-(m.y+m.h/2),ang=-(m.rotation||0),lx=dx*Math.cos(ang)-dy*Math.sin(ang),ly=dx*Math.sin(ang)+dy*Math.cos(ang);if(Math.abs(lx)<=m.w/2+12&&Math.abs(ly)<=m.h/2+12)return i;}return -1;}
