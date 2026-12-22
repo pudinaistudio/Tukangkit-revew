@@ -38,13 +38,13 @@ function validateInput(p) {
 function roomList(p, variant) {
   var rooms=[], i;
   function add(name,w,h,zone,kind,priority) { rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:w,h:h,zone:zone,kind:kind,priority:priority||1}); }
-  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?3.2:2.8,i===0?3.2:2.8,'privat','bed',10);
-  add('Ruang keluarga',3.2,3.0,'publik','living',9);
-  add('Ruang tamu',2.8,3.0,'publik','living',8);
-  add('Dapur + makan',3.0,2.8,'servis','kitchen',9);
-  for(i=0;i<p.bathrooms;i++) add('Kamar mandi '+(i+1),1.5,2.0,'servis','bath',7);
-  if(p.laundry) add('Cuci / jemur',2.0,2.0,'servis','laundry',6);
-  add('Sirkulasi',1.1,Math.max(2.4,Math.min(4,p.plotH*.25)),'sirkulasi','hall',5);
+  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?3.0:2.7,i===0?3.0:2.7,'privat','bed',10);
+  add('Ruang keluarga',3.0,2.8,'publik','living',9);
+  add('Ruang tamu',3.0,2.8,'publik','living',8);
+  add('Dapur + makan',2.8,2.6,'servis','kitchen',9);
+  for(i=0;i<p.bathrooms;i++) add('Kamar mandi '+(i+1),1.4,1.9,'servis','bath',7);
+  if(p.laundry) add('Cuci / jemur',1.8,1.8,'servis','laundry',6);
+  add('Sirkulasi',1.0,2.4,'sirkulasi','hall',5);
   if(variant===1) rooms.forEach(function(r){if(r.kind==='bed'){var t=r.w;r.w=r.h;r.h=t;}});
   if(variant===2) rooms.sort(function(a,b){return (a.zone==='privat'?1:0)-(b.zone==='privat'?1:0)||b.priority-a.priority;});
   return rooms;
@@ -72,9 +72,9 @@ function packRooms(rooms, maxW, maxH) {
 function generateOne(p, variant, label, goal) {
   var side=variant===1?0.8:1.0;
   var usableW=p.plotW-2*side;
-  var front=variant===2?4.0:3.5, rear=1.2;
+  var front=p.carport?5.7:(variant===2?4.5:3.5), rear=1.2;
   var usableD=p.plotH-front-rear;
-  var targetArea=Math.min(usableW*usableD,Math.max(64, p.bedrooms*9+p.bathrooms*3+27+(p.laundry?4:0)));
+  var targetArea=Math.min(usableW*usableD,Math.max(60, p.bedrooms*7.5+p.bathrooms*2.7+24+(p.laundry?3.5:0))*1.08);
   if(p.floors===2) targetArea=Math.min(usableW*usableD,Math.max(48,targetArea*0.68));
   var bW=Math.min(usableW,Math.max(6.4,Math.sqrt(targetArea*0.82)));
   var bD=Math.min(usableD,Math.max(7.2,targetArea/bW));
@@ -97,6 +97,9 @@ function validateDesign(d,p) {
   var issues=[], warnings=[], overlap=0;
   if(d.missing.length) issues.push('Ruang belum tertampung: '+d.missing.join(', ')+'.');
   if(d.building.x<0||d.building.y<0||d.building.x+d.building.w>p.plotW+0.01||d.building.y+d.building.h>p.plotH+0.01) issues.push('Bangunan melewati batas lahan.');
+  if(d.carport&&(d.carport.x<0||d.carport.y<0||d.carport.x+d.carport.w>p.plotW||d.carport.y+d.carport.h>p.plotH)) issues.push('Carport melewati batas lahan.');
+  if(d.carport&&intersects(d.carport,d.building)) issues.push('Carport bertabrakan dengan tapak bangunan.');
+  d.rooms.forEach(function(r){if(r.x<d.building.x-0.01||r.y<d.building.y-0.01||r.x+r.w>d.building.x+d.building.w+0.01||r.y+r.h>d.building.y+d.building.h+0.01)issues.push(r.name+' berada di luar tapak bangunan.');});
   for(var i=0;i<d.rooms.length;i++) for(var j=i+1;j<d.rooms.length;j++) if(intersects(d.rooms[i],d.rooms[j])) overlap++;
   if(overlap) issues.push('Terdapat '+overlap+' benturan antar-ruang.');
   if(d.building.area>d.plot.w*d.plot.h*0.75) warnings.push('Tapak bangunan memakai lebih dari 75% lahan; periksa KDB/ketentuan setempat.');
