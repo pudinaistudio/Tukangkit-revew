@@ -38,7 +38,7 @@ function validateInput(p) {
 function roomList(p, variant) {
   var rooms=[], i;
   function add(name,w,h,zone,kind,priority) { rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:w,h:h,zone:zone,kind:kind,priority:priority||1}); }
-  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?3.0:2.7,i===0?3.0:2.7,'privat','bed',10);
+  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?(variant===1?3.2:3.0):(variant===1?2.9:2.7),i===0?3.0:(variant===1?2.9:2.7),'privat','bed',10);
   add('Ruang keluarga',3.0,2.8,'publik','living',9);
   add('Ruang tamu',3.0,2.8,'publik','living',8);
   add('Dapur + makan',2.8,2.6,'servis','kitchen',9);
@@ -72,7 +72,7 @@ function packRooms(rooms, maxW, maxH) {
 function generateOne(p, variant, label, goal) {
   var side=variant===1?0.8:1.0;
   var usableW=p.plotW-2*side;
-  var front=p.carport?5.7:(variant===2?4.5:3.5), rear=1.2;
+  var front=p.carport?5.5:(variant===2?4.5:3.5), rear=1.2;
   var usableD=p.plotH-front-rear;
   var targetArea=Math.min(usableW*usableD,Math.max(60, p.bedrooms*7.5+p.bathrooms*2.7+24+(p.laundry?3.5:0))*1.08);
   if(p.floors===2) targetArea=Math.min(usableW*usableD,Math.max(48,targetArea*0.68));
@@ -85,7 +85,7 @@ function generateOne(p, variant, label, goal) {
   var missing=rooms.filter(function(r){return !packed.some(function(q){return q.id===r.id;});});
   var buildingArea=bW*bD;
   var openArea=p.plotW*p.plotH-buildingArea;
-  var carport=p.carport?{x:Math.max(0.2,p.plotW-3.2),y:0.5,w:2.8,h:5.2}:null;
+  var carport=p.carport?{x:Math.max(0.2,p.plotW-3.2),y:0.5,w:2.8,h:5.0}:null;
   var design={id:'alt-'+variant,title:label,goal:goal,plot:{w:p.plotW,h:p.plotH,north:p.north},building:{x:x0,y:y0,w:bW,h:bD,area:buildingArea,floors:p.floors},rooms:packed.map(function(r){return Object.assign({},r,{x:r.x+x0,y:r.y+y0});}),missing:missing.map(function(r){return r.name;}),openArea:openArea,carport:carport,flags:[],score:0,metrics:{}};
   design.rooms.forEach(function(r){
     r.windowSide = (Math.abs(r.x-x0)<0.15||Math.abs(r.x+r.w-(x0+bW))<0.15||Math.abs(r.y-y0)<0.15||Math.abs(r.y+r.h-(y0+bD))<0.15);
