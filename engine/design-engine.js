@@ -132,7 +132,8 @@ function generateOne(p, variant, label, goal) {
   var usableD=p.plotH-front-rear;
   var targetArea=Math.min(usableW*usableD,Math.max(60, p.bedrooms*7.5+p.bathrooms*2.7+24+(p.laundry?3.5:0))*1.2);
   if(p.floors===2) targetArea=Math.min(usableW*usableD,Math.max(48,targetArea*0.68));
-  var bW=Math.min(usableW,Math.max(6.4,Math.sqrt(targetArea*0.82)));
+  var shapeFactor=[1.05,0.82,0.62][variant]||0.82;
+  var bW=Math.min(usableW,Math.max(6.4,Math.sqrt(targetArea*shapeFactor)));
   var bD=Math.min(usableD,Math.max(7.2,targetArea/bW));
   if(bD+0.001<targetArea/bW){bD=usableD;bW=Math.min(usableW,targetArea/bD);}
   if(bW*bD>usableW*usableD){bD=usableD;bW=Math.min(usableW,targetArea/bD);}
@@ -143,7 +144,8 @@ function generateOne(p, variant, label, goal) {
   var buildingArea=bW*bD;
   var openArea=p.plotW*p.plotH-buildingArea;
   var carport=p.carport?{x:Math.max(0.2,p.plotW-3.2),y:0.5,w:2.8,h:5.0}:null;
-  var design={id:'alt-'+variant,title:label,goal:goal,plot:{w:p.plotW,h:p.plotH,north:p.north},building:{x:x0,y:y0,w:bW,h:bD,area:buildingArea,floors:p.floors},rooms:packed.map(function(r){return Object.assign({},r,{x:r.x+x0,y:r.y+y0});}),missing:missing.map(function(r){return r.name;}),openArea:openArea,carport:carport,flags:[],score:0,metrics:{}};
+  var conceptInfo=[{focus:'Massa bangunan lebih melebar dan ringkas.',advantages:'Bentuk cenderung kompak dan jalur antar-ruang berpotensi lebih singkat.',tradeoffs:'Lebar bangunan lebih besar dapat mengurangi ruang samping untuk bukaan dan taman.'},{focus:'Proporsi massa lebih seimbang antara lebar dan kedalaman.',advantages:'Pilihan tengah untuk keseimbangan ruang dalam, bukaan samping, dan area depan-belakang.',tradeoffs:'Tetap perlu pemeriksaan akses pintu, koridor, dan posisi jendela secara detail.'},{focus:'Massa bangunan lebih memanjang untuk memberi peluang ruang terbuka depan-belakang.',advantages:'Berpotensi memberi ruang lebih lega untuk taman atau area servis luar.',tradeoffs:'Bangunan memanjang dapat menambah jarak sirkulasi dan membuat sebagian ruang lebih sulit mendapat bukaan.'}][variant];
+  var design={id:'alt-'+variant,title:label,goal:goal,concept:conceptInfo,plot:{w:p.plotW,h:p.plotH,north:p.north},building:{x:x0,y:y0,w:bW,h:bD,area:buildingArea,floors:p.floors},rooms:packed.map(function(r){return Object.assign({},r,{x:r.x+x0,y:r.y+y0});}),missing:missing.map(function(r){return r.name;}),openArea:openArea,carport:carport,flags:[],score:0,metrics:{}};
   design.rooms.forEach(function(r){r.furniture=furnishRoom(r);});
   design.siteFeatures=makeSiteFeatures(p,design);
   design.rooms.forEach(function(r){
@@ -316,7 +318,7 @@ function renderDesigns() {
   var host=$('tkde-results');if(!host)return;
   if(!state.designs.length){host.innerHTML='<p class="tkde-muted">Isi kebutuhan lalu tekan “Hasilkan alternatif desain”.</p>';return;}
   host.innerHTML=state.designs.map(function(d,i){
-    return '<article class="tkde-design '+(state.selected===d.id?'chosen':'')+'"><div class="tkde-design-head"><div><strong>'+escapeHtml(d.title)+'</strong><small>'+escapeHtml(d.goal)+'</small></div><span class="tkde-status">'+escapeHtml(d.status)+'</span></div><div class="tkde-drawing">'+svgFor(d)+'</div><div class="tkde-metrics"><span><b>'+fmt(d.building.area,1)+' m²</b><small>Tapak bangunan</small></span><span><b>'+fmt(d.openArea,1)+' m²</b><small>Sisa lahan bruto</small></span><span><b>'+d.score+'/100</b><small>Skor geometri awal</small></span></div><p class="tkde-muted">'+escapeHtml(d.warnings.concat(d.issues).slice(0,3).join(' ' )||'Tidak ditemukan benturan geometri pada pemeriksaan awal.')+'</p><button type="button" class="tkde-select" data-select="'+d.id+'">'+(state.selected===d.id?'Desain dipilih':'Pilih alternatif ini')+'</button></article>';
+    return '<article class="tkde-design '+(state.selected===d.id?'chosen':'')+'"><div class="tkde-design-head"><div><strong>'+escapeHtml(d.title)+'</strong><small>'+escapeHtml(d.goal)+'</small></div><span class="tkde-status">'+escapeHtml(d.status)+'</span></div><p class="tkde-muted"><b>Karakter:</b> '+escapeHtml(d.concept.focus)+'</p><div class="tkde-drawing">'+svgFor(d)+'</div><p class="tkde-muted"><b>Kelebihan:</b> '+escapeHtml(d.concept.advantages)+'<br><b>Hal yang perlu diperhatikan:</b> '+escapeHtml(d.concept.tradeoffs)+'</p><div class="tkde-metrics"><span><b>'+fmt(d.building.area,1)+' m²</b><small>Tapak bangunan</small></span><span><b>'+fmt(d.openArea,1)+' m²</b><small>Sisa lahan bruto</small></span><span><b>'+d.score+'/100</b><small>Skor geometri awal</small></span></div><p class="tkde-muted">'+escapeHtml(d.warnings.concat(d.issues).slice(0,3).join(' ' )||'Tidak ditemukan benturan geometri pada pemeriksaan awal.')+'</p><button type="button" class="tkde-select" data-select="'+d.id+'">'+(state.selected===d.id?'Desain dipilih':'Pilih alternatif ini')+'</button></article>';
   }).join('');
   host.querySelectorAll('[data-select]').forEach(function(btn){btn.addEventListener('click',function(){state.selected=btn.getAttribute('data-select');renderDesigns();renderDetails();});});
 }
