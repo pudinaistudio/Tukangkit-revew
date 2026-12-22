@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var VERSION = '0.1.0';
+var VERSION = '0.2.0';
 var $ = function (id) { return document.getElementById(id); };
 var fmt = function (n, d) { return Number(n).toLocaleString('id-ID', {maximumFractionDigits:d == null ? 2 : d}); };
 var money = function (n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); };
