@@ -66,15 +66,19 @@ function packRooms(rooms, maxW, maxH) {
   rooms.slice().sort(function(a,b){return b.w*b.h-a.w*a.h||Math.max(b.w,b.h)-Math.max(a.w,a.h);}).forEach(function(r){
     var best=-1,bestScore=Infinity,bestRect=null;
     for(var i=0;i<free.length;i++){
-      var f=free[i];if(r.w>f.w+0.001||r.h>f.h+0.001)continue;
-      var dw=f.w-r.w,dh=f.h-r.h;
-      var shortFit=Math.min(dw,dh),longFit=Math.max(dw,dh);
-      var zoneBias=r.zone==='privat'?-0.02:(r.zone==='servis'?0.02:0);
-      var score=shortFit*100+longFit+f.y*0.01+zoneBias;
-      if(score<bestScore){bestScore=score;best=i;bestRect={x:f.x,y:f.y,w:r.w,h:r.h};}
+      var f=free[i];
+      var orientations=[{w:r.w,h:r.h,rotated:false},{w:r.h,h:r.w,rotated:true}];
+      orientations.forEach(function(o){
+        if(o.w>f.w+0.001||o.h>f.h+0.001)return;
+        var dw=f.w-o.w,dh=f.h-o.h;
+        var shortFit=Math.min(dw,dh),longFit=Math.max(dw,dh);
+        var zoneBias=r.zone==='privat'?-0.02:(r.zone==='servis'?0.02:0);
+        var score=shortFit*100+longFit+f.y*0.01+zoneBias+(o.rotated?0.001:0);
+        if(score<bestScore){bestScore=score;best=i;bestRect={x:f.x,y:f.y,w:o.w,h:o.h,rotated:o.rotated};}
+      });
     }
     if(best<0)return;
-    var used=bestRect;used.id=r.id;used.name=r.name;used.zone=r.zone;used.kind=r.kind;placed.push(used);
+    var used=bestRect;used.id=r.id;used.name=r.name;used.zone=r.zone;used.kind=r.kind;used.rotated=used.rotated||false;placed.push(used);
     var next=[];free.forEach(function(f){next=next.concat(splitFree(f,used));});
     free=next.filter(function(f,i,arr){return !arr.some(function(other,j){return i!==j&&contains(other,f);});});
     free.sort(function(a,b){return a.y-b.y||a.x-b.x||b.w*b.h-a.w*a.h;});
@@ -90,6 +94,7 @@ function generateOne(p, variant, label, goal) {
   if(p.floors===2) targetArea=Math.min(usableW*usableD,Math.max(48,targetArea*0.68));
   var bW=Math.min(usableW,Math.max(6.4,Math.sqrt(targetArea*0.82)));
   var bD=Math.min(usableD,Math.max(7.2,targetArea/bW));
+  if(bD+0.001<targetArea/bW){bD=usableD;bW=Math.min(usableW,targetArea/bD);}
   if(bW*bD>usableW*usableD){bD=usableD;bW=Math.min(usableW,targetArea/bD);}
   var x0=side+(usableW-bW)/2, y0=front;
   var rooms=roomList(p,variant);
