@@ -30,6 +30,8 @@ for (const d of designs) {
   assert.ok(d.circulation && Array.isArray(d.circulation.edges), 'circulation graph must be reported');
   assert.equal(d.metrics.connectedFromLiving, d.circulation.connectedFromLiving, 'connectivity metric must match analysis');
   assert.ok(d.circulation.edges.every(edge => edge.sharedWall >= 0.85), 'door candidates need at least 0.85m shared boundary');
+  assert.ok(d.circulation.edges.every(edge => edge.opening && edge.opening.width === 0.85 && Number.isFinite(edge.opening.center)), 'each door candidate must expose a centered 0.85m opening');
+  assert.equal(d.circulation.doorSwingClearanceVerified, false, 'door swing clearance must never be claimed as verified');
   assert.equal(d.metrics.unreachable, d.circulation.unreachable.length, 'unreachable room count must match details');
   assert.ok(d.rooms.every(r => Array.isArray(r.furniture)), 'each room must expose a furniture layout');
   for (const r of d.rooms) for (const item of r.furniture) {
