@@ -1,0 +1,191 @@
+(function () {
+'use strict';
+var VERSION = '0.1.0';
+var $ = function (id) { return document.getElementById(id); };
+var fmt = function (n, d) { return Number(n).toLocaleString('id-ID', {maximumFractionDigits:d == null ? 2 : d}); };
+var money = function (n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); };
+var clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
+var escapeHtml = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+var defaults = {
+  plotW:10, plotH:15, north:0, bedrooms:3, bathrooms:2, floors:1,
+  occupants:4, wallH:3, wallType:'hebel', tileSize:60, reserve:7,
+  carport:true, motorcycles:2, garden:true, koi:true, laundry:true
+};
+var state = { designs:[], selected:null, lastInput:null };
+function parseInput() {
+  return {
+    plotW:Number($('tkde-w').value), plotH:Number($('tkde-h').value),
+    north:Number($('tkde-north').value), bedrooms:Number($('tkde-bed').value),
+    bathrooms:Number($('tkde-bath').value), floors:Number($('tkde-floor').value),
+    occupants:Number($('tkde-people').value), wallH:Number($('tkde-wallh').value),
+    wallType:$('tkde-wall').value, tileSize:Number($('tkde-tile').value),
+    reserve:Number($('tkde-reserve').value), carport:$('tkde-car').checked,
+    motorcycles:Number($('tkde-moto').value), garden:$('tkde-garden').checked,
+    koi:$('tkde-koi').checked, laundry:$('tkde-laundry').checked
+  };
+}
+function validateInput(p) {
+  var errors=[];
+  if (!(p.plotW>=5 && p.plotW<=40)) errors.push('Lebar lahan harus 5–40 m.');
+  if (!(p.plotH>=6 && p.plotH<=60)) errors.push('Panjang lahan harus 6–60 m.');
+  if (!(p.bedrooms>=1 && p.bedrooms<=8)) errors.push('Jumlah kamar tidur harus 1–8.');
+  if (!(p.bathrooms>=1 && p.bathrooms<=6)) errors.push('Jumlah kamar mandi harus 1–6.');
+  if (!(p.wallH>=2.4 && p.wallH<=5)) errors.push('Tinggi dinding harus 2,4–5 m.');
+  if (!(p.tileSize>=20 && p.tileSize<=120)) errors.push('Ukuran keramik harus 20–120 cm.');
+  if (!(p.reserve>=0 && p.reserve<=20)) errors.push('Cadangan harus 0–20%.');
+  return errors;
+}
+function roomList(p, variant) {
+  var rooms=[], i;
+  function add(name,w,h,zone,kind,priority) { rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:w,h:h,zone:zone,kind:kind,priority:priority||1}); }
+  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?3.2:2.8,i===0?3.2:2.8,'privat','bed',10);
+  add('Ruang keluarga',3.2,3.0,'publik','living',9);
+  add('Ruang tamu',2.8,3.0,'publik','living',8);
+  add('Dapur + makan',3.0,2.8,'servis','kitchen',9);
+  for(i=0;i<p.bathrooms;i++) add('Kamar mandi '+(i+1),1.5,2.0,'servis','bath',7);
+  if(p.laundry) add('Cuci / jemur',2.0,2.0,'servis','laundry',6);
+  add('Sirkulasi',1.1,Math.max(2.4,Math.min(4,p.plotH*.25)),'sirkulasi','hall',5);
+  if(variant===1) rooms.forEach(function(r){if(r.kind==='bed'){var t=r.w;r.w=r.h;r.h=t;}});
+  if(variant===2) rooms.sort(function(a,b){return (a.zone==='privat'?1:0)-(b.zone==='privat'?1:0)||b.priority-a.priority;});
+  return rooms;
+}
+function intersects(a,b,eps) { eps=eps||0.001; return a.x < b.x+b.w-eps && a.x+a.w > b.x+eps && a.y < b.y+b.h-eps && a.y+a.h > b.y+eps; }
+function packRooms(rooms, maxW, maxH) {
+  var placed=[], step=0.1;
+  rooms.slice().sort(function(a,b){return b.w*b.h-a.w*a.h;}).forEach(function(r){
+    var best=null, score=Infinity;
+    for(var y=0;y<=maxH-r.h+0.001;y+=step) for(var x=0;x<=maxW-r.w+0.001;x+=step){
+      var candidate={x:Math.round(x*10)/10,y:Math.round(y*10)/10,w:r.w,h:r.h}, ok=true;
+      for(var j=0;j<placed.length;j++) if(intersects(candidate,placed[j])){ok=false;break;}
+      if(!ok) continue;
+      var centerBias=Math.abs((x+r.w/2)-maxW/2)*0.08;
+      var topBias=r.zone==='privat' ? -y*0.012 : (r.zone==='servis'?y*0.01:0);
+      var adjacency=0;
+      placed.forEach(function(q){if(Math.abs((candidate.x+candidate.w)-q.x)<0.11||Math.abs((q.x+q.w)-candidate.x)<0.11||Math.abs((candidate.y+candidate.h)-q.y)<0.11||Math.abs((q.y+q.h)-candidate.y)<0.11) adjacency-=0.04;});
+      var sc=y*0.02+x*0.005+centerBias+topBias+adjacency;
+      if(sc<score){score=sc;best=candidate;}
+    }
+    if(best){best.id=r.id;best.name=r.name;best.zone=r.zone;best.kind=r.kind;placed.push(best);}
+  });
+  return placed;
+}
+function generateOne(p, variant, label, goal) {
+  var side=variant===1?0.8:1.0;
+  var usableW=p.plotW-2*side;
+  var front=variant===2?4.0:3.5, rear=1.2;
+  var usableD=p.plotH-front-rear;
+  var targetArea=Math.min(usableW*usableD,Math.max(64, p.bedrooms*9+p.bathrooms*3+27+(p.laundry?4:0)));
+  if(p.floors===2) targetArea=Math.min(usableW*usableD,Math.max(48,targetArea*0.68));
+  var bW=Math.min(usableW,Math.max(6.4,Math.sqrt(targetArea*0.82)));
+  var bD=Math.min(usableD,Math.max(7.2,targetArea/bW));
+  if(bW*bD>usableW*usableD){bD=usableD;bW=Math.min(usableW,targetArea/bD);}
+  var x0=side+(usableW-bW)/2, y0=front;
+  var rooms=roomList(p,variant);
+  var packed=packRooms(rooms,bW,bD);
+  var missing=rooms.filter(function(r){return !packed.some(function(q){return q.id===r.id;});});
+  var buildingArea=bW*bD;
+  var openArea=p.plotW*p.plotH-buildingArea;
+  var carport=p.carport?{x:Math.max(0.2,p.plotW-3.2),y:0.5,w:2.8,h:5.2}:null;
+  var design={id:'alt-'+variant,title:label,goal:goal,plot:{w:p.plotW,h:p.plotH,north:p.north},building:{x:x0,y:y0,w:bW,h:bD,area:buildingArea,floors:p.floors},rooms:packed.map(function(r){return Object.assign({},r,{x:r.x+x0,y:r.y+y0});}),missing:missing.map(function(r){return r.name;}),openArea:openArea,carport:carport,flags:[],score:0,metrics:{}};
+  design.rooms.forEach(function(r){
+    r.windowSide = (Math.abs(r.x-x0)<0.15||Math.abs(r.x+r.w-(x0+bW))<0.15||Math.abs(r.y-y0)<0.15||Math.abs(r.y+r.h-(y0+bD))<0.15);
+    r.windowArea = r.windowSide ? r.w*r.h*0.07 : 0;
+  });
+  return design;
+}
+function validateDesign(d,p) {
+  var issues=[], warnings=[], overlap=0;
+  if(d.missing.length) issues.push('Ruang belum tertampung: '+d.missing.join(', ')+'.');
+  if(d.building.x<0||d.building.y<0||d.building.x+d.building.w>p.plotW+0.01||d.building.y+d.building.h>p.plotH+0.01) issues.push('Bangunan melewati batas lahan.');
+  for(var i=0;i<d.rooms.length;i++) for(var j=i+1;j<d.rooms.length;j++) if(intersects(d.rooms[i],d.rooms[j])) overlap++;
+  if(overlap) issues.push('Terdapat '+overlap+' benturan antar-ruang.');
+  if(d.building.area>d.plot.w*d.plot.h*0.75) warnings.push('Tapak bangunan memakai lebih dari 75% lahan; periksa KDB/ketentuan setempat.');
+  if(d.openArea<d.plot.w*d.plot.h*0.25) warnings.push('Ruang terbuka tersisa terbatas.');
+  var bedrooms=d.rooms.filter(function(r){return r.kind==='bed';});
+  bedrooms.forEach(function(r){if(!r.windowSide) warnings.push(r.name+' belum memiliki sisi luar untuk bukaan langsung; perlu solusi ventilasi/cahaya yang dirancang.');});
+  d.metrics={roomCount:d.rooms.length,roomArea:d.rooms.reduce(function(s,r){return s+r.w*r.h;},0),buildingArea:d.building.area,openArea:d.openArea,overlaps:overlap,missing:d.missing.length};
+  d.issues=issues;d.warnings=warnings;
+  d.score=Math.max(0,100-issues.length*35-warnings.length*5-Math.max(0,d.building.area/(p.plotW*p.plotH)-0.55)*25);
+  d.status=issues.length?'Perlu perbaikan':(warnings.length?'Perlu pemeriksaan':'Lolos pemeriksaan geometri awal');
+  return d;
+}
+function sunAdvice(p,d) {
+  var n=['Utara','Timur','Selatan','Barat'][Math.round(p.north/90)%4];
+  return 'Arah utara denah: '+n+'. Sistem ini belum memiliki data cuaca mikro, penghalang, dan lintasan matahari lokasi; orientasi ini hanya dipakai untuk menandai sisi tapak. Evaluasi panas timur/barat, peneduh, serta posisi bukaan tetap perlu dilakukan pada tahap berikutnya.';
+}
+function materialTakeoff(d,p) {
+  var a=d.building.area, perimeter=2*(d.building.w+d.building.h), wallArea=perimeter*p.wallH;
+  var openings=Math.max(0,d.rooms.length*0.8*2.0 + p.bedrooms*1.5*1.2);
+  var netWall=Math.max(0,wallArea-openings);
+  var floor=a*p.floors, roof=a*1.12;
+  var wallUnits=p.wallType==='hebel'?{name:'Bata ringan AAC',unit:'m³',qty:netWall*0.1}:{name:'Bata merah',unit:'buah',qty:netWall*70};
+  var rows=[
+    {name:'Penutup lantai keramik',unit:'m²',base:floor,rate:null,formula:'Luas lantai bangunan × jumlah lantai'},
+    {name:wallUnits.name,unit:wallUnits.unit,base:wallUnits.qty,rate:null,formula:'Luas dinding bersih × koefisien awal; verifikasi ukuran dan sistem pasangan'},
+    {name:'Plester + acian (dua sisi)',unit:'m²',base:netWall*2,rate:null,formula:'Luas dinding bersih × 2 sisi; area basah/finishing khusus perlu koreksi'},
+    {name:'Pengecatan dinding',unit:'m²',base:netWall*2,rate:null,formula:'Luas dinding bersih × 2 sisi; belum termasuk detail warna/lapisan'},
+    {name:'Penutup atap',unit:'m²',base:roof,rate:null,formula:'Luas proyeksi atap × faktor awal 1,12; perlu bentuk dan kemiringan atap'},
+    {name:'Plafon',unit:'m²',base:floor,rate:null,formula:'Luas lantai sebagai pendekatan awal'}
+  ];
+  rows.forEach(function(r){r.reserve=p.reserve;r.purchase=r.base*(1+p.reserve/100);r.subtotal=null;});
+  return {rows:rows,assumptions:['Perhitungan ini adalah estimasi konseptual dari geometri denah, bukan quantity takeoff gambar kerja final.','Bukaan pintu/jendela memakai asumsi awal; perlu ukuran aktual.','Pondasi, besi tulangan, begel, sloof, kolom, balok, beton struktural, dan bekisting belum dihitung karena memerlukan data tanah dan desain struktur yang disahkan.','Instalasi listrik, plumbing, septic tank, drainase, upah, dan harga pasar belum dimasukkan.']};
+}
+function svgFor(d) {
+  var W=d.plot.w,H=d.plot.h,scale=420/Math.max(W,H),pad=26,sw=W*scale,sh=H*scale;
+  var out=['<svg viewBox="0 0 '+(sw+pad*2)+' '+(sh+pad*2)+'" role="img" aria-label="Denah konsep '+escapeHtml(d.title)+'">'];
+  out.push('<rect x="'+pad+'" y="'+pad+'" width="'+sw+'" height="'+sh+'" fill="#f5f4ee" stroke="#293b30" stroke-width="2"/>');
+  out.push('<text x="'+(pad+5)+'" y="17" font-size="10" fill="#263b2b">UTARA ↑ (orientasi perlu dikonfirmasi)</text>');
+  out.push('<rect x="'+(pad+d.building.x*scale)+'" y="'+(pad+d.building.y*scale)+'" width="'+(d.building.w*scale)+'" height="'+(d.building.h*scale)+'" fill="#e7e4d8" stroke="#263b2b" stroke-width="3"/>');
+  d.rooms.forEach(function(r){
+    var x=pad+r.x*scale,y=pad+r.y*scale,w=r.w*scale,h=r.h*scale;
+    out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(r.zone==='privat'?'#e6e9f0':r.zone==='servis'?'#f2e6d9':'#e4eee4')+'" stroke="#44544a" stroke-width="1.5"/>');
+    out.push('<text x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" font-size="'+clamp(Math.min(w,h)*0.12,7,11)+'" text-anchor="middle" fill="#202820">'+escapeHtml(r.name)+'</text>');
+    out.push('<text x="'+(x+w/2)+'" y="'+(y+h/2+9)+'" font-size="7" text-anchor="middle" fill="#48534b">'+fmt(r.w,1)+'×'+fmt(r.h,1)+' m</text>');
+  });
+  if(d.carport){out.push('<rect x="'+(pad+d.carport.x*scale)+'" y="'+(pad+d.carport.y*scale)+'" width="'+(d.carport.w*scale)+'" height="'+(d.carport.h*scale)+'" fill="#dce4e8" stroke="#456"/>');out.push('<text x="'+(pad+(d.carport.x+d.carport.w/2)*scale)+'" y="'+(pad+(d.carport.y+d.carport.h/2)*scale)+'" font-size="9" text-anchor="middle" fill="#243b4b">CARPORT</text>');}
+  out.push('<text x="'+(pad+sw/2)+'" y="'+(pad+sh+15)+'" font-size="9" text-anchor="middle" fill="#333">Lebar '+W+' m</text>');
+  out.push('<text x="9" y="'+(pad+sh/2)+'" font-size="9" fill="#333" transform="rotate(-90 9 '+(pad+sh/2)+')">Panjang '+H+' m</text>');
+  out.push('</svg>');return out.join('');
+}
+function renderDesigns() {
+  var host=$('tkde-results');if(!host)return;
+  if(!state.designs.length){host.innerHTML='<p class="tkde-muted">Isi kebutuhan lalu tekan “Hasilkan alternatif desain”.</p>';return;}
+  host.innerHTML=state.designs.map(function(d,i){
+    return '<article class="tkde-design '+(state.selected===d.id?'chosen':'')+'"><div class="tkde-design-head"><div><strong>'+escapeHtml(d.title)+'</strong><small>'+escapeHtml(d.goal)+'</small></div><span class="tkde-status">'+escapeHtml(d.status)+'</span></div><div class="tkde-drawing">'+svgFor(d)+'</div><div class="tkde-metrics"><span><b>'+fmt(d.building.area,1)+' m²</b><small>Tapak bangunan</small></span><span><b>'+fmt(d.openArea,1)+' m²</b><small>Sisa lahan bruto</small></span><span><b>'+d.score+'/100</b><small>Skor geometri awal</small></span></div><p class="tkde-muted">'+escapeHtml(d.warnings.concat(d.issues).slice(0,3).join(' ' )||'Tidak ditemukan benturan geometri pada pemeriksaan awal.')+'</p><button type="button" class="tkde-select" data-select="'+d.id+'">'+(state.selected===d.id?'Desain dipilih':'Pilih alternatif ini')+'</button></article>';
+  }).join('');
+  host.querySelectorAll('[data-select]').forEach(function(btn){btn.addEventListener('click',function(){state.selected=btn.getAttribute('data-select');renderDesigns();renderDetails();});});
+}
+function renderDetails() {
+  var host=$('tkde-detail'),d=state.designs.find(function(x){return x.id===state.selected;});
+  if(!host)return;
+  if(!d){host.innerHTML='<p class="tkde-muted">Pilih salah satu alternatif untuk melihat analisis dan estimasi material.</p>';return;}
+  var p=state.lastInput,mt=materialTakeoff(d,p);
+  host.innerHTML='<h3>Analisis '+escapeHtml(d.title)+'</h3><p>'+escapeHtml(sunAdvice(p,d))+'</p><h4>Pemeriksaan geometri</h4><ul><li>Luas tanah: '+fmt(p.plotW*p.plotH,1)+' m²</li><li>Luas tapak bangunan: '+fmt(d.building.area,1)+' m²</li><li>Ruang terbuka bruto: '+fmt(d.openArea,1)+' m²</li><li>Jumlah ruang yang tertampung: '+d.rooms.length+'</li><li>Status: '+escapeHtml(d.status)+'</li></ul><h4>Estimasi awal material (belum harga)</h4><div class="tkde-table-wrap"><table><thead><tr><th>Material</th><th>Dasar</th><th>Cadangan</th><th>Total</th><th>Harga satuan Rp</th></tr></thead><tbody>'+mt.rows.map(function(r,i){return '<tr><td>'+escapeHtml(r.name)+'<small>'+escapeHtml(r.formula)+'</small></td><td>'+fmt(r.base,2)+' '+r.unit+'</td><td>'+p.reserve+'%</td><td>'+fmt(r.purchase,2)+' '+r.unit+'</td><td><input type="number" min="0" step="any" placeholder="Isi harga" data-rate="'+i+'" aria-label="Harga '+escapeHtml(r.name)+'"></td></tr>';}).join('')+'</tbody></table></div><p class="tkde-muted">Harga belum diisi. Mesin tidak mengarang harga toko. Masukkan harga lokal untuk memperoleh subtotal.</p><h4>Batas perhitungan</h4><ul>'+mt.assumptions.map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('')+'</ul><button type="button" class="tkde-export" id="tkde-export">Unduh data desain + estimasi (JSON)</button>';
+  $('tkde-export').addEventListener('click',function(){var blob=new Blob([JSON.stringify({version:VERSION,design:d,input:p,materialEstimate:mt},null,2)],{type:'application/json'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tukangkit-'+d.id+'-estimasi.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);});
+}
+function generate() {
+  var p=parseInput(),errors=validateInput(p),status=$('tkde-status');
+  if(errors.length){status.textContent=errors.join(' ');return;}
+  state.lastInput=p;state.designs=[
+    validateDesign(generateOne(p,0,'Alternatif A · Efisiensi','Prioritas luas efektif dan jalur ruang ringkas.'),p),
+    validateDesign(generateOne(p,1,'Alternatif B · Kenyamanan','Prioritas ruang keluarga dan kamar yang lebih proporsional.'),p),
+    validateDesign(generateOne(p,2,'Alternatif C · Halaman','Prioritas ruang terbuka dan pemisahan zona servis.'),p)
+  ];
+  state.selected=state.designs.slice().sort(function(a,b){return b.score-a.score;})[0].id;
+  renderDesigns();renderDetails();
+  status.textContent='Tiga alternatif konsep telah dihitung. Periksa status, peringatan, dan asumsi sebelum memilih.';
+}
+function mount() {
+  var section=$('arsitek');if(!section||$('tkde-root'))return;
+  var root=document.createElement('div');root.id='tkde-root';root.innerHTML='<div class="tkde-intro"><h3>Mesin Desain Otomatis · Tahap Awal</h3><p>Mesin lokal untuk menyusun alternatif tata ruang, memeriksa geometri dasar, dan menyiapkan estimasi material konseptual. Bukan gambar kerja siap bangun.</p></div><div class="tkde-panel"><h3>Data lahan dan kebutuhan</h3><div class="tkde-grid"><label>Lebar tanah (m)<input id="tkde-w" type="number" value="10" min="5" max="40" step=".1"></label><label>Panjang tanah (m)<input id="tkde-h" type="number" value="15" min="6" max="60" step=".1"></label><label>Arah utara pada denah<select id="tkde-north"><option value="0">Atas denah</option><option value="90">Kanan denah</option><option value="180">Bawah denah</option><option value="270">Kiri denah</option></select></label><label>Jumlah lantai<select id="tkde-floor"><option value="1">1 lantai</option><option value="2">2 lantai (studi konsep)</option></select></label><label>Kamar tidur<input id="tkde-bed" type="number" min="1" max="8" value="3"></label><label>Kamar mandi<input id="tkde-bath" type="number" min="1" max="6" value="2"></label><label>Jumlah penghuni<input id="tkde-people" type="number" min="1" max="20" value="4"></label><label>Tinggi dinding (m)<input id="tkde-wallh" type="number" min="2.4" max="5" step=".1" value="3"></label><label>Jenis dinding<select id="tkde-wall"><option value="hebel">Bata ringan / hebel</option><option value="red">Bata merah</option></select></label><label>Ukuran keramik (cm)<input id="tkde-tile" type="number" min="20" max="120" value="60"></label><label>Cadangan material (%)<input id="tkde-reserve" type="number" min="0" max="20" value="7"></label><label>Parkir motor<input id="tkde-moto" type="number" min="0" max="6" value="2"></label></div><div class="tkde-checks"><label><input id="tkde-car" type="checkbox" checked> Carport 1 mobil</label><label><input id="tkde-garden" type="checkbox" checked> Taman</label><label><input id="tkde-koi" type="checkbox" checked> Kolam ikan</label><label><input id="tkde-laundry" type="checkbox" checked> Area cuci / jemur</label></div><button id="tkde-generate" class="tkde-primary" type="button">Hasilkan alternatif desain</button><p id="tkde-status" class="tkde-muted" aria-live="polite">Siap menghitung alternatif awal.</p></div><div class="tkde-panel"><h3>Alternatif desain</h3><div id="tkde-results"></div></div><div class="tkde-panel" id="tkde-detail"><p class="tkde-muted">Pilih salah satu alternatif untuk melihat rincian.</p></div>';
+  section.appendChild(root);
+  $('tkde-generate').addEventListener('click',generate);
+  renderDesigns();
+}
+function addStyles(){
+ var style=document.createElement('style');style.textContent='#tkde-root{margin:16px 0;color:var(--ink)}#tkde-root .tkde-intro,#tkde-root .tkde-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}#tkde-root h3{font-size:20px;margin:0 0 8px;color:var(--blue)}#tkde-root h4{margin:14px 0 6px;font-size:15px}#tkde-root p{margin:7px 0}#tkde-root .tkde-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tkde-root label{display:block;font-size:12px;font-weight:700}#tkde-root input:not([type=checkbox]),#tkde-root select{display:block;width:100%;min-width:0;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}#tkde-root .tkde-checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}#tkde-root .tkde-checks label{padding:8px;background:var(--bg);border-radius:7px}#tkde-root .tkde-primary,#tkde-root .tkde-select,#tkde-root .tkde-export{width:100%;margin:8px 0;background:var(--blue);color:var(--onblue);border:1px solid var(--blue);border-radius:8px;padding:11px;font-weight:700}#tkde-root .tkde-muted{font-size:12px;color:var(--mute);line-height:1.5}#tkde-root .tkde-design{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;background:var(--bg)}#tkde-root .tkde-design.chosen{border:2px solid var(--blue)}#tkde-root .tkde-design-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#tkde-root .tkde-design-head strong,#tkde-root .tkde-design-head small{display:block}#tkde-root .tkde-design-head small{font-size:11px;color:var(--mute)}#tkde-root .tkde-status{font-size:10px;border:1px solid var(--line);border-radius:6px;padding:4px}#tkde-root .tkde-drawing{max-width:420px;margin:10px auto;background:#f5f4ee;border:1px solid var(--line);border-radius:8px;overflow:hidden}#tkde-root .tkde-drawing svg{display:block;width:100%;height:auto}#tkde-root .tkde-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#tkde-root .tkde-metrics span{background:var(--surface);border-radius:7px;padding:7px;min-width:0}#tkde-root .tkde-metrics b,#tkde-root .tkde-metrics small{display:block}#tkde-root .tkde-metrics b{font-size:13px}#tkde-root .tkde-metrics small{font-size:10px;color:var(--mute)}#tkde-root .tkde-table-wrap{overflow:auto}#tkde-root table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}#tkde-root th,#tkde-root td{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}#tkde-root td small{display:block;color:var(--mute);max-width:180px}#tkde-root td input{min-width:90px!important}#tkde-root ul{padding-left:20px;font-size:12px;line-height:1.5}#tkde-root button:focus-visible,#tkde-root input:focus-visible,#tkde-root select:focus-visible{outline:3px solid var(--org);outline-offset:2px}@media(max-width:380px){#tkde-root .tkde-grid{grid-template-columns:1fr}#tkde-root .tkde-metrics{grid-template-columns:1fr 1fr}}';
+ document.head.appendChild(style);
+}
+window.TukangKitDesignEngine={version:VERSION,generate:function(input){var p=Object.assign({},defaults,input||{});return [0,1,2].map(function(v){return validateDesign(generateOne(p,v,['Efisiensi','Kenyamanan','Halaman'][v],''),p);});},materialTakeoff:materialTakeoff,validateDesign:validateDesign};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){addStyles();mount();});else{addStyles();mount();}
+})();
