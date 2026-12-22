@@ -45,6 +45,19 @@ function derive(model,opts){
  const grossWall=wallOuter+wallPartition,netWall=Math.max(0,grossWall-openingArea);
  const roofArea=bw*bh*1.15,slabArea=floorArea*floors;
  const reserve=Math.max(0,Math.min(30,n(opts&&opts.reserve,10)))/100;
+ const soilType=String(opts&&opts.soilType||'unknown'),terrain=String(opts&&opts.terrain||'flat'),water=String(opts&&opts.water||'unknown');
+ const hardDepthRaw=opts&&opts.hardDepth,hardDepth=hardDepthRaw!==''&&hardDepthRaw!=null&&Number.isFinite(Number(hardDepthRaw))&&Number(hardDepthRaw)>=0?Number(hardDepthRaw):null;
+ const sondirRaw=opts&&opts.sondir,sondir=sondirRaw!==''&&sondirRaw!=null&&Number.isFinite(Number(sondirRaw))&&Number(sondirRaw)>0?Number(sondirRaw):null;
+ const soilLabels={dense:'Tanah keras / padat',medium:'Tanah sedang',soft:'Tanah lunak',fill:'Tanah bekas urugan',sand:'Tanah berpasir',clay:'Tanah lempung',unknown:'Belum diketahui'};
+ const soilRisks={dense:'Risiko awal relatif lebih rendah, tetapi daya dukung tetap harus dibuktikan di lapangan.',medium:'Perlu pemeriksaan kepadatan dan kondisi lapisan tanah sebelum menetapkan pondasi.',soft:'Risiko penurunan tanah lebih tinggi; investigasi geoteknik dan desain pondasi wajib dilakukan.',fill:'Urugan dapat tidak seragam dan mudah mengalami penurunan; pastikan ketebalan, umur, dan pemadatannya.',sand:'Periksa kepadatan, potensi erosi/piping, dan muka air tanah; jangan menganggap semua pasir stabil.',clay:'Periksa konsistensi, perubahan kadar air, dan potensi kembang-susut/penurunan.',unknown:'Kondisi belum diketahui; jangan menetapkan dimensi pondasi atau biaya struktur dari asumsi.'};
+ const soilNeedsReview=['soft','fill','clay'].includes(soilType)||water==='often'||terrain==='sloped'||soilType==='unknown';
+ const soilAssessment={type:soilType,label:soilLabels[soilType]||soilLabels.unknown,terrain,water,hardDepth,sondir,initialRisk:soilNeedsReview?'Perlu pemeriksaan lanjutan':'Belum dapat dipastikan tanpa investigasi',riskNote:soilRisks[soilType]||soilRisks.unknown,foundationStatus:'Belum dihitung: data ini hanya penyaringan awal, bukan pengganti penyelidikan tanah dan desain struktur.',recommendations:[]};
+ if(terrain==='sloped')soilAssessment.recommendations.push('Ukur beda elevasi, stabilitas lereng, kebutuhan retaining wall, dan arah drainase.');
+ if(water==='often')soilAssessment.recommendations.push('Periksa muka air tanah, riwayat banjir, drainase, dan kebutuhan dewatering.');
+ if(['soft','fill','clay'].includes(soilType))soilAssessment.recommendations.push('Pertimbangkan sondir/bor tanah dan evaluasi penurunan oleh tenaga geoteknik sebelum memilih pondasi.');
+ if(hardDepth!==null)soilAssessment.recommendations.push('Kedalaman lapisan keras yang diinput ('+hardDepth+' m) adalah informasi pengguna dan perlu diverifikasi di beberapa titik.');
+ if(sondir!==null)soilAssessment.recommendations.push('Nilai sondir '+sondir+' kg/cm² dicatat sebagai masukan; interpretasi profil dan kapasitas izin tetap perlu ahli geoteknik.');
+ if(!soilAssessment.recommendations.length)soilAssessment.recommendations.push('Lakukan pemeriksaan visual dan konfirmasi kondisi tanah setempat sebelum pekerjaan pondasi.');
  const materialRows=[
   {stage:'Struktur awal',name:'Luas tapak bangunan',unit:'m²',base:bw*bh,formula:'Panjang × lebar batas luar ruang',reserve:0,confidence:'geometri'},
   {stage:'Dinding',name:'Bata merah (perkiraan)',unit:'buah',base:Math.ceil(netWall*70),formula:'Luas dinding bersih × 70 buah/m²; sesuaikan ukuran bata dan spesi',reserve,confidence:'perkiraan'},
@@ -70,7 +83,7 @@ function derive(model,opts){
   {id:'roof',name:'10 · Rangka dan penutup atap',work:'Kuda-kuda/rangka, gording, reng, penutup atap, talang dan overstek.',drawing:'roof'}
  ];
  const structural=[{name:'Dimensi pondasi',status:'Belum dihitung',why:'Perlu data sondir/jenis tanah, daya dukung, kedalaman tanah keras, beban dan jumlah lantai.'},{name:'Tulangan, sloof, kolom, balok',status:'Belum dihitung',why:'Perlu desain struktur, mutu beton/baja, bentang, beban, dan pemeriksaan insinyur.'},{name:'Volume beton dan bekisting',status:'Belum dihitung',why:'Tidak boleh mengambil ukuran struktur secara acak dari denah arsitektur.'}];
- return {plot,floors,wallHeight,reserve:reserve*100,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
+ return {plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
 }
 function svg(model,pkg,stage){
  const W=Math.max(1,pkg.plot.w),H=Math.max(1,pkg.plot.h),scale=520/Math.max(W,H),pad=34,sw=W*scale,sh=H*scale,rooms=model.rooms||[],b=pkg.bounds;
