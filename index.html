@@ -149,6 +149,10 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 .plan-editor .plan-tool-icon.active,.plan-editor .plan-toolbox button.selected{background:#174ea6!important;color:#fff!important;border:3px solid #082f70!important}
 .plan-editor button:disabled{opacity:.5!important;background:#d5d9dc!important;color:#4b5560!important}
 </style>
+
+<style>
+.plan-ai-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.plan-ai-quick button{font-size:12px;min-height:44px;padding:7px}.plan-ai-chat{margin:12px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.plan-ai-chat strong{color:var(--blue)}.plan-ai-chat textarea{width:100%;resize:vertical}.plan-ai-answer{margin-top:8px;padding:9px;border-radius:8px;background:var(--bg);font-size:13px;line-height:1.5;white-space:pre-wrap}.plan-ai-panel{max-height:min(82vh,760px);overflow-y:auto;overscroll-behavior:contain}
+</style>
 </head>
 <body>
 <header>
@@ -462,9 +466,20 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <div class="plan-ai-head"><strong>✦ AI Denah</strong><button type="button" id="planAiClose" aria-label="Tutup panel AI">✕</button></div>
     <p class="hint">Pilih contoh atau ubah prompt. Denah dibuat sebagai objek terpisah agar bisa diedit di kanvas.</p>
     <label for="planAiPreset">Contoh rancangan</label>
+    <div class="plan-ai-quick">
+      <button type="button" data-ai-preset="houseFull">🏠 Rumah lengkap</button>
+      <button type="button" data-ai-preset="twoFloor">🏘 Rumah 2 lantai</button>
+      <button type="button" data-ai-preset="bedroom">🛏 Kamar tidur</button>
+      <button type="button" data-ai-preset="living">🛋 Ruang tamu</button>
+      <button type="button" data-ai-preset="kitchen">🍳 Dapur</button>
+      <button type="button" data-ai-preset="bathroom">🚿 Kamar mandi</button>
+    </div>
+    <label for="planAiPreset">Pilihan rancangan</label>
     <select id="planAiPreset">
+      <option value="houseFull">Rumah lengkap 1 lantai</option>
+      <option value="twoFloor">Rumah lengkap 2 lantai (L1 + L2)</option>
       <option value="bedroom">Kamar tidur lengkap</option>
-      <option value="living">Ruang keluarga</option>
+      <option value="living">Ruang tamu / keluarga</option>
       <option value="kitchen">Dapur</option>
       <option value="bathroom">Kamar mandi</option>
       <option value="house">Rumah sederhana 2 kamar</option>
@@ -2096,6 +2111,8 @@ var symbolPresets={
 var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor'};
 function planAiSetPreset(){
  var preset=$('planAiPreset').value,templates={
+ houseFull:{w:12,h:9,p:'Rancang rumah lengkap 1 lantai dengan ruang tamu, 3 kamar tidur, 2 kamar mandi, dapur, ruang makan, ruang keluarga, area cuci, dan teras. Beri label setiap ruang dan isi dengan furnitur.'},
+ twoFloor:{w:10,h:8,p:'Rancang rumah 2 lantai. Tampilkan L1 dan L2 berdampingan. L1: teras, ruang tamu, ruang keluarga, kamar tidur tamu, kamar mandi, dapur dan ruang makan. L2: kamar tidur utama, 2 kamar anak, kamar mandi, ruang keluarga dan balkon. Beri label dan isi setiap ruang.'},
  bedroom:{w:6,h:4,p:'Buat kamar tidur 6 × 4 meter lengkap dengan tempat tidur, lemari, meja, pintu, jendela, dan garis ukuran.'},
  living:{w:5,h:4,p:'Buat ruang keluarga 5 × 4 meter dengan sofa, meja tamu, pintu, jendela, dan garis ukuran.'},
  kitchen:{w:4,h:3,p:'Buat dapur 4 × 3 meter dengan meja dapur, wastafel, kompor, pintu, jendela, dan garis ukuran.'},
@@ -2106,6 +2123,19 @@ function planAiSetPreset(){
  },t=templates[preset];$('planAiWidth').value=t.w;$('planAiHeight').value=t.h;$('planAiPrompt').value=t.p;
 }
 $('planAiPreset').addEventListener('change',planAiSetPreset);
+document.querySelectorAll('[data-ai-preset]').forEach(function(btn){btn.addEventListener('click',function(){ $('planAiPreset').value=btn.dataset.aiPreset;planAiSetPreset();$('planAiAnswer').textContent='Pilihan '+btn.textContent.replace(/^.+?\s/,'')+' disiapkan. Ubah ukuran atau tulis kebutuhan tambahan, lalu buat denah.';});});
+$('planAiAsk').addEventListener('click',function(){
+ var q=$('planAiQuestion').value.trim();if(!q){$('planAiAnswer').textContent='Tuliskan kebutuhan rumah terlebih dahulu.';return;}
+ var low=q.toLowerCase(),reply='Saya tangkap kebutuhan: '+q+'\n\nSaran: tentukan ukuran lahan, jumlah penghuni, kebutuhan kamar, kamar mandi, dapur, dan parkir. Denah yang dibuat tetap konsep awal dan bisa diedit.';
+ if(/2\s*lantai|dua lantai|tingkat/.test(low)){$('planAiPreset').value='twoFloor';planAiSetPreset();reply+='\n\nSaya pilih rancangan L1 + L2 berdampingan.';}
+ else if(/rumah|kamar tidur|kamar mandi/.test(low)){$('planAiPreset').value='houseFull';planAiSetPreset();reply+='\n\nSaya siapkan template rumah lengkap 1 lantai.';}
+ var bed=low.match(/(\d+)\s*kamar tidur/),bath=low.match(/(\d+)\s*kamar mandi/);
+ if(bed)reply+='\nJumlah kamar tidur yang diminta: '+bed[1]+'.';
+ if(bath)reply+='\nJumlah kamar mandi yang diminta: '+bath[1]+'.';
+ $('planAiPrompt').value=q+'\nTambahkan label semua ruang, furnitur, pintu, jendela, dan ukuran.';
+ $('planAiAnswer').textContent=reply+'\n\nCatatan: sesi tanya jawab ini adalah asisten aturan lokal, bukan AI online yang memahami semua kalimat bebas. Integrasi AI online dapat ditambahkan kelak setelah sumber API dan biaya disetujui.';
+});
+
 var planAiFab=$('planAiFab'),planAiPanel=$('planAiPanel');
 planAiFab.onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel.hidden=!planAiPanel.hidden;planAiFab.setAttribute('aria-expanded',String(!planAiPanel.hidden));};
 $('planAiClose').onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel.hidden=true;planAiFab.setAttribute('aria-expanded','false');};
@@ -2118,7 +2148,37 @@ $('planAiGenerate').addEventListener('click',function(){
  function sym(kind,xm,ym,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:xm*scale+left-ww/2,y:ym*scale+top-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
  // Semua koordinat objek dihitung dari sudut kiri-atas ruang.
  function obj(kind,x,y,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:left+x*scale-ww/2,y:top+y*scale-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
- if(preset==='bedroom'){
+ if(preset==='twoFloor'||preset==='houseFull'){
+  var two=preset==='twoFloor',floorW=two?Math.min(350,w*32):Math.min(720,w*42),floorH=Math.min(440,h*42),sc=Math.min(two?32:42,floorW/w,floorH/h),fw=w*sc,fh=h*sc;
+  var starts=two?[45,505]:[(canvas.width-fw)/2],topY=115;
+  function room(x,y,rw,rh,name,kind){
+   marks.push({type:'rect',x1:x,y1:y,x2:x+rw,y2:y+rh,color:'#526b58'});
+   marks.push({type:'text',x:x+8,y:y+22,text:name,color:'#263b2b'});
+   var cx=x+rw/2,cy=y+rh*.58;
+   if(kind==='bed'){obj('bed',(cx-left)/scale,(cy-top)/scale,1.6,2,'Kasur');obj('closet',(cx-left)/scale+Math.min(.8,rw/scale*.18),(cy-top)/scale-.5,1.1,.55,'Lemari');}
+   else if(kind==='bath'){obj('toilet',(cx-left)/scale-.35,(cy-top)/scale,.65,.65,'Closet');obj('sink',(cx-left)/scale+.35,(cy-top)/scale,.55,.45,'Wastafel');}
+   else if(kind==='kitchen'){obj('table',(cx-left)/scale,(cy-top)/scale,1.8,.65,'Meja dapur');obj('sink',(cx-left)/scale-.7,(cy-top)/scale,.55,.45,'Wastafel');obj('stove',(cx-left)/scale+.7,(cy-top)/scale,.6,.6,'Kompor');}
+   else if(kind==='living'){obj('sofa',(cx-left)/scale,(cy-top)/scale-.25,2,.8,'Sofa');obj('table',(cx-left)/scale,(cy-top)/scale+.65,1.1,.65,'Meja');}
+   else if(kind==='dining'){obj('table',(cx-left)/scale,(cy-top)/scale,1.6,.85,'Meja makan');}
+  }
+  starts.forEach(function(fx,idx){
+   left=fx;top=topY;rw=fw;rh=fh;roomBottom=top+rh;
+   marks.push({type:'rect',x1:fx,y1:topY,x2:fx+fw,y2:topY+fh,color:'#345a45'});
+   marks.push({type:'text',x:fx+fw/2-45,y:topY-28,text:two?(idx===0?'L1 — LANTAI 1':'L2 — LANTAI 2'):'RUMAH LENGKAP — LANTAI 1',color:'#263b2b'});
+   var gap=8,cellW=(fw-gap*3)/2,cellH=(fh-gap*3)/2;
+   if(two){
+    if(idx===0){room(fx+gap,topY+gap,cellW,cellH,'TERAS / TAMU','living');room(fx+gap*2+cellW,topY+gap,cellW,cellH,'KAMAR TIDUR 1','bed');room(fx+gap,topY+gap*2+cellH,cellW,cellH,'DAPUR + MAKAN','kitchen');room(fx+gap*2+cellW,topY+gap*2+cellH,cellW,cellH,'KAMAR MANDI','bath');}
+    else{room(fx+gap,topY+gap,cellW,cellH,'KAMAR UTAMA','bed');room(fx+gap*2+cellW,topY+gap,cellW,cellH,'KAMAR ANAK 1','bed');room(fx+gap,topY+gap*2+cellH,cellW,cellH,'KAMAR ANAK 2','bed');room(fx+gap*2+cellW,topY+gap*2+cellH,cellW,cellH,'KM + KELUARGA','bath');}
+   }else{
+    room(fx+gap,topY+gap,cellW,cellH,'RUANG TAMU','living');room(fx+gap*2+cellW,topY+gap,cellW,cellH,'KAMAR TIDUR 1','bed');room(fx+gap,topY+gap*2+cellH,cellW,cellH,'KAMAR TIDUR 2','bed');room(fx+gap*2+cellW,topY+gap*2+cellH,cellW,cellH,'DAPUR + MAKAN','kitchen');
+   }
+  });
+  marks.push({type:'text',x:two?390:330,y:590,text:two?'L1 dan L2 adalah denah konsep terpisah — cek ulang ukuran sebelum membangun':'Template konsep rumah lengkap — sesuaikan kebutuhan dan ukuran',color:'#8b4b32'});
+  $('planTool').value='select';$('planScaleStatus').textContent='Template konsep; skala gambar disesuaikan otomatis. Ukuran dan sirkulasi perlu diperiksa sebelum konstruksi.';
+  $('planToolHint').textContent='Pilih objek furnitur atau garis ruang untuk mengedit. L1 dan L2 ditampilkan berdampingan.';
+  $('planAiStatus').textContent=two?'Denah konsep dua lantai berhasil dibuat: L1 di kiri dan L2 di kanan. Setiap ruang memiliki nama dan furnitur terpisah.':'Denah konsep rumah lengkap berhasil dibuat dengan label ruang dan furnitur.';
+  $('planAiPanel').hidden=true;paint();return;
+ }else if(preset==='bedroom'){
   obj('bed',w*.48,h*.48,1.6,2,'Kasur');obj('closet',w*.82,h*.25,1.2,.6,'Lemari');obj('table',w*.18,h*.25,1.0,.6,'Meja');obj('chair',w*.18,h*.48,.45,.45,'Kursi');obj('door',w*.12,h-.12,.9,.9,'Pintu');obj('window',w*.55,.08,1.5,.15,'Jendela');
  }else if(preset==='living'){
   obj('sofa',w*.5,h*.32,2.2,.9,'Sofa');obj('table',w*.5,h*.62,1.2,.7,'Meja');obj('chair',w*.18,h*.65,.6,.6,'Kursi');obj('door',w*.12,h-.12,.9,.9,'Pintu');obj('window',w*.6,.08,1.5,.15,'Jendela');
