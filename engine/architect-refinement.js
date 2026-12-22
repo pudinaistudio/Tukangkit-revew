@@ -70,6 +70,7 @@ function editableObjects(model,pkg){
 function refine(model,pkg){
  const svg=draw(model,pkg); pkg.editableObjects=editableObjects(model,pkg);
  pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(model,pkg):null;
+ if(pkg.architecture&&pkg.architecture.errors.length)pkg.errors=pkg.errors.concat(pkg.architecture.errors.map(x=>x.message));
  pkg.architecturalReview={
   status:pkg.architecture?pkg.architecture.readiness:'conceptual-complete',
   title:'Denah arsitektural konsep · hasil analisis geometri',
