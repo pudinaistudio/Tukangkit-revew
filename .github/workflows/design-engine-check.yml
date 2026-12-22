@@ -1,0 +1,23 @@
+name: Design Engine Checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/**'
+      - '.github/workflows/design-engine-check.yml'
+  pull_request:
+    paths:
+      - 'engine/**'
+      - '.github/workflows/design-engine-check.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check engine/design-engine.js
+      - name: Test design geometry and material quantities
+        run: node engine/design-engine.test.cjs
