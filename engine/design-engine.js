@@ -52,21 +52,32 @@ function roomList(p, variant) {
 }
 function intersects(a,b,eps) { eps=eps||0.001; return a.x < b.x+b.w-eps && a.x+a.w > b.x+eps && a.y < b.y+b.h-eps && a.y+a.h > b.y+eps; }
 function packRooms(rooms, maxW, maxH) {
-  var placed=[], step=0.1;
-  rooms.slice().sort(function(a,b){return b.w*b.h-a.w*a.h;}).forEach(function(r){
-    var best=null, score=Infinity;
-    for(var y=0;y<=maxH-r.h+0.001;y+=step) for(var x=0;x<=maxW-r.w+0.001;x+=step){
-      var candidate={x:Math.round(x*10)/10,y:Math.round(y*10)/10,w:r.w,h:r.h}, ok=true;
-      for(var j=0;j<placed.length;j++) if(intersects(candidate,placed[j])){ok=false;break;}
-      if(!ok) continue;
-      var centerBias=Math.abs((x+r.w/2)-maxW/2)*0.08;
-      var topBias=r.zone==='privat' ? -y*0.012 : (r.zone==='servis'?y*0.01:0);
-      var adjacency=0;
-      placed.forEach(function(q){if(Math.abs((candidate.x+candidate.w)-q.x)<0.11||Math.abs((q.x+q.w)-candidate.x)<0.11||Math.abs((candidate.y+candidate.h)-q.y)<0.11||Math.abs((q.y+q.h)-candidate.y)<0.11) adjacency-=0.04;});
-      var sc=y*0.02+x*0.005+centerBias+topBias+adjacency;
-      if(sc<score){score=sc;best=candidate;}
+  var placed=[], free=[{x:0,y:0,w:maxW,h:maxH}];
+  function contains(a,b){return b.x>=a.x-0.001&&b.y>=a.y-0.001&&b.x+b.w<=a.x+a.w+0.001&&b.y+b.h<=a.y+a.h+0.001;}
+  function splitFree(f,u){
+    if(!(u.x<f.x+f.w-0.001&&u.x+u.w>f.x+0.001&&u.y<f.y+f.h-0.001&&u.y+u.h>f.y+0.001))return [f];
+    var out=[];
+    if(u.x>f.x+0.001)out.push({x:f.x,y:f.y,w:u.x-f.x,h:f.h});
+    if(u.x+u.w<f.x+f.w-0.001)out.push({x:u.x+u.w,y:f.y,w:f.x+f.w-(u.x+u.w),h:f.h});
+    if(u.y>f.y+0.001)out.push({x:f.x,y:f.y,w:f.w,h:u.y-f.y});
+    if(u.y+u.h<f.y+f.h-0.001)out.push({x:f.x,y:u.y+u.h,w:f.w,h:f.y+f.h-(u.y+u.h)});
+    return out.filter(function(r){return r.w>0.05&&r.h>0.05;});
+  }
+  rooms.slice().sort(function(a,b){return b.w*b.h-a.w*a.h||Math.max(b.w,b.h)-Math.max(a.w,a.h);}).forEach(function(r){
+    var best=-1,bestScore=Infinity,bestRect=null;
+    for(var i=0;i<free.length;i++){
+      var f=free[i];if(r.w>f.w+0.001||r.h>f.h+0.001)continue;
+      var dw=f.w-r.w,dh=f.h-r.h;
+      var shortFit=Math.min(dw,dh),longFit=Math.max(dw,dh);
+      var zoneBias=r.zone==='privat'?-0.02:(r.zone==='servis'?0.02:0);
+      var score=shortFit*100+longFit+f.y*0.01+zoneBias;
+      if(score<bestScore){bestScore=score;best=i;bestRect={x:f.x,y:f.y,w:r.w,h:r.h};}
     }
-    if(best){best.id=r.id;best.name=r.name;best.zone=r.zone;best.kind=r.kind;placed.push(best);}
+    if(best<0)return;
+    var used=bestRect;used.id=r.id;used.name=r.name;used.zone=r.zone;used.kind=r.kind;placed.push(used);
+    var next=[];free.forEach(function(f){next=next.concat(splitFree(f,used));});
+    free=next.filter(function(f,i,arr){return !arr.some(function(other,j){return i!==j&&contains(other,f);});});
+    free.sort(function(a,b){return a.y-b.y||a.x-b.x||b.w*b.h-a.w*a.h;});
   });
   return placed;
 }
@@ -75,7 +86,7 @@ function generateOne(p, variant, label, goal) {
   var usableW=p.plotW-2*side;
   var front=p.carport?5.5:(variant===2?4.5:3.5), rear=1.2;
   var usableD=p.plotH-front-rear;
-  var targetArea=Math.min(usableW*usableD,Math.max(60, p.bedrooms*7.5+p.bathrooms*2.7+24+(p.laundry?3.5:0))*1.08);
+  var targetArea=Math.min(usableW*usableD,Math.max(60, p.bedrooms*7.5+p.bathrooms*2.7+24+(p.laundry?3.5:0))*1.2);
   if(p.floors===2) targetArea=Math.min(usableW*usableD,Math.max(48,targetArea*0.68));
   var bW=Math.min(usableW,Math.max(6.4,Math.sqrt(targetArea*0.82)));
   var bD=Math.min(usableD,Math.max(7.2,targetArea/bW));
