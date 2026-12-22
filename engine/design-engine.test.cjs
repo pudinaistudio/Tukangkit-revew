@@ -9,6 +9,7 @@ const engine = window.TukangKitDesignEngine;
 assert.ok(engine, 'Design Engine API must be exposed');
 const input = { plotW:10, plotH:15, north:0, bedrooms:3, bathrooms:2, floors:1, occupants:4, wallH:3, wallType:'hebel', tileSize:60, reserve:7, carport:true, motorcycles:2, garden:true, koi:true, laundry:true };
 const designs = engine.generate(input);
+console.log('ROOM_FIT:', JSON.stringify(designs.map(d => ({title:d.title, missing:d.missing, roomCount:d.rooms.length, area:d.building.area}))));
 assert.equal(designs.length, 3, 'must produce three alternatives');
 for (const d of designs) {
   assert.ok(d.building.area > 0, 'building area must be positive');
