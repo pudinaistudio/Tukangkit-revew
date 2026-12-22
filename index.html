@@ -119,6 +119,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 .plan-editor{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));}.plan-editor[hidden]{display:none!important}.plan-editor-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:4px 2px 8px}.plan-editor-top h2{margin:0;font-size:22px}.plan-editor-controls{flex:none;max-height:42vh;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 8px}.plan-editor .card{margin:0;padding:8px;box-shadow:none}.plan-editor .plan-board{position:relative;flex:1 1 auto;min-height:120px;min-width:0;width:100%;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;overscroll-behavior:contain}.plan-dimension-entry{position:absolute;left:9px;bottom:9px;z-index:3;display:flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #59665e;border-radius:8px;background:rgba(255,253,247,.96);box-shadow:0 2px 8px #0002}.plan-dimension-entry span{font-size:15px;font-weight:800;color:#245c9b}.plan-dimension-entry input{width:66px;min-width:0;margin:0;padding:5px 4px;border:0;background:transparent;font-size:14px;text-align:center}.plan-dimension-entry input:focus{outline:2px solid #2456D6;border-radius:4px}.plan-dimension-row{display:grid;grid-template-columns:auto minmax(90px,130px) 18px;align-items:center;gap:7px;margin:7px 0;padding:8px;background:var(--soft);border:1px solid var(--line);border-radius:9px}.plan-dimension-row label{font-size:12px;font-weight:700}.plan-dimension-row input{min-width:0;margin:0;padding:8px;font-size:16px}.plan-dimension-row small{grid-column:1/-1;font-size:10px;color:var(--muted)}.plan-editor .plan-board canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;touch-action:none;border:0;border-radius:0}.plan-editor-note{flex:none;margin:3px 2px 0!important;font-size:10px!important;line-height:1.25}.plan-drawer{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}.plan-drawer summary{font-weight:700;color:var(--blue);padding:5px;cursor:pointer}.plan-drawer[open]{background:var(--surface)}.plan-editor .plan-toolbar{margin:8px 0}.plan-editor .row{margin:6px 0}.plan-editor .hint,.plan-editor .note{font-size:12px;margin:5px 0}.plan-editor .plan-toolbox{margin:6px 0 0}.plan-editor-open{overflow:hidden!important;touch-action:none}.plan-editor-title,.plan-editor-top-actions{display:flex;align-items:center;gap:7px}.plan-editor-title>button,.plan-editor-top-actions>button{min-height:38px;padding:6px 11px}.plan-editor-title h2{margin:0}.plan-editor.plan-fullscreen{padding:calc(3px + env(safe-area-inset-top,0px)) 5px calc(3px + env(safe-area-inset-bottom,0px))}.plan-editor.plan-fullscreen .plan-editor-top{padding:1px 2px 4px}.plan-editor.plan-fullscreen .plan-editor-top h2{font-size:18px}.plan-editor.plan-fullscreen .plan-editor-note{display:none}.plan-editor.plan-fullscreen .plan-board{min-height:0}.plan-editor.plan-fullscreen .plan-editor-controls{position:absolute;z-index:8;left:5px;top:48px;bottom:5px;width:min(340px,86vw);max-height:none;overflow:auto;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0005;transform:translateX(calc(-110% - 12px));transition:transform .2s ease}.plan-editor.plan-fullscreen.plan-drawer-open .plan-editor-controls{transform:translateX(0)}.plan-editor.plan-fullscreen .plan-board{position:absolute;inset:0;flex:none;width:100%;height:100%;border:0;border-radius:0;margin:0;z-index:1}.plan-editor.plan-fullscreen .plan-board canvas{width:100%;height:100%;max-width:none;max-height:none;object-fit:fill}.plan-editor.plan-fullscreen .plan-editor-top{position:absolute;z-index:10;top:calc(3px + env(safe-area-inset-top,0px));left:5px;right:5px;pointer-events:none}.plan-editor.plan-fullscreen .plan-editor-top button{pointer-events:auto;background:rgba(251,248,240,.94);box-shadow:0 2px 10px #0003}.plan-editor.plan-fullscreen .plan-dimension-entry{left:12px;bottom:12px;z-index:5}.plan-editor.plan-fullscreen .plan-editor-top{flex-wrap:nowrap}.plan-editor.plan-fullscreen .plan-editor-top-actions{gap:5px}.plan-editor.plan-fullscreen .plan-editor-top-actions>button{font-size:12px;min-height:34px;padding:4px 8px}@media(orientation:landscape) and (max-height:600px){.plan-editor.plan-fullscreen .plan-editor-top{padding-bottom:2px}.plan-editor.plan-fullscreen .plan-board{min-height:0}}@media(max-height:650px){.plan-editor-controls{max-height:36vh}.plan-editor .plan-tool-icon{min-height:42px}}
 .plan-tool-icon{border:2px solid #b8ad99!important;background:#f7f2e7!important;box-shadow:inset 0 0 0 2px #fff8!important}.plan-tool-icon{color:#17212b!important;background:#fffdf7!important;border-color:#59665e!important;text-shadow:0 1px 0 #fff;filter:drop-shadow(0 1px 1px #0002);font-weight:800!important;font-size:19px!important}.plan-tool-icon:focus-visible{outline:3px solid #2456D6!important;outline-offset:2px}.plan-tool-icon.active{color:#17212b!important;background:#fff!important;border-color:#B65D37!important}.plan-tool-icon.active{border:3px solid var(--org)!important;outline:2px solid #b65d3733;background:#fff!important;transform:translateY(-2px)}.plan-toolbox{border:2px solid #b8ad99!important;background:#f8f4eb!important}.plan-toolbox button{border:1px solid #b8ad99!important;background:#fffdf8!important}.plan-toolbox button.selected{background:var(--blue)!important;color:#fff!important}.plan-editor .plan-board,.plan-editor .plan-board canvas{touch-action:none!important}
 .plan-floating-tools{position:absolute;z-index:12;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;padding:7px;border:1px solid var(--line);border-radius:16px;background:rgba(250,248,242,.94);box-shadow:0 3px 14px #0003;backdrop-filter:blur(7px)}.plan-floating-tools button{display:grid;place-items:center;width:42px;height:42px;min-height:42px;padding:8px;border:1px solid #c9c2b5;border-radius:12px;background:#fff;color:#263238;box-shadow:0 1px 3px #0002}.plan-floating-tools button:active{transform:scale(.94)}.plan-floating-tools svg{width:23px;height:23px}.plan-floating-tools .plan-float-delete{color:#b43d32;border-color:#d7aaa4}.plan-editor.plan-fullscreen .plan-floating-tools{right:8px;top:50%;}
+.plan-ai-fab{position:absolute;z-index:20;right:12px;bottom:14px;border:0;border-radius:999px;min-width:62px;min-height:56px;padding:8px 13px;background:#345a45;color:#fffdf7;font-weight:800;box-shadow:0 4px 16px #0004}.plan-editor.plan-fullscreen .plan-ai-fab{right:12px;bottom:12px}.plan-ai-panel{position:absolute;z-index:22;right:12px;bottom:78px;width:min(360px,calc(100vw - 24px));max-height:min(76vh,620px);overflow:auto;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 8px 30px #0005}.plan-ai-panel[hidden]{display:none!important}.plan-ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.plan-ai-head strong{font-size:18px;color:var(--blue)}.plan-ai-head button{min-height:34px;padding:4px 10px}.plan-ai-panel textarea{width:100%;resize:vertical;min-height:72px;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}.plan-ai-panel .grid{gap:7px}.plan-ai-panel label{margin-top:8px}.plan-ai-panel .note{font-size:11px;line-height:1.4}.plan-ai-panel .hint{font-size:12px;line-height:1.4;margin:7px 0}
 .plan-floating-tools{display:none!important;background:#26352d!important;border:1px solid #53665a!important}.plan-editor.plan-fullscreen .plan-floating-tools{display:flex!important}.plan-floating-tools button{background:#f1eadb!important;color:#26352d!important;border:1px solid #b7aa91!important}.plan-floating-tools button:disabled{opacity:.42;filter:grayscale(1)}.plan-floating-tools .plan-float-delete{color:#a6382f!important;background:#f7e7df!important;border-color:#d5a69b!important}
 
 .plan-editor.plan-fullscreen #planFullMode{width:40px;height:40px;min-height:40px;padding:0;border:2px solid #000;background:#000!important;color:#fff!important;border-radius:50%;font-size:25px;font-weight:900;line-height:1;box-shadow:0 3px 12px #0008;display:grid;place-items:center}.plan-editor.plan-fullscreen #planFullMode:active{background:#292929!important;transform:scale(.94)}.plan-editor.plan-fullscreen .plan-editor-top-actions{margin-left:auto}.plan-editor .plan-board,.plan-editor .plan-board canvas{touch-action:none!important;-webkit-user-select:none;user-select:none}
@@ -446,7 +447,27 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <button type="button" id="planUndo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8 4 12l5 4M4 12h9a6 6 0 0 1 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button type="button" id="planRedo" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 8 5 4-5 4m5-4h-9a6 6 0 0 0-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button type="button" id="planDeleteSelected" title="Hapus pilihan" aria-label="Hapus pilihan" class="plan-float-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  </div><div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas><div class="plan-dimension-entry"><span>m</span><input id="planDimensionValue" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="3,00" aria-label="Panjang garis ukuran dalam meter"></div></div>
+  </div>
+  <button type="button" id="planAiFab" class="plan-ai-fab" aria-label="Buka AI Denah" title="AI Denah">✦ AI</button>
+  <section id="planAiPanel" class="plan-ai-panel" hidden aria-label="AI Denah">
+    <div class="plan-ai-head"><strong>✦ AI Denah</strong><button type="button" id="planAiClose" aria-label="Tutup panel AI">✕</button></div>
+    <p class="hint">Pilih contoh atau ubah prompt. Denah dibuat sebagai objek terpisah agar bisa diedit di kanvas.</p>
+    <label for="planAiPreset">Contoh rancangan</label>
+    <select id="planAiPreset">
+      <option value="bedroom">Kamar tidur lengkap</option>
+      <option value="living">Ruang keluarga</option>
+      <option value="kitchen">Dapur</option>
+      <option value="bathroom">Kamar mandi</option>
+      <option value="house">Rumah sederhana 2 kamar</option>
+    </select>
+    <div class="grid"><div><label for="planAiWidth">Lebar (meter)</label><input id="planAiWidth" type="number" min="1.5" max="30" step="0.5" value="6"></div><div><label for="planAiHeight">Panjang (meter)</label><input id="planAiHeight" type="number" min="1.5" max="30" step="0.5" value="4"></div></div>
+    <label for="planAiPrompt">Prompt rancangan</label>
+    <textarea id="planAiPrompt" rows="3">Buat kamar tidur 6 × 4 meter lengkap dengan tempat tidur, lemari, meja, pintu, jendela, dan garis ukuran.</textarea>
+    <button type="button" class="main" id="planAiGenerate" style="width:100%">Buat denah ke kanvas</button>
+    <button type="button" id="planAiExternal" style="width:100%;margin-top:7px">Lanjutkan melalui ChatGPT terpisah</button>
+    <p class="note" id="planAiStatus">Template denah berjalan gratis di perangkat dan tidak memakai API berbayar. Fitur AI generatif online akan memerlukan layanan dan kuota yang jelas.</p>
+  </section>
+  <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas><div class="plan-dimension-entry"><span>m</span><input id="planDimensionValue" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="3,00" aria-label="Panjang garis ukuran dalam meter"></div></div>
   <p class="note plan-editor-note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
 </div>
 <nav>
@@ -2050,6 +2071,59 @@ var symbolPresets={
  sink:[['Wastafel 0,6 × 0,5 m',0.6,0.5],['Wastafel 0,8 × 0,5 m',0.8,0.5]]
 };
 var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel'};
+function planAiSetPreset(){
+ var preset=$('planAiPreset').value,templates={
+ bedroom:{w:6,h:4,p:'Buat kamar tidur 6 × 4 meter lengkap dengan tempat tidur, lemari, meja, pintu, jendela, dan garis ukuran.'},
+ living:{w:5,h:4,p:'Buat ruang keluarga 5 × 4 meter dengan sofa, meja tamu, pintu, jendela, dan garis ukuran.'},
+ kitchen:{w:4,h:3,p:'Buat dapur 4 × 3 meter dengan meja dapur, wastafel, kompor, pintu, jendela, dan garis ukuran.'},
+ bathroom:{w:3,h:2.5,p:'Buat kamar mandi 3 × 2,5 meter dengan closet, wastafel, area shower, pintu, dan garis ukuran.'},
+ house:{w:10,h:8,p:'Buat denah rumah sederhana 10 × 8 meter dengan dua kamar tidur, ruang keluarga, dapur, kamar mandi, pintu, jendela, dan garis ukuran.'}
+ },t=templates[preset];$('planAiWidth').value=t.w;$('planAiHeight').value=t.h;$('planAiPrompt').value=t.p;
+}
+$('planAiPreset').addEventListener('change',planAiSetPreset);
+$('planAiFab').addEventListener('click',function(){$('planAiPanel').hidden=!$('planAiPanel').hidden;});
+$('planAiClose').addEventListener('click',function(){$('planAiPanel').hidden=true;});
+$('planAiGenerate').addEventListener('click',function(){
+ var w=Number($('planAiWidth').value),h=Number($('planAiHeight').value),preset=$('planAiPreset').value;
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<1.5||h<1.5||w>30||h>30){$('planAiStatus').textContent='Ukuran harus antara 1,5 sampai 30 meter.';return;}
+ var scale=Math.min(68,560/w,390/h),rw=w*scale,rh=h*scale,left=(canvas.width-rw)/2,top=(canvas.height-rh)/2,mid=left+rw/2,roomBottom=top+rh;
+ savePlanHistory();marks=[];selectedSymbol=-1;pendingSymbol=null;drawing=null;pxPerMeter=scale;viewScale=1;viewX=0;viewY=0;
+ marks.push({type:'rect',x1:left,y1:top,x2:left+rw,y2:top+rh,color:'#345a45'});
+ function sym(kind,xm,ym,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:xm*scale+left-ww/2,y:ym*scale+top-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
+ // Semua koordinat objek dihitung dari sudut kiri-atas ruang.
+ function obj(kind,x,y,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:left+x*scale-ww/2,y:top+y*scale-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
+ if(preset==='bedroom'){
+  obj('bed',w*.48,h*.48,1.6,2,'Kasur');obj('closet',w*.82,h*.25,1.2,.6,'Lemari');obj('table',w*.18,h*.25,1.0,.6,'Meja');obj('chair',w*.18,h*.48,.45,.45,'Kursi');obj('door',w*.12,h-.12,.9,.9,'Pintu');obj('window',w*.55,.08,1.5,.15,'Jendela');
+ }else if(preset==='living'){
+  obj('sofa',w*.5,h*.32,2.2,.9,'Sofa');obj('table',w*.5,h*.62,1.2,.7,'Meja');obj('chair',w*.18,h*.65,.6,.6,'Kursi');obj('door',w*.12,h-.12,.9,.9,'Pintu');obj('window',w*.6,.08,1.5,.15,'Jendela');
+ }else if(preset==='kitchen'){
+  obj('table',w*.5,h*.18,2.2,.65,'Meja dapur');obj('sink',w*.5,h*.18,.6,.5,'Wastafel');obj('table',w*.55,h*.65,1.2,.7,'Meja');obj('door',w*.12,h-.12,.9,.9,'Pintu');obj('window',w*.6,.08,1.2,.15,'Jendela');
+ }else if(preset==='bathroom'){
+  obj('toilet',w*.72,h*.35,.7,.7,'Closet');obj('sink',w*.25,h*.3,.6,.5,'Wastafel');obj('table',w*.48,h*.72,.9,.7,'Area shower');obj('door',w*.15,h-.12,.8,.8,'Pintu');
+ }else{
+  // Denah konsep rumah: sekat ruang dan perabot dasar tetap menjadi objek terpisah.
+  marks.push({type:'line',x1:left+w*.5*scale,y1:top,x2:left+w*.5*scale,y2:top+rh,color:'#345a45'});
+  marks.push({type:'line',x1:left,y1:top+h*.5*scale,x2:left+w*.5*scale,y2:top+h*.5*scale,color:'#345a45'});
+  marks.push({type:'line',x1:left+w*.5*scale,y1:top+h*.55*scale,x2:left+rw,y2:top+h*.55*scale,color:'#345a45'});
+  obj('bed',w*.25,h*.25,1.6,2,'Kasur 1');obj('closet',w*.42,h*.25,1.2,.6,'Lemari');obj('bed',w*.25,h*.72,1.6,2,'Kasur 2');obj('sofa',w*.72,h*.3,2,.8,'Sofa');obj('table',w*.72,h*.75,1.2,.7,'Meja');obj('sink',w*.72,h*.88,.6,.5,'Wastafel');obj('door',w*.1,h-.12,.9,.9,'Pintu');obj('window',w*.3,.08,1.5,.15,'Jendela');
+ }
+ marks.push({type:'dimension',x1:left,y1:roomBottom+30,x2:left+rw,y2:roomBottom+30,length:w,label:w+' m',color:'#b65d37'});
+ marks.push({type:'dimension',x1:left-30,y1:top,x2:left-30,y2:roomBottom,length:h,label:h+' m',color:'#b65d37'});
+ marks.push({type:'text',x:mid-65,y:top-18,text:({bedroom:'KAMAR TIDUR',living:'RUANG KELUARGA',kitchen:'DAPUR',bathroom:'KAMAR MANDI',house:'DENAH RUMAH'})[preset]+' '+w+' × '+h+' m',color:'#292e2a'});
+ $('planTool').value='select';$('planScaleStatus').textContent='Skala otomatis untuk template: '+scale.toFixed(1)+' px/m. Ukuran denah konsep; sesuaikan sebelum konstruksi.';
+ $('planToolHint').textContent='Denah contoh sudah masuk sebagai objek terpisah. Pilih garis tepi atau objek untuk menggeser, memutar, dan mengubah ukurannya.';
+ $('planAiStatus').textContent='Denah contoh berhasil dibuat. Ini generator template lokal gratis, bukan layanan AI online; seluruh objek dapat diedit.';
+ $('planAiPanel').hidden=true;paint();
+});
+$('planAiExternal').addEventListener('click',function(){
+ var prompt=$('planAiPrompt').value.trim()||'Bantu saya membuat rancangan denah ruangan yang dapat saya gambar ulang di TukangKit.';
+ var textPrompt='Bantu saya menyempurnakan denah untuk TukangKit. Buat susunan ruang dan ukuran setiap furnitur secara masuk akal. Jangan menganggap hasil sebagai gambar kerja final.\n\n'+prompt;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(textPrompt);}
+ catch(e){}
+ window.open('https://chatgpt.com/','_blank','noopener');
+ $('planAiStatus').textContent='ChatGPT terpisah dibuka. Jika teks belum tersalin otomatis, salin prompt di atas dan tempel di ChatGPT.';
+});
+
 function drawSymbol(m){
  var x=m.x,y=m.y,w=m.w,h=m.h,c=m.color||'#245c9b';ctx.save();var cx=x+w/2,cy=y+h/2;ctx.translate(cx,cy);ctx.rotate(m.rotation||0);ctx.scale(m.flipX?-1:1,m.flipY?-1:1);ctx.translate(-cx,-cy);ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
  if(m.kind==='door'){var r=Math.min(w,h)*.82,hx=x+w*.12,hy=y+h*.88;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx,hy-r);ctx.stroke();ctx.save();ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(hx,hy,r,-Math.PI/2,0,false);ctx.stroke();ctx.restore();ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+r,hy);ctx.stroke();}
