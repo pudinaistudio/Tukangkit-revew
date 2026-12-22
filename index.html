@@ -1899,6 +1899,7 @@ $('#psave').onclick=async()=>{
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id);};
+var planOpenButton=$('planOpen');if(planOpenButton)planOpenButton.addEventListener('click',openPlanEditor);
 var fmt=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');};
 var materials=[
  ['Semen Portland 50 kg','zak',110451],['Pasir pasang','m³',301230],['Pasir beton','m³',301230],['Pasir urug (perkiraan)','m³',195000],['Bata merah lokal','buah',602],['Bata ringan AAC','m³',706384],['Besi beton polos (estimasi/kg)','kg',15062],['Kawat bendrat','kg',25103],['Cat tembok interior','kg',45687],['Paku campur','kg',25103],['Mortar perekat hebel 40 kg','zak',85951],['Batu split','m³',421722],['Batu belah pondasi','m³',381558],['Multiplek 9 mm','lembar',135554],['Multiplek 12 mm','lembar',175718],['Beton ready mix K-250','m³',1154715]
@@ -1978,7 +1979,7 @@ function setPlanDrawer(open){var el=$('planEditor'),btn=$('planDrawerToggle');el
 function setPlanFullMode(on){var el=$('planEditor'),btn=$('planFullMode');el.classList.toggle('plan-fullscreen',!!on);btn.setAttribute('aria-pressed',String(!!on));btn.textContent=on?'✕':'⛶';btn.title=on?'Keluar dari layar penuh (pengeditan tetap berjalan)':'Masuk mode layar penuh';btn.setAttribute('aria-label',btn.title);setPlanDrawer(false);setTimeout(paint,80);}
 function openPlanEditor(){var el=$('planEditor');el.hidden=false;el.setAttribute('aria-hidden','false');document.body.classList.add('plan-editor-open');setPlanFullMode(false);if($('planTool').value==='select')$('planTool').value='pen';$('planSavedHint').textContent='Editor denah sedang terbuka. Mode awal: Pensil, langsung bisa mencoret.';setTimeout(paint,30);}
 function closePlanEditor(){var el=$('planEditor');el.hidden=true;el.setAttribute('aria-hidden','true');el.classList.remove('plan-fullscreen','plan-drawer-open');document.body.classList.remove('plan-editor-open');$('planSavedHint').textContent='Kembali ke RAB. Simpan RAB untuk menyimpan perhitungan biaya.';}
-$('planOpen').addEventListener('click',openPlanEditor);
+
 $('planDrawerToggle').addEventListener('click',function(){setPlanDrawer(!$('planEditor').classList.contains('plan-drawer-open'));});$('planFullMode').addEventListener('click',function(){setPlanFullMode(!$('planEditor').classList.contains('plan-fullscreen'));});
 $('planCalibrate').addEventListener('click',function(){if(!base){$('planScaleStatus').textContent='Unggah gambar denah terlebih dahulu, lalu pilih dua titik pada jarak yang diketahui.';}calibrationPoints=[];$('planToolHint').textContent='Sentuh dua titik pada gambar yang jaraknya diketahui. Setelah itu masukkan jarak sebenarnya dalam meter.';});
 $('planScaleReset').addEventListener('click',function(){pxPerMeter=60;calibrationPoints=[];$('planScaleStatus').textContent='Skala awal: 60 piksel per meter (mode sketsa).';paint();});
