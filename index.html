@@ -539,6 +539,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <option value="bathroom">Kamar mandi</option>
       <option value="landscape">Halaman, taman, kolam ikan & carport</option>
       <option value="houseYard">Rumah lengkap + halaman</option>
+      <option value="familySite">Rumah keluarga + halaman (3 kamar)</option>
       <option value="pool">Kolam renang & area santai</option>
       <option value="house">Rumah sederhana 2 kamar</option>
       <option value="garage">Garasi mobil dan motor</option>
@@ -2194,6 +2195,7 @@ function planAiSetPreset(){
  yard:{w:10,h:6,p:'Buat halaman 10 × 6 meter dengan pagar keliling, gerbang, area parkir mobil dan motor.'},
  landscape:{w:18,h:12,p:'Buat halaman 18 × 12 meter lengkap dengan pagar, gerbang, carport 2 mobil, pohon peneduh, taman, kolam ikan, jalur pejalan kaki dan area duduk.'},
  houseYard:{w:20,h:15,p:'Buat rumah lengkap beserta halaman: rumah, teras, carport 2 mobil, taman, pohon, kolam ikan, pagar dan gerbang. Beri label area.'},
+ familySite:{w:10,h:15,p:'Rancang tapak rumah keluarga 10 × 15 meter: 3 kamar tidur, 2 kamar mandi, ruang tamu, ruang keluarga, dapur dan makan, area cuci, carport 1 mobil, taman, kolam ikan koi, pagar dan gerbang. Tampilkan tapak, ruang berlabel, serta area luar.'},
  pool:{w:15,h:10,p:'Buat area kolam renang 4 × 8 meter, dek, taman, 2 pohon, area duduk, pagar pengaman dan jalur jalan.'}
  },t=templates[preset];$('planAiWidth').value=t.w;$('planAiHeight').value=t.h;$('planAiPrompt').value=t.p;
 }
@@ -2210,17 +2212,23 @@ $('planAiAsk').addEventListener('click',function(){
  var bed=low.match(/(\d+)\s*kamar tidur/),bath=low.match(/(\d+)\s*kamar mandi/),cars=low.match(/(\d+)\s*mobil/);
  if(bed)planAiSession.bedrooms=Number(bed[1]);if(bath)planAiSession.bathrooms=Number(bath[1]);if(cars)planAiSession.parking=Number(cars[1]);
  var floors=/2\s*lantai|dua lantai|tingkat/.test(low),hasPool=/kolam renang/.test(low),hasFish=/kolam ikan|kolam koi/.test(low),hasTree=/pohon|pepohonan/.test(low),hasCarport=/carport|parkir/.test(low),hasHouse=/rumah|kamar tidur|kamar mandi/.test(low);
- var chosen=floors?'twoFloor':(hasPool?'pool':((hasFish||hasTree||hasCarport)?'landscape':(hasHouse?'houseFull':'landscape')));
+ var chosen=floors?'twoFloor':((hasHouse&&(hasFish||hasPool||hasTree||hasCarport||/taman|halaman|gerbang|pagar/.test(low)))?'familySite':(hasPool?'pool':((hasFish||hasTree||hasCarport)?'landscape':(hasHouse?'houseFull':'landscape'))));
  $('planAiPreset').value=chosen;planAiSetPreset();
  if(planAiSession.width&&planAiSession.height){$('planAiWidth').value=planAiSession.width;$('planAiHeight').value=planAiSession.height;}
  var assets=[];if(hasTree)assets.push('pohon');if(hasPool)assets.push('kolam renang');if(hasFish)assets.push('kolam ikan');if(hasCarport)assets.push('carport');if(/taman/.test(low))assets.push('taman');if(/gerbang|pagar/.test(low))assets.push('pagar dan gerbang');
- var reply='Saya catat kebutuhan: '+planAiSession.text+'\n\nPaket aset: '+(assets.length?assets.join(', '):'furnitur dan perlengkapan ruang standar')+'.';
- if(planAiSession.bedrooms)reply+='\nKamar tidur: '+planAiSession.bedrooms+'.';if(planAiSession.bathrooms)reply+='\nKamar mandi: '+planAiSession.bathrooms+'.';if(planAiSession.parking)reply+='\nKapasitas parkir: '+planAiSession.parking+' mobil.';
- if(!planAiSession.width||!planAiSession.height)reply+='\n\nPertanyaan berikutnya: berapa ukuran lahan (lebar × panjang meter)? Contoh: 12 × 10.';
- else if(!planAiSession.bedrooms&&hasHouse)reply+='\n\nPertanyaan berikutnya: berapa kamar tidur yang dibutuhkan?';
- else if(!planAiSession.bathrooms&&hasHouse)reply+='\n\nPertanyaan berikutnya: berapa kamar mandi yang dibutuhkan?';
- else reply+='\n\nKebutuhan utama sudah terkumpul. Periksa ukuran di atas, lalu tekan “Buat denah ke kanvas”.';
- $('planAiPrompt').value=planAiSession.text+'\nBuat denah dengan label setiap ruang dan area luar, masukkan aset yang diminta, lengkapi furnitur, pintu, jendela, pagar, ukuran, dan sirkulasi. Hindari objek bertabrakan.';
+ var area=planAiSession.width&&planAiSession.height?planAiSession.width*planAiSession.height:null;
+  var reply='ANALISIS KEBUTUHAN\\n\\nLahan: '+(area?planAiSession.width+' × '+planAiSession.height+' m = '+area.toFixed(1)+' m²':'ukuran belum lengkap')+'.\\n';
+  reply+='Kebutuhan ruang: '+(planAiSession.bedrooms?planAiSession.bedrooms+' kamar tidur':'jumlah kamar tidur belum disebut')+', '+(planAiSession.bathrooms?planAiSession.bathrooms+' kamar mandi':'jumlah kamar mandi belum disebut')+'.\\n';
+  reply+='Area luar: '+(assets.length?assets.join(', '):'belum dirinci')+'.\\n\\n';
+  if(area){reply+='PERTIMBANGAN AWAL\\nLuas lahan '+area.toFixed(1)+' m² perlu dibagi antara tapak bangunan, sirkulasi, parkir, dan ruang terbuka. Jangan memenuhi seluruh lahan dengan bangunan. ';if(area>=120)reply+='Sebagai studi awal, pertimbangkan tapak bangunan sekitar 65–85 m² dan sisakan area terbuka; angka ini bukan ketentuan teknis.';else reply+='Kebutuhan ruang mungkin perlu dipadatkan atau dibuat bertingkat agar area terbuka dan sirkulasi tetap tersedia.';}
+  if(hasPool&&hasFish)reply+='\\nKolam renang dan kolam koi adalah dua fasilitas berbeda; keduanya perlu dihitung sebagai area terpisah.';
+  if(hasCarport)reply+='\\nPastikan carport memiliki akses masuk kendaraan dan tidak memotong jalur pejalan kaki.';
+  reply+='\\n\\nKONSEP KANVAS\\nTemplate tapak rumah keluarga akan menampilkan pembagian ruang berlabel dan elemen halaman yang disebutkan. Ini sketsa awal, bukan gambar kerja; ukuran ruang, struktur, bukaan, dan aturan setempat tetap perlu diperiksa.';
+  if(!planAiSession.width||!planAiSession.height)reply+='\\n\\nPertanyaan berikutnya: berapa ukuran lahan (lebar × panjang meter)?';
+  else if(!planAiSession.bedrooms&&hasHouse)reply+='\\nPertanyaan berikutnya: berapa kamar tidur yang dibutuhkan?';
+  else if(!planAiSession.bathrooms&&hasHouse)reply+='\\nPertanyaan berikutnya: berapa kamar mandi yang dibutuhkan?';
+  else reply+='\\n\\nPeriksa ukuran dan tekan “Buat denah ke kanvas” untuk melihat sketsa awal.';
+  $('planAiPrompt').value=planAiSession.text+'\nBuat denah dengan label setiap ruang dan area luar, masukkan aset yang diminta, lengkapi furnitur, pintu, jendela, pagar, ukuran, dan sirkulasi. Hindari objek bertabrakan.';
  $('planAiAnswer').textContent=reply+'\n\nAsisten ini menggunakan sesi tanya jawab terpandu dan pustaka aset lokal gratis. Ini bukan AI generatif online; hasil tetap berupa konsep awal yang perlu diperiksa sebelum pembangunan.';
 });
 }
@@ -2236,7 +2244,35 @@ $('planAiGenerate').addEventListener('click',function(){
  function sym(kind,xm,ym,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:xm*scale+left-ww/2,y:ym*scale+top-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
  // Semua koordinat objek dihitung dari sudut kiri-atas ruang.
  function obj(kind,x,y,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:left+x*scale-ww/2,y:top+y*scale-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
- if(preset==='twoFloor'||preset==='houseFull'){
+ if(preset==='familySite'){
+  var sx=left,sy=top,siteW=rw,siteH=rh;
+  var hx=sx+scale*1,hy=sy+scale*2.5,hw=scale*8,hh=scale*9.5;
+  marks.push({type:'rect',x1:hx,y1:hy,x2:hx+hw,y2:hy+hh,color:'#345a45'});
+  marks.push({type:'text',x:hx+8,y:hy-10,text:'RUMAH — STUDI PEMBAGIAN RUANG',color:'#263b2b'});
+  var names=[['KAMAR 1','bed'],['KAMAR 2','bed'],['RUANG TAMU','living'],['KAMAR 3','bed'],['KAMAR MANDI 1','bath'],['DAPUR + MAKAN','kitchen'],['KAMAR MANDI 2','bath'],['RUANG KELUARGA','living'],['CUCI / UTILITAS','laundry']];
+  var gap=3,cw=(hw-gap*4)/3,ch=(hh-gap*4)/3;
+  names.forEach(function(it,i){var col=i%3,row=Math.floor(i/3),x=hx+gap+(cw+gap)*col,y=hy+gap+(ch+gap)*row;
+   marks.push({type:'rect',x1:x,y1:y,x2:x+cw,y2:y+ch,color:'#526b58'});
+   marks.push({type:'text',x:x+5,y:y+17,text:it[0],color:'#263b2b'});
+   var cxm=(x+cw/2-sx)/scale,cym=(y+ch*.62-sy)/scale;
+   if(it[1]==='bed')obj('bed',cxm,cym,1.3,1.8,'Kasur');
+   else if(it[1]==='bath'){obj('toilet',cxm-.35,cym,.55,.55,'Closet');obj('sink',cxm+.35,cym,.45,.4,'Wastafel');}
+   else if(it[1]==='living'){obj('sofa',cxm,cym,1.6,.7,'Sofa');obj('table',cxm,cym+.55,.8,.5,'Meja');}
+   else if(it[1]==='kitchen'){obj('table',cxm,cym,1.5,.5,'Meja dapur');obj('stove',cxm-.55,cym+.55,.45,.45,'Kompor');}
+   else obj('washingmachine',cxm,cym,.6,.6,'Mesin cuci');
+  });
+  obj('garden',1.2,13.5,2,2,'Taman depan');
+  obj('carport',5.2,13.5,5,3,'Carport 1 mobil');
+  obj('car',5.2,13.5,4.5,1.8,'Mobil');
+  obj('fishpond',8.7,1.2,2,2,'Kolam koi');
+  obj('gate',5,14.85,3,.2,'Gerbang');
+  obj('tree',.8,1.1,1.5,1.5,'Pohon');
+  marks.push({type:'text',x:sx+8,y:sy+siteH-8,text:'SKETSA KONSEP — periksa akses, jarak, dan ukuran aktual',color:'#8b4b32'});
+  $('planTool').value='select';$('planScaleStatus').textContent='Tapak dan pembagian ruang konsep. Periksa ulang skala, sirkulasi, dan posisi objek.';
+  $('planToolHint').textContent='Setiap ruang dan aset halaman merupakan objek terpisah yang dapat dipilih dan diedit.';
+  $('planAiStatus').textContent='Sketsa tapak rumah keluarga dibuat. Ini pembagian awal berbasis kebutuhan yang terdeteksi, bukan gambar kerja final.';
+  $('planAiPanel').hidden=true;paint();return;
+ }else if(preset==='twoFloor'||preset==='houseFull'){
   marks=[];
   var two=preset==='twoFloor',floorW=two?Math.min(350,w*32):Math.min(720,w*42),floorH=Math.min(440,h*42),sc=Math.min(two?32:42,floorW/w,floorH/h),fw=w*sc,fh=h*sc;
   var starts=two?[45,505]:[(canvas.width-fw)/2],topY=115;scale=sc;pxPerMeter=sc;
