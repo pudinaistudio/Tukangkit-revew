@@ -19,6 +19,10 @@ for (const d of designs) {
   assert.equal(d.metrics.missing, d.missing.length, 'unplaced rooms must be explicitly reported');
   if (d.missing.length) assert.ok(d.issues.some(x => x.includes('Ruang belum tertampung')), 'unplaced rooms must create a blocking issue');
   for (const r of d.rooms) {
+    assert.ok(Number.isFinite(r.floorArea) && r.floorArea > 0, 'room floor area must be positive');
+    assert.ok(Math.abs(r.daylightOpeningTarget - r.floorArea * 0.10) < 0.001, 'daylight target must use 10% of floor area');
+    assert.ok(r.ventilationOpeningTarget >= r.floorArea * 0.05, 'ventilation target must be at least 5% of floor area or the room minimum');
+    assert.ok(Array.isArray(r.exteriorSides), 'exterior exposure must be explicit');
     assert.ok(r.x >= d.building.x - .01 && r.y >= d.building.y - .01, 'room must start inside building');
     assert.ok(r.x + r.w <= d.building.x + d.building.w + .01 && r.y + r.h <= d.building.y + d.building.h + .01, 'room must end inside building');
   }
