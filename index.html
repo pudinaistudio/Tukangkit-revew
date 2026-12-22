@@ -41,6 +41,12 @@ td:last-child{text-align:right;font:700 20px "Barlow Condensed",sans-serif}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;border:0;border-radius:0;min-height:56px;font-size:16px;color:var(--mute)}
 nav button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+nav{overflow-x:auto;overscroll-behavior-x:contain}
+nav button{flex:1 0 20%;min-width:0;padding:7px 3px;font-size:13px;white-space:nowrap}
+#arsitek .card{border-radius:12px}
+#arsitek .card h3{margin-bottom:5px}
+@media(max-width:380px){nav button{font-size:12px}}
+
 .lvl{position:relative;width:100%;max-width:520px;height:82px;margin:18px auto;border:3px solid var(--ink);border-radius:44px;background:linear-gradient(180deg,var(--bg),var(--surface));overflow:hidden;box-shadow:inset 0 3px 8px #0002}
 .lvl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--blue);opacity:.8}
 .lvl::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:1px;background:var(--line)}
@@ -156,13 +162,40 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 </head>
 <body>
 <header>
-  <div class="brand-kicker">PERALATAN KERJA • ESTIMASI MATERIAL</div>
+  <div class="brand-kicker">PERENCANAAN • PENGUKURAN • PEMBANGUNAN</div>
   <h1>TukangKit<span class="brand-mark">.</span></h1>
-  <p>Catatan lapangan untuk ukur, hitung, dan pekerjaan bangunan.</p>
+  <p>Rancang hunian, ukur pekerjaan, dan hitung kebutuhan bangunan.</p>
 </header>
 <main>
 
-<section id="ukur" class="on">
+<section id="arsitek" class="on">
+  <h2>AI Arsitek</h2>
+  <p class="hint">Mulai dari potensi lahan, lalu kembangkan menjadi konsep hunian yang nyaman, menarik, dan efisien.</p>
+  <div class="card">
+    <h3>✦ Konsultasi dan konsep hunian</h3>
+    <p class="hint">Ceritakan ukuran lahan, kebutuhan keluarga, gaya yang disukai, serta fasilitas yang diinginkan. Asisten akan memandu tanya jawab dan membantu menyiapkan konsep awal dengan pustaka aset lokal.</p>
+    <button type="button" class="main" id="arsitekOpen" style="width:100%">Mulai konsultasi AI Arsitek</button>
+    <p class="note">Fitur dasar gratis. Tidak mengaktifkan API atau layanan berbayar.</p>
+  </div>
+  <div class="card">
+    <h3>Ruang kerja desain</h3>
+    <p class="hint">Buka kanvas untuk menggambar, mengatur, dan mengedit denah maupun elemen halaman.</p>
+    <button type="button" id="arsitekEditorOpen" style="width:100%">✎ Buka Editor Denah</button>
+  </div>
+  <div class="card">
+    <h3>Alur perencanaan</h3>
+    <ol class="hint" style="padding-left:20px">
+      <li>Kenali ukuran dan kondisi lahan.</li>
+      <li>Tentukan kebutuhan penghuni dan prioritas.</li>
+      <li>Bandingkan alternatif konsep hunian.</li>
+      <li>Edit denah dan tata halaman.</li>
+      <li>Lanjutkan ke RAB untuk estimasi biaya.</li>
+    </ol>
+    <p class="note">Konsep dan estimasi bukan gambar kerja konstruksi. Struktur, utilitas, perizinan, dan keselamatan harus diperiksa tenaga profesional.</p>
+  </div>
+</section>
+
+<section id="ukur">
   <h2>Ukur dengan kamera</h2>
   <div class="card">
     <label for="ref">Benda acuan di foto</label>
@@ -502,14 +535,20 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
   <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas><div class="plan-dimension-entry"><span>m</span><input id="planDimensionValue" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="3,00" aria-label="Panjang garis ukuran dalam meter"></div></div>
   <p class="note plan-editor-note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
 </div>
-<nav>
-  <button class="on" data-t="ukur">Ukur</button>
-  <button data-t="hitung">Hitung</button>
+<section id="lainnya">
+  <h2>Lainnya</h2>
+  <p class="hint">Fitur pendukung TukangKit tetap tersedia di sini.</p>
+  <div class="card"><h3>Hitung kebutuhan material</h3><p class="hint">Kalkulator bahan dan estimasi kebutuhan berdasarkan ukuran pekerjaan.</p><button type="button" data-go="hitung" style="width:100%">Buka Hitung Material</button></div>
+  <div class="card"><h3>Proyek tersimpan</h3><p class="hint">Lihat dan lanjutkan pekerjaan yang pernah disimpan.</p><button type="button" data-go="proyek" style="width:100%">Buka Proyek</button></div>
+  <div class="card"><h3>ChatGPT mandiri</h3><p class="hint">Jalur terpisah untuk pengguna yang ingin memakai akun ChatGPT sendiri.</p><button type="button" data-go="asisten" style="width:100%">Buka ChatGPT</button></div>
+  <div class="card"><h3>Akun dan pengaturan</h3><button type="button" data-go="akun" style="width:100%">Buka Akun</button></div>
+</section>
+<nav aria-label="Navigasi utama">
+  <button class="on" data-t="arsitek">✦ Arsitek</button>
+  <button data-t="ukur">Ukur</button>
   <button data-t="rab">RAB</button>
   <button data-t="alat">Alat</button>
-  <button data-t="proyek">Proyek</button>
-  <button data-t="asisten">ChatGPT</button>
-  <button data-t="akun">Akun</button>
+  <button data-t="lainnya">Lainnya</button>
 </nav>
 
 <script>
@@ -538,6 +577,7 @@ document.querySelectorAll('nav button[data-t]').forEach(b=>{
   b.type='button';
   b.addEventListener('click',()=>show(b.dataset.t));
 });
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 document.querySelectorAll('main > section').forEach(s=>s.setAttribute('aria-hidden',String(!s.classList.contains('on'))));
 
 /* Ukur kamera */
@@ -1979,6 +2019,8 @@ $('#psave').onclick=async()=>{
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var planOpenButton=$('planOpen');if(planOpenButton)planOpenButton.addEventListener('click',openPlanEditor);
+var arsitekEditorButton=$('arsitekEditorOpen');if(arsitekEditorButton)arsitekEditorButton.addEventListener('click',openPlanEditor);
+var arsitekAiButton=$('arsitekOpen');if(arsitekAiButton)arsitekAiButton.addEventListener('click',function(){openPlanEditor();$('planAiPanel').hidden=false;$('planAiFab').setAttribute('aria-expanded','true');});
 var fmt=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');};
 var materials=[
  ['Semen Portland 50 kg','zak',110451],['Pasir pasang','m³',301230],['Pasir beton','m³',301230],['Pasir urug (perkiraan)','m³',195000],['Bata merah lokal','buah',602],['Bata ringan AAC','m³',706384],['Besi beton polos (estimasi/kg)','kg',15062],['Kawat bendrat','kg',25103],['Cat tembok interior','kg',45687],['Paku campur','kg',25103],['Mortar perekat hebel 40 kg','zak',85951],['Batu split','m³',421722],['Batu belah pondasi','m³',381558],['Multiplek 9 mm','lembar',135554],['Multiplek 12 mm','lembar',175718],['Beton ready mix K-250','m³',1154715]
