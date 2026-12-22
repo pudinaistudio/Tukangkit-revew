@@ -110,7 +110,7 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
 <style>
 /* RAB workspace */
 nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
-.rab-table-wrap{overflow-x:auto;width:100%}.rab-table{min-width:680px;width:100%;border-collapse:collapse;font-size:12px}.rab-table th,.rab-table td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}.rab-table input,.rab-table select{min-width:68px;padding:8px 6px;font-size:12px}.rab-table .rab-name{min-width:145px}.rab-table .rab-price{min-width:105px}.rab-total{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0 0;border-top:1px solid var(--line)}.rab-total strong{color:var(--green);font-size:18px}.rab-labor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rab-person{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.rab-person h4{margin:0 0 10px;color:var(--green)}.rab-person input{margin-bottom:8px}.rab-person strong{display:block;text-align:right;color:var(--green);font-size:16px;margin-top:6px}.rab-summary>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rab-summary span{font-size:13px}.rab-summary strong{font-size:16px}.rab-summary input{max-width:145px}.rab-summary .grand{display:block;background:var(--soft);padding:14px;border-radius:12px;margin-top:10px}.rab-summary .grand strong{display:block;font-size:25px;color:var(--brick);margin-top:5px}.plan-board{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;touch-action:pan-y}.plan-board canvas{display:block;width:100%;height:auto;touch-action:pan-y}.rab-person label{font-size:12px}
+.rab-drawer{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}.rab-drawer summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px;background:var(--soft);font-weight:700;cursor:pointer;list-style:none}.rab-drawer summary::-webkit-details-marker{display:none}.rab-drawer summary:after{content:'＋';font-size:18px;color:var(--green)}.rab-drawer[open] summary:after{content:'−'}.rab-drawer summary small{font-weight:500;color:var(--muted)}.rab-drawer .rab-table-wrap{padding:0 8px 8px}.rab-table-wrap{overflow-x:auto;width:100%}.rab-table{min-width:680px;width:100%;border-collapse:collapse;font-size:12px}.rab-table th,.rab-table td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}.rab-table input,.rab-table select{min-width:68px;padding:8px 6px;font-size:12px}.rab-table .rab-name{min-width:145px}.rab-table .rab-price{min-width:105px}.rab-total{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0 0;border-top:1px solid var(--line)}.rab-total strong{color:var(--green);font-size:18px}.rab-labor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rab-person{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.rab-person h4{margin:0 0 10px;color:var(--green)}.rab-person input{margin-bottom:8px}.rab-person strong{display:block;text-align:right;color:var(--green);font-size:16px;margin-top:6px}.rab-summary>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rab-summary span{font-size:13px}.rab-summary strong{font-size:16px}.rab-summary input{max-width:145px}.rab-summary .grand{display:block;background:var(--soft);padding:14px;border-radius:12px;margin-top:10px}.rab-summary .grand strong{display:block;font-size:25px;color:var(--brick);margin-top:5px}.plan-board{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;touch-action:pan-y}.plan-board canvas{display:block;width:100%;height:auto;touch-action:pan-y}.rab-person label{font-size:12px}
 @media(max-width:520px){.rab-labor{grid-template-columns:1fr}.rab-summary>div{align-items:flex-start}.rab-summary input{max-width:125px}}
 @media print{header,nav,#rab .row button,.rab-person input,#rabAddMaterial,#rab .note{display:none!important}body{background:#fff!important}main{padding:0!important}section{display:none!important}section#rab{display:block!important}.card{box-shadow:none!important;break-inside:avoid}.rab-table{min-width:0}.rab-table input{border:0;padding:0}}
 </style><style>
@@ -289,9 +289,13 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <p class="note">Harga acuan Kota Bandung 2026 berbasis HSD konstruksi. Harga toko, ongkir, merek, kualitas, dan volume pembelian dapat berbeda. Ubah harga satuan sebelum menetapkan anggaran. Sumber: <a href="https://sarjanateknik.id/harga-satuan-daerah/jawa-barat/kota-bandung" target="_blank" rel="noopener">HSD Kota Bandung 2026</a> dan <a href="https://www.tokobesibandung.com/" target="_blank" rel="noopener">Toko Besi Bandung</a>.</p>
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between;align-items:center"><h3>1. Rincian biaya bahan, material &amp; tenaga kerja</h3><button id="rabAddMaterial" class="main">+ Tambah bahan</button></div>
-    <div class="rab-table-wrap"><table class="rab-table"><thead><tr><th>Bahan / pekerjaan / jasa</th><th>Volume</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Jumlah (Rp)</th><th></th></tr></thead><tbody id="rabMaterials"></tbody></table></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><h3>1. Rincian biaya bahan, material &amp; tenaga kerja</h3><button type="button" id="rabAddMaterial" class="main">+ Tambah bahan</button></div>
+    <details class="rab-drawer" id="rabMaterialsDrawer">
+      <summary><span>📋 Buka / tutup rincian material</span><small id="rabRowCount">Daftar bahan</small></summary>
+      <div class="rab-table-wrap"><table class="rab-table"><thead><tr><th>Bahan / pekerjaan / jasa</th><th>Volume</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Jumlah (Rp)</th><th></th></tr></thead><tbody id="rabMaterials"></tbody></table></div>
+    </details>
     <p class="rab-total">Total seluruh rincian <strong id="rabMaterialTotal">Rp0</strong></p>
+    <p class="hint">Setiap bahan baru langsung masuk perhitungan. Isi volume dan harga satuan untuk memperbarui subtotal.</p>
   </div>
   <div class="card">
     <h3>2. Rekap anggaran</h3>
@@ -1959,7 +1963,12 @@ var materials=[
  ['Semen Portland 50 kg','zak',110451],['Pasir pasang','m³',301230],['Pasir beton','m³',301230],['Pasir urug (perkiraan)','m³',195000],['Bata merah lokal','buah',602],['Bata ringan AAC','m³',706384],['Besi beton polos (estimasi/kg)','kg',15062],['Kawat bendrat','kg',25103],['Cat tembok interior','kg',45687],['Paku campur','kg',25103],['Mortar perekat hebel 40 kg','zak',85951],['Batu split','m³',421722],['Batu belah pondasi','m³',381558],['Multiplek 9 mm','lembar',135554],['Multiplek 12 mm','lembar',175718],['Beton ready mix K-250','m³',1154715]
 ];
 var rows=[];
-function addRow(name,unit,price,qty){rows.push({name:name,unit:unit,price:price,qty:qty});renderRows();}
+function addRow(name,unit,price,qty){
+ rows.push({name:name,unit:unit,price:price,qty:qty});
+ renderRows();
+ var drawer=$('rabMaterialsDrawer');if(drawer)drawer.open=true;
+ var inputs=$('rabMaterials').querySelectorAll('tr:last-child .rab-name');if(inputs.length){inputs[0].focus();inputs[0].select();}
+}
 function renderRows(){
  var body=$('rabMaterials');body.innerHTML='';
  rows.forEach(function(r,i){
@@ -1978,9 +1987,11 @@ function renderRows(){
 function value(id){return Math.max(0,Number($(id).value)||0);}
 function calculate(){
  var mat=rows.reduce(function(a,r){return a+r.qty*r.price;},0);
+ var body=$('rabMaterials');if(body){Array.from(body.querySelectorAll('tr')).forEach(function(tr,i){var out=tr.querySelector('[data-sum]'),r=rows[i];if(out&&r)out.textContent=fmt(r.qty*r.price);});}
  var other=value('rabOther'),reserve=Math.min(100,value('rabReserve'));
  var subtotal=mat+other,total=subtotal*(1+reserve/100);
  $('rabMaterialTotal').textContent=fmt(mat);$('rabSumMaterial').textContent=fmt(mat);$('rabGrandTotal').textContent=fmt(total);
+ var count=$('rabRowCount');if(count)count.textContent=rows.length+' baris bahan';
  $('rabStatus').textContent='Total rincian '+fmt(mat)+' + biaya lain '+fmt(other)+' + cadangan '+reserve+'% ('+fmt(subtotal*reserve/100)+').';
  return {materials:mat,labour:0,other:other,reserve:reserve,total:Math.ceil(total)};
 }
@@ -2004,7 +2015,7 @@ try{
   $('rabStatus').textContent='RAB terakhir berhasil dimuat dari penyimpanan perangkat.';
  }
 }catch(loadError){}
-$('rabAddMaterial').addEventListener('click',function(){addRow('Bahan baru','unit',0,1);});
+$('rabAddMaterial').onclick=function(e){e.preventDefault();addRow('Bahan baru','unit',0,1);$('rabStatus').textContent='Baris bahan baru ditambahkan. Isi volume dan harga satuan agar masuk ke total.';};
 ['rabOther','rabReserve'].forEach(function(id){$(id).addEventListener('input',calculate);});
 $('rabDate').value=new Date().toISOString().slice(0,10);
 $('rabSave').addEventListener('click',function(){
