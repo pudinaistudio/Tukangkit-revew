@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var VERSION = '0.6.0';
+var VERSION = '0.7.0';
 var $ = function (id) { return document.getElementById(id); };
 var fmt = function (n, d) { return Number(n).toLocaleString('id-ID', {maximumFractionDigits:d == null ? 2 : d}); };
 var money = function (n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); };
@@ -368,7 +368,7 @@ function generate() {
   renderDesigns();renderDetails();
   status.textContent='Tiga alternatif konsep telah dihitung. Periksa status, peringatan, dan asumsi sebelum memilih.';
 }
-function mount() {
+function mount() { return; /* legacy automatic layout builder retired: use Sketch-to-Plan. */
   var section=$('arsitek');if(!section||$('tkde-root'))return;
   var root=document.createElement('div');root.id='tkde-root';root.innerHTML='<div class="tkde-intro"><h3>Mesin Desain Otomatis · Tahap Awal</h3><p>Mesin lokal untuk menyusun alternatif tata ruang, memeriksa geometri dasar, dan menyiapkan estimasi material konseptual. Bukan gambar kerja siap bangun.</p></div><div class="tkde-panel"><h3>Data lahan dan kebutuhan</h3><div class="tkde-grid"><label>Lebar tanah (m)<input id="tkde-w" type="number" value="10" min="5" max="40" step=".1"></label><label>Panjang tanah (m)<input id="tkde-h" type="number" value="15" min="6" max="60" step=".1"></label><label>Arah utara pada denah<select id="tkde-north"><option value="0">Atas denah</option><option value="90">Kanan denah</option><option value="180">Bawah denah</option><option value="270">Kiri denah</option></select></label><label>Jumlah lantai<select id="tkde-floor"><option value="1">1 lantai</option><option value="2" disabled>2 lantai (belum tersedia)</option></select></label><label>Kamar tidur<input id="tkde-bed" type="number" min="1" max="8" value="3"></label><label>Kamar mandi<input id="tkde-bath" type="number" min="1" max="6" value="2"></label><label>Jumlah penghuni<input id="tkde-people" type="number" min="1" max="20" value="4"></label><label>Tinggi dinding (m)<input id="tkde-wallh" type="number" min="2.4" max="5" step=".1" value="3"></label><label>Jenis dinding<select id="tkde-wall"><option value="hebel">Bata ringan / hebel</option><option value="red">Bata merah</option></select></label><label>Ukuran keramik (cm)<input id="tkde-tile" type="number" min="20" max="120" value="60"></label><label>Cadangan material (%)<input id="tkde-reserve" type="number" min="0" max="20" value="7"></label><label>Parkir motor<input id="tkde-moto" type="number" min="0" max="6" value="2"></label></div><div class="tkde-checks"><label><input id="tkde-car" type="checkbox" checked> Carport 1 mobil</label><label><input id="tkde-garden" type="checkbox" checked> Taman</label><label><input id="tkde-koi" type="checkbox" checked> Kolam ikan</label><label><input id="tkde-laundry" type="checkbox" checked> Area cuci / jemur</label></div><button id="tkde-generate" class="tkde-primary" type="button">Hasilkan alternatif desain</button><p id="tkde-status" class="tkde-muted" aria-live="polite">Siap menghitung alternatif awal.</p></div><div class="tkde-panel"><h3>Alternatif desain</h3><div id="tkde-results"></div></div><div class="tkde-panel" id="tkde-detail"><p class="tkde-muted">Pilih salah satu alternatif untuk melihat rincian.</p></div>';
   section.appendChild(root);
