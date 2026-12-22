@@ -17,7 +17,7 @@ for (const d of designs) {
   assert.ok(d.building.x + d.building.w <= 10.01 && d.building.y + d.building.h <= 15.01, 'building must stay inside site');
   assert.equal(d.metrics.overlaps, 0, 'rooms must not overlap');
   assert.equal(d.metrics.missing, d.missing.length, 'unplaced rooms must be explicitly reported');
-  if (d.missing.length) assert.ok(d.issues.some(x => x.includes('Ruang belum tertampung')), 'unplaced rooms must create a blocking issue');
+  assert.equal(d.missing.length, 0, 'all required rooms must fit the standard 10x15 family-home test');
   for (const r of d.rooms) {
     assert.ok(Number.isFinite(r.floorArea) && r.floorArea > 0, 'room floor area must be positive');
     assert.ok(Math.abs(r.daylightOpeningTarget - r.floorArea * 0.10) < 0.001, 'daylight target must use 10% of floor area');
