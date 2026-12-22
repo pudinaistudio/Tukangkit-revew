@@ -5,7 +5,7 @@ var state={plotW:12,plotH:6,rooms:[],objects:[],selectedObject:null,selected:nul
 var canvas,ctx,host,scale=34,origin={x:0,y:0},draft=null,drag=null;
 var $=function(id){return document.getElementById(id);};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
-var snap=function(v){return Math.round(v*10)/10;};
+var snap=function(v){return window.TukangKitVectorEditor?window.TukangKitVectorEditor.snap(v,.1):Math.round(v*10)/10;};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 function snapshot(){state.undo.push(JSON.stringify({rooms:state.rooms,objects:state.objects,selected:state.selected,selectedObject:state.selectedObject}));if(state.undo.length>60)state.undo.shift();state.redo=[];}
 function restore(s){var v=JSON.parse(s);state.rooms=v.rooms;state.objects=v.objects||[];state.selected=v.selected;state.selectedObject=v.selectedObject||null;render();}
