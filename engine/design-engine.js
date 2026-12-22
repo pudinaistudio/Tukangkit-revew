@@ -39,7 +39,7 @@ function validateInput(p) {
 function roomList(p, variant) {
   var rooms=[], i;
   function add(name,w,h,zone,kind,priority) { rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:w,h:h,zone:zone,kind:kind,priority:priority||1}); }
-  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?(variant===1?3.2:3.0):(variant===1?2.9:2.7),i===0?3.0:(variant===1?2.9:2.7),'privat','bed',10);
+  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?3.0:2.7,i===0?3.0:2.7,'privat','bed',10);
   add('Ruang keluarga',3.0,2.8,'publik','living',9);
   add('Ruang tamu',3.0,2.8,'publik','living',8);
   add('Dapur + makan',2.8,2.6,'servis','kitchen',9);
