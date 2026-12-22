@@ -1,0 +1,28 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const source = fs.readFileSync('engine/design-engine.js', 'utf8');
+const window = {};
+const document = { readyState: 'loading', addEventListener() {} };
+vm.runInNewContext(source, { window, document, console, Math, Number, String, Object, Array, Blob, URL, setTimeout });
+const engine = window.TukangKitDesignEngine;
+assert.ok(engine, 'Design Engine API must be exposed');
+const input = { plotW:10, plotH:15, north:0, bedrooms:3, bathrooms:2, floors:1, occupants:4, wallH:3, wallType:'hebel', tileSize:60, reserve:7, carport:true, motorcycles:2, garden:true, koi:true, laundry:true };
+const designs = engine.generate(input);
+assert.equal(designs.length, 3, 'must produce three alternatives');
+for (const d of designs) {
+  assert.ok(d.building.area > 0, 'building area must be positive');
+  assert.ok(d.building.x >= 0 && d.building.y >= 0, 'building origin must be inside site');
+  assert.ok(d.building.x + d.building.w <= 10.01 && d.building.y + d.building.h <= 15.01, 'building must stay inside site');
+  assert.equal(d.metrics.overlaps, 0, 'rooms must not overlap');
+  assert.equal(d.metrics.missing, 0, 'all required rooms must fit for standard 10x15 test');
+  for (const r of d.rooms) {
+    assert.ok(r.x >= d.building.x - .01 && r.y >= d.building.y - .01, 'room must start inside building');
+    assert.ok(r.x + r.w <= d.building.x + d.building.w + .01 && r.y + r.h <= d.building.y + d.building.h + .01, 'room must end inside building');
+  }
+  assert.ok(!d.carport || !(d.carport.x < d.building.x+d.building.w && d.carport.x+d.carport.w > d.building.x && d.carport.y < d.building.y+d.building.h && d.carport.y+d.carport.h > d.building.y), 'carport must not overlap building');
+  const mt = engine.materialTakeoff(d, input);
+  assert.ok(mt.rows.length >= 5, 'material estimate rows must exist');
+  assert.ok(mt.rows.every(r => Number.isFinite(r.base) && r.base >= 0), 'material quantities must be finite and nonnegative');
+}
+console.log('PASS: 3 alternatives, room bounds, non-overlap, carport separation, and material quantities.');
