@@ -427,6 +427,14 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
   </div>
 </section>
 <section id="akun"><h2>Akun</h2><div class="card" id="ainfo"></div></section>
+<section id="lainnya">
+  <h2>Lainnya</h2>
+  <p class="hint">Fitur pendukung TukangKit tetap tersedia di sini.</p>
+  <div class="card"><h3>Hitung kebutuhan material</h3><p class="hint">Kalkulator bahan dan estimasi kebutuhan berdasarkan ukuran pekerjaan.</p><button type="button" data-go="hitung" style="width:100%">Buka Hitung Material</button></div>
+  <div class="card"><h3>Proyek tersimpan</h3><p class="hint">Lihat dan lanjutkan pekerjaan yang pernah disimpan.</p><button type="button" data-go="proyek" style="width:100%">Buka Proyek</button></div>
+  <div class="card"><h3>ChatGPT mandiri</h3><p class="hint">Jalur terpisah untuk pengguna yang ingin memakai akun ChatGPT sendiri.</p><button type="button" data-go="asisten" style="width:100%">Buka ChatGPT</button></div>
+  <div class="card"><h3>Akun dan pengaturan</h3><button type="button" data-go="akun" style="width:100%">Buka Akun</button></div>
+</section>
 </main>
 <div id="gate" class="gate" hidden><div class="card gcard"><h1>TukangKit</h1><p class="hint" id="gtitle">Masuk untuk menyimpan proyek dan hitungan Anda.</p>
 <div id="gauth">
@@ -535,14 +543,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
   <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas><div class="plan-dimension-entry"><span>m</span><input id="planDimensionValue" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="3,00" aria-label="Panjang garis ukuran dalam meter"></div></div>
   <p class="note plan-editor-note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
 </div>
-<section id="lainnya">
-  <h2>Lainnya</h2>
-  <p class="hint">Fitur pendukung TukangKit tetap tersedia di sini.</p>
-  <div class="card"><h3>Hitung kebutuhan material</h3><p class="hint">Kalkulator bahan dan estimasi kebutuhan berdasarkan ukuran pekerjaan.</p><button type="button" data-go="hitung" style="width:100%">Buka Hitung Material</button></div>
-  <div class="card"><h3>Proyek tersimpan</h3><p class="hint">Lihat dan lanjutkan pekerjaan yang pernah disimpan.</p><button type="button" data-go="proyek" style="width:100%">Buka Proyek</button></div>
-  <div class="card"><h3>ChatGPT mandiri</h3><p class="hint">Jalur terpisah untuk pengguna yang ingin memakai akun ChatGPT sendiri.</p><button type="button" data-go="asisten" style="width:100%">Buka ChatGPT</button></div>
-  <div class="card"><h3>Akun dan pengaturan</h3><button type="button" data-go="akun" style="width:100%">Buka Akun</button></div>
-</section>
+
 <nav aria-label="Navigasi utama">
   <button class="on" data-t="arsitek">✦ Arsitek</button>
   <button data-t="ukur">Ukur</button>
