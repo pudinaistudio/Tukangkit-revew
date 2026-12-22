@@ -2143,22 +2143,28 @@ function planAiSetPreset(){
 }
 $('planAiPreset').addEventListener('change',planAiSetPreset);
 document.querySelectorAll('[data-ai-preset]').forEach(function(btn){btn.addEventListener('click',function(){ $('planAiPreset').value=btn.dataset.aiPreset;planAiSetPreset();$('planAiAnswer').textContent='Pilihan '+btn.textContent.replace(/^.+?\s/,'')+' disiapkan. Ubah ukuran atau tulis kebutuhan tambahan, lalu buat denah.';});});
+var planAiSession={text:'',width:null,height:null,bedrooms:null,bathrooms:null,parking:null};
 $('planAiAsk').addEventListener('click',function(){
  var q=$('planAiQuestion').value.trim();if(!q){$('planAiAnswer').textContent='Tuliskan kebutuhan rumah terlebih dahulu.';return;}
- var low=q.toLowerCase(),reply='Saya tangkap kebutuhan: '+q+'\n\n';
+ planAiSession.text+=(planAiSession.text?' ':'')+q;
+ var low=planAiSession.text.toLowerCase(),latest=q.toLowerCase();
+ var dim=latest.match(/(\d+(?:[.,]\d+)?)\s*(?:x|×|kali)\s*(\d+(?:[.,]\d+)?)/i);
+ if(dim){planAiSession.width=Number(dim[1].replace(',','.'));planAiSession.height=Number(dim[2].replace(',','.'));}
+ var bed=low.match(/(\d+)\s*kamar tidur/),bath=low.match(/(\d+)\s*kamar mandi/),cars=low.match(/(\d+)\s*mobil/);
+ if(bed)planAiSession.bedrooms=Number(bed[1]);if(bath)planAiSession.bathrooms=Number(bath[1]);if(cars)planAiSession.parking=Number(cars[1]);
  var floors=/2\s*lantai|dua lantai|tingkat/.test(low),hasPool=/kolam renang/.test(low),hasFish=/kolam ikan|kolam koi/.test(low),hasTree=/pohon|pepohonan/.test(low),hasCarport=/carport|parkir/.test(low),hasHouse=/rumah|kamar tidur|kamar mandi/.test(low);
  var chosen=floors?'twoFloor':(hasPool?'pool':((hasFish||hasTree||hasCarport)?'landscape':(hasHouse?'houseFull':'landscape')));
  $('planAiPreset').value=chosen;planAiSetPreset();
- reply+='Paket aset yang disiapkan: ';
+ if(planAiSession.width&&planAiSession.height){$('planAiWidth').value=planAiSession.width;$('planAiHeight').value=planAiSession.height;}
  var assets=[];if(hasTree)assets.push('pohon');if(hasPool)assets.push('kolam renang');if(hasFish)assets.push('kolam ikan');if(hasCarport)assets.push('carport');if(/taman/.test(low))assets.push('taman');if(/gerbang|pagar/.test(low))assets.push('pagar dan gerbang');
- reply+=(assets.length?assets.join(', '):'furnitur dan perlengkapan ruang standar')+'.';
- var bed=low.match(/(\d+)\s*kamar tidur/),bath=low.match(/(\d+)\s*kamar mandi/),cars=low.match(/(\d+)\s*mobil/);
- if(bed)reply+='\nJumlah kamar tidur yang diminta: '+bed[1]+'.';
- if(bath)reply+='\nJumlah kamar mandi yang diminta: '+bath[1]+'.';
- if(cars)reply+='\nKapasitas parkir diminta: '+cars[1]+' mobil.';
- reply+='\n\nMohon pastikan ukuran lahan (lebar × panjang meter) dan jumlah kamar. Anda dapat mengubah ukuran di atas sebelum membuat denah.';
- $('planAiPrompt').value=q+'\nSertakan label seluruh ruang dan area luar, furnitur, perlengkapan, pintu, jendela, pagar, ukuran, serta sirkulasi. Jangan sampai objek saling bertabrakan.';
- $('planAiAnswer').textContent=reply+'\n\nCatatan: asisten ini memakai pemetaan kebutuhan dan aset lokal gratis, bukan AI generatif online. Ukuran dan posisi adalah konsep awal yang harus diperiksa sebelum pembangunan.';
+ var reply='Saya catat kebutuhan: '+planAiSession.text+'\n\nPaket aset: '+(assets.length?assets.join(', '):'furnitur dan perlengkapan ruang standar')+'.';
+ if(planAiSession.bedrooms)reply+='\nKamar tidur: '+planAiSession.bedrooms+'.';if(planAiSession.bathrooms)reply+='\nKamar mandi: '+planAiSession.bathrooms+'.';if(planAiSession.parking)reply+='\nKapasitas parkir: '+planAiSession.parking+' mobil.';
+ if(!planAiSession.width||!planAiSession.height)reply+='\n\nPertanyaan berikutnya: berapa ukuran lahan (lebar × panjang meter)? Contoh: 12 × 10.';
+ else if(!planAiSession.bedrooms&&hasHouse)reply+='\n\nPertanyaan berikutnya: berapa kamar tidur yang dibutuhkan?';
+ else if(!planAiSession.bathrooms&&hasHouse)reply+='\n\nPertanyaan berikutnya: berapa kamar mandi yang dibutuhkan?';
+ else reply+='\n\nKebutuhan utama sudah terkumpul. Periksa ukuran di atas, lalu tekan “Buat denah ke kanvas”.';
+ $('planAiPrompt').value=planAiSession.text+'\nBuat denah dengan label setiap ruang dan area luar, masukkan aset yang diminta, lengkapi furnitur, pintu, jendela, pagar, ukuran, dan sirkulasi. Hindari objek bertabrakan.';
+ $('planAiAnswer').textContent=reply+'\n\nAsisten ini menggunakan sesi tanya jawab terpandu dan pustaka aset lokal gratis. Ini bukan AI generatif online; hasil tetap berupa konsep awal yang perlu diperiksa sebelum pembangunan.';
 });
 
 var planAiFab=$('planAiFab'),planAiPanel=$('planAiPanel');
@@ -2219,7 +2225,14 @@ $('planAiGenerate').addEventListener('click',function(){
  }else if(preset==='landscape'||preset==='houseYard'||preset==='pool'){
   obj('fence',w*.5,.08,w,.15,'Pagar belakang');obj('fence',w*.5,h-.08,w,.15,'Pagar depan');obj('fence',.08,h*.5,.15,h,'Pagar kiri');obj('fence',w-.08,h*.5,.15,h,'Pagar kanan');obj('gate',w*.5,h-.08,3,.25,'Gerbang');
   if(preset==='pool'){obj('pool',w*.52,h*.45,4,8,'Kolam renang');obj('garden',w*.18,h*.28,3,3,'Taman');obj('tree',w*.14,h*.72,2.5,2.5,'Pohon');obj('tree',w*.84,h*.2,2.5,2.5,'Pohon');obj('sofa',w*.78,h*.72,2.2,.9,'Area duduk');}
-  else if(preset==='houseYard'){obj('carport',w*.78,h*.72,5.5,5.5,'Carport');obj('car',w*.78,h*.72,1.8,4.5,'Mobil');obj('tree',w*.16,h*.22,2.5,2.5,'Pohon');obj('tree',w*.18,h*.72,2.5,2.5,'Pohon');obj('fishpond',w*.48,h*.78,2,3,'Kolam ikan');obj('garden',w*.48,h*.22,3,3,'Taman');obj('stairs',w*.5,h*.48,2.5,4,'Tangga');}
+  else if(preset==='houseYard'){
+   var hx=left+w*.06*scale,hy=top+h*.22*scale,hw=w*.48*scale,hh=h*.58*scale;
+   marks.push({type:'rect',x1:hx,y1:hy,x2:hx+hw,y2:hy+hh,color:'#345a45'});
+   marks.push({type:'line',x1:hx+hw*.5,y1:hy,x2:hx+hw*.5,y2:hy+hh,color:'#345a45'});
+   marks.push({type:'line',x1:hx,y1:hy+hh*.52,x2:hx+hw,y2:hy+hh*.52,color:'#345a45'});
+   marks.push({type:'text',x:hx+8,y:hy+22,text:'RUMAH — RUANG DALAM',color:'#263b2b'});
+   obj('bed',w*.2,h*.38,1.6,2,'Kasur');obj('sofa',w*.39,h*.65,2,.8,'Sofa');obj('table',w*.39,h*.78,1.2,.7,'Meja');obj('sink',w*.2,h*.7,.6,.5,'Wastafel');
+   obj('carport',w*.78,h*.72,5.5,5.5,'Carport');obj('car',w*.78,h*.72,1.8,4.5,'Mobil');obj('tree',w*.16,h*.22,2.5,2.5,'Pohon');obj('tree',w*.18,h*.72,2.5,2.5,'Pohon');obj('fishpond',w*.48,h*.78,2,3,'Kolam ikan');obj('garden',w*.48,h*.22,3,3,'Taman');obj('stairs',w*.5,h*.48,2.5,4,'Tangga');}
   else{obj('carport',w*.78,h*.72,5.5,5.5,'Carport');obj('car',w*.78,h*.72,1.8,4.5,'Mobil');obj('tree',w*.16,h*.22,2.5,2.5,'Pohon');obj('tree',w*.18,h*.72,2.5,2.5,'Pohon');obj('fishpond',w*.25,h*.75,2,3,'Kolam ikan');obj('pool',w*.62,h*.4,4,8,'Kolam renang');obj('garden',w*.25,h*.4,3,3,'Taman');}
  }else{
   // Denah konsep rumah: sekat ruang dan perabot dasar tetap menjadi objek terpisah.
