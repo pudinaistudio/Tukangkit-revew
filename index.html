@@ -385,7 +385,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
  </div></div></div>
 
 <div id="planEditor" class="plan-editor" hidden aria-hidden="true">
-  <div class="plan-editor-top"><div class="plan-editor-title"><button type="button" id="planDrawerToggle" aria-controls="planEditorControls" aria-expanded="false" title="Buka laci alat">☰</button><h2>Editor denah</h2></div><div class="plan-editor-top-actions"><button type="button" id="planFullMode" aria-pressed="false" title="Mode kanvas layar penuh">⛶ Layar penuh</button><button type="button" id="planClose">← Kembali</button></div></div>
+  <div class="plan-editor-top"><div class="plan-editor-title"><button type="button" id="planDrawerToggle" aria-controls="planEditorControls" aria-expanded="false" title="Buka laci alat">☰</button><h2>Editor denah</h2></div><div class="plan-editor-top-actions"><button type="button" id="planFullMode" aria-pressed="false" title="Masuk mode layar penuh">⛶</button></div></div>
   <div class="plan-editor-controls" id="planEditorControls">
     <p class="hint">Masukkan gambar denah, blueprint, atau foto sketsa. Tambahkan garis, kotak, dan catatan ukuran di atas gambar. Gambar asli tidak diubah.</p>
     <div class="row"><button class="main" id="planUploadBtn">Pilih gambar rancangan</button><button type="button" id="planBlank">＋ Denah kosong</button><button id="planClear">Hapus gambar & coretan</button></div>
@@ -1975,10 +1975,10 @@ function paint(){
  ctx.restore();var z=$('planZoomLabel');if(z)z.textContent=Math.round(viewScale*100)+'%';
 }
 function setPlanDrawer(open){var el=$('planEditor'),btn=$('planDrawerToggle');el.classList.toggle('plan-drawer-open',!!open);btn.setAttribute('aria-expanded',String(!!open));btn.setAttribute('aria-label',open?'Tutup laci alat':'Buka laci alat');btn.textContent=open?'✕':'☰';}
-function setPlanFullMode(on){var el=$('planEditor'),btn=$('planFullMode');el.classList.toggle('plan-fullscreen',!!on);btn.setAttribute('aria-pressed',String(!!on));btn.textContent=on?'✕':'⛶ Layar penuh';btn.title=on?'Keluar dari mode layar penuh':'Masuk mode layar penuh';btn.setAttribute('aria-label',btn.title);setPlanDrawer(false);setTimeout(paint,80);}
+function setPlanFullMode(on){var el=$('planEditor'),btn=$('planFullMode');el.classList.toggle('plan-fullscreen',!!on);btn.setAttribute('aria-pressed',String(!!on));btn.textContent=on?'✕':'⛶';btn.title=on?'Keluar dari layar penuh (pengeditan tetap berjalan)':'Masuk mode layar penuh';btn.setAttribute('aria-label',btn.title);setPlanDrawer(false);setTimeout(paint,80);}
 function openPlanEditor(){var el=$('planEditor');el.hidden=false;el.setAttribute('aria-hidden','false');document.body.classList.add('plan-editor-open');setPlanFullMode(false);if($('planTool').value==='select')$('planTool').value='pen';$('planSavedHint').textContent='Editor denah sedang terbuka. Mode awal: Pensil, langsung bisa mencoret.';setTimeout(paint,30);}
 function closePlanEditor(){var el=$('planEditor');el.hidden=true;el.setAttribute('aria-hidden','true');el.classList.remove('plan-fullscreen','plan-drawer-open');document.body.classList.remove('plan-editor-open');$('planSavedHint').textContent='Kembali ke RAB. Simpan RAB untuk menyimpan perhitungan biaya.';}
-$('planOpen').addEventListener('click',openPlanEditor);$('planClose').addEventListener('click',closePlanEditor);
+$('planOpen').addEventListener('click',openPlanEditor);
 $('planDrawerToggle').addEventListener('click',function(){setPlanDrawer(!$('planEditor').classList.contains('plan-drawer-open'));});$('planFullMode').addEventListener('click',function(){setPlanFullMode(!$('planEditor').classList.contains('plan-fullscreen'));});
 $('planCalibrate').addEventListener('click',function(){if(!base){$('planScaleStatus').textContent='Unggah gambar denah terlebih dahulu, lalu pilih dua titik pada jarak yang diketahui.';}calibrationPoints=[];$('planToolHint').textContent='Sentuh dua titik pada gambar yang jaraknya diketahui. Setelah itu masukkan jarak sebenarnya dalam meter.';});
 $('planScaleReset').addEventListener('click',function(){pxPerMeter=60;calibrationPoints=[];$('planScaleStatus').textContent='Skala awal: 60 piksel per meter (mode sketsa).';paint();});
@@ -2022,6 +2022,16 @@ $('planExport').addEventListener('click',function(){try{var a=document.createEle
 .plan-editor button:disabled{opacity:.48!important;background:#d5d9dc!important;color:#4b5560!important}
 .plan-editor input,.plan-editor select{background:#fff!important;color:#111!important;border:2px solid #34434a!important}
 .plan-editor button:focus-visible,.plan-editor input:focus-visible,.plan-editor select:focus-visible{outline:3px solid #ffbf00!important;outline-offset:2px!important}
+
+/* Simplified editor flow: fullscreen toggle never closes the editing session. */
+.plan-editor .plan-editor-top-actions{margin-left:auto}
+.plan-editor .plan-editor-top-actions>button{min-width:42px;min-height:42px;padding:0 12px;background:#17212b!important;color:#fff!important;border:2px solid #000!important;font-size:22px!important;font-weight:900!important}
+.plan-editor.plan-fullscreen #planFullMode{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;background:#000!important;color:#fff!important;border:3px solid #000!important;border-radius:50%;font-size:26px!important;line-height:1}
+.plan-editor .plan-floating-tools button{width:44px;height:44px;min-height:44px;background:#fff!important;color:#111!important;border:2px solid #17212b!important}
+.plan-editor .plan-floating-tools .plan-float-delete{background:#fff0ed!important;color:#a31313!important;border:2px solid #a31313!important}
+.plan-editor .plan-tool-icon{background:#fff!important;color:#111!important;border:2px solid #263238!important}
+.plan-editor .plan-tool-icon.active,.plan-editor .plan-toolbox button.selected{background:#174ea6!important;color:#fff!important;border:3px solid #082f70!important}
+.plan-editor button:disabled{opacity:.5!important;background:#d5d9dc!important;color:#4b5560!important}
 </style></head><body><img src="'+data+'"></body></html>');win.document.close();setTimeout(function(){win.focus();win.print();},400);$('planToolHint').textContent='Dialog cetak dibuka. Pilih printer Bluetooth/USB atau simpan sebagai PDF jika tersedia.';}catch(e){$('planToolHint').textContent='Cetak belum dapat dibuka di browser ini.';}});
 var pendingSymbol=null;
 var symbolPresets={
