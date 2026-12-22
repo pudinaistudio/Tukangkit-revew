@@ -78,7 +78,7 @@ function refine(model,pkg){
   limitations:['Tata ruang dan ukuran ruang masih mengikuti geometri sketsa; pengaturan ulang otomatis berdasarkan kebutuhan belum diterapkan.','Bukaan pintu/jendela adalah kandidat dan wajib diperiksa arah ayun, privasi, ventilasi, akses, serta jalur evakuasi.','Simbol furnitur dan sanitair adalah tata letak awal, bukan spesifikasi produk atau gambar kerja final.','Analisis geometri tidak menggantikan pemeriksaan arsitek/insinyur dan peraturan bangunan setempat.','Belum membaca foto/sketsa raster; masukan saat ini adalah objek ruang digital pada kanvas.'],
   geometrySummary:pkg.architecture?{readiness:pkg.architecture.readiness,roomCount:pkg.architecture.rooms.length,adjacencyCount:pkg.architecture.adjacency.length,errorCount:pkg.architecture.errors.length,warningCount:pkg.architecture.warnings.length}:null
  };
- pkg.drawings=pkg.drawings.map(d=>Object.assign({},d,{svg:svg}));
+ pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
  return pkg;
 }
 window.TukangKitArchitectRefinement={version:'1.2.0',refine,draw,editableObjects};
