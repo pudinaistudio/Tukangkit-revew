@@ -27,6 +27,10 @@ for (const d of designs) {
     assert.ok(r.x + r.w <= d.building.x + d.building.w + .01 && r.y + r.h <= d.building.y + d.building.h + .01, 'room must end inside building');
   }
   assert.ok(!d.carport || !(d.carport.x < d.building.x+d.building.w && d.carport.x+d.carport.w > d.building.x && d.carport.y < d.building.y+d.building.h && d.carport.y+d.carport.h > d.building.y), 'carport must not overlap building');
+  assert.ok(d.circulation && Array.isArray(d.circulation.edges), 'circulation graph must be reported');
+  assert.equal(d.metrics.connectedFromLiving, d.circulation.connectedFromLiving, 'connectivity metric must match analysis');
+  assert.ok(d.circulation.edges.every(edge => edge.sharedWall >= 0.85), 'door candidates need at least 0.85m shared boundary');
+  assert.equal(d.metrics.unreachable, d.circulation.unreachable.length, 'unreachable room count must match details');
   const mt = engine.materialTakeoff(d, input);
   assert.ok(mt.rows.length >= 5, 'material estimate rows must exist');
   assert.ok(mt.rows.every(r => Number.isFinite(r.base) && r.base >= 0), 'material quantities must be finite and nonnegative');
