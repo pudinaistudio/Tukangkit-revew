@@ -41,7 +41,9 @@ function roomList(p, variant) {
   var scale=clamp(Math.sqrt(plotArea/150),0.90,1.12);
   var compact=plotArea<90, family=p.occupants||2;
   function add(name,w,h,zone,kind,priority) {
-    var minW=kind==='bed'?(name==='Kamar utama'?2.55:2.25):(kind==='bath'?1.2:1.25);\n    var minH=kind==='bed'?(name==='Kamar utama'?2.6:2.4):(kind==='bath'?1.65:1.25);\n    rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:Math.round(Math.max(minW,w*scale)*100)/100,h:Math.round(Math.max(minH,h*scale)*100)/100,zone:zone,kind:kind,priority:priority||1});
+    var minW=kind==='bed'?(name==='Kamar utama'?2.55:2.25):(kind==='bath'?1.2:1.25);
+    var minH=kind==='bed'?(name==='Kamar utama'?2.6:2.4):(kind==='bath'?1.65:1.25);
+    rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:Math.round(Math.max(minW,w*scale)*100)/100,h:Math.round(Math.max(minH,h*scale)*100)/100,zone:zone,kind:kind,priority:priority||1});
   }
   for(i=0;i<p.bedrooms;i++) {
     var master=i===0, baseW=master?2.85:(compact?2.35:2.55), baseH=master?2.85:(compact?2.55:2.7);
