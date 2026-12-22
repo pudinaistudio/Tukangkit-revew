@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var VERSION = '0.5.0';
+var VERSION = '0.6.0';
 var $ = function (id) { return document.getElementById(id); };
 var fmt = function (n, d) { return Number(n).toLocaleString('id-ID', {maximumFractionDigits:d == null ? 2 : d}); };
 var money = function (n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); };
@@ -37,21 +37,29 @@ function validateInput(p) {
   return errors;
 }
 function roomList(p, variant) {
-  var rooms=[], i;
-  function add(name,w,h,zone,kind,priority) { rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:w,h:h,zone:zone,kind:kind,priority:priority||1}); }
-  for(i=0;i<p.bedrooms;i++) add(i===0?'Kamar utama':'Kamar tidur '+(i+1),i===0?3.0:2.7,i===0?3.0:2.7,'privat','bed',10);
-  add('Ruang keluarga',3.0,2.8,'publik','living',9);
-  add('Ruang tamu',3.0,2.8,'publik','living',8);
-  add('Dapur + makan',2.8,2.6,'servis','kitchen',9);
-  for(i=0;i<p.bathrooms;i++) add('Kamar mandi '+(i+1),1.4,1.9,'servis','bath',7);
-  if(p.laundry) add('Cuci / jemur',1.8,1.8,'servis','laundry',6);
-  add('Sirkulasi',1.0,2.4,'sirkulasi','hall',5);
+  var rooms=[], i, plotArea=p.plotW*p.plotH;
+  var scale=clamp(Math.sqrt(plotArea/150),0.76,1.12);
+  var compact=plotArea<90, family=p.occupants||2;
+  function add(name,w,h,zone,kind,priority) {
+    rooms.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+rooms.length,name:name,w:Math.round(w*scale*100)/100,h:Math.round(h*scale*100)/100,zone:zone,kind:kind,priority:priority||1});
+  }
+  for(i=0;i<p.bedrooms;i++) {
+    var master=i===0, baseW=master?2.85:(compact?2.35:2.55), baseH=master?2.85:(compact?2.55:2.7);
+    if(family<=2&&!master){baseW=2.25;baseH=2.45;}
+    if(family>=5&&!master){baseW=2.55;baseH=2.75;}
+    add(master?'Kamar utama':'Kamar tidur '+(i+1),baseW,baseH,'privat','bed',master?11:10);
+  }
+  add('Ruang keluarga',compact?2.65:3.0,compact?2.55:2.8,'publik','living',10);
+  if(!compact || p.bedrooms>=3) add('Ruang tamu',compact?2.5:2.8,compact?2.4:2.7,'publik','living',7);
+  add('Dapur + makan',compact?2.25:2.65,compact?2.2:2.5,'servis','kitchen',9);
+  for(i=0;i<p.bathrooms;i++) add('Kamar mandi '+(i+1),1.25,1.75,'servis','bath',7);
+  if(p.laundry) add('Cuci / jemur',compact?1.35:1.65,compact?1.5:1.7,'servis','laundry',6);
   if(variant===1) rooms.forEach(function(r){if(r.kind==='bed'){var t=r.w;r.w=r.h;r.h=t;}});
   if(variant===2) rooms.sort(function(a,b){return (a.zone==='privat'?1:0)-(b.zone==='privat'?1:0)||b.priority-a.priority;});
   return rooms;
 }
 function intersects(a,b,eps) { eps=eps||0.001; return a.x < b.x+b.w-eps && a.x+a.w > b.x+eps && a.y < b.y+b.h-eps && a.y+a.h > b.y+eps; }
-function packRooms(rooms, maxW, maxH) {
+function packRooms(rooms, maxW, maxH, variant) {
   var placed=[], free=[{x:0,y:0,w:maxW,h:maxH}];
   function contains(a,b){return b.x>=a.x-0.001&&b.y>=a.y-0.001&&b.x+b.w<=a.x+a.w+0.001&&b.y+b.h<=a.y+a.h+0.001;}
   function splitFree(f,u){
@@ -63,7 +71,7 @@ function packRooms(rooms, maxW, maxH) {
     if(u.y+u.h<f.y+f.h-0.001)out.push({x:f.x,y:u.y+u.h,w:f.w,h:f.y+f.h-(u.y+u.h)});
     return out.filter(function(r){return r.w>0.05&&r.h>0.05;});
   }
-  rooms.slice().sort(function(a,b){return b.w*b.h-a.w*a.h||Math.max(b.w,b.h)-Math.max(a.w,a.h);}).forEach(function(r){
+  rooms.slice().sort(function(a,b){return b.w*b.h-a.w*a.h||b.priority-a.priority;}).forEach(function(r){
     var best=-1,bestScore=Infinity,bestRect=null;
     for(var i=0;i<free.length;i++){
       var f=free[i];
@@ -72,8 +80,14 @@ function packRooms(rooms, maxW, maxH) {
         if(o.w>f.w+0.001||o.h>f.h+0.001)return;
         var dw=f.w-o.w,dh=f.h-o.h;
         var shortFit=Math.min(dw,dh),longFit=Math.max(dw,dh);
+        var nx=(f.x+o.w/2)/Math.max(1,maxW), ny=(f.y+o.h/2)/Math.max(1,maxH);
+        var tx=0.5, ty=0.5;
+        if(r.zone==='publik'){ty=variant===1?0.38:0.18;tx=variant===2?0.28:0.5;}
+        if(r.zone==='privat'){ty=variant===1?0.68:0.78;tx=variant===1?0.22:(variant===2?0.72:0.5);}
+        if(r.zone==='servis'){ty=variant===2?0.78:0.88;tx=variant===1?0.78:0.82;}
+        var placementPenalty=(Math.abs(nx-tx)+Math.abs(ny-ty))*7;
         var zoneBias=r.zone==='privat'?-0.02:(r.zone==='servis'?0.02:0);
-        var score=shortFit*100+longFit+f.y*0.01+zoneBias+(o.rotated?0.001:0);
+        var score=shortFit*100+longFit+placementPenalty+zoneBias+(o.rotated?0.001:0);
         if(score<bestScore){bestScore=score;best=i;bestRect={x:f.x,y:f.y,w:o.w,h:o.h,rotated:o.rotated};}
       });
     }
@@ -139,7 +153,7 @@ function generateOne(p, variant, label, goal) {
   if(bW*bD>usableW*usableD){bD=usableD;bW=Math.min(usableW,targetArea/bD);}
   var x0=side+(usableW-bW)/2, y0=front;
   var rooms=roomList(p,variant);
-  var packed=packRooms(rooms,bW,bD);
+  var packed=packRooms(rooms,bW,bD,variant);
   var missing=rooms.filter(function(r){return !packed.some(function(q){return q.id===r.id;});});
   var buildingArea=bW*bD;
   var openArea=p.plotW*p.plotH-buildingArea;
