@@ -1,0 +1,29 @@
+(function(){
+'use strict';
+function num(v){v=Number(v);return Number.isFinite(v)?v:0}
+function analyze(model,pkg){
+ const W=num(pkg.plot.w),H=num(pkg.plot.h),rooms=(model.rooms||[]).map((r,i)=>({id:r.id||'room-'+i,name:String(r.name||'Ruang '+(i+1)),x:num(r.x),y:num(r.y),w:num(r.w),h:num(r.h),area:num(r.w)*num(r.h)}));
+ const errors=[],warnings=[],adjacency=[];
+ rooms.forEach((r,i)=>{
+  if(r.w<=0||r.h<=0||r.x<-.001||r.y<-.001||r.x+r.w>W+.001||r.y+r.h>H+.001)errors.push({code:'ROOM_OUT_OF_BOUNDS',room:r.name,message:r.name+' berada di luar batas lahan atau memiliki ukuran tidak valid.'});
+  for(let j=i+1;j<rooms.length;j++){const q=rooms[j];const ox=Math.min(r.x+r.w,q.x+q.w)-Math.max(r.x,q.x),oy=Math.min(r.y+r.h,q.y+q.h)-Math.max(r.y,q.y);if(ox>.001&&oy>.001)errors.push({code:'ROOM_OVERLAP',rooms:[r.name,q.name],message:r.name+' bertumpang tindih dengan '+q.name+'.'});}
+  const n=r.name.toLowerCase(),minArea=/mandi|toilet|wc/.test(n)?1.5:/kamar tidur|bedroom/.test(n)?7.2:/dapur/.test(n)?4:/keluarga|tamu/.test(n)?9:0;
+  if(minArea&&r.area<minArea)warnings.push({code:'ROOM_AREA_REVIEW',room:r.name,message:r.name+' luasnya '+r.area.toFixed(2)+' m²; periksa kembali kecukupan ruang dan standar yang berlaku.'});
+  if(Math.min(r.w,r.h)<1.2)warnings.push({code:'ROOM_NARROW',room:r.name,message:r.name+' memiliki sisi pendek kurang dari 1,20 m; periksa fungsi dan akses.'});
+ });
+ for(let i=0;i<rooms.length;i++)for(let j=i+1;j<rooms.length;j++){
+  const a=rooms[i],b=rooms[j];let length=0,axis='',coordinate=0,start=0,end=0;
+  if(Math.abs(a.x+a.w-b.x)<.025||Math.abs(b.x+b.w-a.x)<.025){start=Math.max(a.y,b.y);end=Math.min(a.y+a.h,b.y+b.h);length=Math.max(0,end-start);axis='vertical';coordinate=Math.abs(a.x+a.w-b.x)<.025?a.x+a.w:a.x;}
+  else if(Math.abs(a.y+a.h-b.y)<.025||Math.abs(b.y+b.h-a.y)<.025){start=Math.max(a.x,b.x);end=Math.min(a.x+a.w,b.x+b.w);length=Math.max(0,end-start);axis='horizontal';coordinate=Math.abs(a.y+a.h-b.y)<.025?a.y+a.h:a.y;}
+  if(length>.001)adjacency.push({a:a.id,b:b.id,roomA:a.name,roomB:b.name,axis,coordinate,start,end,length:Number(length.toFixed(3)),doorCandidate:length>=.85});
+ }
+ const roomRows=rooms.map(r=>({id:r.id,name:r.name,width:Number(r.w.toFixed(2)),depth:Number(r.h.toFixed(2)),area:Number(r.area.toFixed(2)),center:{x:Number((r.x+r.w/2).toFixed(3)),y:Number((r.y+r.h/2).toFixed(3))}}));
+ const doorReview=(pkg.doors||[]).map((d,i)=>({id:'door-'+i,from:d.from,to:d.to,width:num(d.width),wallLength:num(d.wallLength),candidate:true,review:'Periksa arah ayun, benturan furnitur, privasi, lebar akses, dan jalur evakuasi.'}));
+ const windowReview=(pkg.windows||[]).map((w,i)=>({id:'window-'+i,room:w.room,side:w.side,width:num(w.width),sill:num(w.sill),head:num(w.head),candidate:true,review:'Periksa ventilasi silang, pencahayaan, privasi, orientasi matahari, dan aturan setempat.'}));
+ if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
+ if(!windowReview.length)warnings.push({code:'NO_WINDOW_CANDIDATE',message:'Belum ada kandidat jendela. Tentukan bukaan dan ventilasi secara manual.'});
+ if(pkg.soilAssessment&&pkg.soilAssessment.foundationStatus)warnings.push({code:'STRUCTURAL_REVIEW',message:'Gambar pondasi dan struktur harus menunggu data geoteknik serta desain struktur.'});
+ return {version:'1.0.0',units:'meter',plot:{width:W,depth:H,area:Number((W*H).toFixed(2))},rooms:roomRows,adjacency,doorReview,windowReview,errors,warnings,checks:{bounds:!errors.some(x=>x.code==='ROOM_OUT_OF_BOUNDS'),overlap:!errors.some(x=>x.code==='ROOM_OVERLAP'),roomDimensions:true,openings:'candidate-review-required',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+}
+window.TukangKitArchitecturalEngine={version:'1.0.0',analyze};
+})();
