@@ -502,10 +502,10 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <button type="button" id="planRedo" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 8 5 4-5 4m5-4h-9a6 6 0 0 0-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button type="button" id="planDeleteSelected" title="Hapus pilihan" aria-label="Hapus pilihan" class="plan-float-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
-  <button type="button" id="planAiFab" class="plan-ai-fab" aria-label="Buka AI Denah" title="AI Denah">✦ AI</button>
-  <section id="planAiPanel" class="plan-ai-panel" hidden aria-label="AI Denah">
-    <div class="plan-ai-head"><strong>✦ AI Denah</strong><button type="button" id="planAiClose" aria-label="Tutup panel AI">✕</button></div>
-    <p class="hint">Pilih contoh atau ubah prompt. Denah dibuat sebagai objek terpisah agar bisa diedit di kanvas.</p>
+  <button type="button" id="planAiFab" class="plan-ai-fab" aria-label="Buka AI Arsitek" title="AI Arsitek">✦ AI</button>
+  <section id="planAiPanel" class="plan-ai-panel" hidden aria-label="AI Arsitek">
+    <div class="plan-ai-head"><strong>✦ AI Arsitek</strong><button type="button" id="planAiClose" aria-label="Tutup panel AI">✕</button></div>
+    <p class="hint">Bertindak sebagai perencana konsep hunian: ceritakan kondisi lahan, kebutuhan penghuni, gaya rumah, dan fasilitas halaman. Pilih konsep awal, lalu hasilnya dapat diedit sebagai objek terpisah di kanvas. Asisten dasar ini memakai aturan dan aset lokal gratis, tanpa API berbayar.</p>
     <label for="planAiPreset">Contoh rancangan</label>
     <div class="plan-ai-quick">
       <button type="button" data-ai-preset="houseFull">🏠 Rumah lengkap</button>
@@ -567,7 +567,7 @@ function show(t){
     s.setAttribute('aria-hidden',String(!active));
   });
   document.querySelectorAll('nav button[data-t]').forEach(b=>{
-    const active=b.dataset.t===t;
+    const active=b.dataset.t===t||(b.dataset.t==='lainnya'&&['hitung','proyek','asisten','akun'].includes(t));
     b.classList.toggle('on',active);
     if(active)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
