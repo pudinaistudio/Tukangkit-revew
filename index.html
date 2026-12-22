@@ -2185,7 +2185,8 @@ function planAiSetPreset(){
  },t=templates[preset];$('planAiWidth').value=t.w;$('planAiHeight').value=t.h;$('planAiPrompt').value=t.p;
 }
 $('planAiPreset').addEventListener('change',planAiSetPreset);
-document.querySelectorAll('[data-ai-preset]').forEach(function(btn){btn.addEventListener('click',function(){ $('planAiPreset').value=btn.dataset.aiPreset;planAiSetPreset();$('planAiAnswer').textContent='Pilihan '+btn.textContent.replace(/^.+?\s/,'')+' disiapkan. Ubah ukuran atau tulis kebutuhan tambahan, lalu buat denah.';});});
+var planAiAnswer=$('planAiAnswer');document.querySelectorAll('[data-ai-preset]').forEach(function(btn){btn.addEventListener('click',function(){ $('planAiPreset').value=btn.dataset.aiPreset;planAiSetPreset();if(planAiAnswer)planAiAnswer.textContent='Pilihan '+btn.textContent.replace(/^.+?\s/,'')+' disiapkan. Ubah ukuran atau tulis kebutuhan tambahan, lalu buat denah.';});});
+if($('planAiAsk')&&$('planAiQuestion')&&planAiAnswer){
 var planAiSession={text:'',width:null,height:null,bedrooms:null,bathrooms:null,parking:null};
 $('planAiAsk').addEventListener('click',function(){
  var q=$('planAiQuestion').value.trim();if(!q){$('planAiAnswer').textContent='Tuliskan kebutuhan rumah terlebih dahulu.';return;}
@@ -2209,7 +2210,7 @@ $('planAiAsk').addEventListener('click',function(){
  $('planAiPrompt').value=planAiSession.text+'\nBuat denah dengan label setiap ruang dan area luar, masukkan aset yang diminta, lengkapi furnitur, pintu, jendela, pagar, ukuran, dan sirkulasi. Hindari objek bertabrakan.';
  $('planAiAnswer').textContent=reply+'\n\nAsisten ini menggunakan sesi tanya jawab terpandu dan pustaka aset lokal gratis. Ini bukan AI generatif online; hasil tetap berupa konsep awal yang perlu diperiksa sebelum pembangunan.';
 });
-
+}
 var planAiFab=$('planAiFab'),planAiPanel=$('planAiPanel');
 planAiFab.onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel.hidden=!planAiPanel.hidden;planAiFab.setAttribute('aria-expanded',String(!planAiPanel.hidden));};
 $('planAiClose').onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel.hidden=true;planAiFab.setAttribute('aria-expanded','false');};
