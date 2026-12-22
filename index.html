@@ -172,10 +172,10 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 
 <section id="arsitek" class="on">
   <h2>AI Arsitek</h2>
-  <p class="hint">Mulai dari potensi lahan, lalu kembangkan menjadi konsep hunian yang nyaman, menarik, dan efisien.</p>
+  <p class="hint">Mulai dari ukuran tanah dan sketsa ruangmu. TukangKit membantu memeriksa batas dan susunan ruang sebelum denah dikembangkan.</p>
   <div class="card">
     <h3>✦ Konsultasi dan konsep hunian</h3>
-    <p class="hint">Ceritakan ukuran lahan, kebutuhan keluarga, gaya yang disukai, serta fasilitas yang diinginkan. Asisten akan memandu tanya jawab dan membantu menyiapkan konsep awal dengan pustaka aset lokal.</p>
+    <p class="hint">Mulai dengan menggambar pembagian ruang sesuai kebutuhan. Rekomendasi desain menggunakan pembelajaran dari proyek rumah nyata yang sumbernya dapat dibuka.</p>
     <button type="button" class="main" id="arsitekOpen" style="width:100%">Mulai konsultasi AI Arsitek</button>
     <p class="note">Fitur dasar gratis. Tidak mengaktifkan API atau layanan berbayar.</p>
   </div>
@@ -189,7 +189,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <ol class="hint" style="padding-left:20px">
       <li>Kenali ukuran dan kondisi lahan.</li>
       <li>Tentukan kebutuhan penghuni dan prioritas.</li>
-      <li>Bandingkan alternatif konsep hunian.</li>
+      <li>Buat sketsa denah sesuai kebutuhanmu.</li>
       <li>Edit denah dan tata halaman.</li>
       <li>Lanjutkan ke RAB untuk estimasi biaya.</li>
     </ol>
@@ -2433,6 +2433,7 @@ $('planToolHint').textContent='Pilih ikon dan ukuran. Objek muncul sebagai bayan
 paint();
 })();
 </script>
-<script src="./engine/design-engine.js?v=0.5.0"></script>
+<script src="./engine/design-engine.js?v=0.7.0"></script>
+<script src="./engine/sketch-to-plan.js?v=1.0.0"></script>
 </body>
 </html>
