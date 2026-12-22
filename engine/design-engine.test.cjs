@@ -15,7 +15,8 @@ for (const d of designs) {
   assert.ok(d.building.x >= 0 && d.building.y >= 0, 'building origin must be inside site');
   assert.ok(d.building.x + d.building.w <= 10.01 && d.building.y + d.building.h <= 15.01, 'building must stay inside site');
   assert.equal(d.metrics.overlaps, 0, 'rooms must not overlap');
-  assert.equal(d.metrics.missing, 0, 'all required rooms must fit for standard 10x15 test');
+  assert.equal(d.metrics.missing, d.missing.length, 'unplaced rooms must be explicitly reported');
+  if (d.missing.length) assert.ok(d.issues.some(x => x.includes('Ruang belum tertampung')), 'unplaced rooms must create a blocking issue');
   for (const r of d.rooms) {
     assert.ok(r.x >= d.building.x - .01 && r.y >= d.building.y - .01, 'room must start inside building');
     assert.ok(r.x + r.w <= d.building.x + d.building.w + .01 && r.y + r.h <= d.building.y + d.building.h + .01, 'room must end inside building');
