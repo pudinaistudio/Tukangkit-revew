@@ -54,7 +54,7 @@ function analyze(model,pkg){
   {key:'bath-laundry',a:/mandi|toilet|wc/,b:/cuci|jemur/,label:'Kamar mandi dan area cuci/jemur'}
  ];
  const functionalRelationships=relationRules.map(rule=>{
-  const left=rooms.filter(r=>rule.a.test(r.name)),right=rooms.filter(r=>rule.b.test(r.name));
+  const left=rooms.filter(r=>rule.a.test(r.name.toLowerCase())),right=rooms.filter(r=>rule.b.test(r.name.toLowerCase()));
   if(!left.length||!right.length)return {key:rule.key,label:rule.label,status:'not-applicable',pairs:[]};
   const pairs=[];
   left.forEach(a=>right.forEach(b=>{
