@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.4.0');
+assert.equal(api.version,'1.4.1');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
@@ -18,6 +18,7 @@ assert.equal(valid.checks.geometry,true);
 assert.equal(valid.checks.roomDimensions,true);
 assert.equal(valid.checks.circulation,'review-required');
 assert.equal(valid.checks.roomConnectivity,false);
+assert.equal(valid.checks.accessPathStatus,'no-exterior-entry');
 assert.equal(valid.checks.ventilation,'not-validated');
 assert.equal(valid.checks.structure,'not-calculated');
 const small=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:1,h:2}]},{plot:{w:8,h:8},doors:[],windows:[]});
