@@ -25,8 +25,8 @@ function kind(name){
  return String(name).trim();
 }
 function parseRequirements(value){
- const chunks=String(value||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean),out=[];
- chunks.forEach(part=>{const m=part.match(/^(\\d+)\\s+(.+)$/),count=m?Math.max(1,Math.min(12,Number(m[1]))):1,name=kind(m?m[2]:part);for(let i=0;i<count;i++)out.push({name:name+(count>1?' '+(i+1):''),kind:name});});
+ const chunks=String(value||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean),out=[];
+ chunks.forEach(part=>{const m=part.match(/^(\d+)\s+(.+)$/),count=m?Math.max(1,Math.min(12,Number(m[1]))):1,name=kind(m?m[2]:part);for(let i=0;i<count;i++)out.push({name:name+(count>1?' '+(i+1):''),kind:name});});
  return out;
 }
 function generate(input){
