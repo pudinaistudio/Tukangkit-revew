@@ -29,5 +29,9 @@ jobs:
         run: node engine/architectural-engine.test.cjs
       - name: Check utility engine syntax
         run: node --check engine/site-utilities.js
+      - name: Check utility clash engine syntax
+        run: node --check engine/site-utility-clash.js
+      - name: Test utility clash engine
+        run: node engine/site-utility-clash.test.cjs
       - name: Test construction package
         run: node engine/construction-package.test.cjs
