@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.2.0');
+assert.equal(api.version,'1.3.0');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
@@ -85,8 +85,21 @@ const functional=api.analyze({rooms:[
  {id:'b',name:'Kamar mandi',x:0,y:2,w:1.5,h:1.8},
  {id:'c',name:'Cuci / jemur',x:1.5,y:2,w:1.5,h:1.8}
 ]},{plot:{w:8,h:8},doors:[],windows:[]});
-assert.equal(functional.functionalRelationships.find(x=>x.key==='kitchen-dining').status,'adjacent');
-assert.equal(functional.functionalRelationships.find(x=>x.key==='bath-laundry').status,'adjacent');
+assert.equal(functional.functionalRelationships.find(x=>x.key==='kitchen-dining').status,'adjacent-without-validated-door');
+assert.equal(functional.functionalRelationships.find(x=>x.key==='kitchen-dining').connectedByDoor,false);
+assert.equal(functional.functionalRelationships.find(x=>x.key==='bath-laundry').status,'adjacent-without-validated-door');
+assert.ok(functional.warnings.some(x=>x.code==='FUNCTIONAL_ACCESS_REVIEW'));
+const connectedFunctional=api.analyze({rooms:[
+ {id:'k',name:'Dapur',x:0,y:0,w:2.4,h:2},
+ {id:'d',name:'Ruang makan',x:2.4,y:0,w:2.4,h:2}
+]},{plot:{w:8,h:8},doors:[
+ {from:'Luar',to:'Dapur',main:true,width:.9,wallLength:2.4,x:1.2,y:0},
+ {from:'Dapur',to:'Ruang makan',width:.9,wallLength:2,x:2.4,y:1}
+],windows:[]});
+const kitchenDining=connectedFunctional.functionalRelationships.find(x=>x.key==='kitchen-dining');
+assert.equal(kitchenDining.status,'connected-by-valid-door');
+assert.equal(kitchenDining.connectedByDoor,true);
+assert.deepEqual(kitchenDining.pairs[0].doorIds,['door-1']);
 const separated=api.analyze({rooms:[
  {id:'k',name:'Dapur',x:0,y:0,w:2.4,h:2},
  {id:'d',name:'Ruang makan',x:4,y:0,w:2.4,h:2}
