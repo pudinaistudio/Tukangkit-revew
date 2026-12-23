@@ -18,12 +18,24 @@ function entryPoint(r,side){
  return {x:r.x+r.w/2,y:r.y};
 }
 function derive(model,opts){
- const plot={w:n(model.plot&& (model.plot.width||model.plot.w)),h:n(model.plot&&(model.plot.depth||model.plot.h))};
+ const sourcePlot=model.plot||{};
+ const plot={w:n(sourcePlot.width||sourcePlot.w),h:n(sourcePlot.depth||sourcePlot.h),polygon:Array.isArray(sourcePlot.polygon)?sourcePlot.polygon.map(p=>({x:n(p.x),y:n(p.y)})):null};
  const rooms=(model.rooms||[]).map((r,i)=>Object.assign({id:r.id||'r'+i,name:r.name||'Ruang '+(i+1)},rect(r)));
  const warnings=[],errors=[];
  if(!(plot.w>0&&plot.h>0))errors.push('Ukuran lahan tidak valid.');
  if(!rooms.length)errors.push('Tambahkan minimal satu ruang sebelum menyempurnakan gambar.');
- rooms.forEach((r,i)=>{if(r.x<0||r.y<0||r.w<=0||r.h<=0||r.x+r.w>plot.w+.001||r.y+r.h>plot.h+.001)errors.push(r.name+' berada di luar batas lahan atau ukurannya tidak valid.');for(let j=i+1;j<rooms.length;j++){const q=rooms[j];if(r.x<q.x+q.w-.001&&r.x+r.w>q.x+.001&&r.y<q.y+q.h-.001&&r.y+r.h>q.y+.001)errors.push(r.name+' bertumpang tindih dengan '+q.name+'.')}})
+ let checkedPolygon=null;
+ if(plot.polygon){
+  const geometry=typeof window!=='undefined'?window.TukangKitPlotGeometry:null;
+  if(!geometry)errors.push('Mesin geometri lahan belum tersedia; gambar dan estimasi untuk lahan poligon dihentikan.');
+  else{const checked=geometry.validate(plot.polygon);if(!checked.ok)checked.errors.forEach(e=>errors.push('Batas lahan: '+e));else checkedPolygon=checked.polygon;}
+ }
+ rooms.forEach((r,i)=>{
+  if(r.x<0||r.y<0||r.w<=0||r.h<=0||r.x+r.w>plot.w+.001||r.y+r.h>plot.h+.001)errors.push(r.name+' berada di luar batas lahan atau ukurannya tidak valid.');
+  if(checkedPolygon&& !window.TukangKitPlotGeometry.rectInside(checkedPolygon,r))errors.push(r.name+' berada di luar bentuk lahan sebenarnya atau melintasi area cekung.');
+  for(let j=i+1;j<rooms.length;j++){const q=rooms[j];if(r.x<q.x+q.w-.001&&r.x+r.w>q.x+.001&&r.y<q.y+q.h-.001&&r.y+r.h>q.y+.001)errors.push(r.name+' bertumpang tindih dengan '+q.name+'.');}
+ });
+ if(checkedPolygon)warnings.push('Batas lahan poligon dipakai untuk memeriksa setiap ruang. Perhitungan sempadan legal, akses, drainase, dan aturan lokasi tetap memerlukan pemeriksaan terpisah.');
  const bounds=rooms.length?{x:Math.min(...rooms.map(r=>r.x)),y:Math.min(...rooms.map(r=>r.y)),right:Math.max(...rooms.map(r=>r.x+r.w)),bottom:Math.max(...rooms.map(r=>r.y+r.h))}:{x:0,y:0,right:0,bottom:0};
  const bw=Math.max(0,bounds.right-bounds.x),bh=Math.max(0,bounds.bottom-bounds.y),floorArea=rooms.reduce((s,r)=>s+r.w*r.h,0);
  const sharedWallTotal=rooms.reduce((sum,a,i)=>sum+rooms.slice(i+1).reduce((part,b)=>part+shared(a,b).len,0),0);const outerPerimeter=Math.max(0,rooms.reduce((sum,r)=>sum+2*(r.w+r.h),0)-2*sharedWallTotal),wallHeight=n(opts&&opts.wallHeight,3),floors=Math.max(1,Math.min(3,Math.round(n(opts&&opts.floors,1))));
