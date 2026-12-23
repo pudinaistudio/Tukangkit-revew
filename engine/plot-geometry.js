@@ -24,6 +24,7 @@ function rectInside(poly,r){
  if(!r||![r.x,r.y,r.w,r.h].every(Number.isFinite)||r.w<=0||r.h<=0)return false;
  const corners=[{x:r.x,y:r.y},{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x,y:r.y+r.h}];
  if(!corners.every(p=>containsPoint(poly,p)))return false;
+ if(poly.some(p=>p.x>r.x+EPS&&p.x<r.x+r.w-EPS&&p.y>r.y+EPS&&p.y<r.y+r.h-EPS))return false;
  const edges=corners.map((p,i)=>[p,corners[(i+1)%4]]);
  for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];for(const edge of edges){const c=edge[0],d=edge[1];if(intersects(a,b,c,d)&&!onSegment(a,c,d)&&!onSegment(b,c,d)&&!onSegment(c,a,b)&&!onSegment(d,a,b))return false}}
  return true;
