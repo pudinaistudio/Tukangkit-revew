@@ -11,6 +11,7 @@ function shared(a,b){
  else if(Math.abs(b.y+b.h-a.y)<.03){len=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));side='top'}
  return {len,side};
 }
+function sidesDoorY(r,side){return side==='back'?r.y+r.h:r.y;}
 function derive(model,opts){
  const plot={w:n(model.plot&& (model.plot.width||model.plot.w)),h:n(model.plot&&(model.plot.depth||model.plot.h))};
  const rooms=(model.rooms||[]).map((r,i)=>Object.assign({id:r.id||'r'+i,name:r.name||'Ruang '+(i+1)},rect(r)));
@@ -26,7 +27,7 @@ function derive(model,opts){
  rooms.forEach(r=>{
   if(r.name.toLowerCase().includes('keluarga')||r.name.toLowerCase().includes('tamu')){
    const edge=[{side:'front',len:Math.max(0,Math.min(r.x+r.w,bounds.right)-Math.max(r.x,bounds.x)),touch:Math.abs(r.y-bounds.y)<.03},{side:'back',len:r.w,touch:Math.abs(r.y+r.h-bounds.bottom)<.03}].find(e=>e.touch&&e.len>=.8);
-   if(edge)doors.push({from:'Luar',to:r.name,side:edge.side,width:.9,wallLength:edge.len,x:r.x+r.w/2,y:r.y,main:true,swing:'perlu ditentukan'});
+   if(edge)doors.push({from:'Luar',to:r.name,side:edge.side,width:.9,wallLength:edge.len,x:r.x+r.w/2,y:sidesDoorY(r,edge.side),main:true,swing:'perlu ditentukan'});
   }
   const sides=[];
   if(Math.abs(r.x-bounds.x)<.03)sides.push({side:'left',length:r.h});
