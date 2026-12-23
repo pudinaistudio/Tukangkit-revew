@@ -2250,6 +2250,16 @@ planAiFab.onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel
 $('planAiClose').onclick=function(e){e.preventDefault();e.stopPropagation();planAiPanel.hidden=true;planAiFab.setAttribute('aria-expanded','false');};
 $('planAiGenerate').addEventListener('click',function(){
  var w=Number($('planAiWidth').value),h=Number($('planAiHeight').value),preset=$('planAiPreset').value;
+ var sketchEngine=window.TukangKitSketchEngine;
+ if(preset==='twoFloor'){$('planAiStatus').textContent='Generator terpadu saat ini menyusun denah satu lantai. Rancangan dua lantai belum boleh dipaksakan dari mesin ini.';return;}
+ if(!sketchEngine||typeof sketchEngine.generateFromInput!=='function'){$('planAiStatus').textContent='Mesin editor denah belum siap. Muat ulang halaman sebelum mencoba lagi.';return;}
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<5||h<6||w>30||h>30){$('planAiStatus').textContent='Ukuran lahan untuk generator saat ini minimal 5 × 6 m dan maksimal 30 × 30 m.';return;}
+ var generated=sketchEngine.generateFromInput({plot:{width:w,depth:h},requirements:$('planAiPrompt').value,setback:0.4});
+ if(!generated.ok){$('planAiStatus').textContent='Denah belum dibuat: '+generated.errors.join(' ');return;}
+ $('planAiStatus').textContent='Denah konsep berhasil disusun oleh mesin geometri lokal. Buka editor sketsa di bawah untuk menggeser, mengubah ukuran, dan memeriksa setiap ruang. Ini belum gambar kerja final.';
+ $('planAiPanel').hidden=true;
+ var sketchCanvas=document.getElementById('tk-sketch-canvas');if(sketchCanvas)sketchCanvas.scrollIntoView({behavior:'smooth',block:'center'});
+ return;
  if(!Number.isFinite(w)||!Number.isFinite(h)||w<1.5||h<1.5||w>30||h>30){$('planAiStatus').textContent='Ukuran harus antara 1,5 sampai 30 meter.';return;}
  var scale=Math.min(68,560/w,390/h),rw=w*scale,rh=h*scale,left=(canvas.width-rw)/2,top=(canvas.height-rh)/2,mid=left+rw/2,roomBottom=top+rh;
  savePlanHistory();marks=[];selectedSymbol=-1;pendingSymbol=null;drawing=null;pxPerMeter=scale;viewScale=1;viewX=0;viewY=0;
