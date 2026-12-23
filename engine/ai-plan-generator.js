@@ -29,6 +29,16 @@ function splitFree(f,u){
  if(u.y+u.h<f.y+f.h-.001)out.push({x:f.x,y:u.y+u.h,w:f.w,h:f.y+f.h-u.y-u.h});
  return out.filter(function(r){return r.w>.15&&r.h>.15;});
 }
+function related(a,b){
+ var x=(a.kind+' '+b.kind).toLowerCase();
+ return /dapur.*makan|makan.*dapur|keluarga.*tamu|tamu.*keluarga|mandi.*cuci|cuci.*mandi|keluarga.*makan|makan.*keluarga/.test(x);
+}
+function sharedEdge(a,b){
+ var vertical=0,horizontal=0;
+ if(Math.abs(a.x+a.w-b.x)<.015||Math.abs(b.x+b.w-a.x)<.015)vertical=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+ if(Math.abs(a.y+a.h-b.y)<.015||Math.abs(b.y+b.h-a.y)<.015)horizontal=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));
+ return Math.max(vertical,horizontal);
+}
 function pack(items,W,H,frontDepth){
  var free=[{x:0,y:0,w:W,h:H}],placed=[],missing=[];
  var ordered=items.slice().sort(function(a,b){return b.targetArea-a.targetArea;});
@@ -46,6 +56,9 @@ function pack(items,W,H,frontDepth){
     if(item.zone==='private')score+=Math.max(0,frontDepth+1-cy)*5;
     if(item.zone==='service')score+=Math.max(0,H-cy-1)*4;
     if(item.zone==='public')score+=Math.abs(cy-frontDepth-1)*2;
+    placed.forEach(function(existing){
+     if(related(item,existing)){var edge=sharedEdge(candidate,existing);score-=Math.min(edge,2.5)*180;}
+    });
     if(score<bestScore){bestScore=score;best={x:f.x,y:f.y,w:w,h:h,rotated:rot};}
    });
   });
@@ -63,7 +76,7 @@ function generate(input){
  if(requirements.length>18)errors.push('Maksimal 18 kebutuhan ruang per penyusunan.');
  var innerW=W-2*setback,innerH=H-2*setback;
  if(innerW<3||innerH<4)errors.push('Area efektif terlalu kecil setelah jarak tepi.');
- if(errors.length)return {ok:false,errors:errors,warnings:warnings,rooms:[],method:'constraint-pack-v0.3'};
+ if(errors.length)return {ok:false,errors:errors,warnings:warnings,rooms:[],method:'constraint-pack-v0.4'};
  var items=requirements.map(function(r,i){var p=profile(r.name),area=p.area,w=Math.max(p.minW,Math.sqrt(area*p.aspect)),h=Math.max(p.minH,area/w);return {name:r.name,kind:r.kind,zone:p.zone,targetArea:area,baseW:w,baseH:h,order:i};});
  var total=items.reduce(function(s,r){return s+r.baseW*r.baseH;},0),usable=innerW*innerH;
  if(total>usable*.88)warnings.push('Luas kebutuhan ruang mendekati/melebihi kapasitas lahan. Mesin tidak akan menghapus ruang untuk memaksakan hasil.');
@@ -79,7 +92,7 @@ function generate(input){
  warnings.push('Semua ruang dipertahankan sebagai objek terpisah. Susunan ini masih studi tata letak berbasis batas ukuran, bukan rancangan arsitektur final.');
  warnings.push('Pintu, jendela, koridor, arah ayun, pencahayaan, ventilasi, akses difabel, dan aturan sempadan belum dinyatakan lolos; wajib diperiksa pada tahap desain.');
  warnings.push('Taman, carport, dan area servis adalah zona kebutuhan dalam tapak; pastikan tidak menghalangi akses kendaraan, drainase, dan jalur pejalan kaki.');
- return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H},buildingBounds:{x:setback,y:setback,width:innerW,depth:innerH},method:'constraint-pack-v0.3',version:'0.3.1',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
+ return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H},buildingBounds:{x:setback,y:setback,width:innerW,depth:innerH},method:'constraint-pack-v0.4',version:'0.4.0',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
 }
-window.TukangKitPlanGenerator={version:'0.3.1',parseRequirements:parseRequirements,generate:generate};
+window.TukangKitPlanGenerator={version:'0.4.0',parseRequirements:parseRequirements,generate:generate};
 })();
