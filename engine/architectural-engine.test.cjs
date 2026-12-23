@@ -2,10 +2,11 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const window={};
+vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Math,Number,String,Object,Array});
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.0.2');
+assert.equal(api.version,'1.0.3');
 const valid=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[]});
 assert.equal(valid.checks.bounds,true);
 assert.equal(valid.checks.overlap,true);
@@ -60,5 +61,19 @@ const falseDoor=api.analyze({rooms:[
 ],windows:[]});
 assert.equal(falseDoor.checks.roomConnectivity,false,'a door must not connect rooms without a detected shared wall');
 assert.ok(falseDoor.warnings.some(x=>x.code==='DOOR_NO_SHARED_WALL'));
+
+
+const lParcel=window.TukangKitPlotGeometry.preset('lshape',8,8);
+const insideL=api.analyze({rooms:[{id:'inside',name:'Ruang dalam',x:0,y:0,w:3,h:3}]},{plot:{w:8,h:8,polygon:lParcel},doors:[],windows:[]});
+assert.equal(insideL.checks.parcelBoundary,true);
+assert.equal(insideL.checks.geometry,true);
+assert.equal(insideL.plot.area,48);
+const cutoutL=api.analyze({rooms:[{id:'cutout',name:'Ruang area cekung',x:5,y:5,w:2,h:2}]},{plot:{w:8,h:8,polygon:lParcel},doors:[],windows:[]});
+assert.equal(cutoutL.checks.bounds,false,'room in the L-shaped cutout must fail geometry bounds');
+assert.equal(cutoutL.checks.geometry,false);
+assert.ok(cutoutL.errors.some(x=>x.code==='ROOM_OUTSIDE_PARCEL_SHAPE'));
+const offsetParcel=lParcel.map(p=>({x:p.x+10,y:p.y+20}));
+const offsetRoom=api.analyze({rooms:[{id:'offset',name:'Ruang koordinat geser',x:10,y:20,w:3,h:3}]},{plot:{w:8,h:8,polygon:offsetParcel},doors:[],windows:[]});
+assert.equal(offsetRoom.checks.geometry,true,'offset parcel coordinates should use polygon bounds, not origin zero');
 
 console.log('PASS: architectural bounds, overlap, dimension-review status, and explicit unvalidated checks.');
