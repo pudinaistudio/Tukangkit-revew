@@ -9,6 +9,7 @@ var NETWORKS=[
 ];
 function text(v){return v==null?'':String(v).trim();}
 function validNumber(v){return v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v));}
+function insidePlot(point,plot){if(!plot||!validNumber(plot.width)||!validNumber(plot.depth))return true;if(!validNumber(point.x)||!validNumber(point.y))return false;var x=Number(point.x),y=Number(point.y);if(x<0||y<0||x>Number(plot.width)||y>Number(plot.depth))return false;var poly=Array.isArray(plot.polygon)?plot.polygon:null;if(!poly||poly.length<3)return true;var inside=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if(((Number(a.y)>y)!==(Number(b.y)>y))&&(x<(Number(b.x)-Number(a.x))*(y-Number(a.y))/(Number(b.y)-Number(a.y))+Number(a.x)))inside=!inside;}return inside;}
 function assess(input){
  input=input||{};var supplied=Array.isArray(input.networks)?input.networks:[],issues=[],warnings=[],results=[];
  NETWORKS.forEach(function(def){
@@ -19,6 +20,7 @@ function assess(input){
    if(!id){local.push('Simpul ke-'+(i+1)+' tidak memiliki ID.');return;}
    if(ids.has(id))local.push('ID simpul ganda: '+id+'.');
    ids.add(id);nodeById.set(id,node);
+   if(input.plot&&!insidePlot(node,input.plot))local.push('Titik '+id+' berada di luar batas lahan atau belum memiliki koordinat yang valid.');
    if(!def.sources.concat(def.sinks,['junction','pump','tank','inspection','distribution','fixture','meter','panel','grounding','infiltration','storage','outfall','septic','treatment','roof','yard','inlet','load','solar','generator']).includes(text(node.type)))local.push('Jenis simpul '+id+' tidak dikenal: '+text(node.type)+'.');
   });
   var degree=new Map();ids.forEach(function(id){degree.set(id,0);});
@@ -49,7 +51,7 @@ function assess(input){
   results.push({id:def.id,name:def.name,mode:def.mode,status:ready?'needs-professional-review':'incomplete',nodeCount:nodes.length,routeCount:edges.length,issues:local,warnings:warnings.filter(function(w){return w.indexOf(def.name+':')===0||w.indexOf('Listrik:')===0;})});
   issues=issues.concat(local.map(function(x){return def.name+': '+x;}));
  });
- var allMeasured=supplied.length>0&&supplied.every(function(net){return Array.isArray(net.edges)&&net.edges.length>0&&net.edges.every(function(e){return validNumber(e.lengthM)&&Number(e.lengthM)>0&&(validNumber(e.sizeMm)||validNumber(e.cableMm2));});});
+ var allMeasured=NETWORKS.every(function(def){var net=supplied.find(function(n){return n&&n.id===def.id;});return !!net&&Array.isArray(net.edges)&&net.edges.length>0&&net.edges.every(function(e){return validNumber(e.lengthM)&&Number(e.lengthM)>0&&(validNumber(e.sizeMm)||validNumber(e.cableMm2));});});
  return {version:'0.1.0',status:issues.length===0&&results.every(function(r){return r.status==='needs-professional-review';})?'needs-professional-review':'incomplete',statusLabel:issues.length===0?'Topologi jaringan tercatat; tetap perlu pemeriksaan teknis profesional':'Jaringan utilitas belum lengkap atau memiliki masalah yang harus diperiksa',networks:results,issues:issues,warnings:warnings,quantityReadiness:allMeasured?'measured-inputs-present':'not-ready',limitations:['Modul ini memeriksa struktur data jaringan dan kelengkapan awal; belum merancang rute otomatis atau menghitung kapasitas.','Ukuran pipa, kemiringan, kedalaman tanam, ukuran kabel, proteksi, kapasitas pompa/tangki, septic tank/IPAL, dan jarak aman tidak boleh ditebak.','Belum melakukan deteksi tabrakan geometris terhadap pondasi atau antarutilitas; perlu koordinat/elevasi dan pemeriksaan gambar gabungan.','Desain dan pemasangan wajib mengikuti standar serta pemeriksaan tenaga ahli yang berwenang.']};
 }
 var api={version:'0.1.0',networkTypes:NETWORKS,assess:assess};
