@@ -548,9 +548,9 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <div class="grid"><div><label for="planAiWidth">Lebar (meter)</label><input id="planAiWidth" type="number" min="1.5" max="30" step="0.5" value="10"></div><div><label for="planAiHeight">Panjang (meter)</label><input id="planAiHeight" type="number" min="1.5" max="30" step="0.5" value="15"></div></div>
     <label for="planAiPrompt">Prompt rancangan</label>
     <textarea id="planAiPrompt" rows="3">2 kamar tidur, ruang keluarga, ruang makan, dapur, kamar mandi, dan carport</textarea>
-    <button type="button" class="main" id="planAiGenerate" style="width:100%">Buat denah ke kanvas</button>
+    <button type="button" class="main" id="planAiGenerate" style="width:100%">Susun denah pada editor berskala</button>
     <button type="button" id="planAiExternal" style="width:100%;margin-top:7px">Lanjutkan melalui ChatGPT terpisah</button>
-    <p class="note" id="planAiStatus">Template denah berjalan gratis di perangkat dan tidak memakai API berbayar. Fitur AI generatif online akan memerlukan layanan dan kuota yang jelas.</p>
+    <p class="note" id="planAiStatus">Penyusunan ruang berjalan lokal dan gratis. Hasil masuk ke editor sketsa berskala agar setiap ruang dapat diperiksa dan diedit; bukan gambar kerja final.</p>
   </section>
   <div class="plan-board"><canvas id="planCanvas" width="900" height="650"></canvas><div class="plan-dimension-entry"><span>m</span><input id="planDimensionValue" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="3,00" aria-label="Panjang garis ukuran dalam meter"></div></div>
   <p class="note plan-editor-note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
