@@ -42,7 +42,7 @@ const overlappingOpenings=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,
 assert.ok(overlappingOpenings.warnings.some(x=>x.code==='OPENING_OVERLAP'),'door and window spans on the same wall must not overlap');
 const narrowDoor=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9},{from:'Ruang keluarga',to:'Kamar tidur',width:.68}],windows:[]});
 assert.ok(narrowDoor.warnings.some(x=>x.code==='DOOR_WIDTH_REVIEW'));
-const disconnected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9}],windows:[]});
+const disconnected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(disconnected.checks.roomConnectivity,false);
 assert.deepEqual(disconnected.roomConnectivity.unreachable,['Kamar tidur']);
 
