@@ -291,7 +291,7 @@ function roomSheetSvg(model,pkg,room,index){
 function roomViewSvg(model,pkg,room,index,view){
  const W=1100,H=760,rw=Number(room.w)||0,rh=Number(room.h)||0,wallH=Number(pkg.wallHeight)||3,id='R'+(index+1);
  const scale=Math.min(760/Math.max(.1,rw),420/Math.max(.1,rh),150);
- const views={plan:'DENAH RUANG · TAMPAK ATAS',outside:'TAMPAK DEPAN · SISI LUAR',inside:'TAMPAK DEPAN · SISI DALAM',section:'POTONGAN DINDING · TAMPAK ATAS'};
+ const views={plan:'DENAH RUANG · TAMPAK ATAS',outside:'TAMPAK DEPAN · SISI LUAR',inside:'TAMPAK DEPAN · SISI DALAM',back:'TAMPAK BELAKANG',left:'TAMPAK SAMPING KIRI',right:'TAMPAK SAMPING KANAN',section:'POTONGAN DINDING · TAMPAK ATAS'};
  const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="#fff"/>'];
  const txt=(x,y,s,z,a)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="'+z+'" text-anchor="'+(a||'start')+'" fill="#24382b">'+esc(s)+'</text>';
  const line=(x1,y1,x2,y2,col,w)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"/>';
@@ -328,12 +328,15 @@ function roomViewSvg(model,pkg,room,index,view){
    out.push(txt(labelX,labelY,o.tag+' '+Number(o.raw.width).toFixed(2)+' m',11,o.side==='left'?'end':'middle'));
   });
   out.push(txt(150,650,'Bukaan yang tergambar memakai koordinat kandidat pada model; periksa kembali sebelum gambar kerja.',12));
- }else if(view==='outside'||view==='inside'){
-  const x=150,y=170,w=Math.max(260,rw*scale),h=Math.min(420,wallH*100),sy=h/wallH;
+ }else if(['outside','inside','back','left','right'].includes(view)){
+  const horizontal=view==='outside'||view==='inside'||view==='back';
+  const side=view==='outside'||view==='inside'?'front':view;
+  const span=horizontal?rw:rh;
+  const x=150,y=170,w=Math.max(260,span*scale),h=Math.min(420,wallH*100),sy=h/wallH;
   out.push(rect(x,y,w,h,'#fff','#263a2d',5));
   out.push(line(x,y+h,x+w,y+h,'#263a2d',3));
-  const front=valid.filter(o=>o.side==='front');
-  front.forEach((o,i)=>{
+  const openings=valid.filter(o=>o.side===side);
+  openings.forEach((o)=>{
    const len=Number(o.raw.width)*scale,xx=x+o.offset*scale-len/2;
    const sill=o.kind==='window'?Number(o.raw.sill||0):0,head=o.kind==='window'?Number(o.raw.head||2.1):2.1;
    const top=y+h-head*sy,hh=(head-sill)*sy;
@@ -341,11 +344,12 @@ function roomViewSvg(model,pkg,room,index,view){
    if(o.kind==='window')out.push(line(xx,top+hh/2,xx+len,top+hh/2,'#1686a4',2));
    out.push(txt(xx+len/2,top-8,o.tag,12,'middle'));
   });
-  out.push(txt(x+w+25,y+25,'Lebar: '+rw.toFixed(2)+' m',14));
-  out.push(txt(x+w+25,y+50,'Tinggi dinding input: '+wallH.toFixed(2)+' m',14));
-  out.push(txt(x+w+25,y+75,'Bukaan sisi depan: '+front.length,13));
-  out.push(txt(x+w/2,y+h+35,view==='outside'?'Dilihat dari luar':'Dilihat dari dalam',13,'middle'));
-  if(!front.length)out.push(txt(x+w/2,y+h/2,'Tidak ada bukaan sisi depan yang terposisi',13,'middle'));
+  out.push(txt(x+w+25,y+25,'Sisi: '+side.toUpperCase(),14));
+  out.push(txt(x+w+25,y+50,'Panjang sisi: '+span.toFixed(2)+' m',14));
+  out.push(txt(x+w+25,y+75,'Tinggi dinding input: '+wallH.toFixed(2)+' m',14));
+  out.push(txt(x+w+25,y+100,'Bukaan terpetakan: '+openings.length,13));
+  out.push(txt(x+w/2,y+h+35,view==='inside'?'Dilihat dari dalam':'Elevasi sisi '+side,13,'middle'));
+  if(!openings.length)out.push(txt(x+w/2,y+h/2,'Tidak ada bukaan kandidat pada sisi ini',13,'middle'));
  }else{
   const x=150,y=300,w=Math.max(260,rw*scale),th=Number(room.wallThickness)||0;
   if(th>0){out.push(rect(x,y,w,Math.max(12,th*scale),'#e8e5dc','#263a2d',2));out.push(txt(x+w+25,y+18,'Tebal dinding: '+th.toFixed(3)+' m',13));}
@@ -355,6 +359,6 @@ function roomViewSvg(model,pkg,room,index,view){
  out.push(txt(55,700,'ID RUANG '+id+' · Bukaan kandidat: '+valid.length+' terpetakan; '+(doors.length+windows.length-valid.length)+' belum dapat dipetakan. Verifikasi ukuran, arah ayun dan elevasi.',12));
  out.push('</svg>');return out.join('');
 }
-function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
+function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
 window.TukangKitConstructionPackage={version:'1.2.0',generate,derive,svg,roomViewSvg};
 })();
