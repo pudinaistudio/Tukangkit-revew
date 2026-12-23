@@ -18,6 +18,7 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check engine/vector-editor.js && node --check engine/ai-plan-generator.js && node --check engine/architectural-engine.js && node --check engine/design-engine.js && node --check engine/sketch-to-plan.js && node --check engine/site-utilities.js && node --check engine/construction-workflow.js && node --check engine/construction-package.js && node --check engine/rab-soil.js
+        run: node --check engine/vector-editor.js && node --check engine/ai-plan-generator.js && node --check engine/room-standards.js
+          node --check engine/architectural-engine.js && node --check engine/design-engine.js && node --check engine/sketch-to-plan.js && node --check engine/site-utilities.js && node --check engine/construction-workflow.js && node --check engine/construction-package.js && node --check engine/rab-soil.js
       - name: Test design geometry and material quantities
         run: node engine/vector-editor.test.cjs && node engine/ai-plan-generator.test.cjs && node engine/architectural-engine.test.cjs && node engine/design-engine.test.cjs && node engine/sketch-to-plan.test.cjs && node engine/construction-workflow.test.cjs && node engine/construction-package.test.cjs && node engine/rab-soil.test.cjs
