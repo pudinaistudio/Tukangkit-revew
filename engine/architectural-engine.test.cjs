@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.0.4');
+assert.equal(api.version,'1.0.5');
 const valid=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[]});
 assert.equal(valid.checks.bounds,true);
 assert.equal(valid.checks.overlap,true);
@@ -32,6 +32,10 @@ const connected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:
 assert.equal(connected.checks.roomConnectivity,true);
 assert.deepEqual(connected.roomConnectivity.unreachable,[]);
 const invalidOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1,wallLength:1,x:1.5,y:1.5}],windows:[{room:'Ruang keluarga',side:'left',x:1.5,y:1,width:1}]});assert.ok(invalidOpening.warnings.some(x=>x.code==='DOOR_POSITION_REVIEW'));assert.ok(invalidOpening.warnings.some(x=>x.code==='WINDOW_POSITION_REVIEW'));
+assert.equal(invalidOpening.checks.roomConnectivity,false,'an interior-point main door must not count as an exterior entrance');
+const wrongInternalDoor=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0},{from:'Ruang keluarga',to:'Kamar tidur',width:.9,wallLength:3,x:0,y:1.5}],windows:[]});
+assert.equal(wrongInternalDoor.checks.roomConnectivity,false,'a door away from the actual shared wall must not connect rooms');
+assert.ok(wrongInternalDoor.warnings.some(x=>x.code==='DOOR_NO_SHARED_WALL'));
 const edgeOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:.9,x:.25,y:0}],windows:[]});
 assert.ok(edgeOpening.warnings.some(x=>x.code==='DOOR_LENGTH_REVIEW'),'opening width must fit entirely inside the host wall, not just have its center on the wall');
 const overlappingOpenings=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1.2,wallLength:3,x:1.5,y:0}],windows:[{room:'Ruang keluarga',side:'front',x:1.8,y:0,width:1.2}]});
