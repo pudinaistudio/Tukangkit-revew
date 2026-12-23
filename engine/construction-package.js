@@ -126,14 +126,14 @@ function svg(model,pkg,stage){
   poly.forEach((p,i)=>{
    const q=poly[(i+1)%poly.length],x1=X(p.x),y1=Y(p.y),x2=X(q.x),y2=Y(q.y),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
    if(len<1)return;
-   const nx=orientation>0?dy/len:-dy/len,ny=orientation>0?-dx/len:dx/len,offset=25;
+   const nx=orientation>0?dy/len:-dy/len,ny=orientation>0?-dx/len:dx/len,offset=25,worldLength=Math.hypot(q.x-p.x,q.y-p.y);
    const ax=x1+nx*offset,ay=y1+ny*offset,bx=x2+nx*offset,by=y2+ny*offset;
    parts.push(line(x1+nx*4,y1+ny*4,ax,ay,'#526457',1,''));
    parts.push(line(x2+nx*4,y2+ny*4,bx,by,'#526457',1,''));
    parts.push(line(ax,ay,bx,by,'#384d40',1,''));
    parts.push(line(ax-nx*5,ay-ny*5,ax+nx*5,ay+ny*5,'#384d40',1,''));
    parts.push(line(bx-nx*5,by-ny*5,bx+nx*5,by+ny*5,'#384d40',1,''));
-   parts.push(txt((ax+bx)/2+nx*10,(ay+by)/2+ny*10,'S'+(i+1)+' · '+len.toFixed(2)+' m',11,'middle','bold','#26392d'));
+   parts.push(txt((ax+bx)/2+nx*10,(ay+by)/2+ny*10,'S'+(i+1)+' · '+worldLength.toFixed(2)+' m',11,'middle','bold','#26392d'));
   });
   return parts.join('');
  };
