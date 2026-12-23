@@ -15,5 +15,11 @@ assert.ok(source.includes('Hubungan fungsi ruang'),'final package report must ex
 assert.ok(source.includes("'+accessReport+foundationReport+utilityReport+'"),'downloadable construction report must include room access and corridor diagnostics');
 assert.ok(source.includes("routes.length+' jalur tercatat"),'access report must preserve all alternate validated paths per room');
 
-assert.ok(source.includes('Urutan kerja konstruksi dan gerbang persetujuan'),'final package must show construction stage sequence and approval gates');
+assert.ok(source.includes('Progres urutan kerja konstruksi'),'final package must show live construction stage progress');
+assert.ok(source.includes('tk-construction-workflow'),'editor must expose a construction progress panel');
+assert.ok(source.includes('data-wf-check')&&source.includes('data-wf-evidence')&&source.includes('data-wf-approval'),'workflow panel must allow checklist, evidence, and supervisor approval updates');
+assert.ok(source.includes('projectPayload()')&&source.includes('persistProject()'),'project progress must be included in local persistence and JSON export');
+assert.ok(source.includes('tukangkit_sketch_project_'),'each project must have a separate local storage record');
+assert.ok(source.includes('constructionWorkflow:state.constructionWorkflow'),'undo snapshots must preserve construction progress');
+assert.ok(source.includes('pkg.workflow=state.constructionWorkflow'),'final package must use the live project workflow state');
 assert.ok(source.includes('pkg.workflow'),'final package must render the workflow stored in the construction package');
