@@ -38,6 +38,8 @@ function pack(items,W,H,frontDepth){
    var w=rot?item.baseH:item.baseW,h=rot?item.baseW:item.baseH;
    free.forEach(function(f){
     if(w>f.w+.001||h>f.h+.001)return;
+    var candidate={x:f.x,y:f.y,w:w,h:h};
+    if(placed.some(function(existing){return intersects(candidate,existing);}))return;
     var dw=f.w-w,dh=f.h-h,score=Math.min(dw,dh)*100+Math.max(dw,dh);
     var cx=f.x+w/2,cy=f.y+h/2;
     if(item.zone==='front')score+=Math.abs(cy-frontDepth/2)*5+Math.abs(cx-W/2)*.5;
