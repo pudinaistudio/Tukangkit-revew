@@ -78,7 +78,7 @@ function editableObjects(model,pkg){
 }
 function refine(model,pkg){
  pkg.editableObjects=editableObjects(model,pkg);
- pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(model,pkg):null;
+ pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(Object.assign({},model,{objects:pkg.editableObjects}),pkg):null;
  const svg=draw(model,pkg);
  if(pkg.architecture&&window.TukangKitConstructionPackage){
   pkg.drawings=(pkg.drawings||[]).map(d=>{
@@ -96,7 +96,7 @@ function refine(model,pkg){
   status:pkg.architecture?pkg.architecture.readiness:'conceptual-complete',
   title:'Denah arsitektural konsep · hasil analisis geometri',
   generatedElements:['Dinding dan batas ruang','Pintu dan jendela kandidat','Pagar batas lahan konseptual','Simbol furnitur kamar tidur dan ruang keluarga','Perlengkapan dapur','Kloset dan wastafel untuk kamar mandi','Dimensi lahan dan label ruang'],
-  limitations:['Tata ruang dan ukuran ruang masih mengikuti geometri sketsa; pengaturan ulang otomatis berdasarkan kebutuhan belum diterapkan.','Bukaan pintu/jendela adalah kandidat dan wajib diperiksa arah ayun, privasi, ventilasi, akses, serta jalur evakuasi.','Simbol furnitur dan sanitair adalah tata letak awal, bukan spesifikasi produk atau gambar kerja final.','Analisis geometri tidak menggantikan pemeriksaan arsitek/insinyur dan peraturan bangunan setempat.','Belum membaca foto/sketsa raster; masukan saat ini adalah objek ruang digital pada kanvas.'],
+  limitations:['Tata ruang dan ukuran ruang masih mengikuti geometri sketsa; pengaturan ulang otomatis berdasarkan kebutuhan belum diterapkan.','Bukaan pintu/jendela adalah kandidat; pemeriksaan bidang bukaan terhadap furnitur belum memvalidasi arah ayun, area sapuan daun pintu, lebar bersih lintasan, privasi, ventilasi, atau jalur evakuasi.','Simbol furnitur dan sanitair adalah tata letak awal, bukan spesifikasi produk atau gambar kerja final.','Analisis geometri tidak menggantikan pemeriksaan arsitek/insinyur dan peraturan bangunan setempat.','Belum membaca foto/sketsa raster; masukan saat ini adalah objek ruang digital pada kanvas.'],
   geometrySummary:pkg.architecture?{readiness:pkg.architecture.readiness,roomCount:pkg.architecture.rooms.length,adjacencyCount:pkg.architecture.adjacency.length,errorCount:pkg.architecture.errors.length,warningCount:pkg.architecture.warnings.length}:null
  };
  pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
