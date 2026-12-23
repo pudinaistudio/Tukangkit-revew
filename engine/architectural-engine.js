@@ -23,7 +23,12 @@ function analyze(model,pkg){
  if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
  if(!windowReview.length)warnings.push({code:'NO_WINDOW_CANDIDATE',message:'Belum ada kandidat jendela. Tentukan bukaan dan ventilasi secara manual.'});
  if(pkg.soilAssessment&&pkg.soilAssessment.foundationStatus)warnings.push({code:'STRUCTURAL_REVIEW',message:'Gambar pondasi dan struktur harus menunggu data geoteknik serta desain struktur.'});
- return {version:'1.0.0',units:'meter',plot:{width:W,depth:H,area:Number((W*H).toFixed(2))},rooms:roomRows,adjacency,doorReview,windowReview,errors,warnings,checks:{bounds:!errors.some(x=>x.code==='ROOM_OUT_OF_BOUNDS'),overlap:!errors.some(x=>x.code==='ROOM_OVERLAP'),roomDimensions:true,openings:'candidate-review-required',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  const dimensionWarnings=warnings.filter(x=>x.code==='ROOM_AREA_REVIEW'||x.code==='ROOM_NARROW');
+  const boundsOk=!errors.some(x=>x.code==='ROOM_OUT_OF_BOUNDS');
+  const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
+  const dimensionsOk=dimensionWarnings.length===0;
+  const geometryOk=boundsOk&&overlapOk;
+  return {version:'1.0.1',units:'meter',plot:{width:W,depth:H,area:Number((W*H).toFixed(2))},rooms:roomRows,adjacency,doorReview,windowReview,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,geometry:geometryOk,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',circulation:'not-validated',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.0.0',analyze};
+window.TukangKitArchitecturalEngine={version:'1.0.1',analyze};
 })();
