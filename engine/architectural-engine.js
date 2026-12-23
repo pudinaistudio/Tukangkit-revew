@@ -29,6 +29,7 @@ function analyze(model,pkg){
  while(queue.length){const name=queue.shift();(graph[name]||[]).forEach(next=>{if(!reached[next]){reached[next]=true;queue.push(next);}});}
  const unreachable=rooms.filter(r=>!reached[r.name]).map(r=>r.name);
  const roomConnectivity={hasExteriorEntry:mainEntries.length>0,connected:mainEntries.length>0&&unreachable.length===0,entryRooms:mainEntries.map(d=>d.to),unreachable,graph};
+ doorReview.filter(d=>d.width<.8).forEach(d=>warnings.push({code:'DOOR_WIDTH_REVIEW',door:d.id,message:'Kandidat pintu '+d.id+' hanya '+d.width.toFixed(2)+' m; periksa dan sesuaikan lebar bersih sesuai fungsi, aksesibilitas, dan aturan setempat.'}));
  if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
  if(!mainEntries.length)warnings.push({code:'NO_EXTERIOR_ENTRY',message:'Belum ada pintu masuk dari luar yang terhubung ke ruang. Tentukan akses utama secara manual.'});
  if(unreachable.length)warnings.push({code:'ROOMS_NOT_REACHABLE',message:'Ruang belum terhubung melalui kandidat pintu dari akses luar: '+unreachable.join(', ')+'. Perlu koridor atau bukaan yang dirancang ulang.'});
