@@ -41,6 +41,10 @@ const falseExteriorEntry=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:2,y
 assert.equal(falseExteriorEntry.checks.roomConnectivity,false,'a door on an internal room wall must not count as an exterior entry');
 assert.ok(falseExteriorEntry.warnings.some(x=>x.code==='ENTRY_NOT_ON_PARCEL_EDGE'));
 assert.equal(falseExteriorEntry.doorReview[0].parcelBoundaryValid,false);
+const nearButInsetEntry=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:1,y:.03,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:2.5,y:.03}],windows:[]});
+assert.equal(nearButInsetEntry.doorReview[0].parcelBoundaryValid,false,'a wall inset 3cm from the parcel edge must not count as an exterior wall');
+assert.ok(nearButInsetEntry.warnings.some(x=>x.code==='ENTRY_NOT_ON_PARCEL_EDGE'));
+
 
 const internalSourceMain=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Ruang keluarga',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:4.5,y:0}],windows:[]});
 assert.equal(internalSourceMain.checks.roomConnectivity,false,'a main-marked door sourced from another room must not count as an exterior entry');
@@ -56,6 +60,9 @@ assert.equal(exteriorWindow.windowReview[0].exteriorWallValid,true);
 assert.equal(exteriorWindow.windowReview[0].parcelBoundaryValid,true);
 const internalWallWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:2,y:2,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:3.5,y:2,width:1.2,sill:1,head:2.1}]});
 assert.equal(internalWallWindow.windowReview[0].exteriorWallValid,false,'a window on a room wall away from the parcel edge must not be treated as a facade opening');
+const nearInsetWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:1,y:.03,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:2.5,y:.03,width:1.2,sill:1,head:2.1}]});
+assert.equal(nearInsetWindow.windowReview[0].exteriorWallValid,false,'a window on a wall inset 3cm from the parcel edge must not be treated as a facade opening');
+
 
 assert.equal(exteriorWindow.windowReview[0].clearHeight,1.1);
 const invalidVerticalWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:1.5,y:0,width:1.2,sill:2.1,head:1}]});
