@@ -29,4 +29,8 @@ assert.equal(attempt.ok,false,'review stage cannot be approved without superviso
 attempt=workflow.update(attempt.state,'underground',{supervisorApproval:true,status:'approved'});
 assert.equal(attempt.ok,true);
 assert.equal(workflow.evaluate(attempt.state).stages.find(s=>s.id==='tiebeam').gate,'ready');
+let edited=workflow.update(attempt.state,'foundation',{evidence:'Bukti diperbarui setelah inspeksi ulang'});
+assert.equal(edited.ok,true);
+assert.equal(edited.state.stages.find(s=>s.id==='foundation').status,'review','editing approved evidence invalidates the previous approval');
+assert.equal(workflow.evaluate(edited.state).stages.find(s=>s.id==='underground').gate,'blocked-by-prerequisite','downstream stage must relock when an approved prerequisite is edited');
 console.log('PASS: construction stage dependencies, checklists, evidence and approval gates.');
