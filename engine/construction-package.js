@@ -119,6 +119,24 @@ function svg(model,pkg,stage){
  const txt=(x,y,t,size,anchor,weight,fill)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="'+size+'" text-anchor="'+(anchor||'start')+'" font-weight="'+(weight||'normal')+'" fill="'+(fill||'#202820')+'">'+esc(t)+'</text>';
  const dimH=(x1,x2,y,label)=>{const yy=y<oy?y:y;return line(x1,yy,x2,yy,'#384d40',1,'')+line(x1,yy-7,x1,yy+7,'#384d40',1,'')+line(x2,yy-7,x2,yy+7,'#384d40',1,'')+txt((x1+x2)/2,yy-6,label,12,'middle','bold','#26392d')};
  const dimV=(y1,y2,x,label)=>line(x,y1,x,y2,'#384d40',1,'')+line(x-7,y1,x+7,y1,'#384d40',1,'')+line(x-7,y2,x+7,y2,'#384d40',1,'')+txt(x-8,(y1+y2)/2,label,12,'middle','bold','#26392d');
+ const polygonDimensions=poly=>{
+  if(!Array.isArray(poly)||poly.length<3)return '';
+  let twiceArea=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];twiceArea+=a.x*b.y-b.x*a.y;}
+  const orientation=twiceArea>=0?1:-1,parts=[];
+  poly.forEach((p,i)=>{
+   const q=poly[(i+1)%poly.length],x1=X(p.x),y1=Y(p.y),x2=X(q.x),y2=Y(q.y),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+   if(len<1)return;
+   const nx=orientation>0?dy/len:-dy/len,ny=orientation>0?-dx/len:dx/len,offset=25;
+   const ax=x1+nx*offset,ay=y1+ny*offset,bx=x2+nx*offset,by=y2+ny*offset;
+   parts.push(line(x1+nx*4,y1+ny*4,ax,ay,'#526457',1,''));
+   parts.push(line(x2+nx*4,y2+ny*4,bx,by,'#526457',1,''));
+   parts.push(line(ax,ay,bx,by,'#384d40',1,''));
+   parts.push(line(ax-nx*5,ay-ny*5,ax+nx*5,ay+ny*5,'#384d40',1,''));
+   parts.push(line(bx-nx*5,by-ny*5,bx+nx*5,by+ny*5,'#384d40',1,''));
+   parts.push(txt((ax+bx)/2+nx*10,(ay+by)/2+ny*10,'S'+(i+1)+' · '+len.toFixed(2)+' m',11,'middle','bold','#26392d'));
+  });
+  return parts.join('');
+ };
  const title=stage.name||'Gambar kerja';
  out.push('<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900"><rect width="1100" height="900" fill="#fff"/>');
  out.push(txt(64,42,'TUKANGKIT · '+title.toUpperCase(),22,'start','bold','#172c20'));
@@ -128,8 +146,7 @@ function svg(model,pkg,stage){
  if(stage.drawing==='site'){
   out.push(parcelPath?'<path d="'+parcelPath+'" fill="#f7f8f3" stroke="#263a2d" stroke-width="4"/>':'<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+(W*scale)+'" height="'+(H*scale)+'" fill="#f7f8f3" stroke="#263a2d" stroke-width="4"/>');
   out.push(txt(ox+sw/2,oy+sh/2,'BATAS LAHAN',16,'middle','bold','#718074'));
-  out.push(dimH(X(px0),X(px0+W),oy-26,W.toFixed(2)+' m'));
-  out.push(dimV(Y(py0),Y(py0+H),ox-30,H.toFixed(2)+' m'));
+  if(parcelPath)out.push(polygonDimensions(pkg.plot.polygon));else{out.push(dimH(X(0),X(W),oy-26,W.toFixed(2)+' m'));out.push(dimV(Y(0),Y(H),ox-30,H.toFixed(2)+' m'));}
  }else{
   rooms.forEach(r=>{
    const x=X(r.x),y=Y(r.y),w=r.w*scale,h=r.h*scale;
@@ -200,8 +217,7 @@ function svg(model,pkg,stage){
   if(stage.drawing==='roof'){
    out.push(txt(ox+sw/2,oy+sh+52,'BIDANG ACUAN ATAP BERDASARKAN RUANG TERPETAKAN',13,'middle','bold','#8b492f'));
   }
-  out.push(dimH(X(0),X(W),oy-26,W.toFixed(2)+' m'));
-  out.push(dimV(Y(0),Y(H),ox-30,H.toFixed(2)+' m'));
+  if(!parcelPath){out.push(dimH(X(0),X(W),oy-26,W.toFixed(2)+' m'));out.push(dimV(Y(0),Y(H),ox-30,H.toFixed(2)+' m'));}
  }
  // Technical note block: no unverified structural values are fabricated.
  const notes={
@@ -395,5 +411,5 @@ function roomViewSvg(model,pkg,room,index,view){
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
-window.TukangKitConstructionPackage={version:'1.2.7',generate,derive,svg,roomViewSvg};
+window.TukangKitConstructionPackage={version:'1.2.8',generate,derive,svg,roomViewSvg};
 })();
