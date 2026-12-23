@@ -156,19 +156,21 @@ function svg(model,pkg,stage){
   if(stage.drawing==='masonry'||stage.drawing==='openings'){
    // Opening marks are candidates only. Their tags link to the opening schedule in the package data.
    (pkg.doors||[]).forEach((d,i)=>{
-    const xx=X(d.x),yy=Y(d.y),rr=Math.max(12,Math.min(30,d.width*scale));
-    out.push('<circle cx="'+xx+'" cy="'+yy+'" r="7" fill="#fff" stroke="#246a9a" stroke-width="3"/>');
-    out.push(line(xx-rr,yy,xx+rr,yy,'#246a9a',2,''));
+    const xx=X(d.x),yy=Y(d.y),rr=Math.max(12,Math.min(30,d.width*scale/2)),vertical=d.side==='left'||d.side==='right';
+    if(vertical){out.push(line(xx,yy-rr,xx,yy+rr,'#fff',9,''));out.push(line(xx,yy-rr,xx,yy+rr,'#246a9a',2,'5 3'));}
+    else{out.push(line(xx-rr,yy,xx+rr,yy,'#fff',9,''));out.push(line(xx-rr,yy,xx+rr,yy,'#246a9a',2,'5 3'));}
     out.push(txt(xx+rr+5,yy-7,'P'+(i+1)+' '+Number(d.width).toFixed(2)+' m',11,'start','bold','#246a9a'));
    });
    (pkg.windows||[]).forEach((w,i)=>{
     const xx=X(w.x),yy=Y(w.y),rr=Math.max(14,Math.min(34,w.width*scale/2));
     if(w.side==='left'||w.side==='right'){
-     out.push(line(xx-3,yy-rr,xx-3,yy+rr,'#1686a4',3,''));
-     out.push(line(xx+3,yy-rr,xx+3,yy+rr,'#1686a4',3,''));
+     out.push(line(xx,yy-rr,xx,yy+rr,'#fff',9,''));
+     out.push(line(xx-3,yy-rr,xx-3,yy+rr,'#1686a4',2,''));
+     out.push(line(xx+3,yy-rr,xx+3,yy+rr,'#1686a4',2,''));
     }else{
-     out.push(line(xx-rr,yy-3,xx+rr,yy-3,'#1686a4',3,''));
-     out.push(line(xx-rr,yy+3,xx+rr,yy+3,'#1686a4',3,''));
+     out.push(line(xx-rr,yy,xx+rr,yy,'#fff',9,''));
+     out.push(line(xx-rr,yy-3,xx+rr,yy-3,'#1686a4',2,''));
+     out.push(line(xx-rr,yy+3,xx+rr,yy+3,'#1686a4',2,''));
     }
     out.push(txt(xx+rr+5,yy+15,'J'+(i+1)+' '+Number(w.width).toFixed(2)+' m',11,'start','bold','#1686a4'));
    });
