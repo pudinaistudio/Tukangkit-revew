@@ -82,8 +82,21 @@ function analyze(model,pkg){
   const seg=sideValid?segmentOnRoom(room,w.x,w.y,w.width,'window',w.id):null;
   w.positionValid=!!seg;
   w.withinWall=!!seg&&seg.withinWall;
+  const overlapsSharedWall=!!seg&&adjacency.some(edge=>{
+   const belongs=edge.roomA===w.room||edge.roomB===w.room;
+   if(!belongs)return false;
+   const sameWall=edge.axis==='vertical'?seg.wall==='v:'+edge.coordinate.toFixed(3):seg.wall==='h:'+edge.coordinate.toFixed(3);
+   return sameWall&&Math.min(seg.hi,edge.end)-Math.max(seg.lo,edge.start)>.001;
+  });
+  w.exteriorWallValid=!!seg&&w.withinWall&&!overlapsSharedWall;
   if(!w.positionValid)warnings.push({code:'WINDOW_POSITION_REVIEW',window:w.id,message:'Posisi kandidat '+w.id+' tidak tepat pada sisi ruang yang dinyatakan.'});
   if(!w.withinWall)warnings.push({code:'WINDOW_LENGTH_REVIEW',window:w.id,message:'Lebar kandidat '+w.id+' tidak muat seluruhnya pada sisi dinding yang tersedia.'});
+  if(overlapsSharedWall)warnings.push({code:'WINDOW_ON_PARTITION',window:w.id,message:'Kandidat jendela '+w.id+' berada pada dinding bersama antarruang, bukan bidang fasad luar.'});
+  const verticalProvided=w.sill!==undefined&&w.sill!==null&&w.head!==undefined&&w.head!==null;
+  w.verticalDimensionsProvided=verticalProvided;
+  w.clearHeight=verticalProvided?Number((w.head-w.sill).toFixed(3)):null;
+  w.verticalDimensionsValid=verticalProvided?Number.isFinite(w.sill)&&Number.isFinite(w.head)&&w.sill>=0&&w.head>w.sill:null;
+  if(verticalProvided&&!w.verticalDimensionsValid)warnings.push({code:'WINDOW_VERTICAL_REVIEW',window:w.id,message:'Dimensi vertikal jendela '+w.id+' tidak valid; periksa elevasi ambang dan kepala jendela.'});
   if(seg)openingSegments.push(seg);
  });
  for(let i=0;i<openingSegments.length;i++){
@@ -132,7 +145,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.0.5',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.0.6',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.0.5',analyze};
+window.TukangKitArchitecturalEngine={version:'1.0.6',analyze};
 })();
