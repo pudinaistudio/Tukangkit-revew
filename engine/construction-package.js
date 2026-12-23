@@ -112,7 +112,9 @@ function svg(model,pkg,stage){
  const W=Math.max(1,pkg.plot.w),H=Math.max(1,pkg.plot.h),rooms=model.rooms||[],b=pkg.bounds;
  const pad=86,top=76,bottom=112,usableW=900,usableH=650,scale=Math.min(usableW/W,usableH/H),sw=W*scale,sh=H*scale;
  const ox=pad+(usableW-sw)/2,oy=top+(usableH-sh)/2;
- const X=v=>ox+v*scale,Y=v=>oy+v*scale,out=[];
+ const px0=pkg.plot.polygon&&pkg.plot.polygon.length?Math.min(...pkg.plot.polygon.map(p=>p.x)):0,py0=pkg.plot.polygon&&pkg.plot.polygon.length?Math.min(...pkg.plot.polygon.map(p=>p.y)):0;
+ const X=v=>ox+(v-px0)*scale,Y=v=>oy+(v-py0)*scale,out=[];
+ const parcelPath=pkg.plot.polygon&&pkg.plot.polygon.length>=3?'M'+pkg.plot.polygon.map(p=>X(p.x)+','+Y(p.y)).join(' L')+' Z':null;
  const line=(x1,y1,x2,y2,stroke,width,dash)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
  const txt=(x,y,t,size,anchor,weight,fill)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="'+size+'" text-anchor="'+(anchor||'start')+'" font-weight="'+(weight||'normal')+'" fill="'+(fill||'#202820')+'">'+esc(t)+'</text>';
  const dimH=(x1,x2,y,label)=>{const yy=y<oy?y:y;return line(x1,yy,x2,yy,'#384d40',1,'')+line(x1,yy-7,x1,yy+7,'#384d40',1,'')+line(x2,yy-7,x2,yy+7,'#384d40',1,'')+txt((x1+x2)/2,yy-6,label,12,'middle','bold','#26392d')};
@@ -121,13 +123,13 @@ function svg(model,pkg,stage){
  out.push('<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900"><rect width="1100" height="900" fill="#fff"/>');
  out.push(txt(64,42,'TUKANGKIT · '+title.toUpperCase(),22,'start','bold','#172c20'));
  out.push(txt(64,62,'MODEL: '+W.toFixed(2)+' × '+H.toFixed(2)+' m  |  SATUAN: METER  |  SKALA GRAFIS: 1:'+Math.max(1,Math.round(1000/scale)),12,'start','normal','#536257'));
- out.push('<rect x="'+ox+'" y="'+oy+'" width="'+sw+'" height="'+sh+'" fill="#fff" stroke="#263a2d" stroke-width="2"/>');
+ out.push(parcelPath?'<path d="'+parcelPath+'" fill="#fff" stroke="#263a2d" stroke-width="2"/>':'<rect x="'+ox+'" y="'+oy+'" width="'+sw+'" height="'+sh+'" fill="#fff" stroke="#263a2d" stroke-width="2"/>');
  // Sheet-specific geometry
  if(stage.drawing==='site'){
-  out.push('<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+(W*scale)+'" height="'+(H*scale)+'" fill="#f7f8f3" stroke="#263a2d" stroke-width="4"/>');
+  out.push(parcelPath?'<path d="'+parcelPath+'" fill="#f7f8f3" stroke="#263a2d" stroke-width="4"/>':'<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+(W*scale)+'" height="'+(H*scale)+'" fill="#f7f8f3" stroke="#263a2d" stroke-width="4"/>');
   out.push(txt(ox+sw/2,oy+sh/2,'BATAS LAHAN',16,'middle','bold','#718074'));
-  out.push(dimH(X(0),X(W),oy-26,W.toFixed(2)+' m'));
-  out.push(dimV(Y(0),Y(H),ox-30,H.toFixed(2)+' m'));
+  out.push(dimH(X(px0),X(px0+W),oy-26,W.toFixed(2)+' m'));
+  out.push(dimV(Y(py0),Y(py0+H),ox-30,H.toFixed(2)+' m'));
  }else{
   rooms.forEach(r=>{
    const x=X(r.x),y=Y(r.y),w=r.w*scale,h=r.h*scale;
