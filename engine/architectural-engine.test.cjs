@@ -54,8 +54,8 @@ assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].status,'conn
 assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].reachable,true);
 assert.deepEqual(Array.from(corridorAccess.roomConnectivity.corridorDiagnostics[0].connectedRooms),['Ruang keluarga','Kamar tidur']);
 const deadCorridor=api.analyze({rooms:[{id:'hall',name:'Koridor',x:0,y:0,w:2,h:3}]},{plot:{w:6,h:6},doors:[],windows:[]});
-assert.equal(deadCorridor.roomConnectivity.corridorDiagnostics[0].status,'no-valid-door-connections');
-assert.ok(deadCorridor.warnings.some(x=>x.code==='CORRIDOR_WITHOUT_VALID_DOOR'));
+assert.equal(deadCorridor.roomConnectivity.corridorDiagnostics[0].status,'unreachable');
+assert.ok(deadCorridor.warnings.some(x=>x.code==='CORRIDOR_UNREACHABLE'));
 
 const invalidOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1,wallLength:1,x:1.5,y:1.5}],windows:[{room:'Ruang keluarga',side:'left',x:1.5,y:1,width:1}]});assert.ok(invalidOpening.warnings.some(x=>x.code==='DOOR_POSITION_REVIEW'));assert.ok(invalidOpening.warnings.some(x=>x.code==='WINDOW_POSITION_REVIEW'));
 assert.equal(invalidOpening.checks.roomConnectivity,false,'an interior-point main door must not count as an exterior entrance');
