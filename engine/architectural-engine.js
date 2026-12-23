@@ -179,7 +179,7 @@ function analyze(model,pkg){
   });
  }
  const unreachable=rooms.filter(r=>!reached[r.name]).map(r=>r.name);
- const corridorRooms=rooms.filter(r=>/(koridor|selasar|lorong|hallway|\\bhall\\b)/i.test(r.name));
+ const corridorRooms=rooms.filter(r=>/(koridor|selasar|lorong|hallway|\bhall\b)/i.test(r.name));
  const corridorDiagnostics=corridorRooms.map(r=>{
   const connectedRooms=Array.from(new Set(graph[r.name]||[]));
   const entryDoors=mainEntries.filter(d=>d.to===r.name).map(d=>d.id);
