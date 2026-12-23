@@ -47,8 +47,8 @@ function analyze(model,pkg){
   if(!seg)return false;
   const a=seg.wall.charAt(0)==='h'?{x:seg.lo,y:Number(seg.wall.slice(2))}:{x:Number(seg.wall.slice(2)),y:seg.lo};
   const b=seg.wall.charAt(0)==='h'?{x:seg.hi,y:Number(seg.wall.slice(2))}:{x:Number(seg.wall.slice(2)),y:seg.hi};
-  if(polygon&&geometry&&parcelValid&&typeof geometry.segmentOnBoundary==='function')return geometry.segmentOnBoundary(polygon,a,b,.04);
-  const eps=.04;
+  if(polygon&&geometry&&parcelValid&&typeof geometry.segmentOnBoundary==='function')return geometry.segmentOnBoundary(polygon,a,b,.01);
+  const eps=.01;
   return seg.wall.charAt(0)==='h'?(Math.abs(a.y-parcelBounds.y)<eps||Math.abs(a.y-(parcelBounds.y+parcelBounds.depth))<eps):(Math.abs(a.x-parcelBounds.x)<eps||Math.abs(a.x-(parcelBounds.x+parcelBounds.width))<eps);
  };
  doorReview.forEach(d=>{
