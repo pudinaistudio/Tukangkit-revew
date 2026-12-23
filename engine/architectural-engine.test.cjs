@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.6.0');
+assert.equal(api.version,'1.7.0');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
@@ -53,6 +53,17 @@ assert.deepEqual(Array.from(multipleEntryRoutes.roomConnectivity.accessPaths['Ka
 assert.deepEqual(Array.from(multipleEntryRoutes.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[1].rooms),['Ruang keluarga','Kamar tidur'],'the alternate route through a valid internal door must also be retained');
 assert.equal(multipleEntryRoutes.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[1].doors[0],'door-2');
 
+const nearGap=api.analyze({rooms:[
+ {id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
+ {id:'b',name:'Dapur',x:3.02,y:0,w:3,h:3}
+]},{plot:{w:8,h:8},doors:[],windows:[]});
+assert.equal(nearGap.adjacency.length,0,'a 20 mm gap is not a shared wall');
+assert.equal(nearGap.functionalRelationships.find(x=>x.key==='kitchen-dining').status,'not-applicable');
+const subMillimetre=api.analyze({rooms:[
+ {id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
+ {id:'b',name:'Kamar tidur',x:3.0005,y:0,w:3,h:3}
+]},{plot:{w:8,h:8},doors:[],windows:[]});
+assert.equal(subMillimetre.adjacency.length,1,'coordinate noise up to 1 mm may be treated as a shared wall');
 const corridorAccess=api.analyze({rooms:[
  {id:'entry',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
  {id:'hall',name:'Koridor',x:3,y:0,w:1.2,h:3},
