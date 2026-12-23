@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.0.8');
+assert.equal(api.version,'1.0.9');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
@@ -37,6 +37,11 @@ assert.equal(connected.checks.roomConnectivity,true);
 assert.deepEqual(connected.roomConnectivity.unreachable,[]);
 const invalidOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1,wallLength:1,x:1.5,y:1.5}],windows:[{room:'Ruang keluarga',side:'left',x:1.5,y:1,width:1}]});assert.ok(invalidOpening.warnings.some(x=>x.code==='DOOR_POSITION_REVIEW'));assert.ok(invalidOpening.warnings.some(x=>x.code==='WINDOW_POSITION_REVIEW'));
 assert.equal(invalidOpening.checks.roomConnectivity,false,'an interior-point main door must not count as an exterior entrance');
+const falseExteriorEntry=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:2,y:2,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:3.5,y:2}],windows:[]});
+assert.equal(falseExteriorEntry.checks.roomConnectivity,false,'a door on an internal room wall must not count as an exterior entry');
+assert.ok(falseExteriorEntry.warnings.some(x=>x.code==='ENTRY_NOT_ON_PARCEL_EDGE'));
+assert.equal(falseExteriorEntry.doorReview[0].parcelBoundaryValid,false);
+
 const internalSourceMain=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Ruang keluarga',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:4.5,y:0}],windows:[]});
 assert.equal(internalSourceMain.checks.roomConnectivity,false,'a main-marked door sourced from another room must not count as an exterior entry');
 assert.ok(internalSourceMain.warnings.some(x=>x.code==='MAIN_ENTRY_SOURCE_REVIEW'));
@@ -48,6 +53,10 @@ assert.ok(facadeWindow.warnings.some(x=>x.code==='WINDOW_ON_PARTITION'),'a windo
 assert.equal(facadeWindow.windowReview[0].exteriorWallValid,false);
 const exteriorWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:1.5,y:0,width:1.2,sill:1,head:2.1}]});
 assert.equal(exteriorWindow.windowReview[0].exteriorWallValid,true);
+assert.equal(exteriorWindow.windowReview[0].parcelBoundaryValid,true);
+const internalWallWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:2,y:2,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:3.5,y:2,width:1.2,sill:1,head:2.1}]});
+assert.equal(internalWallWindow.windowReview[0].exteriorWallValid,false,'a window on a room wall away from the parcel edge must not be treated as a facade opening');
+
 assert.equal(exteriorWindow.windowReview[0].clearHeight,1.1);
 const invalidVerticalWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:1.5,y:0,width:1.2,sill:2.1,head:1}]});
 assert.ok(invalidVerticalWindow.warnings.some(x=>x.code==='WINDOW_VERTICAL_REVIEW'));
