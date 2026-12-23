@@ -18,9 +18,19 @@ function analyze(model,pkg){
   if(length>.001)adjacency.push({a:a.id,b:b.id,roomA:a.name,roomB:b.name,axis,coordinate,start,end,length:Number(length.toFixed(3)),doorCandidate:length>=.85});
  }
  const roomRows=rooms.map(r=>({id:r.id,name:r.name,width:Number(r.w.toFixed(2)),depth:Number(r.h.toFixed(2)),area:Number(r.area.toFixed(2)),center:{x:Number((r.x+r.w/2).toFixed(3)),y:Number((r.y+r.h/2).toFixed(3))}}));
- const doorReview=(pkg.doors||[]).map((d,i)=>({id:'door-'+i,from:d.from,to:d.to,width:num(d.width),wallLength:num(d.wallLength),candidate:true,review:'Periksa arah ayun, benturan furnitur, privasi, lebar akses, dan jalur evakuasi.'}));
- const windowReview=(pkg.windows||[]).map((w,i)=>({id:'window-'+i,room:w.room,side:w.side,width:num(w.width),sill:num(w.sill),head:num(w.head),candidate:true,review:'Periksa ventilasi silang, pencahayaan, privasi, orientasi matahari, dan aturan setempat.'}));
+ const doorReview=(pkg.doors||[]).map((d,i)=>({id:'door-'+i,from:d.from,to:d.to,width:num(d.width),wallLength:num(d.wallLength),x:num(d.x),y:num(d.y),main:!!d.main,candidate:true,widthReview:num(d.width)>=.8?'minimum-konsep-terpenuhi':'lebar-perlu-ditinjau',swingVerified:false,review:'Kandidat saja: periksa arah ayun, benturan furnitur, privasi, lebar akses, dan jalur evakuasi.'}));
+ const windowReview=(pkg.windows||[]).map((w,i)=>({id:'window-'+i,room:w.room,side:w.side,width:num(w.width),sill:num(w.sill),head:num(w.head),x:num(w.x),y:num(w.y),candidate:true,review:'Kandidat saja: periksa ventilasi silang, pencahayaan, privasi, orientasi matahari, dan aturan setempat.'}));
+ const roomByName={};rooms.forEach(r=>{roomByName[r.name]=r;});
+ const graph={};rooms.forEach(r=>{graph[r.name]=[];});
+ const mainEntries=doorReview.filter(d=>d.main&&roomByName[d.to]);
+ doorReview.forEach(d=>{if(roomByName[d.from]&&roomByName[d.to]){graph[d.from].push(d.to);graph[d.to].push(d.from);}});
+ const reached={},queue=mainEntries.map(d=>d.to);queue.forEach(n=>{reached[n]=true;});
+ while(queue.length){const name=queue.shift();(graph[name]||[]).forEach(next=>{if(!reached[next]){reached[next]=true;queue.push(next);}});}
+ const unreachable=rooms.filter(r=>!reached[r.name]).map(r=>r.name);
+ const roomConnectivity={hasExteriorEntry:mainEntries.length>0,connected:mainEntries.length>0&&unreachable.length===0,entryRooms:mainEntries.map(d=>d.to),unreachable,graph};
  if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
+ if(!mainEntries.length)warnings.push({code:'NO_EXTERIOR_ENTRY',message:'Belum ada pintu masuk dari luar yang terhubung ke ruang. Tentukan akses utama secara manual.'});
+ if(unreachable.length)warnings.push({code:'ROOMS_NOT_REACHABLE',message:'Ruang belum terhubung melalui kandidat pintu dari akses luar: '+unreachable.join(', ')+'. Perlu koridor atau bukaan yang dirancang ulang.'});
  if(!windowReview.length)warnings.push({code:'NO_WINDOW_CANDIDATE',message:'Belum ada kandidat jendela. Tentukan bukaan dan ventilasi secara manual.'});
  if(pkg.soilAssessment&&pkg.soilAssessment.foundationStatus)warnings.push({code:'STRUCTURAL_REVIEW',message:'Gambar pondasi dan struktur harus menunggu data geoteknik serta desain struktur.'});
   const dimensionWarnings=warnings.filter(x=>x.code==='ROOM_AREA_REVIEW'||x.code==='ROOM_NARROW');
@@ -28,7 +38,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.0.1',units:'meter',plot:{width:W,depth:H,area:Number((W*H).toFixed(2))},rooms:roomRows,adjacency,doorReview,windowReview,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,geometry:geometryOk,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',circulation:'not-validated',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.0.1',units:'meter',plot:{width:W,depth:H,area:Number((W*H).toFixed(2))},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,geometry:geometryOk,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected,circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
 window.TukangKitArchitecturalEngine={version:'1.0.1',analyze};
 })();
