@@ -106,7 +106,7 @@ function analyze(model,pkg){
   for(let j=i+1;j<openingSegments.length;j++){
    const a=openingSegments[i],b=openingSegments[j];
    const overlap=Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo);
-   if(a.room===b.room&&a.wall===b.wall&&overlap>.001){
+   if(a.id!==b.id&&a.room===b.room&&a.wall===b.wall&&overlap>.001){
     warnings.push({code:'OPENING_OVERLAP',room:a.room,openings:[a.id,b.id],message:'Bukaan '+a.id+' dan '+b.id+' bertumpang tindih pada dinding ruang '+a.room+'. Atur ulang posisi atau lebarnya.'});
    }
   }
