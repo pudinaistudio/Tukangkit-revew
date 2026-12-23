@@ -79,7 +79,7 @@ function generate(input){
  warnings.push('Semua ruang dipertahankan sebagai objek terpisah. Susunan ini masih studi tata letak berbasis batas ukuran, bukan rancangan arsitektur final.');
  warnings.push('Pintu, jendela, koridor, arah ayun, pencahayaan, ventilasi, akses difabel, dan aturan sempadan belum dinyatakan lolos; wajib diperiksa pada tahap desain.');
  warnings.push('Taman, carport, dan area servis adalah zona kebutuhan dalam tapak; pastikan tidak menghalangi akses kendaraan, drainase, dan jalur pejalan kaki.');
- return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H},buildingBounds:{x:setback,y:setback,width:innerW,depth:innerH},method:'constraint-pack-v0.3',version:'0.3.0',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
+ return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H},buildingBounds:{x:setback,y:setback,width:innerW,depth:innerH},method:'constraint-pack-v0.3',version:'0.3.1',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
 }
-window.TukangKitPlanGenerator={version:'0.3.0',parseRequirements:parseRequirements,generate:generate};
+window.TukangKitPlanGenerator={version:'0.3.1',parseRequirements:parseRequirements,generate:generate};
 })();
