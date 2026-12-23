@@ -55,6 +55,8 @@ const edgeOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,
 assert.ok(edgeOpening.warnings.some(x=>x.code==='DOOR_LENGTH_REVIEW'),'opening width must fit entirely inside the host wall, not just have its center on the wall');
 const overlappingOpenings=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1.2,wallLength:3,x:1.5,y:0}],windows:[{room:'Ruang keluarga',side:'front',x:1.8,y:0,width:1.2}]});
 assert.ok(overlappingOpenings.warnings.some(x=>x.code==='OPENING_OVERLAP'),'door and window spans on the same wall must not overlap');
+const internalDoorNoSelfOverlap=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Ruang keluarga',to:'Kamar tidur',width:.9,wallLength:3,x:3,y:1.5}],windows:[]});
+assert.ok(!internalDoorNoSelfOverlap.warnings.some(x=>x.code==='OPENING_OVERLAP'),'the two room-side representations of one internal door must not overlap with themselves');
 const narrowDoor=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9},{from:'Ruang keluarga',to:'Kamar tidur',width:.68}],windows:[]});
 assert.ok(narrowDoor.warnings.some(x=>x.code==='DOOR_WIDTH_REVIEW'));
 const disconnected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
