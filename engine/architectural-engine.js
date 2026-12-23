@@ -29,7 +29,7 @@ function analyze(model,pkg){
   if(length>.001)adjacency.push({a:a.id,b:b.id,roomA:a.name,roomB:b.name,axis,coordinate,start,end,length:Number(length.toFixed(3)),doorCandidate:length>=.85});
  }
  const roomRows=rooms.map(r=>({id:r.id,name:r.name,width:Number(r.w.toFixed(2)),depth:Number(r.h.toFixed(2)),area:Number(r.area.toFixed(2)),center:{x:Number((r.x+r.w/2).toFixed(3)),y:Number((r.y+r.h/2).toFixed(3))}}));
- const doorReview=(pkg.doors||[]).map((d,i)=>({id:'door-'+i,from:d.from,to:d.to,width:num(d.width),wallLength:num(d.wallLength),x:num(d.x),y:num(d.y),main:!!d.main,candidate:true,widthReview:num(d.width)>=.8?'minimum-konsep-terpenuhi':'lebar-perlu-ditinjau',swingVerified:false,review:'Kandidat saja: periksa arah ayun, benturan furnitur, privasi, lebar akses, dan jalur evakuasi.'}));
+ const doorReview=(pkg.doors||[]).map((d,i)=>{const heightProvided=d.height!==undefined&&d.height!==null&&d.height!=='';const height=heightProvided?Number(d.height):null;const wallHeight=num(pkg.wallHeight);const heightValid=heightProvided&&Number.isFinite(height)&&height>0&&(!wallHeight||height<=wallHeight);return {id:'door-'+i,from:d.from,to:d.to,width:num(d.width),height,heightProvided,heightValid:heightProvided?heightValid:null,wallLength:num(d.wallLength),x:num(d.x),y:num(d.y),main:!!d.main,candidate:true,widthReview:num(d.width)>=.8?'minimum-konsep-terpenuhi':'lebar-perlu-ditinjau',swingVerified:false,review:'Kandidat saja: periksa arah ayun, benturan furnitur, privasi, lebar akses, dan jalur evakuasi.'};});
  const windowReview=(pkg.windows||[]).map((w,i)=>({id:'window-'+i,room:w.room,side:w.side,width:num(w.width),sill:num(w.sill),head:num(w.head),x:num(w.x),y:num(w.y),candidate:true,review:'Kandidat saja: periksa ventilasi silang, pencahayaan, privasi, orientasi matahari, dan aturan setempat.'}));
  const roomByName={};rooms.forEach(r=>{roomByName[r.name]=r;});
  const invalidReferences=[];
@@ -118,7 +118,8 @@ function analyze(model,pkg){
   const verticalProvided=w.sill!==undefined&&w.sill!==null&&w.head!==undefined&&w.head!==null;
   w.verticalDimensionsProvided=verticalProvided;
   w.clearHeight=verticalProvided?Number((w.head-w.sill).toFixed(3)):null;
-  w.verticalDimensionsValid=verticalProvided?Number.isFinite(w.sill)&&Number.isFinite(w.head)&&w.sill>=0&&w.head>w.sill:null;
+  const wallHeight=num(pkg.wallHeight);
+  w.verticalDimensionsValid=verticalProvided?Number.isFinite(w.sill)&&Number.isFinite(w.head)&&w.sill>=0&&w.head>w.sill&&(!wallHeight||w.head<=wallHeight):null;
   if(verticalProvided&&!w.verticalDimensionsValid)warnings.push({code:'WINDOW_VERTICAL_REVIEW',window:w.id,message:'Dimensi vertikal jendela '+w.id+' tidak valid; periksa elevasi ambang dan kepala jendela.'});
   if(seg)openingSegments.push(seg);
  });
@@ -204,6 +205,8 @@ function analyze(model,pkg){
  const duplicateEntryRooms=Object.keys(entryCounts).filter(name=>entryCounts[name]>1);
  if(duplicateEntryRooms.length)warnings.push({code:'DUPLICATE_EXTERIOR_ENTRY',rooms:duplicateEntryRooms,message:'Ada lebih dari satu pintu masuk utama yang tervalidasi menuju ruang yang sama: '+duplicateEntryRooms.join(', ')+'. Periksa apakah ini memang disengaja.'});
  const roomConnectivity={hasExteriorEntry:mainEntries.length>0,entryCount:mainEntries.length,connected:mainEntries.length>0&&unreachable.length===0&&duplicateRoomNames.length===0,entryRooms:mainEntries.map(d=>d.to),duplicateEntryRooms,unreachable,duplicateRoomNames,accessPaths,corridorDiagnostics,graph,graphEdges};
+ doorReview.filter(d=>!d.heightProvided).forEach(d=>warnings.push({code:'DOOR_HEIGHT_NOT_PROVIDED',door:d.id,message:'Tinggi pintu '+d.id+' belum diisi; elevasi hanya menandai lokasi bukaan dan tidak menggambar tinggi asumsi.'}));
+ doorReview.filter(d=>d.heightProvided&&!d.heightValid).forEach(d=>warnings.push({code:'DOOR_HEIGHT_REVIEW',door:d.id,message:'Tinggi pintu '+d.id+' tidak valid atau melebihi tinggi dinding input.'}));
  doorReview.filter(d=>d.width<.8).forEach(d=>warnings.push({code:'DOOR_WIDTH_REVIEW',door:d.id,message:'Kandidat pintu '+d.id+' hanya '+d.width.toFixed(2)+' m; periksa dan sesuaikan lebar bersih sesuai fungsi, aksesibilitas, dan aturan setempat.'}));
  if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
  if(!mainEntries.length)warnings.push({code:'NO_EXTERIOR_ENTRY',message:'Belum ada pintu masuk dari luar yang terhubung ke ruang. Tentukan akses utama secara manual.'});
