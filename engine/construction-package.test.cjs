@@ -18,3 +18,4 @@ assert.ok(shifted.drawings.find(x=>x.stage==='site').svg.includes('<path d="M'),
 
 console.log('PASS: construction package, architectural geometry analysis, room adjacency, openings review, fixtures, stairs, quantities, and safety notes.');
 require('./foundation-screening.test.cjs');
+require('./site-utilities.test.cjs');
