@@ -295,8 +295,8 @@ function roomViewSvg(model,pkg,room,index,view){
   if(near(x,room.x+rw))return {side:'right',offset:y-room.y};
   return null;
  }
- const windows=(pkg.windows||[]).filter(o=>o.room===room.name).map(o=>Object.assign({kind:'window',raw:o},locate(o,false)||{side:null,offset:null}));
- const doors=(pkg.doors||[]).filter(o=>o.from===room.name||o.to===room.name).map(o=>Object.assign({kind:'door',raw:o},locate(o,true)||{side:null,offset:null}));
+ const windows=(pkg.windows||[]).filter(o=>o.room===room.name).map((o,i)=>Object.assign({kind:'window',raw:o,tag:'J'+(i+1)},locate(o,false)||{side:null,offset:null}));
+ const doors=(pkg.doors||[]).filter(o=>o.from===room.name||o.to===room.name).map((o,i)=>Object.assign({kind:'door',raw:o,tag:'P'+(i+1)},locate(o,true)||{side:null,offset:null}));
  const valid=[...windows,...doors].filter(o=>o.side&&Number.isFinite(o.offset)&&o.offset>=0&&o.offset<=((o.side==='front'||o.side==='back')?rw:rh));
  out.push(txt(55,48,'TUKANGKIT · '+id+' · '+room.name,24));
  out.push(txt(55,78,views[view]+' | SATUAN METER',15));
@@ -314,7 +314,7 @@ function roomViewSvg(model,pkg,room,index,view){
    if(o.side==='front'||o.side==='back'){const yy=o.side==='front'?y:y+h;x1=x+pos-len/2;x2=x+pos+len/2;y1=y2=yy;labelX=x+pos;labelY=yy+(o.side==='front'?-12:22);}
    else{const xx=o.side==='left'?x:x+w;y1=y+pos-len/2;y2=y+pos+len/2;x1=x2=xx;labelX=xx+(o.side==='left'?-12:12);labelY=y+pos;}
    out.push(line(x1,y1,x2,y2,o.kind==='window'?'#1686a4':'#246a9a',o.kind==='window'?7:9));
-   out.push(txt(labelX,labelY,(o.kind==='window'?'J':'P')+(i+1)+' '+Number(o.raw.width).toFixed(2)+' m',11,o.side==='left'?'end':'middle'));
+   out.push(txt(labelX,labelY,o.tag+' '+Number(o.raw.width).toFixed(2)+' m',11,o.side==='left'?'end':'middle'));
   });
   out.push(txt(150,650,'Bukaan yang tergambar memakai koordinat kandidat pada model; periksa kembali sebelum gambar kerja.',12));
  }else if(view==='outside'||view==='inside'){
@@ -328,7 +328,7 @@ function roomViewSvg(model,pkg,room,index,view){
    const top=y+h-head*sy,hh=(head-sill)*sy;
    out.push(rect(xx,top,len,hh,o.kind==='window'?'#e7f3f5':'#f4eee4',o.kind==='window'?'#1686a4':'#246a9a',3));
    if(o.kind==='window')out.push(line(xx,top+hh/2,xx+len,top+hh/2,'#1686a4',2));
-   out.push(txt(xx+len/2,top-8,(o.kind==='window'?'J':'P')+(i+1),12,'middle'));
+   out.push(txt(xx+len/2,top-8,o.tag,12,'middle'));
   });
   out.push(txt(x+w+25,y+25,'Lebar: '+rw.toFixed(2)+' m',14));
   out.push(txt(x+w+25,y+50,'Tinggi dinding input: '+wallH.toFixed(2)+' m',14));
