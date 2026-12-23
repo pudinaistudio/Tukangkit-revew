@@ -118,7 +118,7 @@ function svg(model,pkg,stage){
     out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fff" stroke="#263a2d" stroke-width="4"/>');
    }
    if(['masonry','openings','utilities','floor','ceiling'].includes(stage.drawing)){
-    const roomId=String(r.id||('R'+(rooms.indexOf(r)+1))).toUpperCase();
+    const roomId='R'+(rooms.indexOf(r)+1);
     const roomArea=r.w*r.h;
     out.push(txt(x+w/2,y+h/2-19,roomId+' · '+r.name,Math.max(10,Math.min(14,w/18)), 'middle','bold','#263a2d'));
     out.push(txt(x+w/2,y+h/2+1,'BERSIH: '+r.w.toFixed(2)+' × '+r.h.toFixed(2)+' m',Math.max(9,Math.min(12,w/22)),'middle','bold','#536257'));
