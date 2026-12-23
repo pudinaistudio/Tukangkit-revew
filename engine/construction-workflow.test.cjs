@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict');
+const workflow=require('./construction-workflow.js');
+let state=workflow.create();
+assert.equal(state.stages.length,12);
+let review=workflow.evaluate(state);
+assert.equal(review.stages[0].status,'not-started');
+assert.equal(review.stages[1].gate,'blocked-by-prerequisite');
+let attempt=workflow.update(state,'foundation',{status:'in-progress'});
+assert.equal(attempt.ok,false,'foundation cannot start before site and soil approval');
+function approve(s,id){
+ const stage=s.stages.find(x=>x.id===id);
+ const result=workflow.update(s,id,{checks:stage.checks.map(c=>({label:c.label,done:true})),evidence:'Dokumen inspeksi '+id,supervisorApproval:true,status:'approved'});
+ assert.equal(result.ok,true,result.error||'stage approval failed');
+ return result.state;
+}
+state=approve(state,'survey');
+state=approve(state,'site');
+state=approve(state,'soil');
+attempt=workflow.update(state,'foundation',{status:'in-progress'});
+assert.equal(attempt.ok,true);
+attempt=workflow.update(attempt.state,'foundation',{status:'approved'});
+assert.equal(attempt.ok,false,'approval requires checklist, evidence and supervisor sign-off');
+state=approve(state,'foundation');
+assert.equal(workflow.evaluate(state).stages.find(s=>s.id==='underground').gate,'ready');
+attempt=workflow.update(state,'underground',{checks:workflow.definitions.find(d=>d.id==='underground').checks.map(label=>({label,done:true})),evidence:'Foto sebelum penutupan',status:'review'});
+assert.equal(attempt.ok,true);
+attempt=workflow.update(attempt.state,'underground',{status:'approved'});
+assert.equal(attempt.ok,false,'review stage cannot be approved without supervisor sign-off');
+attempt=workflow.update(attempt.state,'underground',{supervisorApproval:true,status:'approved'});
+assert.equal(attempt.ok,true);
+assert.equal(workflow.evaluate(attempt.state).stages.find(s=>s.id==='tiebeam').gate,'ready');
+console.log('PASS: construction stage dependencies, checklists, evidence and approval gates.');
