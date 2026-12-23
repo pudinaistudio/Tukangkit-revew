@@ -14,6 +14,12 @@ const undersizedKitchen=api.analyze({rooms:[{id:'k',name:'Dapur',x:0,y:0,w:1.8,h
 assert.ok(undersizedKitchen.warnings.some(x=>x.code==='ROOM_AREA_REVIEW'),'architectural checks must use the shared kitchen target area');
 assert.equal(standardKitchen.area,5,'generator and architectural review must share the same kitchen area target');
 assert.equal(standardKitchen.minH,2.4,'generator and architectural review must share the same kitchen minimum dimensions');
+const missingDoorHeight=api.analyze({rooms:[{id:'r',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},wallHeight:3,doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
+assert.equal(missingDoorHeight.doorReview[0].heightProvided,false);
+assert.ok(missingDoorHeight.warnings.some(x=>x.code==='DOOR_HEIGHT_NOT_PROVIDED'),'missing door height must be explicit');
+const excessiveOpeningHeight=api.analyze({rooms:[{id:'r',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},wallHeight:3,doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0,height:3.2}],windows:[{room:'Ruang keluarga',side:'front',x:1.5,y:0,width:1,sill:.8,head:3.1}]});
+assert.ok(excessiveOpeningHeight.warnings.some(x=>x.code==='DOOR_HEIGHT_REVIEW'),'door height above input wall height must be flagged');
+assert.ok(excessiveOpeningHeight.warnings.some(x=>x.code==='WINDOW_VERTICAL_REVIEW'),'window head above input wall height must be flagged');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
