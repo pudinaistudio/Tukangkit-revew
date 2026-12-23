@@ -33,5 +33,9 @@ jobs:
         run: node --check engine/site-utility-clash.js
       - name: Test utility clash engine
         run: node engine/site-utility-clash.test.cjs
+      - name: Check construction workflow syntax
+        run: node --check engine/construction-workflow.js
+      - name: Test construction workflow
+        run: node engine/construction-workflow.test.cjs
       - name: Test construction package
         run: node engine/construction-package.test.cjs
