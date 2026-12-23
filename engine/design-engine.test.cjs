@@ -10,7 +10,7 @@ assert.ok(engine, 'Design Engine API must be exposed');
 const input = { plotW:10, plotH:15, north:0, bedrooms:3, bathrooms:2, floors:1, occupants:4, wallH:3, wallType:'hebel', tileSize:60, reserve:7, carport:true, motorcycles:2, garden:true, koi:true, laundry:true };
 const designs = engine.generate(input);
 console.log('ROOM_FIT:', JSON.stringify(designs.map(d => ({title:d.title, missing:d.missing, roomCount:d.rooms.length, area:d.building.area}))));
-assert.equal(designs.length, 3, 'must produce three alternatives');
+assert.equal(designs.length, 1, 'must produce exactly one primary plan');
 for (const d of designs) {
   assert.ok(d.building.area > 0, 'building area must be positive');
   assert.ok(d.building.x >= 0 && d.building.y >= 0, 'building origin must be inside site');
@@ -47,7 +47,7 @@ for (const d of designs) {
   assert.ok(mt.rows.length >= 5, 'material estimate rows must exist');
   assert.ok(mt.rows.every(r => Number.isFinite(r.base) && r.base >= 0), 'material quantities must be finite and nonnegative');
 }
-console.log('PASS: 3 alternatives, room bounds, non-overlap, carport separation, and material quantities.');
+console.log('PASS: one primary plan, room bounds, non-overlap, carport separation, and material quantities.');
 
 const compact = engine.generate({ ...input, plotW:6, plotH:10, bedrooms:2, bathrooms:1, occupants:3, carport:false, motorcycles:0, garden:true, koi:false, laundry:false });
 const spacious = engine.generate({ ...input, plotW:16, plotH:24, bedrooms:3, bathrooms:2, occupants:5, carport:true });
@@ -56,7 +56,4 @@ const spaciousBeds = spacious[0].rooms.filter(r => r.kind === 'bed');
 assert.ok(compactBeds.length > 0 && spaciousBeds.length > 0, 'adaptive room sizing must retain bedroom definitions');
 assert.ok(compactBeds.every(r => r.w <= 2.6 && r.h <= 2.7), 'compact-land bedrooms must not keep oversized fixed dimensions');
 assert.ok(spaciousBeds.some(r => r.w > compactBeds[0].w || r.h > compactBeds[0].h), 'larger sites should allow more generous bedroom proportions');
-const layoutSignature = d => d.rooms.map(r => [r.name, r.x.toFixed(2), r.y.toFixed(2), r.w.toFixed(2), r.h.toFixed(2)].join(':')).sort().join('|');
-assert.notEqual(layoutSignature(designs[0]), layoutSignature(designs[1]), 'concept A and B must use different room layouts');
-assert.notEqual(layoutSignature(designs[1]), layoutSignature(designs[2]), 'concept B and C must use different room layouts');
-console.log('PASS: adaptive bedroom sizing and distinct concept layouts.');
+console.log('PASS: adaptive bedroom sizing for compact and spacious plots.');
