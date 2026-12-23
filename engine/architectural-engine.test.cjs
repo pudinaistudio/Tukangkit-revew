@@ -18,6 +18,9 @@ const small=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:1,h:2}]},{
 assert.equal(small.checks.roomDimensions,false);
 assert.equal(small.checks.roomDimensionStatus,'review-required');
 assert.ok(small.checks.roomDimensionWarnings.length>0);
+const narrowBedroom=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:2,h:4}]},{plot:{w:8,h:8},doors:[],windows:[]});
+assert.equal(narrowBedroom.checks.roomDimensions,false,'bedroom width must be reviewed even when total area is adequate');
+assert.ok(narrowBedroom.warnings.some(x=>x.code==='ROOM_DIMENSION_REVIEW'));
 const overlap=api.analyze({rooms:[{id:'a',name:'Ruang tamu',x:0,y:0,w:3,h:3},{id:'b',name:'Dapur',x:2,y:2,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[]});
 assert.equal(overlap.checks.overlap,false);
 assert.equal(overlap.checks.geometry,false);
