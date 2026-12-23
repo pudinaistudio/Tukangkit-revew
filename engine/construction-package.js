@@ -33,7 +33,7 @@ function derive(model,opts){
   if(Math.abs(r.x+r.w-bounds.right)<.03)sides.push({side:'right',length:r.h});
   if(Math.abs(r.y-bounds.y)<.03)sides.push({side:'front',length:r.w});
   if(Math.abs(r.y+r.h-bounds.bottom)<.03)sides.push({side:'back',length:r.w});
-  sides.forEach(s=>{if(s.length>=.6)windows.push({room:r.name,side:s.side,width:Number(Math.min(1.5,s.length*.55).toFixed(2)),sill:1.0,head:2.1,x:s.side==='left'?r.x:s.side==='right'?r.x+r.w:r.x+r.w/2,y:s.side==='front'?r.y:s.side==='back'?r.y+r.h:r.y+r.h/2,area:Number((Math.min(1.5,s.length*.55)*1.1).toFixed(2))})});
+  sides.forEach(s=>{const hasEntry=doors.some(d=>d.main&&d.to===r.name&&d.side===s.side);if(s.length>=.6&&!hasEntry)windows.push({room:r.name,side:s.side,width:Number(Math.min(1.5,s.length*.55).toFixed(2)),sill:1.0,head:2.1,x:s.side==='left'?r.x:s.side==='right'?r.x+r.w:r.x+r.w/2,y:s.side==='front'?r.y:s.side==='back'?r.y+r.h:r.y+r.h/2,area:Number((Math.min(1.5,s.length*.55)*1.1).toFixed(2))})});
  });
  const stairs=floors>1?{count:1,clearWidth:1,approxRun:3.2,approxRise:3.2,footprint:3.2,kind:'tangga lurus / L perlu dipilih',status:'lokasi dan tinggi antar-lantai wajib dikonfirmasi'}:null;
  if(floors>1)warnings.push('Tangga ditampilkan sebagai simbol dan kebutuhan ruang awal; posisi, jumlah anak tangga, bordes, tinggi riser, dan headroom belum dihitung tanpa tinggi lantai.');
