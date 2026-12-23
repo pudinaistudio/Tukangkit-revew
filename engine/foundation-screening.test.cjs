@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const screening=require('./foundation-screening.js');
+assert.equal(screening.version,'0.1.0');
+const unknown=screening.assess({soil:{type:'unknown'},building:{}});
+assert.equal(unknown.status,'insufficient-data');assert.ok(unknown.missing.length>=8);assert.equal(unknown.candidates.length,4);assert.ok(unknown.candidates.every(x=>x.status==='not-assessed'));
+const soft=screening.assess({soil:{type:'soft',sondirQcKgCm2:4.2,hardLayerDepthM:2.5,groundwaterHistory:'often'},building:{floors:2}});
+assert.ok(soft.warnings.some(x=>x.includes('qc tunggal')));assert.ok(soft.candidates.find(x=>x.id==='deep').when.includes('tidak otomatis'));
+const complete=screening.assess({soil:{type:'dense',investigationMethod:'CPT/sondir dan bor',profileVerified:true,layers:[{material:'lempung kaku',thicknessM:4},{material:'pasir padat',thicknessM:8}],allowableBearingKPa:150,groundwaterDepthM:3,settlementAssessment:'Ditinjau oleh geoteknik'},building:{floors:2,structuralSystem:'beton bertulang',columnLoadsKN:[120,180,150],spansM:[3,4,5]}});
+assert.equal(complete.status,'ready-for-engineer-comparison');assert.equal(complete.missing.length,0);assert.ok(complete.limitations.some(x=>x.includes('Tidak menghitung kapasitas')));
+const bad=screening.assess({soil:{profileVerified:true,layers:[{material:'pasir',thicknessM:-1}],allowableBearingKPa:-20,groundwaterDepthM:-2},building:{floors:0,columnLoadsKN:[0],spansM:[-2]}});
+assert.equal(bad.status,'insufficient-data');
+console.log('PASS: foundation screening data gates, candidate boundaries, and no-design safeguards.');
