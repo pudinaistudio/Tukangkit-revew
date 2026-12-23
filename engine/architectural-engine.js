@@ -123,6 +123,23 @@ function analyze(model,pkg){
   if(verticalProvided&&!w.verticalDimensionsValid)warnings.push({code:'WINDOW_VERTICAL_REVIEW',window:w.id,message:'Dimensi vertikal jendela '+w.id+' tidak valid; periksa elevasi ambang dan kepala jendela.'});
   if(seg)openingSegments.push(seg);
  });
+ const doorClearanceReview=doorReview.map((door,i)=>{
+  const segment=openingSegments.find(s=>s.kind==='door'&&s.id===door.id);
+  const furniture=(model.objects||[]).filter(o=>o&&o.id&&['bed','sofa','kitchen','toilet','sink','table','chair','wardrobe','fridge','stove'].includes(String(o.kind||'').toLowerCase())&&[o.x,o.y,o.w,o.h].every(v=>Number.isFinite(Number(v))));
+  const obstructions=segment?furniture.filter(o=>{
+   const x=Number(o.x),y=Number(o.y),w=Number(o.w),h=Number(o.h);
+   if(w<=0||h<=0)return false;
+   if(segment.wall.charAt(0)==='h'){
+    const wallY=Number(segment.wall.slice(2));
+    return y<=wallY+.001&&y+h>=wallY-.001&&Math.min(x+w,segment.hi)-Math.max(x,segment.lo)>.001;
+   }
+   const wallX=Number(segment.wall.slice(2));
+   return x<=wallX+.001&&x+w>=wallX-.001&&Math.min(y+h,segment.hi)-Math.max(y,segment.lo)>.001;
+  }).map(o=>({id:o.id,name:o.name||o.kind})):[];
+  const status=!segment?'not-assessable':obstructions.length?'opening-obstructed':'opening-plane-clear';
+  if(obstructions.length)warnings.push({code:'DOOR_OPENING_OBSTRUCTED',door:door.id,objects:obstructions.map(o=>o.id),message:'Area bukaan '+door.id+' berpotongan dengan elemen '+obstructions.map(o=>o.name).join(', ')+'. Pindahkan elemen atau tinjau ulang posisi bukaan.'});
+  return {door:door.id,status,obstructions,swingArc:'not-assessed',clearWidth:'not-assessed',note:'Pemeriksaan ini hanya mendeteksi perpotongan geometri elemen dengan bidang bukaan; arah ayun, area sapuan daun pintu, lebar bersih lintasan, dan aksesibilitas belum dinilai.'};
+ });
  for(let i=0;i<openingSegments.length;i++){
   for(let j=i+1;j<openingSegments.length;j++){
    const a=openingSegments[i],b=openingSegments[j];
@@ -218,7 +235,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.9.0',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,accessPathStatus:mainEntries.length===0?'no-exterior-entry':unreachable.length?'disconnected-rooms':mainEntries.length>1?'multiple-exterior-entries':'single-exterior-entry',functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.10.0',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,doorClearanceReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,accessPathStatus:mainEntries.length===0?'no-exterior-entry':unreachable.length?'disconnected-rooms':mainEntries.length>1?'multiple-exterior-entries':'single-exterior-entry',functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.9.0',analyze};
+window.TukangKitArchitecturalEngine={version:'1.10.0',analyze};
 })();
