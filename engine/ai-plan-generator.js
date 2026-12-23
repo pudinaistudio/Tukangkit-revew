@@ -40,11 +40,12 @@ function sharedEdge(a,b){
  return Math.max(vertical,horizontal);
 }
 function pointSegmentDistance(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;if(!len)return Math.hypot(p.x-a.x,p.y-a.y);var t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));}
+function segmentDistance(a,b,c,d){return Math.min(pointSegmentDistance(a,c,d),pointSegmentDistance(b,c,d),pointSegmentDistance(c,a,b),pointSegmentDistance(d,a,b));}
 function polygonRectAllowed(poly,rect,setback,geometry){
  if(!geometry||!geometry.rectInside(poly,rect))return false;
  if(setback<=0)return true;
  var corners=[{x:rect.x,y:rect.y},{x:rect.x+rect.w,y:rect.y},{x:rect.x+rect.w,y:rect.y+rect.h},{x:rect.x,y:rect.y+rect.h}];
- for(var i=0;i<corners.length;i++)for(var j=0;j<poly.length;j++)if(pointSegmentDistance(corners[i],poly[j],poly[(j+1)%poly.length])<setback-.001)return false;
+ for(var i=0;i<4;i++)for(var j=0;j<poly.length;j++)if(segmentDistance(corners[i],corners[(i+1)%4],poly[j],poly[(j+1)%poly.length])<setback-.001)return false;
  return true;
 }
 function pack(items,W,H,frontDepth,canPlace){
@@ -91,7 +92,7 @@ function generate(input){
  if(innerW<3||innerH<4)errors.push('Area efektif terlalu kecil setelah jarak tepi.');
  if(errors.length)return {ok:false,errors:errors,warnings:warnings,rooms:[],method:'constraint-pack-v0.4'};
  var items=requirements.map(function(r,i){var p=profile(r.name),area=p.area,w=Math.max(p.minW,Math.sqrt(area*p.aspect)),h=Math.max(p.minH,area/w);return {name:r.name,kind:r.kind,zone:p.zone,targetArea:area,baseW:w,baseH:h,order:i};});
- var total=items.reduce(function(s,r){return s+r.baseW*r.baseH;},0),usable=innerW*innerH;
+ var total=items.reduce(function(s,r){return s+r.baseW*r.baseH;},0),usable=polygon?geometry.area(polygon):innerW*innerH;
  if(total>usable*.88)warnings.push('Luas kebutuhan ruang mendekati/melebihi kapasitas lahan. Mesin tidak akan menghapus ruang untuk memaksakan hasil.');
  var frontDepth=Math.min(innerH*.34,Math.max(3.2,items.some(function(x){return x.kind==='Carport';})?5.4:2.2));
  var packed=pack(items,innerW,innerH,frontDepth,polygon?function(r){return polygonRectAllowed(polygon,r,setback,geometry);}:null);
