@@ -125,6 +125,10 @@ function svg(model,pkg,stage){
     out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#a45d37" stroke-width="7"/>');
    }else if(stage.drawing==='frame'){
     out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#657b6c" stroke-width="2"/>');
+   }else if(stage.drawing==='roof'){
+    // Show only mapped room footprints; never imply a roof spans empty gaps in an irregular plan.
+    out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fbf6ee" stroke="#a04f31" stroke-width="3" stroke-dasharray="8 5"/>');
+    out.push(txt(x+w/2,y+h/2,'BIDANG ACUAN '+(rooms.indexOf(r)+1),Math.max(10,Math.min(13,w/18)),'middle','bold','#8b492f'));
    }else{
     out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fff" stroke="#263a2d" stroke-width="4"/>');
    }
@@ -176,9 +180,7 @@ function svg(model,pkg,stage){
    });
   }
   if(stage.drawing==='roof'){
-   out.push(line(X(b.x),Y(b.y),X(b.x+b.w),Y(b.y+b.h),'#a04f31',4,''));
-   out.push(line(X(b.x+b.w),Y(b.y),X(b.x),Y(b.y+b.h),'#a04f31',4,''));
-   out.push(txt(ox+sw/2,oy+sh/2,'ARAH KONSEP BIDANG ATAP',14,'middle','bold','#8b492f'));
+   out.push(txt(ox+sw/2,oy+sh+52,'BIDANG ACUAN ATAP BERDASARKAN RUANG TERPETAKAN',13,'middle','bold','#8b492f'));
   }
   out.push(dimH(X(0),X(W),oy-26,W.toFixed(2)+' m'));
   out.push(dimV(Y(0),Y(H),ox-30,H.toFixed(2)+' m'));
@@ -194,7 +196,7 @@ function svg(model,pkg,stage){
   utilities:'Acuan koordinasi jalur instalasi. Rute pipa/kabel dan ukuran belum dirancang.',
   floor:'Acuan bidang lantai dari geometri ruang. Elevasi, kemiringan area basah dan detail waterproofing belum dirancang.',
   ceiling:'Acuan bidang plafon. Elevasi, rangka dan akses servis belum dirancang.',
-  roof:'Arah garis atap hanya skema awal. Bentuk, kemiringan, rangka, sambungan dan drainase atap belum dihitung.'
+  roof:'Garis putus-putus menunjukkan jejak ruang yang menjadi acuan luas awal, bukan bentuk bidang atau rangka atap. Bentuk, jurai, bubungan, overstek, kemiringan, sambungan dan drainase atap belum dihitung.'
  };
  const note=notes[stage.drawing]||'Gambar konsep untuk koordinasi awal.';
  out.push('<rect x="64" y="770" width="972" height="74" fill="#f5f6f2" stroke="#87958a"/>');
@@ -372,5 +374,5 @@ function roomViewSvg(model,pkg,room,index,view){
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
-window.TukangKitConstructionPackage={version:'1.2.1',generate,derive,svg,roomViewSvg};
+window.TukangKitConstructionPackage={version:'1.2.2',generate,derive,svg,roomViewSvg};
 })();
