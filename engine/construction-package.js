@@ -397,7 +397,7 @@ function roomViewSvg(model,pkg,room,index,view){
     out.push(rect(xx,top,len,hh,caution?'#fff3df':(o.kind==='window'?'#e7f3f5':'#f4eee4'),stroke,3));
     if(o.kind==='window')out.push(line(xx,top+hh/2,xx+len,top+hh/2,'#1686a4',2));
     out.push(txt(xx+len/2,top-8,o.tag+(caution?' !':''),12,'middle'));
-    out.push(txt(xx+len/2,top+hh+16,(o.kind==='window'?'AMBANG ':'TINGGI ')+sill.toFixed(2)+' m · KEPALA '+head.toFixed(2)+' m',9,'middle'));
+    out.push(txt(xx+len/2,top+hh+16,o.kind==='window'?'AMBANG '+sill.toFixed(2)+' m · KEPALA '+head.toFixed(2)+' m':'TINGGI PINTU '+head.toFixed(2)+' m',9,'middle'));
    }else{
     const markerY=y+h*.5;
     out.push(line(xx,markerY,xx+len,markerY,stroke,4,'5 3'));
