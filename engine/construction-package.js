@@ -54,7 +54,7 @@ function derive(model,opts){
  const wallOuter=outerPerimeter*wallHeight,partitionLength=connections.reduce((s,c)=>s+c.wall,0),wallPartition=partitionLength*wallHeight;
  const openingArea=doors.reduce((s,d)=>s+d.width*2.1,0)+windows.reduce((s,w)=>s+w.area,0);
  const grossWall=wallOuter+wallPartition,netWall=Math.max(0,grossWall-openingArea);
- const roofArea=bw*bh*1.15,slabArea=floorArea*floors;
+ const buildingFootprint=floorArea,roofArea=buildingFootprint*1.15,slabArea=floorArea*floors;
  const reserve=Math.max(0,Math.min(30,n(opts&&opts.reserve,10)))/100;
  const soilType=String(opts&&opts.soilType||'unknown'),terrain=String(opts&&opts.terrain||'flat'),water=String(opts&&opts.water||'unknown');
  const hardDepthRaw=opts&&opts.hardDepth,hardDepth=hardDepthRaw!==''&&hardDepthRaw!=null&&Number.isFinite(Number(hardDepthRaw))&&Number(hardDepthRaw)>=0?Number(hardDepthRaw):null;
@@ -70,13 +70,13 @@ function derive(model,opts){
  if(sondir!==null)soilAssessment.recommendations.push('Nilai sondir '+sondir+' kg/cm² dicatat sebagai masukan; interpretasi profil dan kapasitas izin tetap perlu ahli geoteknik.');
  if(!soilAssessment.recommendations.length)soilAssessment.recommendations.push('Lakukan pemeriksaan visual dan konfirmasi kondisi tanah setempat sebelum pekerjaan pondasi.');
  const materialRows=[
-  {stage:'Struktur awal',name:'Luas tapak bangunan',unit:'m²',base:bw*bh,formula:'Panjang × lebar batas luar ruang',reserve:0,confidence:'geometri'},
+  {stage:'Struktur awal',name:'Luas ruang terpetakan',unit:'m²',base:buildingFootprint,formula:'Jumlah luas ruang pada denah; belum termasuk teras, koridor/ruang penghubung yang belum digambar',reserve:0,confidence:'geometri'},
   {stage:'Dinding',name:'Bata merah (perkiraan)',unit:'buah',base:Math.ceil(netWall*70),formula:'Luas dinding bersih × 70 buah/m²; sesuaikan ukuran bata dan spesi',reserve,confidence:'perkiraan'},
   {stage:'Dinding',name:'Hebel 60×20 cm (alternatif)',unit:'buah',base:Math.ceil(netWall*8.33),formula:'Luas dinding bersih × 8,33 blok/m²; tidak dijumlahkan dengan bata merah',reserve,confidence:'perkiraan'},
   {stage:'Dinding',name:'Plester + acian dua sisi',unit:'m²',base:netWall*2,formula:'Luas dinding bersih × 2 sisi',reserve,confidence:'perkiraan'},
   {stage:'Lantai',name:'Penutup lantai',unit:'m²',base:slabArea,formula:'Jumlah luas ruang × jumlah lantai',reserve,confidence:'geometri'},
   {stage:'Plafon',name:'Plafon',unit:'m²',base:slabArea,formula:'Jumlah luas ruang × jumlah lantai',reserve,confidence:'geometri'},
-  {stage:'Atap',name:'Penutup atap',unit:'m²',base:roofArea,formula:'Luas tapak luar × faktor awal 1,15; perlu bentuk dan kemiringan atap',reserve,confidence:'perkiraan'},
+  {stage:'Atap',name:'Penutup atap',unit:'m²',base:roofArea,formula:'Jumlah luas ruang terpetakan × faktor awal 1,15; bentuk, overstek, kemiringan, dan bidang penghubung belum dihitung',reserve,confidence:'perkiraan'},
   {stage:'Bukaan',name:'Pintu kandidat',unit:'unit',base:doors.length,formula:'Dari hubungan ruang yang berbatasan',reserve:0,confidence:'kandidat'},
   {stage:'Bukaan',name:'Jendela kandidat',unit:'unit',base:windows.length,formula:'Dari sisi ruang pada batas tapak',reserve:0,confidence:'kandidat'},
   {stage:'Tangga',name:'Tangga',unit:'unit',base:stairs?1:0,formula:'Hanya jika jumlah lantai lebih dari satu; detail wajib dirancang',reserve:0,confidence:'konsep'}
@@ -94,7 +94,7 @@ function derive(model,opts){
   {id:'roof',name:'10 · Rangka dan penutup atap',work:'Kuda-kuda/rangka, gording, reng, penutup atap, talang dan overstek.',drawing:'roof'}
  ];
  const structural=[{name:'Dimensi pondasi',status:'Belum dihitung',why:'Perlu data sondir/jenis tanah, daya dukung, kedalaman tanah keras, beban dan jumlah lantai.'},{name:'Tulangan, sloof, kolom, balok',status:'Belum dihitung',why:'Perlu desain struktur, mutu beton/baja, bentang, beban, dan pemeriksaan insinyur.'},{name:'Volume beton dan bekisting',status:'Belum dihitung',why:'Tidak boleh mengambil ukuran struktur secara acak dari denah arsitektur.'}];
- return {plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
+ return {plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,buildingFootprint,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
 }
 function svg(model,pkg,stage){
  const W=Math.max(1,pkg.plot.w),H=Math.max(1,pkg.plot.h),rooms=model.rooms||[],b=pkg.bounds;
