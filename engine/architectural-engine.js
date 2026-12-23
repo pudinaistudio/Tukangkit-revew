@@ -51,21 +51,28 @@ function analyze(model,pkg){
   if(fromRoom){const other=segmentOnRoom(fromRoom,d.x,d.y,d.width,'door',d.id);if(other)openingSegments.push(other);}
  });
  windowReview.forEach(w=>{
-  const room=roomByName[w.room],horizontal=w.side==='front'||w.side==='back';
-  const onSide=!!room&&(['front','back','left','right'].includes(w.side))&&(horizontal?((w.side==='front'?Math.abs(w.y-room.y):Math.abs(w.y-(room.y+room.h)))<.04&&w.x>=room.x-.04&&w.x<=room.x+room.w+.04):((w.side==='left'?Math.abs(w.x-room.x):Math.abs(w.x-(room.x+room.w)))<.04&&w.y>=room.y-.04&&w.y<=room.y+room.h+.04));
-  const seg=onSide?segmentOnRoom(room,w.x,w.y,w.width,'window',w.id):null;
+  const room=roomByName[w.room];
+  let sideValid=false;
+  if(room&&w.side==='front')sideValid=Math.abs(w.y-room.y)<.04&&w.x>=room.x-.04&&w.x<=room.x+room.w+.04;
+  if(room&&w.side==='back')sideValid=Math.abs(w.y-(room.y+room.h))<.04&&w.x>=room.x-.04&&w.x<=room.x+room.w+.04;
+  if(room&&w.side==='left')sideValid=Math.abs(w.x-room.x)<.04&&w.y>=room.y-.04&&w.y<=room.y+room.h+.04;
+  if(room&&w.side==='right')sideValid=Math.abs(w.x-(room.x+room.w))<.04&&w.y>=room.y-.04&&w.y<=room.y+room.h+.04;
+  const seg=sideValid?segmentOnRoom(room,w.x,w.y,w.width,'window',w.id):null;
   w.positionValid=!!seg;
   w.withinWall=!!seg&&seg.withinWall;
   if(!w.positionValid)warnings.push({code:'WINDOW_POSITION_REVIEW',window:w.id,message:'Posisi kandidat '+w.id+' tidak tepat pada sisi ruang yang dinyatakan.'});
   if(!w.withinWall)warnings.push({code:'WINDOW_LENGTH_REVIEW',window:w.id,message:'Lebar kandidat '+w.id+' tidak muat seluruhnya pada sisi dinding yang tersedia.'});
   if(seg)openingSegments.push(seg);
  });
- for(let i=0;i<openingSegments.length;i++)for(let j=i+1;j<openingSegments.length;j++){
-  const a=openingSegments[i],b=openingSegments[j];
-  if(a.room===b.room&&a.wall===b.wall&&Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo)>.001){
-   warnings.push({code:'OPENING_OVERLAP',room:a.room,openings:[a.id,b.id],message:'Bukaan '+a.id+' dan '+b.id+' bertumpang tindih pada dinding ruang '+a.room+'. Atur ulang posisi atau lebarnya.'});
+ for(let i=0;i<openingSegments.length;i++){
+  for(let j=i+1;j<openingSegments.length;j++){
+   const a=openingSegments[i],b=openingSegments[j];
+   const overlap=Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo);
+   if(a.room===b.room&&a.wall===b.wall&&overlap>.001){
+    warnings.push({code:'OPENING_OVERLAP',room:a.room,openings:[a.id,b.id],message:'Bukaan '+a.id+' dan '+b.id+' bertumpang tindih pada dinding ruang '+a.room+'. Atur ulang posisi atau lebarnya.'});
+   }
   }
- });
+ }
  const graph={};rooms.forEach(r=>{graph[r.name]=[];});
  const mainEntries=doorReview.filter(d=>d.main&&roomByName[d.to]);
  doorReview.forEach(d=>{
