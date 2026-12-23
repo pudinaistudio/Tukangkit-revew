@@ -27,5 +27,7 @@ jobs:
         run: node engine/ai-plan-generator.test.cjs
       - name: Test architectural engine
         run: node engine/architectural-engine.test.cjs
+      - name: Check utility engine syntax
+        run: node --check engine/site-utilities.js
       - name: Test construction package
         run: node engine/construction-package.test.cjs
