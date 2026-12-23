@@ -310,7 +310,7 @@ function roomViewSvg(model,pkg,room,index,view){
   frontDoors.forEach((door,i)=>{const ww=door.width*scale,xx=x+w*(.18+i*.36);out.push(rect(xx,y+h-210,ww,210,'#f4eee4','#246a9a',3));out.push(txt(xx+ww/2,y+h-218,'P'+(i+1),12,'middle'));});
   out.push(txt(x+w+25,y+25,'Lebar: '+rw.toFixed(2)+' m',14));
   out.push(txt(x+w+25,y+50,'Tinggi dinding input: '+wallH.toFixed(2)+' m',14));
-  out.push(txt(x+w+25,y+75,'Bukaan kandidat: '+(relevant.length+(door?1:0)),13));
+  out.push(txt(x+w+25,y+75,'Bukaan kandidat: '+(relevant.length+frontDoors.length),13));
   out.push(txt(x+w/2,y+h+35,view==='outside'?'Dilihat dari luar':'Dilihat dari dalam',13,'middle'));
  }else{
   const x=150,y=300,w=Math.max(260,rw*scale),th=Number(room.wallThickness)||0;
