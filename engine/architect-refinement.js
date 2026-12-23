@@ -80,9 +80,13 @@ function refine(model,pkg){
  pkg.editableObjects=editableObjects(model,pkg);
  pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(model,pkg):null;
  const svg=draw(model,pkg);
- if(pkg.architecture&&window.TukangKitConstructionPackage&&typeof window.TukangKitConstructionPackage.roomViewSvg==='function'){
+ if(pkg.architecture&&window.TukangKitConstructionPackage){
   pkg.drawings=(pkg.drawings||[]).map(d=>{
-   if(!d.roomId||!d.view)return d;
+   if(d.stage==='masonry'||d.stage==='openings'){
+    const stage=(pkg.stages||[]).find(x=>x.id===d.stage);
+    return stage?Object.assign({},d,{svg:window.TukangKitConstructionPackage.svg(model,pkg,stage)}):d;
+   }
+   if(!d.roomId||!d.view||typeof window.TukangKitConstructionPackage.roomViewSvg!=='function')return d;
    const i=Number(String(d.roomId).replace(/^R/,''))-1,room=(model.rooms||[])[i];
    return room?Object.assign({},d,{svg:window.TukangKitConstructionPackage.roomViewSvg(model,pkg,room,i,d.view)}):d;
   });
@@ -98,5 +102,5 @@ function refine(model,pkg){
  pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
  return pkg;
 }
-window.TukangKitArchitectRefinement={version:'1.2.3',refine,draw,editableObjects};
+window.TukangKitArchitectRefinement={version:'1.2.4',refine,draw,editableObjects};
 })();
