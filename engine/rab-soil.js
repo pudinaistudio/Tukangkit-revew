@@ -49,6 +49,6 @@ function mount(){
  var save=document.getElementById('rabSave');if(save)save.addEventListener('click',function(){render();var status=document.getElementById('rabStatus');if(status)status.textContent+=' Data kondisi tanah juga tersimpan.';});
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();}
-if(typeof window!=='undefined')window.TukangKitRABSoil={assess:assess,mount:mount,version:'1.2.0'};
+if(typeof window!=='undefined')window.TukangKitRABSoil={assess:assess,mount:mount,version:'1.3.0'};
 if(typeof module!=='undefined'&&module.exports)module.exports={assess:assess};
 })();
