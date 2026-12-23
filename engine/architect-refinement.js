@@ -73,6 +73,13 @@ function editableObjects(model,pkg){
 function refine(model,pkg){
  const svg=draw(model,pkg); pkg.editableObjects=editableObjects(model,pkg);
  pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(model,pkg):null;
+ if(pkg.architecture&&window.TukangKitConstructionPackage&&typeof window.TukangKitConstructionPackage.roomViewSvg==='function'){
+  pkg.drawings=(pkg.drawings||[]).map(d=>{
+   if(!d.roomId||!d.view)return d;
+   const i=Number(String(d.roomId).replace(/^R/,''))-1,room=(model.rooms||[])[i];
+   return room?Object.assign({},d,{svg:window.TukangKitConstructionPackage.roomViewSvg(model,pkg,room,i,d.view)}):d;
+  });
+ }
  if(pkg.architecture&&pkg.architecture.errors.length)pkg.errors=pkg.errors.concat(pkg.architecture.errors.map(x=>x.message));
  pkg.architecturalReview={
   status:pkg.architecture?pkg.architecture.readiness:'conceptual-complete',
@@ -84,5 +91,5 @@ function refine(model,pkg){
  pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
  return pkg;
 }
-window.TukangKitArchitectRefinement={version:'1.2.1',refine,draw,editableObjects};
+window.TukangKitArchitectRefinement={version:'1.2.2',refine,draw,editableObjects};
 })();
