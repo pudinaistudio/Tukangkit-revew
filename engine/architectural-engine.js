@@ -217,5 +217,5 @@ function analyze(model,pkg){
   const geometryOk=boundsOk&&overlapOk;
   return {version:'1.7.0',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,accessPathStatus:mainEntries.length===0?'no-exterior-entry':unreachable.length?'disconnected-rooms':mainEntries.length>1?'multiple-exterior-entries':'single-exterior-entry',functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.6.0',analyze};
+window.TukangKitArchitecturalEngine={version:'1.7.0',analyze};
 })();
