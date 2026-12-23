@@ -386,8 +386,8 @@ function roomViewSvg(model,pkg,room,index,view){
   else{out.push(rect(x,y,w,30,'#e8e5dc','#263a2d',2));out.push(txt(x+w+25,y+20,'Ketebalan dinding: BELUM DITENTUKAN',13));}
   out.push(txt(x+w/2,y+65,'Lapisan dan sambungan mengikuti spesifikasi yang dipilih',12,'middle'));
  }
- const reviewCount=valid.filter(o=>o.validationPassed===false).length;
- out.push(txt(55,700,'ID RUANG '+id+' · Bukaan kandidat: '+valid.length+' terpetakan; '+reviewCount+' PERLU REVIEW; '+(doors.length+windows.length-valid.length)+' belum terpetakan.',12));
+ const reviewCount=valid.filter(o=>o.validationPassed===false).length,reviewLabel=pkg.architecture?reviewCount+' PERLU REVIEW':'VALIDASI BELUM DIJALANKAN';
+ out.push(txt(55,700,'ID RUANG '+id+' · Bukaan kandidat: '+valid.length+' terpetakan; '+reviewLabel+'; '+(doors.length+windows.length-valid.length)+' belum terpetakan.',12));
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
