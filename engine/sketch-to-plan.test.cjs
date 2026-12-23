@@ -14,3 +14,6 @@ assert.ok(source.includes('Hubungan fungsi ruang'),'final package report must ex
 
 assert.ok(source.includes("'+accessReport+foundationReport+utilityReport+'"),'downloadable construction report must include room access and corridor diagnostics');
 assert.ok(source.includes("routes.length+' jalur tercatat"),'access report must preserve all alternate validated paths per room');
+
+assert.ok(source.includes('Urutan kerja konstruksi dan gerbang persetujuan'),'final package must show construction stage sequence and approval gates');
+assert.ok(source.includes('pkg.workflow'),'final package must render the workflow stored in the construction package');
