@@ -17,5 +17,7 @@ const invalidPoly=api.generate({plot:{polygon:[{x:0,y:0},{x:8,y:8},{x:0,y:8},{x:
 assert.equal(invalidPoly.ok,false,'self-intersecting parcel must be rejected');
 const lPoly=geo.preset('lshape',12,10);
 const lPlan=api.generate({plot:{polygon:lPoly},requirements:'ruang keluarga, dapur',setback:.3});
+assert.equal(lPlan.ok,true,JSON.stringify(lPlan.errors));
+assert.equal(lPlan.rooms.length,2);
 assert.ok(lPlan.rooms.every(r=>geo.rectInside(lPoly,r)),'rooms in L-shaped parcel must not cross the concave cutout');
 console.log('PASS: polygon-aware room containment, conservative edge setbacks, invalid polygon rejection, and L-shaped parcel constraints.');
