@@ -324,8 +324,8 @@ function roomViewSvg(model,pkg,room,index,view){
   if(near(x,room.x+rw))return {side:'right',offset:y-room.y};
   return null;
  }
- const windows=(pkg.windows||[]).map((o,originalIndex)=>({o,originalIndex})).filter(x=>x.o.room===room.name).map((x,i)=>{const review=pkg.architecture&&pkg.architecture.windowReview?pkg.architecture.windowReview[x.originalIndex]:null;return Object.assign({kind:'window',raw:x.o,tag:'J'+(i+1),review,validationPassed:!!review&&review.positionValid&&review.withinWall&&review.exteriorWallValid&&review.verticalDimensionsValid===true},locate(x.o,false)||{side:null,offset:null});});
- const doors=(pkg.doors||[]).map((o,originalIndex)=>({o,originalIndex})).filter(x=>x.o.from===room.name||x.o.to===room.name).map((x,i)=>{const review=pkg.architecture&&pkg.architecture.doorReview?pkg.architecture.doorReview[x.originalIndex]:null;const passed=!!review&&review.positionValid&&review.withinWall&&(review.main?review.externalSource&&review.exteriorWallValid:review.connectsRooms);return Object.assign({kind:'door',raw:x.o,tag:'P'+(i+1),review,validationPassed:passed},locate(x.o,true)||{side:null,offset:null});});
+ const windows=(pkg.windows||[]).map((o,originalIndex)=>({o,originalIndex})).filter(x=>x.o.room===room.name).map((x,i)=>{const review=pkg.architecture&&pkg.architecture.windowReview?pkg.architecture.windowReview[x.originalIndex]:null;return Object.assign({kind:'window',raw:x.o,tag:'J'+(i+1),review,validationPassed:review?(review.positionValid&&review.withinWall&&review.exteriorWallValid&&review.verticalDimensionsValid===true):null},locate(x.o,false)||{side:null,offset:null});});
+ const doors=(pkg.doors||[]).map((o,originalIndex)=>({o,originalIndex})).filter(x=>x.o.from===room.name||x.o.to===room.name).map((x,i)=>{const review=pkg.architecture&&pkg.architecture.doorReview?pkg.architecture.doorReview[x.originalIndex]:null;const passed=review?(review.positionValid&&review.withinWall&&(review.main?review.externalSource&&review.exteriorWallValid:review.connectsRooms)):null;return Object.assign({kind:'door',raw:x.o,tag:'P'+(i+1),review,validationPassed:passed},locate(x.o,true)||{side:null,offset:null});});
  const valid=[...windows,...doors].filter(o=>o.side&&Number.isFinite(o.offset)&&o.offset>=0&&o.offset<=((o.side==='front'||o.side==='back')?rw:rh));
  out.push(txt(55,48,'TUKANGKIT · '+id+' · '+room.name,24));
  out.push(txt(55,78,views[view]+' | SATUAN METER',15));
@@ -344,7 +344,7 @@ function roomViewSvg(model,pkg,room,index,view){
    else{const xx=o.side==='left'?x:x+w;y1=y+pos-len/2;y2=y+pos+len/2;x1=x2=xx;labelX=xx+(o.side==='left'?-12:12);labelY=y+pos;}
    // Clear the wall stroke first so each opening reads as a real break in plan.
    out.push(line(x1,y1,x2,y2,'#fff',13));
-   const caution=o.validationPassed!==true;
+   const caution=o.validationPassed===false;
    if(o.kind==='door'){
     out.push(line(x1,y1,x2,y2,caution?'#bd7629':'#246a9a',2,caution?'2 3':'5 3'));
    }else if(o.side==='left'||o.side==='right'){
@@ -386,7 +386,7 @@ function roomViewSvg(model,pkg,room,index,view){
   else{out.push(rect(x,y,w,30,'#e8e5dc','#263a2d',2));out.push(txt(x+w+25,y+20,'Ketebalan dinding: BELUM DITENTUKAN',13));}
   out.push(txt(x+w/2,y+65,'Lapisan dan sambungan mengikuti spesifikasi yang dipilih',12,'middle'));
  }
- const reviewCount=valid.filter(o=>o.validationPassed!==true).length;
+ const reviewCount=valid.filter(o=>o.validationPassed===false).length;
  out.push(txt(55,700,'ID RUANG '+id+' · Bukaan kandidat: '+valid.length+' terpetakan; '+reviewCount+' PERLU REVIEW; '+(doors.length+windows.length-valid.length)+' belum terpetakan.',12));
  out.push('</svg>');return out.join('');
 }
