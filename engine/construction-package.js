@@ -324,8 +324,8 @@ function roomViewSvg(model,pkg,room,index,view){
   if(near(x,room.x+rw))return {side:'right',offset:y-room.y};
   return null;
  }
- const windows=(pkg.windows||[]).filter(o=>o.room===room.name).map((o,i)=>Object.assign({kind:'window',raw:o,tag:'J'+(i+1)},locate(o,false)||{side:null,offset:null}));
- const doors=(pkg.doors||[]).filter(o=>o.from===room.name||o.to===room.name).map((o,i)=>Object.assign({kind:'door',raw:o,tag:'P'+(i+1)},locate(o,true)||{side:null,offset:null}));
+ const windows=(pkg.windows||[]).map((o,originalIndex)=>({o,originalIndex})).filter(x=>x.o.room===room.name).map((x,i)=>{const review=pkg.architecture&&pkg.architecture.windowReview?pkg.architecture.windowReview[x.originalIndex]:null;return Object.assign({kind:'window',raw:x.o,tag:'J'+(i+1),review,validationPassed:!!review&&review.positionValid&&review.withinWall&&review.exteriorWallValid&&review.verticalDimensionsValid===true},locate(x.o,false)||{side:null,offset:null});});
+ const doors=(pkg.doors||[]).map((o,originalIndex)=>({o,originalIndex})).filter(x=>x.o.from===room.name||x.o.to===room.name).map((x,i)=>{const review=pkg.architecture&&pkg.architecture.doorReview?pkg.architecture.doorReview[x.originalIndex]:null;const passed=!!review&&review.positionValid&&review.withinWall&&(review.main?review.externalSource&&review.exteriorWallValid:review.connectsRooms);return Object.assign({kind:'door',raw:x.o,tag:'P'+(i+1),review,validationPassed:passed},locate(x.o,true)||{side:null,offset:null});});
  const valid=[...windows,...doors].filter(o=>o.side&&Number.isFinite(o.offset)&&o.offset>=0&&o.offset<=((o.side==='front'||o.side==='back')?rw:rh));
  out.push(txt(55,48,'TUKANGKIT · '+id+' · '+room.name,24));
  out.push(txt(55,78,views[view]+' | SATUAN METER',15));
@@ -344,16 +344,17 @@ function roomViewSvg(model,pkg,room,index,view){
    else{const xx=o.side==='left'?x:x+w;y1=y+pos-len/2;y2=y+pos+len/2;x1=x2=xx;labelX=xx+(o.side==='left'?-12:12);labelY=y+pos;}
    // Clear the wall stroke first so each opening reads as a real break in plan.
    out.push(line(x1,y1,x2,y2,'#fff',13));
+   const caution=o.validationPassed!==true;
    if(o.kind==='door'){
-    out.push(line(x1,y1,x2,y2,'#246a9a',2,'5 3'));
+    out.push(line(x1,y1,x2,y2,caution?'#bd7629':'#246a9a',2,caution?'2 3':'5 3'));
    }else if(o.side==='left'||o.side==='right'){
-    out.push(line(x1-3,y1,x2-3,y2,'#1686a4',2));
-    out.push(line(x1+3,y1,x2+3,y2,'#1686a4',2));
+    out.push(line(x1-3,y1,x2-3,y2,caution?'#bd7629':'#1686a4',2));
+    out.push(line(x1+3,y1,x2+3,y2,caution?'#bd7629':'#1686a4',2));
    }else{
-    out.push(line(x1,y1-3,x2,y2-3,'#1686a4',2));
-    out.push(line(x1,y1+3,x2,y2+3,'#1686a4',2));
+    out.push(line(x1,y1-3,x2,y2-3,caution?'#bd7629':'#1686a4',2));
+    out.push(line(x1,y1+3,x2,y2+3,caution?'#bd7629':'#1686a4',2));
    }
-   out.push(txt(labelX,labelY,o.tag+' '+Number(o.raw.width).toFixed(2)+' m',11,o.side==='left'?'end':'middle'));
+   out.push(txt(labelX,labelY,o.tag+(caution?' !':'')+' '+Number(o.raw.width).toFixed(2)+' m',11,o.side==='left'?'end':'middle'));
   });
   out.push(txt(150,650,'Bukaan yang tergambar memakai koordinat kandidat pada model; periksa kembali sebelum gambar kerja.',12));
  }else if(['outside','inside','back','left','right'].includes(view)){
@@ -368,9 +369,10 @@ function roomViewSvg(model,pkg,room,index,view){
    const len=Number(o.raw.width)*scale,xx=x+o.offset*scale-len/2;
    const sill=o.kind==='window'?Number(o.raw.sill||0):0,head=o.kind==='window'?Number(o.raw.head||2.1):2.1;
    const top=y+h-head*sy,hh=(head-sill)*sy;
-   out.push(rect(xx,top,len,hh,o.kind==='window'?'#e7f3f5':'#f4eee4',o.kind==='window'?'#1686a4':'#246a9a',3));
+   const caution=o.validationPassed!==true,stroke=caution?'#bd7629':(o.kind==='window'?'#1686a4':'#246a9a');
+   out.push(rect(xx,top,len,hh,caution?'#fff3df':(o.kind==='window'?'#e7f3f5':'#f4eee4'),stroke,3));
    if(o.kind==='window')out.push(line(xx,top+hh/2,xx+len,top+hh/2,'#1686a4',2));
-   out.push(txt(xx+len/2,top-8,o.tag,12,'middle'));
+   out.push(txt(xx+len/2,top-8,o.tag+(caution?' !':''),12,'middle'));
   });
   out.push(txt(x+w+25,y+25,'Sisi: '+side.toUpperCase(),14));
   out.push(txt(x+w+25,y+50,'Panjang sisi: '+span.toFixed(2)+' m',14));
@@ -384,9 +386,10 @@ function roomViewSvg(model,pkg,room,index,view){
   else{out.push(rect(x,y,w,30,'#e8e5dc','#263a2d',2));out.push(txt(x+w+25,y+20,'Ketebalan dinding: BELUM DITENTUKAN',13));}
   out.push(txt(x+w/2,y+65,'Lapisan dan sambungan mengikuti spesifikasi yang dipilih',12,'middle'));
  }
- out.push(txt(55,700,'ID RUANG '+id+' · Bukaan kandidat: '+valid.length+' terpetakan; '+(doors.length+windows.length-valid.length)+' belum dapat dipetakan. Verifikasi ukuran, arah ayun dan elevasi.',12));
+ const reviewCount=valid.filter(o=>o.validationPassed!==true).length;
+ out.push(txt(55,700,'ID RUANG '+id+' · Bukaan kandidat: '+valid.length+' terpetakan; '+reviewCount+' PERLU REVIEW; '+(doors.length+windows.length-valid.length)+' belum terpetakan.',12));
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
-window.TukangKitConstructionPackage={version:'1.2.5',generate,derive,svg,roomViewSvg};
+window.TukangKitConstructionPackage={version:'1.2.6',generate,derive,svg,roomViewSvg};
 })();
