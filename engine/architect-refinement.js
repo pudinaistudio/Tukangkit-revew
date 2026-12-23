@@ -84,5 +84,5 @@ function refine(model,pkg){
  pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
  return pkg;
 }
-window.TukangKitArchitectRefinement={version:'1.2.0',refine,draw,editableObjects};
+window.TukangKitArchitectRefinement={version:'1.2.1',refine,draw,editableObjects};
 })();
