@@ -88,16 +88,16 @@ function generate(input){
  if(W<5||H<6||W>40||H>60)errors.push('Ukuran lahan harus minimal 5 × 6 m dan maksimal 40 × 60 m.');
  if(!requirements.length)errors.push('Tuliskan minimal satu kebutuhan ruang.');
  if(requirements.length>18)errors.push('Maksimal 18 kebutuhan ruang per penyusunan.');
- var innerW=polygon?W:W-2*setback,innerH=polygon?H:H-2*setback;
+ var innerW=W-2*setback,innerH=H-2*setback;
  if(innerW<3||innerH<4)errors.push('Area efektif terlalu kecil setelah jarak tepi.');
  if(errors.length)return {ok:false,errors:errors,warnings:warnings,rooms:[],method:'constraint-pack-v0.4'};
  var items=requirements.map(function(r,i){var p=profile(r.name),area=p.area,w=Math.max(p.minW,Math.sqrt(area*p.aspect)),h=Math.max(p.minH,area/w);return {name:r.name,kind:r.kind,zone:p.zone,targetArea:area,baseW:w,baseH:h,order:i};});
  var total=items.reduce(function(s,r){return s+r.baseW*r.baseH;},0),usable=polygon?geometry.area(polygon):innerW*innerH;
  if(total>usable*.88)warnings.push('Luas kebutuhan ruang mendekati/melebihi kapasitas lahan. Mesin tidak akan menghapus ruang untuk memaksakan hasil.');
  var frontDepth=Math.min(innerH*.34,Math.max(3.2,items.some(function(x){return x.kind==='Carport';})?5.4:2.2));
- var packed=pack(items,innerW,innerH,frontDepth,polygon?function(r){return polygonRectAllowed(polygon,r,setback,geometry);}:null);
+ var packed=pack(items,innerW,innerH,frontDepth,polygon?function(r){return polygonRectAllowed(polygon,{x:r.x+setback,y:r.y+setback,w:r.w,h:r.h},setback,geometry);}:null);
  if(packed.missing.length){errors.push('Ruang berikut tidak dapat ditempatkan dengan ukuran minimum yang dipertahankan: '+packed.missing.join(', ')+'. Perlu lahan lebih besar, pengurangan kebutuhan atas persetujuan, atau desain bertingkat.');}
- var rooms=packed.placed.map(function(r){return Object.assign({},r,{x:Number((r.x+(polygon?plotOffset.x:setback)).toFixed(3)),y:Number((r.y+(polygon?plotOffset.y:setback)).toFixed(3)),w:Number(r.w.toFixed(3)),h:Number(r.h.toFixed(3))});});
+ var rooms=packed.placed.map(function(r){return Object.assign({},r,{x:Number((r.x+setback+plotOffset.x).toFixed(3)),y:Number((r.y+setback+plotOffset.y).toFixed(3)),w:Number(r.w.toFixed(3)),h:Number(r.h.toFixed(3))});});
  var overlap=[];
  rooms.forEach(function(r,i){rooms.slice(i+1).forEach(function(q){if(intersects(r,q))overlap.push(r.name+' bertumpang tindih dengan '+q.name);});});
  if(overlap.length)errors=errors.concat(overlap);
@@ -107,7 +107,7 @@ function generate(input){
  warnings.push('Semua ruang dipertahankan sebagai objek terpisah. Susunan ini masih studi tata letak berbasis batas ukuran, bukan rancangan arsitektur final.');
  warnings.push('Pintu, jendela, koridor, arah ayun, pencahayaan, ventilasi, akses difabel, dan aturan sempadan belum dinyatakan lolos; wajib diperiksa pada tahap desain.');
  warnings.push('Taman, carport, dan area servis adalah zona kebutuhan dalam tapak; pastikan tidak menghalangi akses kendaraan, drainase, dan jalur pejalan kaki.');
- return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H,polygon:polygon?polygon.map(function(p){return {x:Number((p.x+plotOffset.x).toFixed(3)),y:Number((p.y+plotOffset.y).toFixed(3))};}):null},buildingBounds:{x:polygon?plotOffset.x:setback,y:polygon?plotOffset.y:setback,width:innerW,depth:innerH},method:polygon?'polygon-constrained-pack-v0.5':'constraint-pack-v0.4',version:'0.5.0',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
+ return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H,polygon:polygon?polygon.map(function(p){return {x:Number((p.x+plotOffset.x).toFixed(3)),y:Number((p.y+plotOffset.y).toFixed(3))};}):null},buildingBounds:{x:plotOffset.x+setback,y:plotOffset.y+setback,width:innerW,depth:innerH},method:polygon?'polygon-constrained-pack-v0.5':'constraint-pack-v0.4',version:'0.5.0',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
 }
 window.TukangKitPlanGenerator={version:'0.5.0',parseRequirements:parseRequirements,generate:generate};
 })();
