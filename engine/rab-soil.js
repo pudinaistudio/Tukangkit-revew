@@ -35,8 +35,10 @@ function mount(){
  var ids=['rabSoilType','rabTerrain','rabWater','rabHardDepth','rabSondir'];
  function values(){return {soil:document.getElementById(ids[0]).value,terrain:document.getElementById(ids[1]).value,water:document.getElementById(ids[2]).value,hardDepth:document.getElementById(ids[3]).value,sondir:document.getElementById(ids[4]).value};}
  function render(){
-  var a=assess(values()),box=document.getElementById('rabSoilAssessment');
-  box.innerHTML='<b>'+a.risk+'</b><p><b>'+a.soilLabel+'</b> · Lahan '+(a.terrain==='sloped'?'miring/berkontur':'datar')+' · Genangan: '+({unknown:'belum diketahui',never:'tidak pernah',sometimes:'kadang-kadang',often:'sering/banjir'}[a.water])+'</p><p>'+a.riskNote+'</p><p><b>'+a.foundationStatus+'</b></p><ul>'+a.actions.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>';
+  var v=values(),a=assess(v),box=document.getElementById('rabSoilAssessment');
+  var screening=window.TukangKitFoundationScreening?window.TukangKitFoundationScreening.assess({soil:{type:v.soil,terrain:v.terrain,groundwaterHistory:v.water,hardLayerDepthM:v.hardDepth,sondirQcKgCm2:v.sondir},building:{}}):null;
+  var screeningHtml=screening?'<section class="tk-foundation-screening"><h4>Analisis awal pilihan sistem pondasi</h4><b>'+screening.statusLabel+'</b><p>Empat kelompok sistem di bawah ini hanya daftar untuk dievaluasi, bukan rekomendasi atau peringkat kecocokan.</p><ul>'+screening.candidates.map(function(c){return '<li><b>'+c.name+'</b> — '+c.when+'</li>';}).join('')+'</ul><details><summary>Data yang masih diperlukan sebelum perbandingan</summary><ul>'+screening.missing.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></details><p class="note">'+screening.limitations.join(' ')+'</p></section>':'';
+  box.innerHTML='<b>'+a.risk+'</b><p><b>'+a.soilLabel+'</b> · Lahan '+(a.terrain==='sloped'?'miring/berkontur':'datar')+' · Genangan: '+({unknown:'belum diketahui',never:'tidak pernah',sometimes:'kadang-kadang',often:'sering/banjir'}[a.water])+'</p><p>'+a.riskNote+'</p><p><b>'+a.foundationStatus+'</b></p><ul>'+a.actions.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>'+screeningHtml;
   document.getElementById('rabEarthworkList').innerHTML=a.earthworkItems.map(function(t){return '<li>'+t+'</li>';}).join('');
   try{localStorage.setItem(KEY,JSON.stringify(values()));}catch(e){}
   return a;
@@ -47,6 +49,6 @@ function mount(){
  var save=document.getElementById('rabSave');if(save)save.addEventListener('click',function(){render();var status=document.getElementById('rabStatus');if(status)status.textContent+=' Data kondisi tanah juga tersimpan.';});
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();}
-if(typeof window!=='undefined')window.TukangKitRABSoil={assess:assess,mount:mount,version:'1.1.0'};
+if(typeof window!=='undefined')window.TukangKitRABSoil={assess:assess,mount:mount,version:'1.2.0'};
 if(typeof module!=='undefined'&&module.exports)module.exports={assess:assess};
 })();
