@@ -241,6 +241,42 @@ function detailSvg(kind,pkg){
  out.push(t(64,880,'TUKANGKIT · SKEMA DETAIL — WAJIB DISESUAIKAN DENGAN PERHITUNGAN STRUKTUR',12));
  out.push('</svg>');return out.join('');
 }
-function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
+function roomSheetSvg(model,pkg,room,index){
+ const W=1100,H=900,wallH=pkg.wallHeight||3,scale=90;
+ const id='R'+(index+1),rw=Number(room.w)||0,rh=Number(room.h)||0;
+ const escText=esc;
+ const t=(x,y,s,z,anchor)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="'+z+'" text-anchor="'+(anchor||'start')+'" fill="#26382d">'+escText(s)+'</text>';
+ const ln=(x1,y1,x2,y2,col,w,d)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
+ const rect=(x,y,w,h,fill,stroke,sw)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+ const out=['<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900"><rect width="1100" height="900" fill="#fff"/>'];
+ out.push(t(55,45,'TUKANGKIT · LEMBAR RUANG '+id,23));
+ out.push(t(55,72,room.name+' | Ukuran bersih '+rw.toFixed(2)+' × '+rh.toFixed(2)+' m | Luas '+(rw*rh).toFixed(2)+' m²',14));
+ out.push(t(55,112,'A · DENAH RUANG / TAMPAK ATAS',16));
+ const px=100,py=145,pw=Math.max(120,rw*scale),ph=Math.max(100,rh*scale);
+ out.push(rect(px,py,pw,ph,'#fff','#263a2d',5));
+ out.push(t(px+pw/2,py+ph/2-8,id+' · '+room.name,15,'middle'));
+ out.push(t(px+pw/2,py+ph/2+16,rw.toFixed(2)+' × '+rh.toFixed(2)+' m',13,'middle'));
+ out.push(t(px+pw/2,py+ph+24,'SISI DEPAN / ACUAN',11,'middle'));
+ out.push(t(55,py+ph+55,'B · TAMPAK DEPAN (SISI LUAR)',16));
+ const ex=100,ey=py+ph+85,ew=Math.max(220,rw*scale),eh=160;
+ out.push(rect(ex,ey,ew,eh,'#fff','#263a2d',4));
+ out.push(ln(ex,ey+eh,ex+ew,ey+eh,'#263a2d',3));
+ out.push(t(ex+ew+22,ey+24,'Lebar: '+rw.toFixed(2)+' m',12));
+ out.push(t(ex+ew+22,ey+46,'Tinggi dinding input: '+wallH.toFixed(2)+' m',12));
+ out.push(t(ex+ew+22,ey+68,'Bukaan: belum diposisikan',11));
+ out.push(t(55,ey+eh+42,'C · TAMPAK DEPAN DARI DALAM',16));
+ const ix=100,iy=ey+eh+70,iw=ew,ih=110;
+ out.push(rect(ix,iy,iw,ih,'#fff','#536b5b',4));
+ out.push(t(ix+iw/2,iy+ih/2+5,'Sisi dalam · geometri mengikuti sisi luar',13,'middle'));
+ out.push(t(55,iy+ih+40,'D · POTONGAN / TAMPAK ATAS DINDING',16));
+ const tx=100,ty=iy+ih+60,tw=Math.max(220,rw*scale),th=34;
+ out.push(rect(tx,ty,tw,th,'#f3f1e9','#263a2d',2));
+ out.push(ln(tx,ty+th/2,tx+tw,ty+th/2,'#7b887e',1,'7 5'));
+ out.push(t(tx+tw+22,ty+23,'Ketebalan dinding: BELUM DITENTUKAN',12));
+ out.push(t(55,858,'LEMBAR '+id+' · Tampilan saling terkait; spesifikasi bukaan dan dinding perlu dikonfirmasi sebelum gambar kerja.',11));
+ out.push('</svg>');
+ return out.join('');
+}
+function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>drawings.push({stage:'room-'+(i+1),roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),name:String('R'+(i+1)+' · Lembar ruang · '+(room.name||('Ruang '+(i+1)))),views:['denah-ruang','tampak-depan-luar','tampak-depan-dalam','potongan-atas-dinding'],svg:roomSheetSvg(model,p,room,i)}));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
 window.TukangKitConstructionPackage={version:'1.0.0',generate,derive,svg};
 })();
