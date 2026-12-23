@@ -2,10 +2,16 @@
 'use strict';
 function num(v){v=Number(v);return Number.isFinite(v)?v:0}
 function analyze(model,pkg){
- const W=num(pkg.plot.w),H=num(pkg.plot.h),rooms=(model.rooms||[]).map((r,i)=>({id:r.id||'room-'+i,name:String(r.name||'Ruang '+(i+1)),x:num(r.x),y:num(r.y),w:num(r.w),h:num(r.h),area:num(r.w)*num(r.h)}));
+ const W=num(pkg.plot.w),H=num(pkg.plot.h),polygon=Array.isArray(pkg.plot.polygon)?pkg.plot.polygon:null,geometry=typeof window!=='undefined'?window.TukangKitPlotGeometry:null,rooms=(model.rooms||[]).map((r,i)=>({id:r.id||'room-'+i,name:String(r.name||'Ruang '+(i+1)),x:num(r.x),y:num(r.y),w:num(r.w),h:num(r.h),area:num(r.w)*num(r.h)}));
  const errors=[],warnings=[],adjacency=[];
+ let parcelValid=true,parcelBounds={x:0,y:0,width:W,depth:H};
+ if(polygon){
+  if(!geometry){parcelValid=false;errors.push({code:'PARCEL_ENGINE_MISSING',message:'Mesin geometri lahan belum dimuat; pemeriksaan denah poligon tidak dapat dilakukan.'});}
+  else{const checked=geometry.validate(polygon);if(!checked.ok){parcelValid=false;checked.errors.forEach(message=>errors.push({code:'INVALID_PARCEL',message:'Batas lahan: '+message}));}else parcelBounds=checked.bounds;}
+ }
  rooms.forEach((r,i)=>{
-  if(r.w<=0||r.h<=0||r.x<-.001||r.y<-.001||r.x+r.w>W+.001||r.y+r.h>H+.001)errors.push({code:'ROOM_OUT_OF_BOUNDS',room:r.name,message:r.name+' berada di luar batas lahan atau memiliki ukuran tidak valid.'});
+  if(r.w<=0||r.h<=0||r.x<parcelBounds.x-.001||r.y<parcelBounds.y-.001||r.x+r.w>parcelBounds.x+parcelBounds.width+.001||r.y+r.h>parcelBounds.y+parcelBounds.depth+.001)errors.push({code:'ROOM_OUT_OF_BOUNDS',room:r.name,message:r.name+' berada di luar batas lahan atau memiliki ukuran tidak valid.'});
+  if(polygon&&geometry&&parcelValid&&!geometry.rectInside(polygon,r))errors.push({code:'ROOM_OUTSIDE_PARCEL_SHAPE',room:r.name,message:r.name+' berada di luar bentuk lahan sebenarnya atau menempati area cekung.'});
   for(let j=i+1;j<rooms.length;j++){const q=rooms[j];const ox=Math.min(r.x+r.w,q.x+q.w)-Math.max(r.x,q.x),oy=Math.min(r.y+r.h,q.y+q.h)-Math.max(r.y,q.y);if(ox>.001&&oy>.001)errors.push({code:'ROOM_OVERLAP',rooms:[r.name,q.name],message:r.name+' bertumpang tindih dengan '+q.name+'.'});}
   const n=r.name.toLowerCase(),profile=/mandi|toilet|wc/.test(n)?{min:1.2,max:1.8,area:1.5}:/kamar tidur|bedroom/.test(n)?{min:2.4,max:2.7,area:7.2}:/dapur/.test(n)?{min:1.8,max:2.4,area:4}:/keluarga|tamu/.test(n)?{min:2.7,max:2.8,area:9}:null;
   if(profile&&r.area<profile.area)warnings.push({code:'ROOM_AREA_REVIEW',room:r.name,message:r.name+' luasnya '+r.area.toFixed(2)+' m²; periksa kembali kecukupan ruang dan standar yang berlaku.'});
@@ -80,7 +86,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.0.2',units:'meter',plot:{width:W,depth:H,area:Number((W*H).toFixed(2))},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,geometry:geometryOk,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.0.3',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.0.2',analyze};
+window.TukangKitArchitecturalEngine={version:'1.0.3',analyze};
 })();
