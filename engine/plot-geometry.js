@@ -20,6 +20,12 @@ function validate(input){
 function containsPoint(poly,p){
  let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i];if(onSegment(p,a,b))return true;const hit=((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x);if(hit)inside=!inside}return inside;
 }
+function segmentOnBoundary(poly,a,b,tolerance){
+ tolerance=Number.isFinite(Number(tolerance))?Math.max(0,Number(tolerance)):.001;
+ if(!Array.isArray(poly)||poly.length<3||!a||!b)return false;
+ const near=(p,u,v)=>{const dx=v.x-u.x,dy=v.y-u.y,len2=dx*dx+dy*dy;if(len2<EPS)return Math.hypot(p.x-u.x,p.y-u.y)<=tolerance;const t=((p.x-u.x)*dx+(p.y-u.y)*dy)/len2;if(t<-.000001||t>1.000001)return false;const q={x:u.x+t*dx,y:u.y+t*dy};return Math.hypot(p.x-q.x,p.y-q.y)<=tolerance;};
+ return poly.some((u,i)=>{const v=poly[(i+1)%poly.length];return near(a,u,v)&&near(b,u,v);});
+}
 function rectInside(poly,r){
  if(!r||![r.x,r.y,r.w,r.h].every(Number.isFinite)||r.w<=0||r.h<=0)return false;
  const corners=[{x:r.x,y:r.y},{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x,y:r.y+r.h}];
@@ -39,5 +45,5 @@ function preset(name,w,h){
  const points=shapes[name];if(!points)throw new Error('Preset bentuk lahan tidak dikenal.');
  return points.map(p=>({x:Number(p[0].toFixed(4)),y:Number(p[1].toFixed(4))}));
 }
-root.TukangKitPlotGeometry={version:'1.0.0',validate,area,bounds,sideLengths,containsPoint,rectInside,preset};
+root.TukangKitPlotGeometry={version:'1.0.1',validate,area,bounds,sideLengths,containsPoint,segmentOnBoundary,rectInside,preset};
 })(typeof window!=='undefined'?window:globalThis);
