@@ -230,6 +230,20 @@ function analyzeCirculation(d) {
 }
 function validateDesign(d,p) {
   var issues=[], warnings=[], overlap=0;
+  var requestedFeatures=[];
+  if(p.garden)requestedFeatures.push('Taman depan');
+  if(p.koi)requestedFeatures.push('Kolam ikan');
+  if(p.motorcycles>0)requestedFeatures.push('Parkir motor');
+  var featureLabels=(d.siteFeatures||[]).map(function(f){return f.label;});
+  requestedFeatures.forEach(function(label){
+    var found=label==='Kolam ikan'?featureLabels.indexOf('Kolam ikan')>=0:featureLabels.indexOf(label)>=0;
+    if(!found)warnings.push(label+' diminta tetapi belum berhasil ditempatkan pada tapak. Mesin tidak menganggapnya tersedia.');
+  });
+  (d.siteFeatures||[]).forEach(function(f){
+    if(f.x<-.001||f.y<-.001||f.x+f.w>p.plotW+.001||f.y+f.h>p.plotH+.001)issues.push(f.label+' berada di luar batas lahan.');
+    if(intersects(f,d.building))issues.push(f.label+' bertumpang tindih dengan bangunan.');
+    if(d.carport&&intersects(f,d.carport))issues.push(f.label+' bertumpang tindih dengan carport.');
+  });
   if(d.missing.length) issues.push('Ruang belum tertampung: '+d.missing.join(', ')+'.');
   if(d.building.x<0||d.building.y<0||d.building.x+d.building.w>p.plotW+0.01||d.building.y+d.building.h>p.plotH+0.01) issues.push('Bangunan melewati batas lahan.');
   if(d.carport&&(d.carport.x<0||d.carport.y<0||d.carport.x+d.carport.w>p.plotW||d.carport.y+d.carport.h>p.plotH)) issues.push('Carport melewati batas lahan.');
@@ -381,6 +395,6 @@ function addStyles(){
  var style=document.createElement('style');style.textContent='#tkde-root{margin:16px 0;color:var(--ink)}#tkde-root .tkde-intro,#tkde-root .tkde-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}#tkde-root h3{font-size:20px;margin:0 0 8px;color:var(--blue)}#tkde-root h4{margin:14px 0 6px;font-size:15px}#tkde-root p{margin:7px 0}#tkde-root .tkde-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tkde-root label{display:block;font-size:12px;font-weight:700}#tkde-root input:not([type=checkbox]),#tkde-root select{display:block;width:100%;min-width:0;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}#tkde-root .tkde-checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}#tkde-root .tkde-checks label{padding:8px;background:var(--bg);border-radius:7px}#tkde-root .tkde-primary,#tkde-root .tkde-select,#tkde-root .tkde-export{width:100%;margin:8px 0;background:var(--blue);color:var(--onblue);border:1px solid var(--blue);border-radius:8px;padding:11px;font-weight:700}#tkde-root .tkde-muted{font-size:12px;color:var(--mute);line-height:1.5}#tkde-root .tkde-design{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;background:var(--bg)}#tkde-root .tkde-design.chosen{border:2px solid var(--blue)}#tkde-root .tkde-design-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}#tkde-root .tkde-design-head strong,#tkde-root .tkde-design-head small{display:block}#tkde-root .tkde-design-head small{font-size:11px;color:var(--mute)}#tkde-root .tkde-status{font-size:10px;border:1px solid var(--line);border-radius:6px;padding:4px}#tkde-root .tkde-drawing{max-width:420px;margin:10px auto;background:#f5f4ee;border:1px solid var(--line);border-radius:8px;overflow:hidden}#tkde-root .tkde-drawing svg{display:block;width:100%;height:auto}#tkde-root .tkde-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#tkde-root .tkde-metrics span{background:var(--surface);border-radius:7px;padding:7px;min-width:0}#tkde-root .tkde-metrics b,#tkde-root .tkde-metrics small{display:block}#tkde-root .tkde-metrics b{font-size:13px}#tkde-root .tkde-metrics small{font-size:10px;color:var(--mute)}#tkde-root .tkde-table-wrap{overflow:auto}#tkde-root .tkde-cost-box{border:1px solid var(--line);border-radius:9px;padding:10px;margin:10px 0;background:var(--bg)}#tkde-root .tkde-labor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tkde-root .tkde-cost-total{font-weight:800;color:var(--blue);padding:10px 0}#tkde-root .tkde-cost-box input{min-width:0}#tkde-root table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}#tkde-root th,#tkde-root td{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}#tkde-root td small{display:block;color:var(--mute);max-width:180px}#tkde-root td input{min-width:90px!important}#tkde-root ul{padding-left:20px;font-size:12px;line-height:1.5}#tkde-root button:focus-visible,#tkde-root input:focus-visible,#tkde-root select:focus-visible{outline:3px solid var(--org);outline-offset:2px}@media(max-width:380px){#tkde-root .tkde-grid{grid-template-columns:1fr}#tkde-root .tkde-metrics{grid-template-columns:1fr 1fr}}';
  document.head.appendChild(style);
 }
-window.TukangKitDesignEngine={version:VERSION,generate:function(input){var p=Object.assign({},defaults,input||{});return [0,1,2].map(function(v){return validateDesign(generateOne(p,v,['Efisiensi','Kenyamanan','Halaman'][v],''),p);});},materialTakeoff:materialTakeoff,validateDesign:validateDesign};
+window.TukangKitDesignEngine={version:VERSION,generate:function(input){var p=Object.assign({},defaults,input||{});var d=generateOne(p,0,'Rancangan utama','Satu rancangan utama yang harus lolos pemeriksaan geometri sebelum ditinjau lebih lanjut.');return [validateDesign(d,p)];},materialTakeoff:materialTakeoff,validateDesign:validateDesign};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){addStyles();mount();});else{addStyles();mount();}
 })();
