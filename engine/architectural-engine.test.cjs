@@ -29,6 +29,8 @@ assert.equal(outside.checks.bounds,false);
 const connected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3},{id:'k',name:'Dapur',x:0,y:3,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9},{from:'Ruang keluarga',to:'Kamar tidur',width:.9},{from:'Ruang keluarga',to:'Dapur',width:.85}],windows:[]});
 assert.equal(connected.checks.roomConnectivity,true);
 assert.deepEqual(connected.roomConnectivity.unreachable,[]);
+const narrowDoor=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9},{from:'Ruang keluarga',to:'Kamar tidur',width:.68}],windows:[]});
+assert.ok(narrowDoor.warnings.some(x=>x.code==='DOOR_WIDTH_REVIEW'));
 const disconnected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9}],windows:[]});
 assert.equal(disconnected.checks.roomConnectivity,false);
 assert.deepEqual(disconnected.roomConnectivity.unreachable,['Kamar tidur']);
