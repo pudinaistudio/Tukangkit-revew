@@ -106,7 +106,7 @@ function derive(model,opts){
   {id:'roof',name:'10 · Rangka dan penutup atap',work:'Kuda-kuda/rangka, gording, reng, penutup atap, talang dan overstek.',drawing:'roof'}
  ];
  const structural=[{name:'Dimensi pondasi',status:'Belum dihitung',why:'Perlu data sondir/jenis tanah, daya dukung, kedalaman tanah keras, beban dan jumlah lantai.'},{name:'Tulangan, sloof, kolom, balok',status:'Belum dihitung',why:'Perlu desain struktur, mutu beton/baja, bentang, beban, dan pemeriksaan insinyur.'},{name:'Volume beton dan bekisting',status:'Belum dihitung',why:'Tidak boleh mengambil ukuran struktur secara acak dari denah arsitektur.'}];
- const constructionWorkflow=typeof window!=='undefined'&&window.TukangKitConstructionWorkflow?window.TukangKitConstructionWorkflow.create():null;\n return {workflow:constructionWorkflow,plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,buildingFootprint,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
+ const constructionWorkflow=typeof window!=='undefined'&&window.TukangKitConstructionWorkflow?window.TukangKitConstructionWorkflow.create():null; return {workflow:constructionWorkflow,plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,buildingFootprint,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
 }
 function svg(model,pkg,stage){
  const W=Math.max(1,pkg.plot.w),H=Math.max(1,pkg.plot.h),rooms=model.rooms||[],b=pkg.bounds;
