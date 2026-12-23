@@ -40,6 +40,23 @@ assert.equal(connected.roomConnectivity.entryCount,1);
 assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].rooms),['Ruang keluarga','Kamar tidur']);
 assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].doors),['door-1']);
 assert.equal(connected.checks.accessPathStatus,'single-exterior-entry');
+const corridorAccess=api.analyze({rooms:[
+ {id:'entry',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
+ {id:'hall',name:'Koridor',x:3,y:0,w:1.2,h:3},
+ {id:'bed',name:'Kamar tidur',x:4.2,y:0,w:3,h:3}
+]},{plot:{w:8,h:8},doors:[
+ {from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0},
+ {from:'Ruang keluarga',to:'Koridor',width:.9,wallLength:3,x:3,y:1.5},
+ {from:'Koridor',to:'Kamar tidur',width:.9,wallLength:3,x:4.2,y:1.5}
+],windows:[]});
+assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics.length,1);
+assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].status,'connected');
+assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].reachable,true);
+assert.deepEqual(Array.from(corridorAccess.roomConnectivity.corridorDiagnostics[0].connectedRooms),['Ruang keluarga','Kamar tidur']);
+const deadCorridor=api.analyze({rooms:[{id:'hall',name:'Koridor',x:0,y:0,w:2,h:3}]},{plot:{w:6,h:6},doors:[],windows:[]});
+assert.equal(deadCorridor.roomConnectivity.corridorDiagnostics[0].status,'no-valid-door-connections');
+assert.ok(deadCorridor.warnings.some(x=>x.code==='CORRIDOR_WITHOUT_VALID_DOOR'));
+
 const invalidOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1,wallLength:1,x:1.5,y:1.5}],windows:[{room:'Ruang keluarga',side:'left',x:1.5,y:1,width:1}]});assert.ok(invalidOpening.warnings.some(x=>x.code==='DOOR_POSITION_REVIEW'));assert.ok(invalidOpening.warnings.some(x=>x.code==='WINDOW_POSITION_REVIEW'));
 assert.equal(invalidOpening.checks.roomConnectivity,false,'an interior-point main door must not count as an exterior entrance');
 const falseExteriorEntry=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:2,y:2,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:3.5,y:2}],windows:[]});
