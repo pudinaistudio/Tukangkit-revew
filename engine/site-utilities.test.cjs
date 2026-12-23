@@ -10,7 +10,7 @@ const sample={networks:[
 {id:'wastewater-black',nodes:[{id:'wc',type:'fixture'},{id:'sp',type:'septic'},{id:'out',type:'outfall'}],edges:[{id:'ww1',from:'wc',to:'sp',lengthM:4,sizeMm:100,slopePercent:1,invertStartM:1.2,invertEndM:1.1},{id:'ww2',from:'sp',to:'out',lengthM:3,sizeMm:100,slopePercent:1}]},
 {id:'wastewater-grey',nodes:[{id:'g1',type:'fixture'},{id:'g2',type:'outfall'}],edges:[{id:'gw1',from:'g1',to:'g2',lengthM:5,sizeMm:75,slopePercent:1}]},
 {id:'stormwater',nodes:[{id:'in',type:'inlet'},{id:'out',type:'outfall'}],edges:[{id:'sw1',from:'in',to:'out',lengthM:7,sizeMm:100,slopePercent:1}]},
-{id:'electrical',nodes:[{id:'m',type:'meter'},{id:'p',type:'panel'},{id:'g',type:'grounding'}],edges:[{id:'el1',from:'m',to:'p',lengthM:4,cableMm2:4,protectionVerified:true}]}
+{id:'electrical',nodes:[{id:'m',type:'meter'},{id:'p',type:'panel'},{id:'g',type:'grounding'}],edges:[{id:'el1',from:'m',to:'p',lengthM:4,cableMm2:4,protectionVerified:true},{id:'el2',from:'p',to:'g',lengthM:3,cableMm2:4,protectionVerified:true}]}
 ]};
 const good=api.assess(sample);
 assert.equal(good.status,'needs-professional-review');
