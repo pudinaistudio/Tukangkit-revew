@@ -80,6 +80,8 @@ function packRooms(rooms, maxW, maxH, variant) {
       var orientations=[{w:r.w,h:r.h,rotated:false},{w:r.h,h:r.w,rotated:true}];
       orientations.forEach(function(o){
         if(o.w>f.w+0.001||o.h>f.h+0.001)return;
+        var candidate={x:f.x,y:f.y,w:o.w,h:o.h};
+        if(placed.some(function(existing){return intersects(candidate,existing);}))return;
         var dw=f.w-o.w,dh=f.h-o.h;
         var shortFit=Math.min(dw,dh),longFit=Math.max(dw,dh);
         var nx=(f.x+o.w/2)/Math.max(1,maxW), ny=(f.y+o.h/2)/Math.max(1,maxH);
