@@ -37,7 +37,7 @@ function derive(model,opts){
     {side:'right',len:r.h,touch:Math.abs(r.x+r.w-bounds.right)<.03},
     {side:'back',len:r.w,touch:Math.abs(r.y+r.h-bounds.bottom)<.03}
    ].find(e=>e.touch&&e.len>=.8);
-   if(edge){const point=entryPoint(r,edge.side);doors.push({from:'Luar',to:r.name,side:edge.side,width:.9,wallLength:edge.len,x:point.x,y:point.y,main:true,swing:'perlu ditentukan'});}
+   if(edge){const point=entryPoint(r,edge.side);doors.push({from:'Luar',to:r.name,side:edge.side,width:Number(Math.min(.9,edge.len*.8).toFixed(2)),wallLength:Number(edge.len.toFixed(2)),x:point.x,y:point.y,main:true,swing:'perlu ditentukan'});}
   }
   const sides=[];
   if(Math.abs(r.x-bounds.x)<.03)sides.push({side:'left',length:r.h});
