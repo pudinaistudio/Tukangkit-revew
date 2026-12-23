@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.1.0');
+assert.equal(api.version,'1.2.0');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
@@ -116,5 +116,13 @@ assert.ok(cutoutL.errors.some(x=>x.code==='ROOM_OUTSIDE_PARCEL_SHAPE'));
 const offsetParcel=lParcel.map(p=>({x:p.x+10,y:p.y+20}));
 const offsetRoom=api.analyze({rooms:[{id:'offset',name:'Ruang koordinat geser',x:10,y:20,w:3,h:3}]},{plot:{w:8,h:8,polygon:offsetParcel},doors:[],windows:[]});
 assert.equal(offsetRoom.checks.geometry,true,'offset parcel coordinates should use polygon bounds, not origin zero');
+
+
+const invalidReferences=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Ruang misterius',to:'Ruang keluarga',width:.9,wallLength:3,x:1.5,y:0}],windows:[{room:'Ruang tak dikenal',side:'front',x:1.5,y:0,width:1.2,sill:1,head:2.1}]});
+assert.equal(invalidReferences.doorReview[0].fromReferenceValid,false,'door source must resolve to a unique room or a recognized exterior source');
+assert.equal(invalidReferences.windowReview[0].roomReferenceValid,false,'window room must resolve to one unique room');
+assert.ok(invalidReferences.warnings.some(x=>x.code==='DOOR_ROOM_REFERENCE_INVALID'));
+assert.ok(invalidReferences.warnings.some(x=>x.code==='WINDOW_ROOM_REFERENCE_INVALID'));
+assert.equal(invalidReferences.invalidReferences.length,2);
 
 console.log('PASS: architectural bounds, overlap, dimension-review status, and explicit unvalidated checks.');
