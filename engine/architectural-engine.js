@@ -22,6 +22,22 @@ function analyze(model,pkg){
  const doorReview=(pkg.doors||[]).map((d,i)=>({id:'door-'+i,from:d.from,to:d.to,width:num(d.width),wallLength:num(d.wallLength),x:num(d.x),y:num(d.y),main:!!d.main,candidate:true,widthReview:num(d.width)>=.8?'minimum-konsep-terpenuhi':'lebar-perlu-ditinjau',swingVerified:false,review:'Kandidat saja: periksa arah ayun, benturan furnitur, privasi, lebar akses, dan jalur evakuasi.'}));
  const windowReview=(pkg.windows||[]).map((w,i)=>({id:'window-'+i,room:w.room,side:w.side,width:num(w.width),sill:num(w.sill),head:num(w.head),x:num(w.x),y:num(w.y),candidate:true,review:'Kandidat saja: periksa ventilasi silang, pencahayaan, privasi, orientasi matahari, dan aturan setempat.'}));
  const roomByName={};rooms.forEach(r=>{roomByName[r.name]=r;});
+ const onBoundary=(r,x,y)=>Math.abs(y-r.y)<.04||Math.abs(y-(r.y+r.h))<.04?x>=r.x-.04&&x<=r.x+r.w+.04:Math.abs(x-r.x)<.04||Math.abs(x-(r.x+r.w))<.04?y>=r.y-.04&&y<=r.y+r.h+.04:false;
+ doorReview.forEach(d=>{
+  const room=roomByName[d.to];
+  d.positionValid=!!room&&onBoundary(room,d.x,d.y);
+  d.withinWall=d.width>0&&d.width<=d.wallLength+.001;
+  if(!d.positionValid)warnings.push({code:'DOOR_POSITION_REVIEW',door:d.id,message:'Posisi kandidat '+d.id+' tidak tepat pada batas ruang tujuan; koreksi koordinat bukaan.'});
+  if(!d.withinWall)warnings.push({code:'DOOR_LENGTH_REVIEW',door:d.id,message:'Lebar kandidat '+d.id+' melebihi panjang dinding yang tersedia atau tidak valid.'});
+ });
+ windowReview.forEach(w=>{
+  const room=roomByName[w.room],horizontal=w.side==='front'||w.side==='back';
+  const onSide=!!room&&(['front','back','left','right'].includes(w.side))&&(horizontal?((w.side==='front'?Math.abs(w.y-room.y):Math.abs(w.y-(room.y+room.h)))<.04&&w.x>=room.x-.04&&w.x<=room.x+room.w+.04):((w.side==='left'?Math.abs(w.x-room.x):Math.abs(w.x-(room.x+room.w)))<.04&&w.y>=room.y-.04&&w.y<=room.y+room.h+.04));
+  w.positionValid=onSide;
+  w.withinWall=!!room&&w.width>0&&w.width<=(horizontal?room.w:room.h)+.001;
+  if(!w.positionValid)warnings.push({code:'WINDOW_POSITION_REVIEW',window:w.id,message:'Posisi kandidat '+w.id+' tidak tepat pada sisi ruang yang dinyatakan.'});
+  if(!w.withinWall)warnings.push({code:'WINDOW_LENGTH_REVIEW',window:w.id,message:'Lebar kandidat '+w.id+' melebihi panjang sisi ruang atau tidak valid.'});
+ });
  const graph={};rooms.forEach(r=>{graph[r.name]=[];});
  const mainEntries=doorReview.filter(d=>d.main&&roomByName[d.to]);
  doorReview.forEach(d=>{if(roomByName[d.from]&&roomByName[d.to]){graph[d.from].push(d.to);graph[d.to].push(d.from);}});
