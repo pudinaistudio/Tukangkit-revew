@@ -67,7 +67,7 @@ const lParcel=window.TukangKitPlotGeometry.preset('lshape',8,8);
 const insideL=api.analyze({rooms:[{id:'inside',name:'Ruang dalam',x:0,y:0,w:3,h:3}]},{plot:{w:8,h:8,polygon:lParcel},doors:[],windows:[]});
 assert.equal(insideL.checks.parcelBoundary,true);
 assert.equal(insideL.checks.geometry,true);
-assert.equal(insideL.plot.area,48);
+assert.equal(insideL.plot.area,51.04,'L-shaped parcel area must use its actual polygon, not the bounding rectangle');
 const cutoutL=api.analyze({rooms:[{id:'cutout',name:'Ruang area cekung',x:5,y:5,w:2,h:2}]},{plot:{w:8,h:8,polygon:lParcel},doors:[],windows:[]});
 assert.equal(cutoutL.checks.bounds,false,'room in the L-shaped cutout must fail geometry bounds');
 assert.equal(cutoutL.checks.geometry,false);
