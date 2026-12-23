@@ -109,7 +109,12 @@ function analyze(model,pkg){
   }
  }
  const graph={};rooms.forEach(r=>{graph[r.name]=[];});
- const mainEntries=doorReview.filter(d=>d.main&&roomByName[d.to]&&d.positionValid&&d.withinWall&&d.exteriorWallValid);
+ const isExteriorSource=value=>/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(value||'').trim());
+ doorReview.forEach(d=>{
+  d.externalSource=isExteriorSource(d.from);
+  if(d.main&&!d.externalSource)warnings.push({code:'MAIN_ENTRY_SOURCE_REVIEW',door:d.id,message:'Pintu utama '+d.id+' belum dinyatakan berasal dari luar bangunan; koneksi ke ruang tidak boleh dianggap sebagai akses masuk tapak.'});
+ });
+ const mainEntries=doorReview.filter(d=>d.main&&d.externalSource&&roomByName[d.to]&&d.positionValid&&d.withinWall&&d.exteriorWallValid);
   doorReview.forEach(d=>{
    if(d.connectsRooms){graph[d.from].push(d.to);graph[d.to].push(d.from);}
   });
