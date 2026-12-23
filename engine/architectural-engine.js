@@ -183,9 +183,9 @@ function analyze(model,pkg){
  const corridorDiagnostics=corridorRooms.map(r=>{
   const connectedRooms=Array.from(new Set(graph[r.name]||[]));
   const entryDoors=mainEntries.filter(d=>d.to===r.name).map(d=>d.id);
-  return {room:r.name,reachable:!!reached[r.name],entryDoors,connectedRooms,connectedRoomCount:connectedRooms.length,accessPath:accessPaths[r.name]||null,status:!reached[r.name]?'unreachable':connectedRooms.length===0&&!entryDoors.length?'no-valid-door-connections':connectedRooms.length===0?'entry-only':'connected'};
+  return {room:r.name,reachable:!!reached[r.name],entryDoors,connectedRooms,connectedRoomCount:connectedRooms.length,accessPath:accessPaths[r.name]||null,status:!reached[r.name]?'unreachable':connectedRooms.length===0?'entry-only':'connected'};
  });
- corridorDiagnostics.filter(c=>c.status==='no-valid-door-connections').forEach(c=>warnings.push({code:'CORRIDOR_WITHOUT_VALID_DOOR',room:c.room,message:'Koridor '+c.room+' belum memiliki pintu tervalidasi yang menghubungkan ruang lain. Periksa apakah jalur ini benar-benar berfungsi sebagai sirkulasi.'}));
+ corridorDiagnostics.filter(c=>c.status==='unreachable').forEach(c=>warnings.push({code:'CORRIDOR_UNREACHABLE',room:c.room,message:'Koridor '+c.room+' tidak memiliki jalur pintu tervalidasi dari pintu masuk luar.'}));
  const duplicateEntryRooms=Object.keys(entryCounts).filter(name=>entryCounts[name]>1);
  if(duplicateEntryRooms.length)warnings.push({code:'DUPLICATE_EXTERIOR_ENTRY',rooms:duplicateEntryRooms,message:'Ada lebih dari satu pintu masuk utama yang tervalidasi menuju ruang yang sama: '+duplicateEntryRooms.join(', ')+'. Periksa apakah ini memang disengaja.'});
  const roomConnectivity={hasExteriorEntry:mainEntries.length>0,entryCount:mainEntries.length,connected:mainEntries.length>0&&unreachable.length===0&&duplicateRoomNames.length===0,entryRooms:mainEntries.map(d=>d.to),duplicateEntryRooms,unreachable,duplicateRoomNames,accessPaths,corridorDiagnostics,graph,graphEdges};
