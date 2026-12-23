@@ -131,6 +131,7 @@ function analyze(model,pkg){
   }
  }
  const graph={};rooms.forEach(r=>{graph[r.name]=[];});
+ const graphEdges=[];
  const isExteriorSource=value=>/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(value||'').trim());
  doorReview.forEach(d=>{
   d.externalSource=isExteriorSource(d.from);
@@ -138,7 +139,10 @@ function analyze(model,pkg){
  });
  const mainEntries=doorReview.filter(d=>d.main&&d.externalSource&&d.toReferenceValid&&roomByName[d.to]&&d.positionValid&&d.withinWall&&d.exteriorWallValid);
   doorReview.forEach(d=>{
-   if(d.connectsRooms){graph[d.from].push(d.to);graph[d.to].push(d.from);}
+   if(d.connectsRooms){
+    graph[d.from].push(d.to);graph[d.to].push(d.from);
+    graphEdges.push({from:d.from,to:d.to,doorId:d.id});
+   }
   });
  const relationRules=[
   {key:'kitchen-dining',a:/dapur/,b:/makan/,label:'Dapur dan ruang makan'},
@@ -161,10 +165,23 @@ function analyze(model,pkg){
   else if(!connected)warnings.push({code:'FUNCTIONAL_ACCESS_REVIEW',relationship:rule.key,message:rule.label+' sudah berdekatan, tetapi belum ada pintu yang tervalidasi menghubungkan keduanya. Kedekatan bukan bukti akses.'});
   return {key:rule.key,label:rule.label,status:connected?'connected-by-valid-door':adjacent?'adjacent-without-validated-door':'not-adjacent',adjacent,connectedByDoor:connected,pairs};
  });
- const reached={},queue=mainEntries.map(d=>d.to);queue.forEach(n=>{reached[n]=true;});
- while(queue.length){const name=queue.shift();(graph[name]||[]).forEach(next=>{if(!reached[next]){reached[next]=true;queue.push(next);}});}
+ const reached={},accessPaths={},queue=[];
+ const entryCounts={};mainEntries.forEach(d=>{entryCounts[d.to]=(entryCounts[d.to]||0)+1;if(!reached[d.to]){reached[d.to]=true;accessPaths[d.to]={entryDoor:d.id,entryRoom:d.to,rooms:[d.to],doors:[]};queue.push(d.to);}});
+ while(queue.length){
+  const name=queue.shift();
+  (graph[name]||[]).forEach(next=>{
+   if(!reached[next]){
+    const edge=graphEdges.find(e=>(e.from===name&&e.to===next)||(e.from===next&&e.to===name));
+    reached[next]=true;
+    accessPaths[next]={entryDoor:accessPaths[name].entryDoor,entryRoom:accessPaths[name].entryRoom,rooms:accessPaths[name].rooms.concat(next),doors:accessPaths[name].doors.concat(edge?[edge.doorId]:[])};
+    queue.push(next);
+   }
+  });
+ }
  const unreachable=rooms.filter(r=>!reached[r.name]).map(r=>r.name);
- const roomConnectivity={hasExteriorEntry:mainEntries.length>0,connected:mainEntries.length>0&&unreachable.length===0&&duplicateRoomNames.length===0,entryRooms:mainEntries.map(d=>d.to),unreachable,duplicateRoomNames,graph};
+ const duplicateEntryRooms=Object.keys(entryCounts).filter(name=>entryCounts[name]>1);
+ if(duplicateEntryRooms.length)warnings.push({code:'DUPLICATE_EXTERIOR_ENTRY',rooms:duplicateEntryRooms,message:'Ada lebih dari satu pintu masuk utama yang tervalidasi menuju ruang yang sama: '+duplicateEntryRooms.join(', ')+'. Periksa apakah ini memang disengaja.'});
+ const roomConnectivity={hasExteriorEntry:mainEntries.length>0,entryCount:mainEntries.length,connected:mainEntries.length>0&&unreachable.length===0&&duplicateRoomNames.length===0,entryRooms:mainEntries.map(d=>d.to),duplicateEntryRooms,unreachable,duplicateRoomNames,accessPaths,graph,graphEdges};
  doorReview.filter(d=>d.width<.8).forEach(d=>warnings.push({code:'DOOR_WIDTH_REVIEW',door:d.id,message:'Kandidat pintu '+d.id+' hanya '+d.width.toFixed(2)+' m; periksa dan sesuaikan lebar bersih sesuai fungsi, aksesibilitas, dan aturan setempat.'}));
  if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
  if(!mainEntries.length)warnings.push({code:'NO_EXTERIOR_ENTRY',message:'Belum ada pintu masuk dari luar yang terhubung ke ruang. Tentukan akses utama secara manual.'});
@@ -176,7 +193,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.3.0',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.4.0',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,accessPathStatus:unreachable.length?'disconnected-rooms':mainEntries.length>1?'multiple-exterior-entries':'single-exterior-entry',functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.3.0',analyze};
+window.TukangKitArchitecturalEngine={version:'1.4.0',analyze};
 })();
