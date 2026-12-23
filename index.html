@@ -463,7 +463,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
  </div></div></div>
 
 <div id="planEditor" class="plan-editor" hidden aria-hidden="true">
-  <div class="plan-editor-top"><div class="plan-editor-title"><button type="button" id="planDrawerToggle" aria-controls="planEditorControls" aria-expanded="false" title="Buka laci alat">☰</button><h2>Editor denah</h2></div><div class="plan-editor-top-actions"><button type="button" id="planFullMode" aria-pressed="false" title="Masuk mode layar penuh">⛶</button></div></div>
+  <div class="plan-editor-top"><div class="plan-editor-title"><button type="button" id="planDrawerToggle" aria-controls="planEditorControls" aria-expanded="false" title="Buka laci alat">☰</button><h2>Editor denah</h2></div><div class="plan-editor-top-actions"><button type="button" id="planClose" title="Kembali ke halaman sebelumnya" aria-label="Kembali ke halaman sebelumnya">← Kembali</button><button type="button" id="planFullMode" aria-pressed="false" title="Masuk mode layar penuh">⛶</button></div></div>
   <div class="plan-editor-controls" id="planEditorControls">
     <p class="hint">Masukkan gambar denah, blueprint, atau foto sketsa. Tambahkan garis, kotak, dan catatan ukuran di atas gambar. Gambar asli tidak diubah.</p>
     <div class="row"><button class="main" id="planUploadBtn">Pilih gambar rancangan</button><button type="button" id="planBlank">＋ Denah kosong</button><button id="planClear">Hapus gambar & coretan</button></div>
@@ -2121,7 +2121,7 @@ function setPlanFullMode(on){var el=$('planEditor'),btn=$('planFullMode');el.cla
 function openPlanEditor(){var el=$('planEditor');el.hidden=false;el.setAttribute('aria-hidden','false');document.body.classList.add('plan-editor-open');setPlanFullMode(false);if($('planTool').value==='select')$('planTool').value='pen';$('planSavedHint').textContent='Editor denah sedang terbuka. Mode awal: Pensil, langsung bisa mencoret.';setTimeout(paint,30);}
 function closePlanEditor(){var el=$('planEditor');el.hidden=true;el.setAttribute('aria-hidden','true');el.classList.remove('plan-fullscreen','plan-drawer-open');document.body.classList.remove('plan-editor-open');$('planSavedHint').textContent='Kembali ke RAB. Simpan RAB untuk menyimpan perhitungan biaya.';}
 
-$('planDrawerToggle').addEventListener('click',function(){setPlanDrawer(!$('planEditor').classList.contains('plan-drawer-open'));});$('planFullMode').addEventListener('click',function(){setPlanFullMode(!$('planEditor').classList.contains('plan-fullscreen'));});
+$('planDrawerToggle').addEventListener('click',function(){setPlanDrawer(!$('planEditor').classList.contains('plan-drawer-open'));});$('planClose').addEventListener('click',closePlanEditor);$('planFullMode').addEventListener('click',function(){setPlanFullMode(!$('planEditor').classList.contains('plan-fullscreen'));});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('planEditor').hidden)closePlanEditor();});
 $('planCalibrate').addEventListener('click',function(){if(!base){$('planScaleStatus').textContent='Unggah gambar denah terlebih dahulu, lalu pilih dua titik pada jarak yang diketahui.';}calibrationPoints=[];$('planToolHint').textContent='Sentuh dua titik pada gambar yang jaraknya diketahui. Setelah itu masukkan jarak sebenarnya dalam meter.';});
 $('planScaleReset').addEventListener('click',function(){pxPerMeter=60;calibrationPoints=[];$('planScaleStatus').textContent='Skala awal: 60 piksel per meter (mode sketsa).';paint();});
 $('planBlank').addEventListener('click',function(){base=null;marks=[];drawing=null;pendingSymbol=null;previewPoint=null;calibrationPoints=[];$('planTool').value='pen';viewGesture=null;gesture=null;viewScale=1;viewX=0;viewY=0;$('planUpload').value='';$('planScaleStatus').textContent='Kanvas putih kosong siap digambar. Skala awal 60 piksel per meter; kalibrasikan bila perlu.';$('planToolHint').textContent='Mulai dari ruang kosong: gambar dinding dengan alat garis/kotak atau pilih simbol pintu dan furnitur.';document.querySelectorAll('.plan-tool-icon').forEach(function(b){b.classList.remove('active');});$('planToolbox').hidden=true;paint();});
@@ -2184,7 +2184,7 @@ var symbolPresets={
 var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV'};
 function planAiSetPreset(){
  var preset=$('planAiPreset').value,templates={
- houseFull:{w:12,h:9,p:'Rancang rumah lengkap 1 lantai dengan ruang tamu, 3 kamar tidur, 2 kamar mandi, dapur, ruang makan, ruang keluarga, area cuci, dan teras. Beri label setiap ruang dan isi dengan furnitur.'},
+ houseFull:{w:10,h:15,p:'Rancang rumah lengkap 1 lantai pada lahan 10 × 15 meter. Pertahankan 3 kamar tidur, 2 kamar mandi, ruang keluarga, dapur + makan, area cuci, teras, carport, taman, dan area terbuka. Jangan menghilangkan kebutuhan ruang; tampilkan rumah dan halaman sebagai zona terpisah.'},
  twoFloor:{w:10,h:8,p:'Rancang rumah 2 lantai. Tampilkan L1 dan L2 berdampingan. L1: teras, ruang tamu, ruang keluarga, kamar tidur tamu, kamar mandi, dapur dan ruang makan. L2: kamar tidur utama, 2 kamar anak, kamar mandi, ruang keluarga dan balkon. Beri label dan isi setiap ruang.'},
  bedroom:{w:6,h:4,p:'Buat kamar tidur 6 × 4 meter lengkap dengan tempat tidur, lemari, meja, pintu, jendela, dan garis ukuran.'},
  living:{w:5,h:4,p:'Buat ruang keluarga 5 × 4 meter dengan sofa, meja tamu, pintu, jendela, dan garis ukuran.'},
@@ -2257,7 +2257,7 @@ $('planAiGenerate').addEventListener('click',function(){
  function sym(kind,xm,ym,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:xm*scale+left-ww/2,y:ym*scale+top-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
  // Semua koordinat objek dihitung dari sudut kiri-atas ruang.
  function obj(kind,x,y,sw,sh,label){var ww=sw*scale,hh=sh*scale;marks.push({type:'symbol',kind:kind,x:left+x*scale-ww/2,y:top+y*scale-hh/2,w:ww,h:hh,realW:sw,realH:sh,rotation:0,flipX:false,color:'#245c9b',label:label});}
- if(preset==='familySite'){
+ if(preset==='familySite'||preset==='houseFull'){
   // Studi tapak 10 x 15 m: bangunan 8 x 9 m, halaman depan dan belakang dipisahkan.
   var sx=left,sy=top,siteW=rw,siteH=rh;
   var hx=sx+scale,hy=sy+scale*3,hw=scale*8,hh=scale*9;
@@ -2292,7 +2292,7 @@ $('planAiGenerate').addEventListener('click',function(){
   obj('gate',6.5,14.85,3,.2,'Gerbang');
   obj('tree',8.8,1.3,1.2,1.2,'Pohon');
   marks.push({type:'text',x:sx+8,y:sy+siteH-8,text:'SKETSA KONSEP • cek akses, bukaan, dan ukuran aktual',fontSize:14,color:'#8b4b32'});
-  $('planTool').value='select';$('planScaleStatus').textContent='Studi konsep tapak 10 x 15 m. Periksa ulang ukuran, bukaan, dan sirkulasi sebelum konstruksi.';
+  $('planTool').value='select';$('planScaleStatus').textContent='Studi konsep tapak 10 x 15 m dengan rumah, halaman, taman, kolam, dan carport. Periksa ulang ukuran, bukaan, dan sirkulasi sebelum konstruksi.';
   $('planToolHint').textContent='Pilih ruang atau aset untuk diedit. Pembagian ini konsep awal, bukan gambar kerja.';
   $('planAiStatus').textContent='Sketsa konsep dibuat dengan label yang lebih ringkas dan area luar terpisah. Periksa kembali dimensi serta akses.';
   $('planAiPanel').hidden=true;paint();return;
