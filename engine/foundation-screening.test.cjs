@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');const screening=require('./foundation-screening.js');
-assert.equal(screening.version,'0.2.0');
+assert.equal(screening.version,'0.3.0');
 const unknown=screening.assess({soil:{type:'unknown'},building:{}});
 assert.equal(unknown.status,'insufficient-data');assert.ok(unknown.missing.length>=8);assert.equal(unknown.candidates.length,4);assert.ok(unknown.candidates.every(x=>x.status==='not-assessed'));
 const soft=screening.assess({soil:{type:'soft',sondirQcKgCm2:4.2,hardLayerDepthM:2.5,groundwaterHistory:'often',terrain:'sloped'},building:{floors:2}});
@@ -17,4 +17,7 @@ const complete=screening.assess({soil:{type:'dense',investigationMethod:'CPT/son
 assert.equal(complete.status,'ready-for-engineer-comparison');assert.equal(complete.missing.length,0);assert.equal(complete.invalid.length,0);assert.ok(complete.limitations.some(x=>x.includes('Tidak menghitung kapasitas')));
 const bad=screening.assess({soil:{profileVerified:true,layers:[{material:'pasir',thicknessM:-1}],allowableBearingKPa:-20,groundwaterDepthM:-2},building:{floors:0,columnLoadsKN:[0],spansM:[-2]}});
 assert.equal(bad.status,'insufficient-data');assert.ok(bad.invalid.length>=4);
+
+const architecturalContext=screening.assess({soil:{type:'unknown'},building:{floors:2,architecture:{geometryValidated:true,roomCount:5,floorAreaM2:62.5,footprintM2:35}}});
+assert.equal(architecturalContext.recorded.architecture.geometryValidated,true);assert.equal(architecturalContext.recorded.architecture.roomCount,5);assert.equal(architecturalContext.recorded.architecture.floorAreaM2,62.5);assert.ok(architecturalContext.warnings.some(x=>x.includes('bukan pengganti posisi kolom')));assert.ok(architecturalContext.missing.some(x=>x.includes('Reaksi/beban tiap kolom')),'architectural room geometry must not satisfy structural load requirements');
 console.log('PASS: foundation screening completeness, inconsistencies, scenario warnings, and no-design safeguards.');
