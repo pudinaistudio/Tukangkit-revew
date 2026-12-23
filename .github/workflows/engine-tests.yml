@@ -1,0 +1,31 @@
+name: Engine regression tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "engine/**"
+      - ".github/workflows/engine-tests.yml"
+  pull_request:
+    paths:
+      - "engine/**"
+      - ".github/workflows/engine-tests.yml"
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test plot geometry
+        run: node engine/plot-geometry.test.cjs
+      - name: Test AI plan generator
+        run: node engine/ai-plan-generator.test.cjs
+      - name: Test architectural engine
+        run: node engine/architectural-engine.test.cjs
+      - name: Test construction package
+        run: node engine/construction-package.test.cjs
