@@ -306,8 +306,8 @@ function roomViewSvg(model,pkg,room,index,view){
   const side='front';
   const relevant= openings.filter(o=>o.side===side);
   relevant.forEach((o,i)=>{const ww=o.width*scale,xx=x+w/2-ww/2,yy=y+h-o.head*100;out.push(rect(xx,yy,ww,(o.head-o.sill)*100,'#e7f3f5','#1686a4',3));out.push(line(xx,yy+(o.head-o.sill)*50,xx+ww,yy+(o.head-o.sill)*50,'#1686a4',2));out.push(txt(xx+ww/2,yy-8,'J'+(i+1),12,'middle'));});
-  const door=relevant.length===0?doors.find(d=>d.side==='front'):null;
-  if(door){const ww=door.width*scale,xx=x+w*.18;out.push(rect(xx,y+h-210,ww,210,'#f4eee4','#246a9a',3));out.push(txt(xx+ww/2,y+h-218,'P1',12,'middle'));}
+  const frontDoors=doors.filter(d=>d.side==='front');
+  frontDoors.forEach((door,i)=>{const ww=door.width*scale,xx=x+w*(.18+i*.36);out.push(rect(xx,y+h-210,ww,210,'#f4eee4','#246a9a',3));out.push(txt(xx+ww/2,y+h-218,'P'+(i+1),12,'middle'));});
   out.push(txt(x+w+25,y+25,'Lebar: '+rw.toFixed(2)+' m',14));
   out.push(txt(x+w+25,y+50,'Tinggi dinding input: '+wallH.toFixed(2)+' m',14));
   out.push(txt(x+w+25,y+75,'Bukaan kandidat: '+(relevant.length+(door?1:0)),13));
