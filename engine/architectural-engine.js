@@ -151,11 +151,15 @@ function analyze(model,pkg){
   const pairs=[];
   left.forEach(a=>right.forEach(b=>{
    const edge=adjacency.find(x=>(x.a===a.id&&x.b===b.id)||(x.a===b.id&&x.b===a.id));
-   pairs.push({roomA:a.name,roomB:b.name,sharedWall:Number(edge?edge.length:0),adjacent:!!edge&&edge.length>=.6});
+   const doors=doorReview.filter(d=>d.connectsRooms&&((d.from===a.name&&d.to===b.name)||(d.from===b.name&&d.to===a.name)));
+   const adjacent=!!edge&&edge.length>=.6;
+   pairs.push({roomA:a.name,roomB:b.name,sharedWall:Number(edge?edge.length:0),adjacent,doorConnected:doors.length>0,doorIds:doors.map(d=>d.id),accessStatus:doors.length?'connected-by-valid-door':adjacent?'adjacent-without-validated-door':'not-adjacent'});
   }));
-  const ok=pairs.some(p=>p.adjacent);
-  if(!ok)warnings.push({code:'FUNCTIONAL_ADJACENCY_REVIEW',relationship:rule.key,message:rule.label+' belum berbatasan langsung. Periksa jarak, akses, dan kebutuhan penghuni; hubungan ini adalah rekomendasi tata ruang, bukan aturan wajib.'});
-  return {key:rule.key,label:rule.label,status:ok?'adjacent':'not-adjacent',pairs};
+  const adjacent=pairs.some(p=>p.adjacent);
+  const connected=pairs.some(p=>p.doorConnected);
+  if(!adjacent)warnings.push({code:'FUNCTIONAL_ADJACENCY_REVIEW',relationship:rule.key,message:rule.label+' belum berbatasan langsung. Periksa jarak, akses, dan kebutuhan penghuni; hubungan ini adalah rekomendasi tata ruang, bukan aturan wajib.'});
+  else if(!connected)warnings.push({code:'FUNCTIONAL_ACCESS_REVIEW',relationship:rule.key,message:rule.label+' sudah berdekatan, tetapi belum ada pintu yang tervalidasi menghubungkan keduanya. Kedekatan bukan bukti akses.'});
+  return {key:rule.key,label:rule.label,status:connected?'connected-by-valid-door':adjacent?'adjacent-without-validated-door':'not-adjacent',adjacent,connectedByDoor:connected,pairs};
  });
  const reached={},queue=mainEntries.map(d=>d.to);queue.forEach(n=>{reached[n]=true;});
  while(queue.length){const name=queue.shift();(graph[name]||[]).forEach(next=>{if(!reached[next]){reached[next]=true;queue.push(next);}});}
@@ -172,7 +176,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.2.0',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.3.0',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.2.0',analyze};
+window.TukangKitArchitecturalEngine={version:'1.3.0',analyze};
 })();
