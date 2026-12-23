@@ -2,13 +2,16 @@
 'use strict';
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function draw(model,pkg){
+ const polygon=Array.isArray(pkg.plot.polygon)&&pkg.plot.polygon.length>=3?pkg.plot.polygon:null;
+ const originX=polygon?Math.min(...polygon.map(p=>Number(p.x))):0,originY=polygon?Math.min(...polygon.map(p=>Number(p.y))):0;
  const pw=Number(pkg.plot.w)||1,ph=Number(pkg.plot.h)||1,s=Math.min(620/pw,620/ph),pad=58,W=pw*s+pad*2,H=ph*s+pad*2+34;
- const x=v=>pad+v*s,y=v=>pad+v*s,out=[];
+ const x=v=>pad+(v-originX)*s,y=v=>pad+(v-originY)*s,out=[];
+ const boundary=polygon?'M'+polygon.map(p=>x(p.x)+','+y(p.y)).join(' L')+' Z':null;
  out.push('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="#fff"/>');
  out.push('<text x="'+pad+'" y="22" font-size="14" font-weight="bold" fill="#172d22">TUKANGKIT · DENAH ARSITEKTURAL KONSEP</text>');
- // Plot boundary and perimeter fence
- out.push('<rect x="'+x(0)+'" y="'+y(0)+'" width="'+(pw*s)+'" height="'+(ph*s)+'" fill="#fbfaf6" stroke="#263d30" stroke-width="5"/>');
- out.push('<rect x="'+(x(0)+4)+'" y="'+(y(0)+4)+'" width="'+(pw*s-8)+'" height="'+(ph*s-8)+'" fill="none" stroke="#89968c" stroke-width="1.5" stroke-dasharray="5 4"/>');
+ // Plot boundary follows the surveyed parcel polygon when supplied.
+ if(boundary){out.push('<path d="'+boundary+'" fill="#fbfaf6" stroke="#263d30" stroke-width="5"/><path d="'+boundary+'" fill="none" stroke="#89968c" stroke-width="1.5" stroke-dasharray="5 4"/>');}
+ else{out.push('<rect x="'+x(0)+'" y="'+y(0)+'" width="'+(pw*s)+'" height="'+(ph*s)+'" fill="#fbfaf6" stroke="#263d30" stroke-width="5"/><rect x="'+(x(0)+4)+'" y="'+(y(0)+4)+'" width="'+(pw*s-8)+'" height="'+(ph*s-8)+'" fill="none" stroke="#89968c" stroke-width="1.5" stroke-dasharray="5 4"/>');}
  const rooms=model.rooms||[];
  rooms.forEach((r,i)=>{
   const rx=x(r.x),ry=y(r.y),rw=r.w*s,rh=r.h*s;
