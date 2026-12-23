@@ -2401,7 +2401,7 @@ function drawSymbol(m){
  else if(m.kind==='washingmachine'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.arc(x+w/2,y+h*.58,Math.min(w,h)*.27,0,Math.PI*2);ctx.stroke();}
  else if(m.kind==='shower'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.arc(x+w*.72,y+h*.25,Math.min(w,h)*.12,0,Math.PI*2);ctx.moveTo(x+w*.72,y+h*.37);ctx.lineTo(x+w*.35,y+h*.7);ctx.stroke();}
  else if(m.kind==='tv'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.5,y+h);ctx.lineTo(x+w*.5,y+h+8);ctx.moveTo(x+w*.25,y+h+8);ctx.lineTo(x+w*.75,y+h+8);ctx.stroke();}
- if(m.kind!=='door'){ctx.font='12px sans-serif';ctx.fillText(m.label+' '+(m.realW||m.w/pxPerMeter).toFixed(2)+'×'+(m.realH||m.h/pxPerMeter).toFixed(2)+'m',x,y+h+16);}ctx.restore();
+ if(m.kind!=='door'&&marks.indexOf(m)===selectedSymbol){ctx.save();ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';var labelText=(m.label||m.kind)+' · '+(m.realW||m.w/pxPerMeter).toFixed(2)+'×'+(m.realH||m.h/pxPerMeter).toFixed(2)+' m',labelY=y+h+5,labelW=ctx.measureText(labelText).width+8;ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x,labelY,labelW,15);ctx.fillStyle=c;ctx.fillText(labelText,x+4,labelY+2);ctx.restore();}ctx.restore();
 }
 function symbolAt(p){for(var i=marks.length-1;i>=0;i--){var m=marks[i];if(m.type!=='symbol')continue;var dx=p.x-(m.x+m.w/2),dy=p.y-(m.y+m.h/2),ang=-(m.rotation||0),lx=dx*Math.cos(ang)-dy*Math.sin(ang),ly=dx*Math.sin(ang)+dy*Math.cos(ang);if(Math.abs(lx)<=m.w/2+12&&Math.abs(ly)<=m.h/2+12)return i;}return -1;}
 function rectBounds(m){return {left:Math.min(m.x1,m.x2),right:Math.max(m.x1,m.x2),top:Math.min(m.y1,m.y2),bottom:Math.max(m.y1,m.y2)};}
