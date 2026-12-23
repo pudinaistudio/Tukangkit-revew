@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.0.6');
+assert.equal(api.version,'1.0.7');
 const valid=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[]});
 assert.equal(valid.checks.bounds,true);
 assert.equal(valid.checks.overlap,true);
