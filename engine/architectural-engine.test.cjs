@@ -37,8 +37,8 @@ const connected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:
 assert.equal(connected.checks.roomConnectivity,true);
 assert.deepEqual(connected.roomConnectivity.unreachable,[]);
 assert.equal(connected.roomConnectivity.entryCount,1);
-assert.deepEqual(connected.roomConnectivity.accessPaths['Kamar tidur'].rooms,['Ruang keluarga','Kamar tidur']);
-assert.deepEqual(connected.roomConnectivity.accessPaths['Kamar tidur'].doors,['door-1']);
+assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].rooms),['Ruang keluarga','Kamar tidur']);
+assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].doors),['door-1']);
 assert.equal(connected.checks.accessPathStatus,'single-exterior-entry');
 const invalidOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1,wallLength:1,x:1.5,y:1.5}],windows:[{room:'Ruang keluarga',side:'left',x:1.5,y:1,width:1}]});assert.ok(invalidOpening.warnings.some(x=>x.code==='DOOR_POSITION_REVIEW'));assert.ok(invalidOpening.warnings.some(x=>x.code==='WINDOW_POSITION_REVIEW'));
 assert.equal(invalidOpening.checks.roomConnectivity,false,'an interior-point main door must not count as an exterior entrance');
@@ -82,7 +82,7 @@ const narrowDoor=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h
 assert.ok(narrowDoor.warnings.some(x=>x.code==='DOOR_WIDTH_REVIEW'));
 const disconnected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(disconnected.checks.roomConnectivity,false);
-assert.deepEqual(disconnected.roomConnectivity.unreachable,['Kamar tidur']);
+assert.deepEqual(Array.from(disconnected.roomConnectivity.unreachable),['Kamar tidur']);
 
 
 const duplicateExteriorEntries=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[
@@ -90,7 +90,7 @@ const duplicateExteriorEntries=api.analyze({rooms:[{id:'a',name:'Ruang keluarga'
  {from:'Luar',to:'Ruang keluarga',main:true,width:.8,wallLength:3,x:2.2,y:0}
 ],windows:[]});
 assert.equal(duplicateExteriorEntries.roomConnectivity.entryCount,2);
-assert.deepEqual(duplicateExteriorEntries.roomConnectivity.duplicateEntryRooms,['Ruang keluarga']);
+assert.deepEqual(Array.from(duplicateExteriorEntries.roomConnectivity.duplicateEntryRooms),['Ruang keluarga']);
 assert.ok(duplicateExteriorEntries.warnings.some(x=>x.code==='DUPLICATE_EXTERIOR_ENTRY'));
 assert.equal(duplicateExteriorEntries.checks.accessPathStatus,'multiple-exterior-entries');
 
@@ -115,8 +115,8 @@ const kitchenDining=connectedFunctional.functionalRelationships.find(x=>x.key===
 assert.equal(kitchenDining.status,'connected-by-valid-door');
 assert.equal(kitchenDining.connectedByDoor,true);
 assert.deepEqual(kitchenDining.pairs[0].doorIds,['door-1']);
-assert.deepEqual(connectedFunctional.roomConnectivity.accessPaths['Ruang makan'].rooms,['Dapur','Ruang makan']);
-assert.deepEqual(connectedFunctional.roomConnectivity.accessPaths['Ruang makan'].doors,['door-1']);
+assert.deepEqual(Array.from(connectedFunctional.roomConnectivity.accessPaths['Ruang makan'].rooms),['Dapur','Ruang makan']);
+assert.deepEqual(Array.from(connectedFunctional.roomConnectivity.accessPaths['Ruang makan'].doors),['door-1']);
 const separated=api.analyze({rooms:[
  {id:'k',name:'Dapur',x:0,y:0,w:2.4,h:2},
  {id:'d',name:'Ruang makan',x:4,y:0,w:2.4,h:2}
