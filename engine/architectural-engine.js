@@ -4,6 +4,9 @@ function num(v){v=Number(v);return Number.isFinite(v)?v:0}
 function analyze(model,pkg){
  const W=num(pkg.plot.w),H=num(pkg.plot.h),polygon=Array.isArray(pkg.plot.polygon)?pkg.plot.polygon:null,geometry=typeof window!=='undefined'?window.TukangKitPlotGeometry:null,rooms=(model.rooms||[]).map((r,i)=>({id:r.id||'room-'+i,name:String(r.name||'Ruang '+(i+1)),x:num(r.x),y:num(r.y),w:num(r.w),h:num(r.h),area:num(r.w)*num(r.h)}));
  const errors=[],warnings=[],adjacency=[];
+ const nameCounts={};rooms.forEach(r=>{nameCounts[r.name]=(nameCounts[r.name]||0)+1;});
+ const duplicateRoomNames=Object.keys(nameCounts).filter(name=>nameCounts[name]>1);
+ duplicateRoomNames.forEach(name=>errors.push({code:'DUPLICATE_ROOM_NAME',room:name,message:'Nama ruang "'+name+'" digunakan lebih dari sekali. Beri nama unik agar pintu dan jalur sirkulasi tidak salah menghubungkan ruang.'}));
  let parcelValid=true,parcelBounds={x:0,y:0,width:W,depth:H};
  if(polygon){
   if(!geometry){parcelValid=false;errors.push({code:'PARCEL_ENGINE_MISSING',message:'Mesin geometri lahan belum dimuat; pemeriksaan denah poligon tidak dapat dilakukan.'});}
@@ -138,7 +141,7 @@ function analyze(model,pkg){
  const reached={},queue=mainEntries.map(d=>d.to);queue.forEach(n=>{reached[n]=true;});
  while(queue.length){const name=queue.shift();(graph[name]||[]).forEach(next=>{if(!reached[next]){reached[next]=true;queue.push(next);}});}
  const unreachable=rooms.filter(r=>!reached[r.name]).map(r=>r.name);
- const roomConnectivity={hasExteriorEntry:mainEntries.length>0,connected:mainEntries.length>0&&unreachable.length===0,entryRooms:mainEntries.map(d=>d.to),unreachable,graph};
+ const roomConnectivity={hasExteriorEntry:mainEntries.length>0,connected:mainEntries.length>0&&unreachable.length===0&&duplicateRoomNames.length===0,entryRooms:mainEntries.map(d=>d.to),unreachable,duplicateRoomNames,graph};
  doorReview.filter(d=>d.width<.8).forEach(d=>warnings.push({code:'DOOR_WIDTH_REVIEW',door:d.id,message:'Kandidat pintu '+d.id+' hanya '+d.width.toFixed(2)+' m; periksa dan sesuaikan lebar bersih sesuai fungsi, aksesibilitas, dan aturan setempat.'}));
  if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
  if(!mainEntries.length)warnings.push({code:'NO_EXTERIOR_ENTRY',message:'Belum ada pintu masuk dari luar yang terhubung ke ruang. Tentukan akses utama secara manual.'});
@@ -150,7 +153,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.0.7',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.0.8',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,windowReview,roomConnectivity,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
-window.TukangKitArchitecturalEngine={version:'1.0.7',analyze};
+window.TukangKitArchitecturalEngine={version:'1.0.8',analyze};
 })();
