@@ -5,6 +5,7 @@ const window={};
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
+assert.equal(api.version,'1.0.2');
 const valid=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[]});
 assert.equal(valid.checks.bounds,true);
 assert.equal(valid.checks.overlap,true);
@@ -35,4 +36,29 @@ assert.ok(narrowDoor.warnings.some(x=>x.code==='DOOR_WIDTH_REVIEW'));
 const disconnected=api.analyze({rooms:[{id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9}],windows:[]});
 assert.equal(disconnected.checks.roomConnectivity,false);
 assert.deepEqual(disconnected.roomConnectivity.unreachable,['Kamar tidur']);
+
+const functional=api.analyze({rooms:[
+ {id:'k',name:'Dapur',x:0,y:0,w:2.4,h:2},
+ {id:'d',name:'Ruang makan',x:2.4,y:0,w:2.4,h:2},
+ {id:'b',name:'Kamar mandi',x:0,y:2,w:1.5,h:1.8},
+ {id:'c',name:'Cuci / jemur',x:1.5,y:2,w:1.5,h:1.8}
+]},{plot:{w:8,h:8},doors:[],windows:[]});
+assert.equal(functional.functionalRelationships.find(x=>x.key==='kitchen-dining').status,'adjacent');
+assert.equal(functional.functionalRelationships.find(x=>x.key==='bath-laundry').status,'adjacent');
+const separated=api.analyze({rooms:[
+ {id:'k',name:'Dapur',x:0,y:0,w:2.4,h:2},
+ {id:'d',name:'Ruang makan',x:4,y:0,w:2.4,h:2}
+]},{plot:{w:8,h:8},doors:[],windows:[]});
+assert.equal(separated.functionalRelationships.find(x=>x.key==='kitchen-dining').status,'not-adjacent');
+assert.ok(separated.warnings.some(x=>x.code==='FUNCTIONAL_ADJACENCY_REVIEW'));
+const falseDoor=api.analyze({rooms:[
+ {id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
+ {id:'b',name:'Kamar tidur',x:5,y:0,w:3,h:3}
+]},{plot:{w:10,h:8},doors:[
+ {from:'Luar',to:'Ruang keluarga',main:true,width:.9},
+ {from:'Ruang keluarga',to:'Kamar tidur',width:.9}
+],windows:[]});
+assert.equal(falseDoor.checks.roomConnectivity,false,'a door must not connect rooms without a detected shared wall');
+assert.ok(falseDoor.warnings.some(x=>x.code==='DOOR_NO_SHARED_WALL'));
+
 console.log('PASS: architectural bounds, overlap, dimension-review status, and explicit unvalidated checks.');
