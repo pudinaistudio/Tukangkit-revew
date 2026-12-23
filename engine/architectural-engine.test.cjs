@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.5.0');
+assert.equal(api.version,'1.6.0');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
@@ -40,6 +40,19 @@ assert.equal(connected.roomConnectivity.entryCount,1);
 assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].rooms),['Ruang keluarga','Kamar tidur']);
 assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].doors),['door-1']);
 assert.equal(connected.checks.accessPathStatus,'single-exterior-entry');
+const multipleEntryRoutes=api.analyze({rooms:[
+ {id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
+ {id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}
+]},{plot:{w:8,h:8},doors:[
+ {from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.2,y:0},
+ {from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:4.8,y:0},
+ {from:'Ruang keluarga',to:'Kamar tidur',width:.9,wallLength:3,x:3,y:1.5}
+],windows:[]});
+assert.equal(multipleEntryRoutes.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes.length,2,'a room reachable from two exterior entries must retain both independent access routes');
+assert.deepEqual(Array.from(multipleEntryRoutes.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[0].rooms),['Kamar tidur'],'the shortest direct exterior route should be listed first');
+assert.deepEqual(Array.from(multipleEntryRoutes.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[1].rooms),['Ruang keluarga','Kamar tidur'],'the alternate route through a valid internal door must also be retained');
+assert.equal(multipleEntryRoutes.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[1].doors[0],'door-2');
+
 const corridorAccess=api.analyze({rooms:[
  {id:'entry',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
  {id:'hall',name:'Koridor',x:3,y:0,w:1.2,h:3},
