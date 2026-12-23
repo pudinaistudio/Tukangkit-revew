@@ -11,5 +11,5 @@ assert.ok(source.includes('Analisis jalur akses ruang'),'final package report mu
 assert.ok(source.includes('Pemeriksaan ruang bernama koridor / selasar'),'final package report must expose corridor diagnostics');
 assert.ok(source.includes('Hubungan fungsi ruang'),'final package report must expose functional room relationship diagnostics');
 
-assert.ok(source.includes("'+accessReport+'"),'downloadable construction report must include room access and corridor diagnostics');
+assert.ok(source.includes("'+accessReport+foundationReport+'"),'downloadable construction report must include room access and corridor diagnostics');
 assert.ok(source.includes("routes.length+' jalur tercatat"),'access report must preserve all alternate validated paths per room');
