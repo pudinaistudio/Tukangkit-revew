@@ -17,6 +17,7 @@ assert.ok(source.includes("routes.length+' jalur tercatat"),'access report must 
 
 assert.ok(source.includes('Progres urutan kerja konstruksi'),'final package must show live construction stage progress');
 assert.ok(source.includes('tk-construction-workflow'),'editor must expose a construction progress panel');
+assert.ok(source.includes('tk-project-switch')&&source.includes('tukangkit_sketch_project_'),'saved projects must be separately addressable and switchable on the device');
 assert.ok(source.includes('data-wf-check')&&source.includes('data-wf-evidence')&&source.includes('data-wf-approval'),'workflow panel must allow checklist, evidence, and supervisor approval updates');
 assert.ok(source.includes('projectPayload()')&&source.includes('persistProject()'),'project progress must be included in local persistence and JSON export');
 assert.ok(source.includes('tukangkit_sketch_project_'),'each project must have a separate local storage record');
