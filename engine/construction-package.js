@@ -24,14 +24,14 @@ function derive(model,opts){
  const warnings=[],errors=[];
  if(!(plot.w>0&&plot.h>0))errors.push('Ukuran lahan tidak valid.');
  if(!rooms.length)errors.push('Tambahkan minimal satu ruang sebelum menyempurnakan gambar.');
- let checkedPolygon=null;
+ let checkedPolygon=null,plotOrigin={x:0,y:0};
  if(plot.polygon){
   const geometry=typeof window!=='undefined'?window.TukangKitPlotGeometry:null;
   if(!geometry)errors.push('Mesin geometri lahan belum tersedia; gambar dan estimasi untuk lahan poligon dihentikan.');
-  else{const checked=geometry.validate(plot.polygon);if(!checked.ok)checked.errors.forEach(e=>errors.push('Batas lahan: '+e));else checkedPolygon=checked.polygon;}
+  else{const checked=geometry.validate(plot.polygon);if(!checked.ok)checked.errors.forEach(e=>errors.push('Batas lahan: '+e));else{checkedPolygon=checked.polygon;plotOrigin={x:checked.bounds.x,y:checked.bounds.y};}}
  }
  rooms.forEach((r,i)=>{
-  if(r.x<0||r.y<0||r.w<=0||r.h<=0||r.x+r.w>plot.w+.001||r.y+r.h>plot.h+.001)errors.push(r.name+' berada di luar batas lahan atau ukurannya tidak valid.');
+  if(r.x<plotOrigin.x-.001||r.y<plotOrigin.y-.001||r.w<=0||r.h<=0||r.x+r.w>plotOrigin.x+plot.w+.001||r.y+r.h>plotOrigin.y+plot.h+.001)errors.push(r.name+' berada di luar batas lahan atau ukurannya tidak valid.');
   if(checkedPolygon&& !window.TukangKitPlotGeometry.rectInside(checkedPolygon,r))errors.push(r.name+' berada di luar bentuk lahan sebenarnya atau melintasi area cekung.');
   for(let j=i+1;j<rooms.length;j++){const q=rooms[j];if(r.x<q.x+q.w-.001&&r.x+r.w>q.x+.001&&r.y<q.y+q.h-.001&&r.y+r.h>q.y+.001)errors.push(r.name+' bertumpang tindih dengan '+q.name+'.');}
  });
