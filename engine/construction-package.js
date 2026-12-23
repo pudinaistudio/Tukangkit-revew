@@ -11,7 +11,12 @@ function shared(a,b){
  else if(Math.abs(b.y+b.h-a.y)<.03){len=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));side='top'}
  return {len,side};
 }
-function sidesDoorY(r,side){return side==='back'?r.y+r.h:r.y;}
+function entryPoint(r,side){
+ if(side==='back')return {x:r.x+r.w/2,y:r.y+r.h};
+ if(side==='left')return {x:r.x,y:r.y+r.h/2};
+ if(side==='right')return {x:r.x+r.w,y:r.y+r.h/2};
+ return {x:r.x+r.w/2,y:r.y};
+}
 function derive(model,opts){
  const plot={w:n(model.plot&& (model.plot.width||model.plot.w)),h:n(model.plot&&(model.plot.depth||model.plot.h))};
  const rooms=(model.rooms||[]).map((r,i)=>Object.assign({id:r.id||'r'+i,name:r.name||'Ruang '+(i+1)},rect(r)));
@@ -26,8 +31,13 @@ function derive(model,opts){
  rooms.forEach((a,i)=>rooms.slice(i+1).forEach(b=>{const s=shared(a,b);if(s.len>=.85){const width=Math.min(.9,s.len*.8);const overlapStart=(s.side==='left'||s.side==='right')?Math.max(a.y,b.y):Math.max(a.x,b.x);const mid=overlapStart+s.len/2;const dx=s.side==='right'?a.x+a.w:s.side==='left'?a.x:s.side==='bottom'||s.side==='top'?mid:0;const dy=s.side==='bottom'?a.y+a.h:s.side==='top'?a.y:s.side==='left'||s.side==='right'?mid:0;doors.push({from:a.name,to:b.name,side:s.side,width:Number(width.toFixed(2)),wallLength:Number(s.len.toFixed(2)),x:dx,y:dy,swing:'perlu ditentukan saat gambar kerja'});connections.push({from:a.id,to:b.id,wall:s.len})}}));
  rooms.forEach(r=>{
   if(r.name.toLowerCase().includes('keluarga')||r.name.toLowerCase().includes('tamu')){
-   const edge=[{side:'front',len:Math.max(0,Math.min(r.x+r.w,bounds.right)-Math.max(r.x,bounds.x)),touch:Math.abs(r.y-bounds.y)<.03},{side:'back',len:r.w,touch:Math.abs(r.y+r.h-bounds.bottom)<.03}].find(e=>e.touch&&e.len>=.8);
-   if(edge)doors.push({from:'Luar',to:r.name,side:edge.side,width:.9,wallLength:edge.len,x:r.x+r.w/2,y:sidesDoorY(r,edge.side),main:true,swing:'perlu ditentukan'});
+   const edge=[
+    {side:'front',len:r.w,touch:Math.abs(r.y-bounds.y)<.03},
+    {side:'left',len:r.h,touch:Math.abs(r.x-bounds.x)<.03},
+    {side:'right',len:r.h,touch:Math.abs(r.x+r.w-bounds.right)<.03},
+    {side:'back',len:r.w,touch:Math.abs(r.y+r.h-bounds.bottom)<.03}
+   ].find(e=>e.touch&&e.len>=.8);
+   if(edge){const point=entryPoint(r,edge.side);doors.push({from:'Luar',to:r.name,side:edge.side,width:.9,wallLength:edge.len,x:point.x,y:point.y,main:true,swing:'perlu ditentukan'});}
   }
   const sides=[];
   if(Math.abs(r.x-bounds.x)<.03)sides.push({side:'left',length:r.h});
