@@ -17,3 +17,4 @@ assert.equal(shifted.errors.length,0,'offset polygon coordinates must be validat
 assert.ok(shifted.drawings.find(x=>x.stage==='site').svg.includes('<path d="M'),'offset parcel boundary must be rendered');
 
 console.log('PASS: construction package, architectural geometry analysis, room adjacency, openings review, fixtures, stairs, quantities, and safety notes.');
+require('./foundation-screening.test.cjs');
