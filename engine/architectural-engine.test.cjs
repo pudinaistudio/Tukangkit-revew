@@ -10,7 +10,7 @@ assert.equal(api.version,'1.4.1');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
-assert.deepEqual(duplicateNames.roomConnectivity.duplicateRoomNames,['Kamar tidur']);
+assert.deepEqual(Array.from(duplicateNames.roomConnectivity.duplicateRoomNames),['Kamar tidur']);
 const valid=api.analyze({rooms:[{id:'r1',name:'Kamar tidur',x:0,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[]});
 assert.equal(valid.checks.bounds,true);
 assert.equal(valid.checks.overlap,true);
@@ -114,7 +114,7 @@ const connectedFunctional=api.analyze({rooms:[
 const kitchenDining=connectedFunctional.functionalRelationships.find(x=>x.key==='kitchen-dining');
 assert.equal(kitchenDining.status,'connected-by-valid-door');
 assert.equal(kitchenDining.connectedByDoor,true);
-assert.deepEqual(kitchenDining.pairs[0].doorIds,['door-1']);
+assert.deepEqual(Array.from(kitchenDining.pairs[0].doorIds),['door-1']);
 assert.deepEqual(Array.from(connectedFunctional.roomConnectivity.accessPaths['Ruang makan'].rooms),['Dapur','Ruang makan']);
 assert.deepEqual(Array.from(connectedFunctional.roomConnectivity.accessPaths['Ruang makan'].doors),['door-1']);
 const separated=api.analyze({rooms:[
