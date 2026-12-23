@@ -12,9 +12,11 @@ const sample={networks:[
 {id:'stormwater',nodes:[{id:'in',type:'inlet'},{id:'out',type:'outfall'}],edges:[{id:'sw1',from:'in',to:'out',lengthM:7,sizeMm:100,slopePercent:1}]},
 {id:'electrical',nodes:[{id:'m',type:'meter'},{id:'p',type:'panel'},{id:'g',type:'grounding'}],edges:[{id:'el1',from:'m',to:'p',lengthM:4,cableMm2:4,protectionVerified:true},{id:'el2',from:'p',to:'g',lengthM:3,cableMm2:4,protectionVerified:true}]}
 ]};
-const good=api.assess(sample);
+const good=api.assess(Object.assign({plot:{width:12,depth:8}},sample));
 assert.equal(good.status,'needs-professional-review');
 assert.equal(good.quantityReadiness,'measured-inputs-present');
+const outside=JSON.parse(JSON.stringify(sample));outside.networks[0].nodes[0].x=20;outside.networks[0].nodes[0].y=2;assert.ok(api.assess(Object.assign({plot:{width:12,depth:8}},outside)).issues.some(x=>x.includes('di luar batas lahan')));
+assert.equal(api.assess({networks:[sample.networks[0]]}).quantityReadiness,'not-ready');
 const broken=JSON.parse(JSON.stringify(sample));
 broken.networks[1].edges[0].to='missing';
 assert.ok(api.assess(broken).issues.some(x=>x.includes('terputus')));
