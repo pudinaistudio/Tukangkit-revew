@@ -298,7 +298,7 @@ function roomViewSvg(model,pkg,room,index,view){
  const views={plan:'DENAH RUANG · TAMPAK ATAS',outside:'TAMPAK DEPAN · SISI LUAR',inside:'TAMPAK DEPAN · SISI DALAM',back:'TAMPAK BELAKANG',left:'TAMPAK SAMPING KIRI',right:'TAMPAK SAMPING KANAN',section:'POTONGAN DINDING · TAMPAK ATAS'};
  const out=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="#fff"/>'];
  const txt=(x,y,s,z,a)=>'<text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="'+z+'" text-anchor="'+(a||'start')+'" fill="#24382b">'+esc(s)+'</text>';
- const line=(x1,y1,x2,y2,col,w)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"/>';
+ const line=(x1,y1,x2,y2,col,w,d)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
  const rect=(x,y,w,h,fill,stroke,sw)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
  const near=(a,b)=>Math.abs(a-b)<.045;
  function locate(o,isDoor){
@@ -374,5 +374,5 @@ function roomViewSvg(model,pkg,room,index,view){
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
-window.TukangKitConstructionPackage={version:'1.2.2',generate,derive,svg,roomViewSvg};
+window.TukangKitConstructionPackage={version:'1.2.3',generate,derive,svg,roomViewSvg};
 })();
