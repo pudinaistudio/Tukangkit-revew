@@ -6,7 +6,7 @@ vm.runInNewContext(fs.readFileSync('engine/plot-geometry.js','utf8'),{window,Mat
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.0.9');
+assert.equal(api.version,'1.1.0');
 const duplicateNames=api.analyze({rooms:[{id:'a',name:'Kamar tidur',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:1.5,y:0}],windows:[]});
 assert.equal(duplicateNames.checks.roomConnectivity,false,'duplicate room names must not produce trusted circulation connectivity');
 assert.ok(duplicateNames.errors.some(x=>x.code==='DUPLICATE_ROOM_NAME'));
