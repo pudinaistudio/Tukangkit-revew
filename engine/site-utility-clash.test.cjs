@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const api=require('./site-utility-clash.js');
+assert.equal(api.version,'0.1.0');
+function net(id,a,b){return {id,nodes:[{id:'a',x:a[0],y:a[1]},{id:'b',x:b[0],y:b[1]}],edges:[{id:id+'-1',from:'a',to:'b'}]};}
+let result=api.assess({networks:[net('water',[0,0],[4,4]),net('power',[0,4],[4,0])]});
+assert.equal(result.status,'needs-coordination-review');
+assert.equal(result.findings.length,1);
+assert.equal(result.findings[0].kind,'crossing');
+assert.deepEqual(result.findings[0].point,{x:2,y:2});
+assert.equal(result.findings[0].physicalClash,'unresolved-without-elevation-and-depth');
+result=api.assess({networks:[net('water',[0,0],[2,0]),net('power',[0,2],[2,2])]});
+assert.equal(result.status,'no-2d-crossings-detected');
+assert.equal(result.findings.length,0);
+result=api.assess({networks:[net('water',[0,0],[4,0]),net('power',[2,0],[6,0])]});
+assert.equal(result.findings[0].kind,'overlap');
+result=api.assess({networks:[net('water',[0,0],[2,0]),net('power',[2,0],[2,2])]});
+assert.equal(result.findings[0].kind,'endpoint-touch');
+result=api.assess({networks:[net('water',[0,0],[4,4]),net('water',[0,4],[4,0])]});
+assert.equal(result.findings.length,0,'same network crossings are not inter-network clashes');
+result=api.assess({networks:[{id:'water',nodes:[{id:'a',x:0,y:0},{id:'b'}],edges:[{id:'bad',from:'a',to:'b'}]}]});
+assert.equal(result.status,'incomplete');
+assert.ok(result.warnings.length);
+assert.ok(result.limitations.some(x=>x.includes('pondasi')));
+console.log('PASS: utility clash geometry, crossing, overlap, endpoint touch, and incomplete-coordinate safety.');
