@@ -51,7 +51,7 @@ function update(state,id,patch){
  }
  return {ok:true,state:next,review:evaluate(next)};
 }
-const api={version:'0.1.0',definitions:definitions,create:create,evaluate:evaluate,update:update};
+const api={version:'0.1.1',definitions:definitions,create:create,evaluate:evaluate,update:update};
 if(root)root.TukangKitConstructionWorkflow=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:null);
