@@ -82,7 +82,7 @@ function analyze(model,pkg){
  if(!windowReview.length)warnings.push({code:'NO_WINDOW_CANDIDATE',message:'Belum ada kandidat jendela. Tentukan bukaan dan ventilasi secara manual.'});
  if(pkg.soilAssessment&&pkg.soilAssessment.foundationStatus)warnings.push({code:'STRUCTURAL_REVIEW',message:'Gambar pondasi dan struktur harus menunggu data geoteknik serta desain struktur.'});
   const dimensionWarnings=warnings.filter(x=>x.code==='ROOM_AREA_REVIEW'||x.code==='ROOM_DIMENSION_REVIEW'||x.code==='ROOM_NARROW');
-  const boundsOk=!errors.some(x=>x.code==='ROOM_OUT_OF_BOUNDS');
+  const boundsOk=!errors.some(x=>x.code==='ROOM_OUT_OF_BOUNDS'||x.code==='ROOM_OUTSIDE_PARCEL_SHAPE');
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
