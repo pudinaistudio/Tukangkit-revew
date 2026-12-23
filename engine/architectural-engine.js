@@ -97,14 +97,9 @@ function analyze(model,pkg){
  }
  const graph={};rooms.forEach(r=>{graph[r.name]=[];});
  const mainEntries=doorReview.filter(d=>d.main&&roomByName[d.to]&&d.positionValid&&d.withinWall&&d.exteriorWallValid);
- doorReview.forEach(d=>{
-  if(roomByName[d.from]&&roomByName[d.to]){
-   const physical=adjacency.find(a=>(a.roomA===d.from&&a.roomB===d.to)||(a.roomA===d.to&&a.roomB===d.from));
-   d.connectsRooms=!!physical&&physical.length>=.6;
+  doorReview.forEach(d=>{
    if(d.connectsRooms){graph[d.from].push(d.to);graph[d.to].push(d.from);}
-   else warnings.push({code:'DOOR_NO_SHARED_WALL',door:d.id,message:'Kandidat '+d.id+' menghubungkan dua ruang yang tidak memiliki dinding bersama yang terdeteksi; koneksi tidak dihitung sebagai jalur akses.'});
-  }else d.connectsRooms=false;
- });
+  });
  const relationRules=[
   {key:'kitchen-dining',a:/dapur/,b:/makan/,label:'Dapur dan ruang makan'},
   {key:'family-dining',a:/keluarga/,b:/makan/,label:'Ruang keluarga dan ruang makan'},
