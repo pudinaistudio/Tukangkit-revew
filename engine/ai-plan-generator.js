@@ -15,8 +15,8 @@ var profiles=[
 function profile(name){var s=String(name).toLowerCase();return profiles.find(function(p){return p.test.test(s);})||{area:6,minW:1.8,minH:2,aspect:1,zone:'private',kind:String(name).trim()};}
 function normalizeName(name){var p=profile(name);return p.kind||String(name).trim();}
 function parseRequirements(value){
- var parts=String(value||'').split(/[\\n,;]+/).map(function(x){return x.trim();}).filter(Boolean),out=[];
- parts.forEach(function(part){var m=part.match(/^(\\d+)\\s+(.+)$/),count=m?Math.max(1,Math.min(12,Number(m[1]))):1,name=normalizeName(m?m[2]:part);for(var i=0;i<count;i++)out.push({name:name+(count>1?' '+(i+1):''),kind:name});});
+ var parts=String(value||'').split(/[\n,;]+/).map(function(x){return x.trim();}).filter(Boolean),out=[];
+ parts.forEach(function(part){var m=part.match(/^(\d+)\s+(.+)$/),count=m?Math.max(1,Math.min(12,Number(m[1]))):1,name=normalizeName(m?m[2]:part);for(var i=0;i<count;i++)out.push({name:name+(count>1?' '+(i+1):''),kind:name});});
  return out;
 }
 function intersects(a,b){return a.x<b.x+b.w-.001&&a.x+a.w>b.x+.001&&a.y<b.y+b.h-.001&&a.y+a.h>b.y+.001;}
@@ -75,7 +75,7 @@ function generate(input){
  rooms.forEach(function(r,i){rooms.slice(i+1).forEach(function(q){if(intersects(r,q))overlap.push(r.name+' bertumpang tindih dengan '+q.name);});});
  if(overlap.length)errors=errors.concat(overlap);
  if(rooms.length!==requirements.length)errors.push('Jumlah ruang hasil tidak sama dengan jumlah kebutuhan. Tidak boleh melanjutkan dengan ruang yang hilang.');
- rooms.forEach(function(r){var p=profile(r.name);if(r.w+0.001<p.minW||r.h+0.001<p.minH){if(r.h+0.001<p.minW||r.w+0.001<p.minH)warnings.push(r.name+' perlu pemeriksaan ukuran minimum dan orientasi furnitur.');}});
+ rooms.forEach(function(r){var p=profile(r.name);var fitsNormal=r.w+0.001>=p.minW&&r.h+0.001>=p.minH;var fitsRotated=r.w+0.001>=p.minH&&r.h+0.001>=p.minW;if(!fitsNormal&&!fitsRotated)errors.push(r.name+' tidak memenuhi dimensi minimum profil ruang ('+p.minW+' × '+p.minH+' m), termasuk setelah rotasi.');});
  warnings.push('Semua ruang dipertahankan sebagai objek terpisah. Susunan ini masih studi tata letak berbasis batas ukuran, bukan rancangan arsitektur final.');
  warnings.push('Pintu, jendela, koridor, arah ayun, pencahayaan, ventilasi, akses difabel, dan aturan sempadan belum dinyatakan lolos; wajib diperiksa pada tahap desain.');
  warnings.push('Taman, carport, dan area servis adalah zona kebutuhan dalam tapak; pastikan tidak menghalangi akses kendaraan, drainase, dan jalur pejalan kaki.');
