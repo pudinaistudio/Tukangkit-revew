@@ -117,9 +117,12 @@ function svg(model,pkg,stage){
    }else{
     out.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fff" stroke="#263a2d" stroke-width="4"/>');
    }
-   if(stage.drawing==='masonry'||stage.drawing==='openings'||stage.drawing==='utilities'||stage.drawing==='floor'||stage.drawing==='ceiling'){
-    out.push(txt(x+w/2,y+h/2-3,r.name,14,'middle','bold','#263a2d'));
-    out.push(txt(x+w/2,y+h/2+16,r.w.toFixed(2)+' × '+r.h.toFixed(2)+' m',11,'middle','normal','#536257'));
+   if(['masonry','openings','utilities','floor','ceiling'].includes(stage.drawing)){
+    const roomId=String(r.id||('R'+(rooms.indexOf(r)+1))).toUpperCase();
+    const roomArea=r.w*r.h;
+    out.push(txt(x+w/2,y+h/2-19,roomId+' · '+r.name,Math.max(10,Math.min(14,w/18)), 'middle','bold','#263a2d'));
+    out.push(txt(x+w/2,y+h/2+1,'BERSIH: '+r.w.toFixed(2)+' × '+r.h.toFixed(2)+' m',Math.max(9,Math.min(12,w/22)),'middle','bold','#536257'));
+    out.push(txt(x+w/2,y+h/2+18,'LUAS: '+roomArea.toFixed(2)+' m²',Math.max(9,Math.min(11,w/24)),'middle','normal','#536257'));
    }
   });
   if(['foundation','tiebeam','frame'].includes(stage.drawing)){
@@ -139,9 +142,25 @@ function svg(model,pkg,stage){
    if(stage.drawing==='tiebeam')out.push(txt(ox+sw/2,oy+sh/2,'JALUR SLOOF / BALOK PENGIKAT — GEOMETRI ACUAN',14,'middle','bold','#9b4f2e'));
    if(stage.drawing==='frame')out.push(txt(ox+sw/2,oy+sh/2,'Sumbu ruang sebagai acuan koordinasi struktur',14,'middle','bold','#536b5b'));
   }
-  if(stage.drawing==='openings'){
-   (pkg.doors||[]).forEach((d,i)=>{out.push('<circle cx="'+X(d.x)+'" cy="'+Y(d.y)+'" r="6" fill="#fff" stroke="#246a9a" stroke-width="3"/>');out.push(txt(X(d.x)+8,Y(d.y)-8,'P'+(i+1),11,'start','bold','#246a9a'));});
-   (pkg.windows||[]).forEach((w,i)=>{const xx=X(w.x),yy=Y(w.y);out.push('<circle cx="'+xx+'" cy="'+yy+'" r="6" fill="#d8f2f7" stroke="#1686a4" stroke-width="3"/>');out.push(txt(xx+8,yy+15,'J'+(i+1),11,'start','bold','#1686a4'));});
+  if(stage.drawing==='masonry'||stage.drawing==='openings'){
+   // Opening marks are candidates only. Their tags link to the opening schedule in the package data.
+   (pkg.doors||[]).forEach((d,i)=>{
+    const xx=X(d.x),yy=Y(d.y),rr=Math.max(12,Math.min(30,d.width*scale));
+    out.push('<circle cx="'+xx+'" cy="'+yy+'" r="7" fill="#fff" stroke="#246a9a" stroke-width="3"/>');
+    out.push(line(xx-rr,yy,xx+rr,yy,'#246a9a',2,''));
+    out.push(txt(xx+rr+5,yy-7,'P'+(i+1)+' '+Number(d.width).toFixed(2)+' m',11,'start','bold','#246a9a'));
+   });
+   (pkg.windows||[]).forEach((w,i)=>{
+    const xx=X(w.x),yy=Y(w.y),rr=Math.max(14,Math.min(34,w.width*scale/2));
+    if(w.side==='left'||w.side==='right'){
+     out.push(line(xx-3,yy-rr,xx-3,yy+rr,'#1686a4',3,''));
+     out.push(line(xx+3,yy-rr,xx+3,yy+rr,'#1686a4',3,''));
+    }else{
+     out.push(line(xx-rr,yy-3,xx+rr,yy-3,'#1686a4',3,''));
+     out.push(line(xx-rr,yy+3,xx+rr,yy+3,'#1686a4',3,''));
+    }
+    out.push(txt(xx+rr+5,yy+15,'J'+(i+1)+' '+Number(w.width).toFixed(2)+' m',11,'start','bold','#1686a4'));
+   });
   }
   if(stage.drawing==='roof'){
    out.push(line(X(b.x),Y(b.y),X(b.x+b.w),Y(b.y+b.h),'#a04f31',4,''));
@@ -157,8 +176,8 @@ function svg(model,pkg,stage){
   foundation:'Titik T = acuan koordinasi dari sudut/pertemuan dinding, BUKAN ukuran atau keputusan pondasi. Jenis, dimensi, tebal, kedalaman, tulangan dan elevasi pondasi menunggu data tanah serta desain struktur.',
   tiebeam:'Jalur garis menunjukkan geometri koordinasi sloof. Dimensi penampang, elevasi, mutu beton dan tulangan belum ditentukan.',
   frame:'Sumbu ruang untuk koordinasi kolom/balok. Posisi dan ukuran elemen struktur wajib ditetapkan melalui analisis beban dan desain struktur.',
-  masonry:'Denah ruang dan geometri dinding berdasarkan input sketsa. Periksa ketebalan dinding, bukaan, sambungan dan kondisi lapangan.',
-  openings:'P = kandidat pintu; J = kandidat jendela. Arah ayun, ukuran final, ventilasi dan detail kusen perlu diverifikasi.',
+  masonry:'ID ruang, ukuran bersih, luas dan tanda P/J dicantumkan. Pintu/jendela masih kandidat; periksa ukuran bukaan, posisi, ayun, ketebalan dinding dan kondisi lapangan.',
+  openings:'P = kandidat pintu beserta lebar awal; J = kandidat jendela beserta lebar awal. Verifikasi ukuran final, arah ayun, elevasi ambang, ventilasi dan detail kusen.',
   utilities:'Acuan koordinasi jalur instalasi. Rute pipa/kabel dan ukuran belum dirancang.',
   floor:'Acuan bidang lantai dari geometri ruang. Elevasi, kemiringan area basah dan detail waterproofing belum dirancang.',
   ceiling:'Acuan bidang plafon. Elevasi, rangka dan akses servis belum dirancang.',
