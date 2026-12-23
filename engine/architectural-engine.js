@@ -179,9 +179,16 @@ function analyze(model,pkg){
   });
  }
  const unreachable=rooms.filter(r=>!reached[r.name]).map(r=>r.name);
+ const corridorRooms=rooms.filter(r=>/(koridor|selasar|lorong|hallway|\\bhall\\b)/i.test(r.name));
+ const corridorDiagnostics=corridorRooms.map(r=>{
+  const connectedRooms=Array.from(new Set(graph[r.name]||[]));
+  const entryDoors=mainEntries.filter(d=>d.to===r.name).map(d=>d.id);
+  return {room:r.name,reachable:!!reached[r.name],entryDoors,connectedRooms,connectedRoomCount:connectedRooms.length,accessPath:accessPaths[r.name]||null,status:!reached[r.name]?'unreachable':connectedRooms.length===0&&!entryDoors.length?'no-valid-door-connections':connectedRooms.length===0?'entry-only':'connected'};
+ });
+ corridorDiagnostics.filter(c=>c.status==='no-valid-door-connections').forEach(c=>warnings.push({code:'CORRIDOR_WITHOUT_VALID_DOOR',room:c.room,message:'Koridor '+c.room+' belum memiliki pintu tervalidasi yang menghubungkan ruang lain. Periksa apakah jalur ini benar-benar berfungsi sebagai sirkulasi.'}));
  const duplicateEntryRooms=Object.keys(entryCounts).filter(name=>entryCounts[name]>1);
  if(duplicateEntryRooms.length)warnings.push({code:'DUPLICATE_EXTERIOR_ENTRY',rooms:duplicateEntryRooms,message:'Ada lebih dari satu pintu masuk utama yang tervalidasi menuju ruang yang sama: '+duplicateEntryRooms.join(', ')+'. Periksa apakah ini memang disengaja.'});
- const roomConnectivity={hasExteriorEntry:mainEntries.length>0,entryCount:mainEntries.length,connected:mainEntries.length>0&&unreachable.length===0&&duplicateRoomNames.length===0,entryRooms:mainEntries.map(d=>d.to),duplicateEntryRooms,unreachable,duplicateRoomNames,accessPaths,graph,graphEdges};
+ const roomConnectivity={hasExteriorEntry:mainEntries.length>0,entryCount:mainEntries.length,connected:mainEntries.length>0&&unreachable.length===0&&duplicateRoomNames.length===0,entryRooms:mainEntries.map(d=>d.to),duplicateEntryRooms,unreachable,duplicateRoomNames,accessPaths,corridorDiagnostics,graph,graphEdges};
  doorReview.filter(d=>d.width<.8).forEach(d=>warnings.push({code:'DOOR_WIDTH_REVIEW',door:d.id,message:'Kandidat pintu '+d.id+' hanya '+d.width.toFixed(2)+' m; periksa dan sesuaikan lebar bersih sesuai fungsi, aksesibilitas, dan aturan setempat.'}));
  if(!doorReview.length)warnings.push({code:'NO_DOOR_CANDIDATE',message:'Belum ada kandidat pintu. Tentukan akses ruang secara manual.'});
  if(!mainEntries.length)warnings.push({code:'NO_EXTERIOR_ENTRY',message:'Belum ada pintu masuk dari luar yang terhubung ke ruang. Tentukan akses utama secara manual.'});
