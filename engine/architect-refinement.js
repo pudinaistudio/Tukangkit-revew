@@ -39,16 +39,22 @@ function draw(model,pkg){
    out.push('<rect x="'+(rx+rw*.2)+'" y="'+(ry+rh*.28)+'" width="'+(rw*.6)+'" height="'+(rh*.48)+'" rx="8" fill="#e8ecec" stroke="#68777a" stroke-width="1.5"/><circle cx="'+(rx+rw*.32)+'" cy="'+(ry+rh*.77)+'" r="4" fill="#39474a"/><circle cx="'+(rx+rw*.68)+'" cy="'+(ry+rh*.77)+'" r="4" fill="#39474a"/>');
   }
  });
- // Door openings on shared room boundaries; marked in blue for site verification.
- (pkg.doors||[]).forEach(d=>{
-  const dx=x(d.x),dy=y(d.y);
-  out.push('<circle cx="'+dx+'" cy="'+dy+'" r="4" fill="#fff" stroke="#2473a6" stroke-width="2"/><path d="M '+dx+' '+dy+' l 0 -'+Math.min(15,s*.45)+'" stroke="#2473a6" stroke-width="2"/>');
+ // Opening symbols reuse the architectural engine review by their source-array index.
+ (pkg.doors||[]).forEach((d,i)=>{
+  const review=pkg.architecture&&pkg.architecture.doorReview?pkg.architecture.doorReview[i]:null;
+  const passed=review?(review.positionValid&&review.withinWall&&(review.main?review.externalSource&&review.exteriorWallValid:review.connectsRooms)):null;
+  const color=passed===false?'#bd7629':'#2473a6',dx=x(d.x),dy=y(d.y);
+  out.push('<circle cx="'+dx+'" cy="'+dy+'" r="4" fill="#fff" stroke="'+color+'" stroke-width="2"/><path d="M '+dx+' '+dy+' l 0 -'+Math.min(15,s*.45)+'" stroke="'+color+'" stroke-width="2"/>');
+  out.push('<text x="'+(dx+7)+'" y="'+(dy-7)+'" font-size="9" fill="'+color+'">P'+(i+1)+(passed===false?' !':'')+'</text>');
  });
- // Windows are shown as cyan double lines on exterior edges.
- (pkg.windows||[]).forEach(w=>{
-  const wx=x(w.x),wy=y(w.y),len=Math.max(12,w.width*s*.55);
-  if(w.side==='left'||w.side==='right')out.push('<path d="M '+wx+' '+(wy-len/2)+' v '+len+' m 4 0 v -'+len+'" stroke="#1686a4" stroke-width="3"/>');
-  else out.push('<path d="M '+(wx-len/2)+' '+wy+' h '+len+' m 0 4 h -'+len+'" stroke="#1686a4" stroke-width="3"/>');
+ // Window symbols use the same validation result as the room elevations.
+ (pkg.windows||[]).forEach((w,i)=>{
+  const review=pkg.architecture&&pkg.architecture.windowReview?pkg.architecture.windowReview[i]:null;
+  const passed=review?(review.positionValid&&review.withinWall&&review.exteriorWallValid&&review.verticalDimensionsValid===true):null;
+  const color=passed===false?'#bd7629':'#1686a4',wx=x(w.x),wy=y(w.y),len=Math.max(12,w.width*s*.55);
+  if(w.side==='left'||w.side==='right')out.push('<path d="M '+wx+' '+(wy-len/2)+' v '+len+' m 4 0 v -'+len+'" stroke="'+color+'" stroke-width="3"/>');
+  else out.push('<path d="M '+(wx-len/2)+' '+wy+' h '+len+' m 0 4 h -'+len+'" stroke="'+color+'" stroke-width="3"/>');
+  out.push('<text x="'+(wx+7)+'" y="'+(wy-7)+'" font-size="9" fill="'+color+'">J'+(i+1)+(passed===false?' !':'')+'</text>');
  });
  // Dimension strings around site.
  out.push('<text x="'+(pad+pw*s/2)+'" y="'+(pad+ph*s+20)+'" text-anchor="middle" font-size="11" fill="#24392d">LEBAR LAHAN '+pw.toFixed(2)+' m</text>');
@@ -71,8 +77,9 @@ function editableObjects(model,pkg){
  return out;
 }
 function refine(model,pkg){
- const svg=draw(model,pkg); pkg.editableObjects=editableObjects(model,pkg);
+ pkg.editableObjects=editableObjects(model,pkg);
  pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(model,pkg):null;
+ const svg=draw(model,pkg);
  if(pkg.architecture&&window.TukangKitConstructionPackage&&typeof window.TukangKitConstructionPackage.roomViewSvg==='function'){
   pkg.drawings=(pkg.drawings||[]).map(d=>{
    if(!d.roomId||!d.view)return d;
@@ -91,5 +98,5 @@ function refine(model,pkg){
  pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
  return pkg;
 }
-window.TukangKitArchitectRefinement={version:'1.2.2',refine,draw,editableObjects};
+window.TukangKitArchitectRefinement={version:'1.2.3',refine,draw,editableObjects};
 })();
