@@ -14,13 +14,13 @@ const definitions=[
 {id:'finishes',name:'11 · Lantai, plafon, dan finishing',purpose:'Kerjakan waterproofing, lantai, plafon, pengecatan, kusen, dan perlengkapan setelah pekerjaan tersembunyi diperiksa.',requires:['mep'],checks:['Pekerjaan tersembunyi telah diperiksa sebelum ditutup','Area basah dan waterproofing diuji','Finishing, kemiringan, dan sambungan diperiksa'],evidence:'Checklist finishing dan hasil uji area basah'},
 {id:'handover',name:'12 · Pemeriksaan akhir dan serah terima',purpose:'Periksa fungsi, keselamatan, kelengkapan, kekurangan, dan dokumen as-built sebelum serah terima.',requires:['finishes'],checks:['Seluruh tahap sebelumnya disetujui','Fungsi pintu, jendela, listrik, air, dan drainase diuji','Daftar kekurangan dan dokumen as-built diselesaikan'],evidence:'Berita acara pemeriksaan akhir dan serah terima'}
 ];
-function create(){return {version:'0.1.0',stages:definitions.map(function(d){return Object.assign({},d,{checks:d.checks.map(function(label){return {label,done:false};}),status:'not-started',evidence:'',supervisorApproval:false,approvalNote:''});})};}
+function create(){return {version:'0.1.1',stages:definitions.map(function(d){return Object.assign({},d,{checks:d.checks.map(function(label){return {label,done:false};}),status:'not-started',evidence:'',supervisorApproval:false,approvalNote:''});})};}
 function evaluate(state){
  state=state&&Array.isArray(state.stages)?state:create();
  const byId=new Map(state.stages.map(s=>[s.id,s]));
  const stages=definitions.map(function(def){
   const current=byId.get(def.id)||Object.assign({},def,{checks:[],status:'not-started',evidence:'',supervisorApproval:false});
-  const dependencies=def.requires.map(id=>{const dep=byId.get(id);return {id,name:(definitions.find(d=>d.id===id)||{}).name||id,approved:!!(dep&&dep.status==='approved'&&dep.supervisorApproval===true)};});
+  const dependencies=def.requires.map(id=>{const dep=byId.get(id),depDef=definitions.find(d=>d.id===id),depChecks=!!(dep&&depDef&&depDef.checks.every(label=>(dep.checks||[]).some(c=>c.label===label&&c.done===true))),depEvidence=!!(dep&&String(dep.evidence||'').trim()),approved=!!(dep&&dep.status==='approved'&&dep.supervisorApproval===true&&depChecks&&depEvidence);return {id,name:(depDef||{}).name||id,approved};});
   const allChecks=def.checks.every(label=>(current.checks||[]).some(c=>c.label===label&&c.done===true));
   const evidenceReady=String(current.evidence||'').trim().length>0;
   const approved= current.status==='approved' && current.supervisorApproval===true && allChecks && evidenceReady && dependencies.every(d=>d.approved);
@@ -40,6 +40,7 @@ function update(state,id,patch){
  if(patch&&Object.prototype.hasOwnProperty.call(patch,'evidence'))current.evidence=String(patch.evidence||'');
  if(patch&&Object.prototype.hasOwnProperty.call(patch,'supervisorApproval'))current.supervisorApproval=patch.supervisorApproval===true;
  if(patch&&Object.prototype.hasOwnProperty.call(patch,'approvalNote'))current.approvalNote=String(patch.approvalNote||'');
+ if(current.status==='approved'&&(patch&&(['checks','evidence','supervisorApproval'].some(k=>Object.prototype.hasOwnProperty.call(patch,k))))) {current.status='review';current.supervisorApproval=false;}
  if(patch&&patch.status){
   const reviewed=evaluate(next).stages.find(s=>s.id===id);
   if(patch.status==='in-progress'&&reviewed.gate==='blocked-by-prerequisite')return {ok:false,error:'Tahap terkunci: selesaikan dan setujui prasyarat lebih dahulu.',state:next};
