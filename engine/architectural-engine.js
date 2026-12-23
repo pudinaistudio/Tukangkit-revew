@@ -41,14 +41,36 @@ function analyze(model,pkg){
   return {room:r.name,wall:axis+':'+coordinate.toFixed(3),lo,hi,wallStart,wallEnd,kind,id,positionValid:true,withinWall:width>0&&lo>=wallStart-.001&&hi<=wallEnd+.001};
  };
  doorReview.forEach(d=>{
-  const room=roomByName[d.to],seg=segmentOnRoom(room,d.x,d.y,d.width,'door',d.id);
+  const room=roomByName[d.to];
+  const seg=segmentOnRoom(room,d.x,d.y,d.width,'door',d.id);
   d.positionValid=!!seg;
   d.withinWall=d.width>0&&d.width<=d.wallLength+.001&&!!seg&&seg.withinWall;
   if(!d.positionValid)warnings.push({code:'DOOR_POSITION_REVIEW',door:d.id,message:'Posisi kandidat '+d.id+' tidak tepat pada batas ruang tujuan; koreksi koordinat bukaan.'});
   if(!d.withinWall)warnings.push({code:'DOOR_LENGTH_REVIEW',door:d.id,message:'Lebar kandidat '+d.id+' tidak muat seluruhnya pada dinding atau melebihi panjang dinding yang tersedia.'});
-  if(seg)openingSegments.push(seg);
   const fromRoom=roomByName[d.from];
-  if(fromRoom){const other=segmentOnRoom(fromRoom,d.x,d.y,d.width,'door',d.id);if(other)openingSegments.push(other);}
+  const fromSeg=fromRoom?segmentOnRoom(fromRoom,d.x,d.y,d.width,'door',d.id):null;
+  if(fromSeg)openingSegments.push(fromSeg);
+  if(seg)openingSegments.push(seg);
+  if(d.main){
+   const overlapsPartition=!!seg&&adjacency.some(edge=>{
+    const belongs=edge.roomA===d.to||edge.roomB===d.to;
+    if(!belongs)return false;
+    const sameWall=edge.axis==='vertical'?seg.wall==='v:'+edge.coordinate.toFixed(3):seg.wall==='h:'+edge.coordinate.toFixed(3);
+    return sameWall&&Math.min(seg.hi,edge.end)-Math.max(seg.lo,edge.start)>.001;
+   });
+   d.exteriorWallValid=!!seg&&d.withinWall&&!overlapsPartition;
+   if(overlapsPartition)warnings.push({code:'EXTERIOR_ENTRY_NOT_EXTERNAL',door:d.id,message:'Pintu masuk utama '+d.id+' berada pada segmen dinding yang berbatasan dengan ruang lain, bukan dinding luar yang bebas.'});
+  }
+  if(fromRoom&&room){
+   const physical=adjacency.find(edge=>{
+    const pair=(edge.roomA===d.from&&edge.roomB===d.to)||(edge.roomA===d.to&&edge.roomB===d.from);
+    if(!pair||!seg||!fromSeg||seg.wall!==fromSeg.wall)return false;
+    const sameWall=edge.axis==='vertical'?seg.wall==='v:'+edge.coordinate.toFixed(3):seg.wall==='h:'+edge.coordinate.toFixed(3);
+    return sameWall&&seg.lo>=edge.start-.001&&seg.hi<=edge.end+.001;
+   });
+   d.connectsRooms=!!physical&&d.positionValid&&d.withinWall&&!!fromSeg&&fromSeg.withinWall;
+   if(!d.connectsRooms)warnings.push({code:'DOOR_NO_SHARED_WALL',door:d.id,message:'Kandidat '+d.id+' tidak berada sepenuhnya pada dinding bersama kedua ruang; koneksi tidak dihitung sebagai jalur akses.'});
+  }else d.connectsRooms=false;
  });
  windowReview.forEach(w=>{
   const room=roomByName[w.room];
@@ -74,7 +96,7 @@ function analyze(model,pkg){
   }
  }
  const graph={};rooms.forEach(r=>{graph[r.name]=[];});
- const mainEntries=doorReview.filter(d=>d.main&&roomByName[d.to]);
+ const mainEntries=doorReview.filter(d=>d.main&&roomByName[d.to]&&d.positionValid&&d.withinWall&&d.exteriorWallValid);
  doorReview.forEach(d=>{
   if(roomByName[d.from]&&roomByName[d.to]){
    const physical=adjacency.find(a=>(a.roomA===d.from&&a.roomB===d.to)||(a.roomA===d.to&&a.roomB===d.from));
