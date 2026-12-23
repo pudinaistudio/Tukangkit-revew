@@ -92,7 +92,8 @@ assert.equal(duplicateExteriorEntries.roomConnectivity.entryCount,2);
 assert.deepEqual(duplicateExteriorEntries.roomConnectivity.duplicateEntryRooms,['Ruang keluarga']);
 assert.ok(duplicateExteriorEntries.warnings.some(x=>x.code==='DUPLICATE_EXTERIOR_ENTRY'));
 assert.equal(duplicateExteriorEntries.checks.accessPathStatus,'multiple-exterior-entries');
-\nconst functional=api.analyze({rooms:[
+
+const functional=api.analyze({rooms:[
  {id:'k',name:'Dapur',x:0,y:0,w:2.4,h:2},
  {id:'d',name:'Ruang makan',x:2.4,y:0,w:2.4,h:2},
  {id:'b',name:'Kamar mandi',x:0,y:2,w:1.5,h:1.8},
