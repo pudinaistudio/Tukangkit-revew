@@ -1,0 +1,44 @@
+(function(){
+'use strict';
+function dimensionsFor(code,d){
+ d=d||{};
+ var table={
+  'KOL-BET-001':{x:'width',y:'depth',z:'height'},
+  'BAL-BET-001':{x:'length',y:'width',z:'depth'},
+  'DIND-BATA-001':{x:'length',y:'thickness',z:'height'},
+  'PEL-BET-001':{x:'length',y:'width',z:'thickness'},
+  'POND-SET-001':{x:'length',y:'width',z:'thickness'},
+  'PNT-STD-001':{x:'width',y:'thickness',z:'height'},
+  'JND-STD-001':{x:'width',y:'thickness',z:'height'}
+ };
+ if(code==='TUL-BESI-001'){
+  var dia=Number(d.diameter);return {kind:'cylinder',length:Number(d.length),diameter:dia,radius:dia/2,x:Number(d.length),y:dia,z:dia,baseOffset:dia/2};
+ }
+ var axes=table[code];if(!axes)throw new Error('Kode aset belum memiliki geometri orisinal: '+code);
+ var size={x:Number(d[axes.x]),y:Number(d[axes.y]),z:Number(d[axes.z])};
+ Object.keys(size).forEach(function(k){if(!Number.isFinite(size[k])||size[k]<=0)throw new Error('Dimensi geometri '+k+' tidak valid.');});
+ return {kind:'box',x:size.x,y:size.y,z:size.z,baseOffset:size.z/2};
+}
+function createGeometry(code,d,THREE){
+ if(!THREE)throw new Error('Three.js belum tersedia; geometri hanya dapat dibuat saat renderer 3D aktif.');
+ var s=dimensionsFor(code,d);
+ if(s.kind==='cylinder'){
+  var g=new THREE.CylinderGeometry(s.radius,s.radius,s.length,16,1,false);
+  g.rotateZ(Math.PI/2);
+  return g;
+ }
+ return new THREE.BoxGeometry(s.x,s.y,s.z);
+}
+function createMesh(code,d,THREE,options){
+ options=options||{};
+ var geometry=createGeometry(code,d,THREE);
+ var material=options.material||new THREE.MeshStandardMaterial({color:options.color||0xb8b8b8,roughness:0.82,metalness:0.02});
+ var mesh=new THREE.Mesh(geometry,material);
+ var s=dimensionsFor(code,d);
+ mesh.userData=mesh.userData||{};
+ mesh.userData.tukangkit={code:code,original:true,dimensions:Object.assign({},d)};
+ if(typeof mesh.position.set==='function')mesh.position.set(Number(options.x)||0,Number(options.y)||0,(Number(options.z)||0)+s.baseOffset);
+ return mesh;
+}
+window.TukangKitAssetGeometry={version:'0.1.0',dimensionsFor:dimensionsFor,createGeometry:createGeometry,createMesh:createMesh};
+})();
