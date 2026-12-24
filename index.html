@@ -224,6 +224,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <h4>Kebutuhan material untuk RAB</h4>
     <p class="hint">Kuantitas dihitung dari aset terpasang. Merek dan harga satuan belum diisi agar dapat dipilih sesuai toko, spesifikasi, dan harga wilayah.</p>
     <div id="asset3DRabSummary" class="asset-component-detail">Kebutuhan RAB muncul setelah aset dimuat.</div>
+    <div class="asset-rab-project"><label for="assetRabProjectName">Nama proyek untuk menyimpan spesifikasi RAB</label><input id="assetRabProjectName" type="text" maxlength="80" placeholder="Contoh: Renovasi rumah lantai 1"><p class="note" id="assetRabSaveStatus">Isian spesifikasi dan harga disimpan otomatis pada perangkat ini untuk nama proyek tersebut.</p></div>
     <div id="asset3DRabList" class="table-wrap">Belum ada rincian RAB.</div>
     <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
@@ -653,9 +654,34 @@ if(componentList)componentList.addEventListener('click',function(e){
  if(asset){renderComponentList();renderComponentDetail(asset);if(viewer)viewer.select(selectedAssetId);}
 });
 var assetRabSelections=Object.create(null);
+var assetRabLoadedProject='';
+function assetRabStorageKey(){
+ var account=(window.session&&window.session.email)||'guest';
+ var project=(document.getElementById('assetRabProjectName')||{}).value||'';
+ return 'tukangkit_asset_rab_v1:'+account.toLowerCase()+':'+project.trim().toLowerCase();
+}
+function loadAssetRabProject(){
+ var input=document.getElementById('assetRabProjectName'),status=document.getElementById('assetRabSaveStatus');
+ if(!input)return;
+ var name=input.value.trim(),key=assetRabStorageKey();
+ assetRabSelections=Object.create(null);assetRabLoadedProject=name;
+ if(!name){if(status)status.textContent='Isi nama proyek agar spesifikasi RAB tersimpan terpisah.';return;}
+ try{var saved=localStorage.getItem(key);if(saved){var parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object')assetRabSelections=parsed;}}
+ catch(e){if(status)status.textContent='Penyimpanan lokal tidak tersedia pada browser ini.';return;}
+ if(status)status.textContent=Object.keys(assetRabSelections).length?'Spesifikasi proyek “'+name+'” berhasil dimuat dari perangkat ini.':'Proyek “'+name+'” siap diisi. Isian akan tersimpan otomatis.';
+}
+function persistAssetRabProject(){
+ var input=document.getElementById('assetRabProjectName'),status=document.getElementById('assetRabSaveStatus');
+ if(!input||!input.value.trim()){if(status)status.textContent='Isi nama proyek agar isian RAB dapat disimpan terpisah.';return false;}
+ try{localStorage.setItem(assetRabStorageKey(),JSON.stringify(assetRabSelections));if(status)status.textContent='RAB proyek “'+input.value.trim()+'” tersimpan otomatis di perangkat ini.';return true;}
+ catch(e){if(status)status.textContent='Penyimpanan gagal. Periksa ruang penyimpanan browser.';return false;}
+}
+var rabProjectInput=document.getElementById('assetRabProjectName');
+if(rabProjectInput)rabProjectInput.addEventListener('change',function(){loadAssetRabProject();if(activeInstances&&activeInstances.length)renderAssetRab(activeInstances);});
 function renderAssetRab(instances){
  var summary=document.getElementById('asset3DRabSummary'),host=document.getElementById('asset3DRabList');
  if(!summary||!host||!window.TukangKitAssetRabBridge)return;
+ if(assetRabLoadedProject!==((document.getElementById("assetRabProjectName")||{}).value||"").trim())loadAssetRabProject();
  var result=window.TukangKitAssetRabBridge.build(instances),table=document.createElement('table'),head=document.createElement('tr');
  ['Kode item RAB','Uraian','Volume','Satuan','Spesifikasi','Merek','Produk / tipe','Harga satuan','Subtotal'].forEach(function(v){var th=document.createElement('th');th.textContent=v;head.appendChild(th);});table.appendChild(head);
  var priced=0,total=0;
@@ -671,7 +697,7 @@ function renderAssetRab(instances){
   var product=field(sel.product,'text','Tipe / ukuran');product.setAttribute('aria-label','Produk atau tipe '+item.label);cell(product);
   var price=field(sel.unitPrice,'number','Rp');price.min='0';price.step='any';price.inputMode='decimal';price.setAttribute('aria-label','Harga satuan '+item.label);cell(price);
   var subtotal=document.createElement('td');subtotal.textContent='—';tr.appendChild(subtotal);
-  function update(){var n=Number(price.value),valid=price.value.trim()!==''&&Number.isFinite(n)&&n>=0;sel.specification=spec.value;sel.brand=brand.value.trim();sel.product=product.value.trim();sel.unitPrice=valid?n:null;assetRabSelections[key]=sel;
+  function update(){var n=Number(price.value),valid=price.value.trim()!==''&&Number.isFinite(n)&&n>=0;sel.specification=spec.value;sel.brand=brand.value.trim();sel.product=product.value.trim();sel.unitPrice=valid?n:null;assetRabSelections[key]=sel;persistAssetRabProject();
    var complete=valid&&sel.specification!=='';var amount=complete?item.quantity*n:null;
    subtotal.textContent=amount===null?'—':'Rp '+Math.round(amount).toLocaleString('id-ID');
    priced=0;total=0;result.rows.forEach(function(row){var saved=assetRabSelections[row.itemCode+'|'+row.unit]||{},p=Number(saved.unitPrice);if(saved.specification&&saved.unitPrice!==null&&saved.unitPrice!==''&&Number.isFinite(p)&&p>=0){priced++;total+=row.quantity*p;}});
