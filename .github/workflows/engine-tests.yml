@@ -41,7 +41,7 @@ jobs:
         run: node engine/construction-workflow.test.cjs
       - name: Test construction package
         run: node engine/construction-package.test.cjs
-      - name: Check asset geometry and workshop syntax
-        run: node --check engine/asset-geometry.js && node --check engine/asset-workshop.js
-      - name: Test asset assembly and geometry
-        run: node engine/asset-assembly.test.cjs && node engine/asset-geometry.test.cjs && node engine/asset-workshop.test.cjs
+      - name: Check asset modules syntax
+        run: node --check engine/asset-library.js && node --check engine/asset-catalog.js && node --check engine/asset-geometry.js && node --check engine/asset-workshop.js
+      - name: Test asset registry, catalog, assembly and geometry
+        run: node engine/asset-assembly.test.cjs && node engine/asset-catalog.test.cjs && node engine/asset-geometry.test.cjs && node engine/asset-workshop.test.cjs
