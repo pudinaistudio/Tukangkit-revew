@@ -44,6 +44,7 @@ nav button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
 nav{overflow-x:auto;overscroll-behavior-x:contain}
 nav button{flex:1 0 20%;min-width:0;padding:7px 3px;font-size:13px;white-space:nowrap}
 #arsitek .card{border-radius:12px}
+.asset-3d-wrap{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#eef1f3}.asset-3d-wrap canvas{display:block;width:100%;height:390px;touch-action:none}.asset-3d-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.asset-3d-toolbar button{font-size:12px;padding:9px 4px}.asset-3d-hint{font-size:13px;color:var(--mute);margin:6px 0 0}@media(max-width:390px){.asset-3d-wrap canvas{height:330px}}
 .asset-view-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.asset-view-toolbar button{min-width:0;padding:8px 3px;font-size:12px}.asset-view-toolbar button.sel{background:var(--blue);color:var(--onblue);border-color:var(--blue)}@media(max-width:390px){.asset-view-toolbar button{font-size:10px;padding:7px 1px}}
 #arsitek .card h3{margin-bottom:5px}
 @media(max-width:380px){nav button{font-size:12px}}
@@ -208,6 +209,11 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <div class="row"><button type="button" class="main" id="assetRoomBuild" style="width:100%">Buat ruangan uji dari aset</button></div>
     <canvas id="assetWorkshopCanvas" width="900" height="520" role="img" aria-label="Pratinjau isometrik aset bangunan konseptual"></canvas>
     <div class="row asset-view-toolbar" role="group" aria-label="Sudut pandang ruangan"><button type="button" class="sel" data-asset-view="iso">3D isometrik</button><button type="button" data-asset-view="top">Atas</button><button type="button" data-asset-view="front">Depan</button><button type="button" data-asset-view="side">Samping</button><button type="button" data-asset-view="inside">Dalam</button></div>
+    <h4>Model 3D interaktif</h4>
+    <p class="hint">Gunakan satu jari untuk memutar, dua jari untuk memperbesar atau memperkecil, dan geser dua jari untuk menggeser pandangan.</p>
+    <div class="asset-3d-wrap"><canvas id="asset3DCanvas" aria-label="Model bangunan 3D yang dapat diputar dengan sentuhan"></canvas></div>
+    <div class="asset-3d-toolbar"><button type="button" id="asset3DReset">Atur ulang sudut</button><button type="button" id="asset3DCutaway">Lihat bagian dalam</button><button type="button" id="asset3DFit">Muat ulang model</button></div>
+    <p class="asset-3d-hint" id="asset3DStatus" aria-live="polite">Model 3D akan muncul setelah ruangan uji atau aset dari denah ditampilkan.</p>
     <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
     <h4>Daftar aset resmi dan spesifikasi</h4>
@@ -592,7 +598,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 const $=s=>document.querySelector(s);
 const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
 (function(){
-var preview=document.getElementById('assetWorkshopPreview'),build=document.getElementById('assetRoomBuild'),canvas=document.getElementById('assetWorkshopCanvas'),status=document.getElementById('assetWorkshopStatus');
+var preview=document.getElementById('assetWorkshopPreview'),build=document.getElementById('assetRoomBuild'),canvas=document.getElementById('assetWorkshopCanvas'),status=document.getElementById('assetWorkshopStatus'),threeCanvas=document.getElementById('asset3DCanvas'),threeStatus=document.getElementById('asset3DStatus'),viewer=null,cutaway=false;
 if(!canvas||!status||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;
 var activeInstances=[],activeWarnings=[],activeLabel='',activeView='iso';
 var viewNames={iso:'3D isometrik',top:'tampak atas',front:'tampak depan',side:'tampak samping',inside:'tampilan dalam'};
@@ -608,8 +614,13 @@ function showScene(scene,label){
  if(!checked.ok){status.textContent='Pemeriksaan aset gagal: '+checked.errors.join(' ');return;}
  activeInstances=checked.instances;activeWarnings=(scene.warnings||[]).concat(checked.warnings||[]);activeLabel=label+' ('+checked.instances.length+' aset)';
  renderView('iso');
+ if(threeCanvas&&window.TukangKit3DViewer){try{if(!viewer)viewer=new window.TukangKit3DViewer(threeCanvas,threeStatus);viewer.load(activeInstances);cutaway=false;var cb=document.getElementById('asset3DCutaway');if(cb)cb.textContent='Lihat bagian dalam';if(threeStatus)threeStatus.textContent='3D aktif • putar dengan satu jari; cubit dua jari untuk zoom.';}catch(e){if(threeStatus)threeStatus.textContent='3D belum aktif: '+e.message+' Pratinjau sudut 2D tetap tersedia.';}}else if(threeStatus){threeStatus.textContent='Pustaka 3D tidak termuat. Pratinjau sudut 2D tetap tersedia.';}
 }
 document.querySelectorAll('[data-asset-view]').forEach(function(b){b.addEventListener('click',function(){renderView(b.getAttribute('data-asset-view'));});});
+var reset3d=document.getElementById('asset3DReset'),cut3d=document.getElementById('asset3DCutaway'),fit3d=document.getElementById('asset3DFit');
+if(reset3d)reset3d.addEventListener('click',function(){if(viewer){viewer.reset();cutaway=false;if(cut3d)cut3d.textContent='Lihat bagian dalam';}});
+if(cut3d)cut3d.addEventListener('click',function(){if(!viewer)return;cutaway=!cutaway;viewer.setCutaway(cutaway);cut3d.textContent=cutaway?'Tampilkan dinding depan':'Lihat bagian dalam';});
+if(fit3d)fit3d.addEventListener('click',function(){if(viewer&&activeInstances.length)viewer.load(activeInstances);});
 if(preview)preview.addEventListener('click',function(){try{
  var project=window.TukangKitSketchEngine&&window.TukangKitSketchEngine.getProject?window.TukangKitSketchEngine.getProject():null;
  if(project&&Array.isArray(project.rooms)&&project.rooms.length&&window.TukangKitAssetPlanBridge){
@@ -2530,6 +2541,9 @@ paint();
 <script src="./engine/asset-catalog.js?v=1.0.0"></script>
 <script src="./engine/asset-assembly.js?v=0.1.0"></script>
 <script src="./engine/asset-geometry.js?v=0.1.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="./engine/asset-3d-viewer.js?v=0.1.0"></script>
 <script src="./engine/asset-workshop.js?v=0.2.0"></script>
 <script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
 <script src="./engine/asset-room-builder.js?v=0.1.0"></script>
