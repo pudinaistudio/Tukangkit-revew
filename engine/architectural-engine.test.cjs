@@ -104,6 +104,19 @@ assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics.length,1);
 assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].status,'connected');
 assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].reachable,true);
 assert.deepEqual(Array.from(corridorAccess.roomConnectivity.corridorDiagnostics[0].connectedRooms),['Ruang keluarga','Kamar tidur']);
+assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].geometry.widthM,1.2,'corridor width must be reported from the shorter room dimension');
+assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].geometry.clearWidth,'not-assessed','room width must not be mislabeled as clear corridor width');
+assert.equal(corridorAccess.roomConnectivity.corridorDiagnostics[0].circulationStatus,'through-route');
+const reachableDeadEnd=api.analyze({rooms:[
+ {id:'entry',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
+ {id:'hall',name:'Koridor',x:3,y:0,w:1,h:3}
+]},{plot:{w:7,h:7},doors:[
+ {from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0},
+ {from:'Ruang keluarga',to:'Koridor',width:.9,wallLength:3,x:3,y:1.5}
+],windows:[]});
+assert.equal(reachableDeadEnd.roomConnectivity.corridorDiagnostics[0].deadEndCandidate,true,'a reachable corridor with one connected room must be flagged as a potential dead end');
+assert.equal(reachableDeadEnd.roomConnectivity.corridorDiagnostics[0].circulationStatus,'potential-dead-end');
+assert.ok(reachableDeadEnd.warnings.some(x=>x.code==='CORRIDOR_POTENTIAL_DEAD_END'));
 const deadCorridor=api.analyze({rooms:[{id:'hall',name:'Koridor',x:0,y:0,w:2,h:3}]},{plot:{w:6,h:6},doors:[],windows:[]});
 assert.equal(deadCorridor.roomConnectivity.corridorDiagnostics[0].status,'unreachable');
 assert.ok(deadCorridor.warnings.some(x=>x.code==='CORRIDOR_UNREACHABLE'));
