@@ -63,6 +63,14 @@ function derive(model,opts){
  const bounds=rooms.length?{x:Math.min(...rooms.map(r=>r.x)),y:Math.min(...rooms.map(r=>r.y)),right:Math.max(...rooms.map(r=>r.x+r.w)),bottom:Math.max(...rooms.map(r=>r.y+r.h))}:{x:0,y:0,right:0,bottom:0};
  const bw=Math.max(0,bounds.right-bounds.x),bh=Math.max(0,bounds.bottom-bounds.y),floorArea=rooms.reduce((s,r)=>s+r.w*r.h,0);
  const sharedWallTotal=rooms.reduce((sum,a,i)=>sum+rooms.slice(i+1).reduce((part,b)=>part+shared(a,b).len,0),0);const outerPerimeter=Math.max(0,rooms.reduce((sum,r)=>sum+2*(r.w+r.h),0)-2*sharedWallTotal),wallHeight=n(opts&&opts.wallHeight,3),floors=Math.max(1,Math.min(3,Math.round(n(opts&&opts.floors,1))));
+ const sillInput=opts&&opts.windowSill,headInput=opts&&opts.windowHead;
+ const sillValid=sillInput!==undefined&&sillInput!==null&&sillInput!==''&&Number.isFinite(Number(sillInput))&&Number(sillInput)>=0;
+ const headValid=headInput!==undefined&&headInput!==null&&headInput!==''&&Number.isFinite(Number(headInput))&&Number(headInput)>0&&Number(headInput)<=wallHeight;
+ const windowSill=sillValid?Number(sillInput):Math.min(1,Math.max(.2,wallHeight*.35));
+ const windowHead=headValid?Number(headInput):Math.min(2.1,wallHeight-.1);
+ const windowVerticalValid=wallHeight>.6&&windowHead-windowSill>=.5&&windowHead<=wallHeight;
+ if(!windowVerticalValid)warnings.push('Bukaan jendela otomatis tidak dibuat: tinggi dinding atau jarak ambang-kepala tidak cukup. Periksa tinggi dinding dan level bukaan.');
+ if((sillInput!==undefined&&sillInput!==null&&sillInput!==''&&!sillValid)||(headInput!==undefined&&headInput!==null&&headInput!==''&&!headValid))warnings.push('Input ambang/kepala jendela tidak valid; sistem memakai level kandidat yang dibatasi oleh tinggi dinding.');
  const doors=[],windows=[],connections=[];
  rooms.forEach((a,i)=>rooms.slice(i+1).forEach(b=>{const s=shared(a,b);if(s.len>=.85){const width=Math.min(.9,s.len*.8);const overlapStart=(s.side==='left'||s.side==='right')?Math.max(a.y,b.y):Math.max(a.x,b.x);const mid=overlapStart+s.len/2;const dx=s.side==='right'?a.x+a.w:s.side==='left'?a.x:s.side==='bottom'||s.side==='top'?mid:0;const dy=s.side==='bottom'?a.y+a.h:s.side==='top'?a.y:s.side==='left'||s.side==='right'?mid:0;doors.push({from:a.name,to:b.name,side:s.side,width:Number(width.toFixed(2)),wallLength:Number(s.len.toFixed(2)),x:dx,y:dy,swing:'perlu ditentukan saat gambar kerja'});connections.push({from:a.id,to:b.id,wall:s.len})}}));
  rooms.forEach(r=>{
@@ -90,14 +98,6 @@ function derive(model,opts){
  if(!windows.length)warnings.push('Belum ada jendela kandidat pada sisi dinding ruang yang terbuka; periksa kebutuhan bukaan ke halaman atau void.');
  warnings.push('Pintu dan jendela adalah kandidat otomatis dari geometri ruang. Arah ayun, kusen, ventilasi, privasi, dan ukuran final perlu disunting.');
  const wallOuter=outerPerimeter*wallHeight,partitionLength=connections.reduce((s,c)=>s+c.wall,0),wallPartition=partitionLength*wallHeight;
- const sillInput=opts&&opts.windowSill,headInput=opts&&opts.windowHead;
- const sillValid=sillInput!==undefined&&sillInput!==null&&sillInput!==''&&Number.isFinite(Number(sillInput))&&Number(sillInput)>=0;
- const headValid=headInput!==undefined&&headInput!==null&&headInput!==''&&Number.isFinite(Number(headInput))&&Number(headInput)>0&&Number(headInput)<=wallHeight;
- const windowSill=sillValid?Number(sillInput):Math.min(1,Math.max(.2,wallHeight*.35));
- const windowHead=headValid?Number(headInput):Math.min(2.1,wallHeight-.1);
- const windowVerticalValid=wallHeight>.6&&windowHead-windowSill>=.5&&windowHead<=wallHeight;
- if(!windowVerticalValid)warnings.push('Bukaan jendela otomatis tidak dibuat: tinggi dinding atau jarak ambang-kepala tidak cukup. Periksa tinggi dinding dan level bukaan.');
- if((sillInput!==undefined&&sillInput!==null&&sillInput!==''&&!sillValid)||(headInput!==undefined&&headInput!==null&&headInput!==''&&!headValid))warnings.push('Input ambang/kepala jendela tidak valid; sistem memakai level kandidat yang dibatasi oleh tinggi dinding.');
  const doorHeightInput=opts&&opts.doorHeight,doorHeightValid=doorHeightInput!==undefined&&doorHeightInput!==null&&doorHeightInput!==''&&Number.isFinite(Number(doorHeightInput))&&Number(doorHeightInput)>0&&Number(doorHeightInput)<=wallHeight;
  const assumedDoorHeight=doorHeightValid?Number(doorHeightInput):2.1;
  const openingAssumptions={doorHeightM:assumedDoorHeight,doorHeightSource:doorHeightValid?'user-input':'assumed-for-preliminary-quantity',windowDimensionsSource:(sillValid||headValid)?'user-input-or-wall-limited-candidate':'wall-limited-candidate',windowSillM:windowSill,windowHeadM:windowHead,windowLevelsValid:windowVerticalValid};
