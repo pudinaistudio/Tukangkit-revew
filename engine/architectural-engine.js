@@ -148,6 +148,23 @@ function analyze(model,pkg){
    }
   }
  }
+ const windowClearanceReview=windowReview.map((w)=>{
+  const segment=openingSegments.find(s=>s.kind==='window'&&s.id===w.id);
+  const furniture=(model.objects||[]).filter(o=>o&&o.id&&['bed','sofa','kitchen','toilet','sink','table','chair','wardrobe','fridge','stove'].includes(String(o.kind||'').toLowerCase())&&[o.x,o.y,o.w,o.h].every(v=>Number.isFinite(Number(v))));
+  const obstructions=segment?furniture.filter(o=>{
+   const x=Number(o.x),y=Number(o.y),width=Number(o.w),height=Number(o.h);
+   if(width<=0||height<=0)return false;
+   if(segment.wall.charAt(0)==='h'){
+    const wallY=Number(segment.wall.slice(2));
+    return y<=wallY+.001&&y+height>=wallY-.001&&Math.min(x+width,segment.hi)-Math.max(x,segment.lo)>.001;
+   }
+   const wallX=Number(segment.wall.slice(2));
+   return x<=wallX+.001&&x+width>=wallX-.001&&Math.min(y+height,segment.hi)-Math.max(y,segment.lo)>.001;
+  }).map(o=>({id:o.id,name:o.name||o.kind})):[];
+  const status=!segment?'not-assessable':obstructions.length?'opening-obstructed':'opening-plane-clear';
+  if(obstructions.length)warnings.push({code:'WINDOW_OPENING_OBSTRUCTED',window:w.id,objects:obstructions.map(o=>o.id),message:'Area jendela '+w.id+' berpotongan dengan elemen '+obstructions.map(o=>o.name).join(', ')+'. Jauhkan elemen dari bidang bukaan atau tinjau ulang posisi jendela.'});
+  return {window:w.id,status,obstructions,verticalClearance:'not-assessed',note:'Pemeriksaan ini hanya mendeteksi perpotongan tapak objek dengan bidang bukaan; tinggi furnitur, ruang operasi daun/jendela, ventilasi, dan akses pemeliharaan belum dinilai.'};
+ });
  const graph={};rooms.forEach(r=>{graph[r.name]=[];});
  const graphEdges=[];
  const isExteriorSource=value=>/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(value||'').trim());
@@ -234,7 +251,7 @@ function analyze(model,pkg){
   const overlapOk=!errors.some(x=>x.code==='ROOM_OVERLAP');
   const dimensionsOk=dimensionWarnings.length===0;
   const geometryOk=boundsOk&&overlapOk;
-  return {version:'1.10.1',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,doorClearanceReview,windowReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,accessPathStatus:mainEntries.length===0?'no-exterior-entry':unreachable.length?'disconnected-rooms':mainEntries.length>1?'multiple-exterior-entries':'single-exterior-entry',functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
+  return {version:'1.10.2',units:'meter',plot:{width:W,depth:H,area:Number(((polygon&&geometry&&parcelValid)?geometry.area(polygon):W*H).toFixed(2)),polygon:polygon||null},rooms:roomRows,adjacency,doorReview,doorClearanceReview,windowReview,windowClearanceReview,roomConnectivity,invalidReferences,functionalRelationships,errors,warnings,checks:{bounds:boundsOk,overlap:overlapOk,parcelBoundary:parcelValid,geometry:geometryOk&&parcelValid,roomDimensions:dimensionsOk,roomDimensionStatus:dimensionsOk?'no-basic-issue-detected':'review-required',roomDimensionWarnings:dimensionWarnings.map(x=>x.message),openings:'candidate-review-required',roomConnectivity:roomConnectivity.connected&&!duplicateRoomNames.length,accessPathStatus:mainEntries.length===0?'no-exterior-entry':unreachable.length?'disconnected-rooms':mainEntries.length>1?'multiple-exterior-entries':'single-exterior-entry',functionalAdjacency:functionalRelationships.every(x=>x.status!=='not-adjacent'),circulation:'review-required',ventilation:'not-validated',accessibility:'not-validated',structure:'not-calculated'},readiness:errors.length?'needs-correction':warnings.length?'needs-review':'geometry-checked'};
 }
 window.TukangKitArchitecturalEngine={version:'1.10.1',analyze};
 })();
