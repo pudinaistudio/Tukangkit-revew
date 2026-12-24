@@ -628,7 +628,7 @@ function renderComponentDetail(asset){
  var dims=Object.keys(d).map(function(k){return (labels[k]||k)+': '+fmtM(d[k]);}).join(' • ');
  var p=asset.position||{},pos='X '+fmtM(p.x||0)+' • Y '+fmtM(p.y||0)+' • Z '+fmtM(p.z||0);
  var html='<h5>'+asset.name+' <small>('+asset.code+')</small></h5><p><b>Fungsi:</b> '+(meta?meta.purpose:asset.description||'Belum ada keterangan')+'</p><p><b>Ukuran aktual:</b> '+dims+'</p><p><b>Posisi dasar:</b> '+pos+'</p><p><b>Bahan:</b> '+(asset.material||'Belum ditentukan')+'</p>';
- if(asset.geometry==='metadata')html+='<p class="note"><b>Mode aset:</b> data komponen untuk katalog dan RAB. Bentuk detailnya belum dirender sebagai objek 3D terpisah.</p>';
+ if(asset.geometry==='metadata')html+='<p class="note"><b>Mode aset:</b> komponen pendukung katalog dan RAB. Komponen pintu/jendela yang didukung akan ditampilkan sebagai bagian rakitan 3D; komponen lain tetap ditandai sebagai data sampai geometri visualnya tersedia.</p>';
  if(meta&&meta.parts.length)html+='<p><b>Bagian/komponen (daftar spesifikasi; tidak semuanya sudah menjadi model 3D terpisah):</b></p><ul>'+meta.parts.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
  if(meta&&meta.requiredData.length)html+='<p><b>Data yang masih perlu dilengkapi:</b> '+meta.requiredData.join(', ')+'.</p>';
  if(meta&&meta.inspection)html+='<p><b>Catatan pemeriksaan:</b> '+meta.inspection+'</p>';
