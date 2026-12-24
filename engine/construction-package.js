@@ -90,8 +90,15 @@ function derive(model,opts){
  if(!windows.length)warnings.push('Belum ada jendela otomatis pada batas tapak ruang; periksa bukaan ke halaman atau void.');
  warnings.push('Pintu dan jendela adalah kandidat otomatis dari geometri ruang. Arah ayun, kusen, ventilasi, privasi, dan ukuran final perlu disunting.');
  const wallOuter=outerPerimeter*wallHeight,partitionLength=connections.reduce((s,c)=>s+c.wall,0),wallPartition=partitionLength*wallHeight;
- const openingArea=doors.reduce((s,d)=>s+d.width*2.1,0)+windows.reduce((s,w)=>s+w.area,0);
+ const doorHeightInput=opts&&opts.doorHeight,doorHeightValid=doorHeightInput!==undefined&&doorHeightInput!==null&&doorHeightInput!==''&&Number.isFinite(Number(doorHeightInput))&&Number(doorHeightInput)>0&&Number(doorHeightInput)<=wallHeight;
+ const assumedDoorHeight=doorHeightValid?Number(doorHeightInput):2.1;
+ const openingAssumptions={doorHeightM:assumedDoorHeight,doorHeightSource:doorHeightValid?'user-input':'assumed-for-preliminary-quantity',windowDimensionsSource:'candidate-sill-head',windowSillM:1.0,windowHeadM:2.1};
+ const doorOpeningArea=doors.reduce((sum,d)=>sum+d.width*(d.height!==undefined&&d.height!==null&&d.height!==''&&Number.isFinite(Number(d.height))?Number(d.height):assumedDoorHeight),0);
+ const windowOpeningArea=windows.reduce((sum,w)=>{const clear=Number(w.head)-Number(w.sill);return sum+w.width*(Number.isFinite(clear)&&clear>0?clear:(Number(w.area)||0)/Math.max(.001,Number(w.width)||1));},0);
+ const openingArea=doorOpeningArea+windowOpeningArea;
  const grossWall=wallOuter+wallPartition,netWall=Math.max(0,grossWall-openingArea);
+ if(!doorHeightValid)warnings.push('Pengurangan luas dinding memakai tinggi pintu asumsi '+assumedDoorHeight.toFixed(2)+' m untuk estimasi awal saja; ukur tinggi aktual dan perbarui sebelum pembelian material.');
+ if(doorHeightInput!==undefined&&doorHeightInput!==null&&doorHeightInput!==''&&!doorHeightValid)warnings.push('Input tinggi pintu tidak valid atau melebihi tinggi dinding; estimasi sementara kembali memakai asumsi '+assumedDoorHeight.toFixed(2)+' m.');
  const buildingFootprint=floorArea,roofArea=buildingFootprint*1.15,slabArea=floorArea*floors;
  const reserve=Math.max(0,Math.min(30,n(opts&&opts.reserve,10)))/100;
  const soilType=String(opts&&opts.soilType||'unknown'),terrain=String(opts&&opts.terrain||'flat'),water=String(opts&&opts.water||'unknown');
@@ -109,9 +116,9 @@ function derive(model,opts){
  if(!soilAssessment.recommendations.length)soilAssessment.recommendations.push('Lakukan pemeriksaan visual dan konfirmasi kondisi tanah setempat sebelum pekerjaan pondasi.');
  const materialRows=[
   {stage:'Struktur awal',name:'Luas ruang terpetakan',unit:'m²',base:buildingFootprint,formula:'Jumlah luas ruang pada denah; belum termasuk teras, koridor/ruang penghubung yang belum digambar',reserve:0,confidence:'geometri'},
-  {stage:'Dinding',name:'Bata merah (perkiraan)',unit:'buah',base:Math.ceil(netWall*70),formula:'Luas dinding bersih × 70 buah/m²; sesuaikan ukuran bata dan spesi',reserve,confidence:'perkiraan'},
-  {stage:'Dinding',name:'Hebel 60×20 cm (alternatif)',unit:'buah',base:Math.ceil(netWall*8.33),formula:'Luas dinding bersih × 8,33 blok/m²; tidak dijumlahkan dengan bata merah',reserve,confidence:'perkiraan'},
-  {stage:'Dinding',name:'Plester + acian dua sisi',unit:'m²',base:netWall*2,formula:'Luas dinding bersih × 2 sisi',reserve,confidence:'perkiraan'},
+  {stage:'Dinding',name:'Bata merah (perkiraan)',unit:'buah',base:Math.ceil(netWall*70),formula:'Luas dinding bersih setelah pengurangan bukaan; tinggi pintu '+assumedDoorHeight.toFixed(2)+' m adalah asumsi estimasi bila belum diinput; sesuaikan ukuran bata dan spesi',reserve,confidence:'perkiraan'},
+  {stage:'Dinding',name:'Hebel 60×20 cm (alternatif)',unit:'buah',base:Math.ceil(netWall*8.33),formula:'Luas dinding bersih setelah pengurangan bukaan; tinggi pintu '+assumedDoorHeight.toFixed(2)+' m adalah asumsi estimasi bila belum diinput; tidak dijumlahkan dengan bata merah',reserve,confidence:'perkiraan'},
+  {stage:'Dinding',name:'Plester + acian dua sisi',unit:'m²',base:netWall*2,formula:'Luas dinding bersih setelah pengurangan bukaan × 2 sisi; tinggi pintu asumsi '+assumedDoorHeight.toFixed(2)+' m bila belum diinput',reserve,confidence:'perkiraan'},
   {stage:'Lantai',name:'Penutup lantai',unit:'m²',base:slabArea,formula:'Jumlah luas ruang × jumlah lantai',reserve,confidence:'geometri'},
   {stage:'Plafon',name:'Plafon',unit:'m²',base:slabArea,formula:'Jumlah luas ruang × jumlah lantai',reserve,confidence:'geometri'},
   {stage:'Atap',name:'Penutup atap',unit:'m²',base:roofArea,formula:'Jumlah luas ruang terpetakan × faktor awal 1,15; bentuk, overstek, kemiringan, dan bidang penghubung belum dihitung',reserve,confidence:'perkiraan'},
@@ -133,7 +140,7 @@ function derive(model,opts){
  ];
  const structuralTakeoff=typeof window!=='undefined'&&window.TukangKitStructuralQuantityTakeoff?window.TukangKitStructuralQuantityTakeoff.calculate(opts&&opts.structuralSchedule||{}):null;
  const structural=[{name:'Dimensi pondasi',status:'Belum dihitung',why:'Perlu data sondir/jenis tanah, daya dukung, kedalaman tanah keras, beban dan jumlah lantai.'},{name:'Tulangan, sloof, kolom, balok',status:'Belum dihitung',why:'Perlu desain struktur, mutu beton/baja, bentang, beban, dan pemeriksaan insinyur.'},{name:'Volume beton dan bekisting',status:structuralTakeoff&&structuralTakeoff.status==='calculated'?'Hitungan awal tersedia':'Menunggu dimensi terverifikasi',why:structuralTakeoff&&structuralTakeoff.status==='calculated'?'Volume dihitung dari jadwal dimensi yang dimasukkan; wajib dicocokkan dengan gambar struktur disetujui.':'Masukkan jumlah dan dimensi dari gambar struktur yang disetujui; denah arsitektur tidak cukup untuk menentukan ukuran.'}];
- const constructionWorkflow=typeof window!=='undefined'&&window.TukangKitConstructionWorkflow?window.TukangKitConstructionWorkflow.create():null; return {workflow:constructionWorkflow,structuralTakeoff,plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,buildingFootprint,outerPerimeter,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
+ const constructionWorkflow=typeof window!=='undefined'&&window.TukangKitConstructionWorkflow?window.TukangKitConstructionWorkflow.create():null; return {workflow:constructionWorkflow,structuralTakeoff,plot,floors,wallHeight,reserve:reserve*100,soilAssessment,bounds:{x:bounds.x,y:bounds.y,w:bw,h:bh},floorArea,buildingFootprint,outerPerimeter,grossWallArea:grossWall,openingArea,openingAssumptions,wallArea:netWall,doors,windows,stairs,connections,stages,materialRows,structural,warnings,errors};
 }
 function svg(model,pkg,stage){
  const W=Math.max(1,pkg.plot.w),H=Math.max(1,pkg.plot.h),rooms=model.rooms||[],b=pkg.bounds;
@@ -448,5 +455,5 @@ function roomViewSvg(model,pkg,room,index,view){
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
-window.TukangKitConstructionPackage={version:'1.3.3',generate,derive,svg,roomViewSvg};
+window.TukangKitConstructionPackage={version:'1.3.4',generate,derive,svg,roomViewSvg};
 })();
