@@ -1,0 +1,18 @@
+(function(){
+'use strict';
+var assets=[
+ {code:'KOL-BET-001',name:'Kolom beton',category:'struktur',material:'beton',geometry:'box',dimensions:{width:{min:.10,max:1,default:.20},depth:{min:.10,max:1,default:.20},height:{min:.20,max:8,default:3}},ports:[{id:'bottom',kind:'structural'},{id:'top',kind:'structural'}],review:'engineer-required',description:'Elemen kolom konseptual. Ukuran dan tulangan wajib mengikuti desain struktur yang disetujui.'},
+ {code:'BAL-BET-001',name:'Balok beton',category:'struktur',material:'beton',geometry:'box',dimensions:{width:{min:.10,max:1,default:.20},depth:{min:.10,max:1.5,default:.30},length:{min:.20,max:12,default:3}},ports:[{id:'start',kind:'structural'},{id:'end',kind:'structural'}],review:'engineer-required',description:'Elemen balok konseptual. Kapasitas, tulangan, lendutan, dan sambungan belum dihitung oleh aset ini.'},
+ {code:'DIND-BATA-001',name:'Segmen dinding',category:'arsitektur',material:'pasangan-dinding',geometry:'box',dimensions:{length:{min:.20,max:20,default:3},height:{min:.20,max:6,default:3},thickness:{min:.06,max:.30,default:.12}},ports:[{id:'left',kind:'architectural'},{id:'right',kind:'architectural'}],review:'architectural-review',description:'Segmen dinding parametrik; bukaan pintu/jendela dipasang sebagai komponen terpisah.'},
+ {code:'PEL-BET-001',name:'Pelat beton',category:'struktur',material:'beton',geometry:'box',dimensions:{length:{min:.20,max:20,default:3},width:{min:.20,max:20,default:3},thickness:{min:.06,max:.50,default:.12}},ports:[{id:'edge',kind:'structural'}],review:'engineer-required',description:'Pelat konseptual. Bentang, beban, tulangan, dan tumpuan harus dihitung terpisah.'},
+ {code:'POND-SET-001',name:'Pondasi telapak konseptual',category:'struktur',material:'beton',geometry:'box',dimensions:{length:{min:.30,max:5,default:1},width:{min:.30,max:5,default:1},thickness:{min:.15,max:1.5,default:.30}},ports:[{id:'top',kind:'structural'}],review:'engineer-required',description:'Objek geometri pondasi saja; bukan rekomendasi tipe atau ukuran pondasi.'},
+ {code:'PNT-STD-001',name:'Daun pintu standar',category:'bukaan',material:'kayu',geometry:'box',dimensions:{width:{min:.50,max:1.5,default:.90},height:{min:1.5,max:3,default:2.10},thickness:{min:.025,max:.10,default:.04}},ports:[{id:'hinge',kind:'opening'}],review:'architectural-review',description:'Daun pintu konseptual; kusen, arah ayun, dan lebar bersih diperiksa terpisah.'},
+ {code:'JND-STD-001',name:'Jendela standar',category:'bukaan',material:'kaca',geometry:'box',dimensions:{width:{min:.30,max:3,default:1.20},height:{min:.30,max:2.5,default:1},thickness:{min:.02,max:.20,default:.06}},ports:[{id:'frame',kind:'opening'}],review:'architectural-review',description:'Unit jendela konseptual; detail kusen, kaca, ventilasi, dan keselamatan perlu ditentukan.'}
+];
+var byCode=Object.create(null);assets.forEach(function(a){if(byCode[a.code])throw new Error('Duplicate asset code: '+a.code);byCode[a.code]=a;});
+function clone(v){return JSON.parse(JSON.stringify(v));}
+function get(code){return byCode[String(code||'').trim()]?clone(byCode[String(code||'').trim()]):null;}
+function list(filters){filters=filters||{};return assets.filter(function(a){return (!filters.category||a.category===filters.category)&&(!filters.review||a.review===filters.review);}).map(clone);}
+function defaults(code){var a=byCode[String(code||'').trim()];if(!a)return null;var out={};Object.keys(a.dimensions).forEach(function(k){out[k]=a.dimensions[k].default;});return out;}
+window.TukangKitAssetLibrary={version:'0.1.0',list:list,get:get,defaults:defaults};
+})();
