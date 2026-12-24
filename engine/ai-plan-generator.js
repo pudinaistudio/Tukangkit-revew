@@ -97,7 +97,7 @@ function generate(input){
  warnings.push('Semua ruang dipertahankan sebagai objek terpisah. Susunan ini masih studi tata letak berbasis batas ukuran, bukan rancangan arsitektur final.');
  warnings.push('Pintu, jendela, koridor, arah ayun, pencahayaan, ventilasi, akses difabel, dan aturan sempadan belum dinyatakan lolos; wajib diperiksa pada tahap desain.');
  warnings.push('Taman, carport, dan area servis adalah zona kebutuhan dalam tapak; pastikan tidak menghalangi akses kendaraan, drainase, dan jalur pejalan kaki.');
- return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H,polygon:polygon?polygon.map(function(p){return {x:Number((p.x+plotOffset.x).toFixed(3)),y:Number((p.y+plotOffset.y).toFixed(3))};}):null},buildingBounds:{x:plotOffset.x+setback,y:plotOffset.y+setback,width:innerW,depth:innerH},method:polygon?'polygon-constrained-pack-v0.5':'constraint-pack-v0.4',version:'0.6.0',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
+ return {ok:errors.length===0,errors:errors,warnings:warnings,rooms:rooms,plot:{width:W,depth:H,polygon:polygon?polygon.map(function(p){return {x:Number((p.x+plotOffset.x).toFixed(3)),y:Number((p.y+plotOffset.y).toFixed(3))};}):null},buildingBounds:{x:plotOffset.x+setback,y:plotOffset.y+setback,width:innerW,depth:innerH},method:polygon?'polygon-constrained-pack-v0.6':'constraint-pack-v0.6',version:'0.6.0',metrics:{requested:requirements.length,placed:rooms.length,missing:packed.missing,totalRoomArea:rooms.reduce(function(s,r){return s+r.w*r.h;},0),usableArea:usable}};
 }
-window.TukangKitPlanGenerator={version:'0.5.0',parseRequirements:parseRequirements,generate:generate};
+window.TukangKitPlanGenerator={version:'0.6.0',parseRequirements:parseRequirements,generate:generate};
 })();
