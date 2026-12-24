@@ -99,7 +99,7 @@ function derive(model,opts){
  warnings.push('Pintu dan jendela adalah kandidat otomatis dari geometri ruang. Arah ayun, kusen, ventilasi, privasi, dan ukuran final perlu disunting.');
  const wallOuter=outerPerimeter*wallHeight,partitionLength=connections.reduce((s,c)=>s+c.wall,0),wallPartition=partitionLength*wallHeight;
  const doorHeightInput=opts&&opts.doorHeight,doorHeightValid=doorHeightInput!==undefined&&doorHeightInput!==null&&doorHeightInput!==''&&Number.isFinite(Number(doorHeightInput))&&Number(doorHeightInput)>0&&Number(doorHeightInput)<=wallHeight;
- const assumedDoorHeight=doorHeightValid?Number(doorHeightInput):2.1;
+ const assumedDoorHeight=doorHeightValid?Number(doorHeightInput):Math.min(2.1,Math.max(.1,wallHeight-.1));
  const openingAssumptions={doorHeightM:assumedDoorHeight,doorHeightSource:doorHeightValid?'user-input':'assumed-for-preliminary-quantity',windowDimensionsSource:(sillValid||headValid)?'user-input-or-wall-limited-candidate':'wall-limited-candidate',windowSillM:windowSill,windowHeadM:windowHead,windowLevelsValid:windowVerticalValid};
  const doorOpeningArea=doors.reduce((sum,d)=>sum+d.width*(d.height!==undefined&&d.height!==null&&d.height!==''&&Number.isFinite(Number(d.height))?Number(d.height):assumedDoorHeight),0);
  const windowOpeningArea=windows.reduce((sum,w)=>{const clear=Number(w.head)-Number(w.sill);return sum+w.width*(Number.isFinite(clear)&&clear>0?clear:(Number(w.area)||0)/Math.max(.001,Number(w.width)||1));},0);
