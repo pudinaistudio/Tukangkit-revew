@@ -674,7 +674,7 @@ function renderAssetRab(instances){
   function update(){var n=Number(price.value),valid=price.value.trim()!==''&&Number.isFinite(n)&&n>=0;sel.specification=spec.value;sel.brand=brand.value.trim();sel.product=product.value.trim();sel.unitPrice=valid?n:null;assetRabSelections[key]=sel;
    var complete=valid&&sel.specification!=='';var amount=complete?item.quantity*n:null;
    subtotal.textContent=amount===null?'—':'Rp '+Math.round(amount).toLocaleString('id-ID');
-   if(amount!==null){priced++;total+=amount;}
+   priced=0;total=0;result.rows.forEach(function(row){var saved=assetRabSelections[row.itemCode+'|'+row.unit]||{},p=Number(saved.unitPrice);if(saved.specification&&saved.unitPrice!==null&&saved.unitPrice!==''&&Number.isFinite(p)&&p>=0){priced++;total+=row.quantity*p;}});
    summary.textContent='Terbentuk '+result.rows.length+' kelompok dari '+result.summary.assetCount+' aset. '+priced+' baris sudah memiliki spesifikasi dan harga. Total sementara: Rp '+Math.round(total).toLocaleString('id-ID')+'. Harga belum diisi pada baris lain tidak dimasukkan.';
   }
   [spec,brand,product,price].forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
