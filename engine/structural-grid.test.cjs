@@ -16,6 +16,7 @@ assert.ok(result.beams.every(b=>b.spanM>0&&Number.isFinite(b.spanM)));
 assert.ok(result.beams.every(b=>{const a=result.nodes.find(n=>n.id===b.from),z=result.nodes.find(n=>n.id===b.to);return !!a&&!!z&&(b.axis==='x'?Math.abs(a.y-z.y)<.001:Math.abs(a.x-z.x)<.001);}));
 const gap=grid.build({building:{x:0,y:0,w:10,h:10},rooms:[{name:'Kiri',x:0,y:0,w:3,h:3},{name:'Kanan',x:7,y:7,w:3,h:3}]});
 assert.ok(!gap.nodes.some(p=>Math.abs(p.x-3)<.001&&Math.abs(p.y-7)<.001),'must not create false intersection in empty gap');
+assert.ok(!gap.beams.some(b=>{const a=gap.nodes.find(p=>p.id===b.from),z=gap.nodes.find(p=>p.id===b.to);return b.axis==='x'&&Math.abs(a.y)<.001&&Math.min(a.x,z.x)<3.001&&Math.max(a.x,z.x)>6.999;}),'must not bridge separated room edges with the bounding rectangle perimeter');
 assert.ok(gap.beams.every(b=>{const a=gap.nodes.find(n=>n.id===b.from),z=gap.nodes.find(n=>n.id===b.to);return [a,z].every(p=>p&&(
  b.axis==='x'?gap.axes.y.some(v=>Math.abs(v-p.y)<.001):gap.axes.x.some(v=>Math.abs(v-p.x)<.001)
 ));}));
