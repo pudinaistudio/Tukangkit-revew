@@ -652,18 +652,36 @@ if(componentList)componentList.addEventListener('click',function(e){
  var asset=activeInstances.find(function(x){return x.id===selectedAssetId;});
  if(asset){renderComponentList();renderComponentDetail(asset);if(viewer)viewer.select(selectedAssetId);}
 });
+var assetRabSelections=Object.create(null);
 function renderAssetRab(instances){
  var summary=document.getElementById('asset3DRabSummary'),host=document.getElementById('asset3DRabList');
  if(!summary||!host||!window.TukangKitAssetRabBridge)return;
  var result=window.TukangKitAssetRabBridge.build(instances),table=document.createElement('table'),head=document.createElement('tr');
- ['Kode item RAB','Uraian','Volume','Satuan','Merek','Harga satuan','Subtotal'].forEach(function(v){var th=document.createElement('th');th.textContent=v;head.appendChild(th);});table.appendChild(head);
+ ['Kode item RAB','Uraian','Volume','Satuan','Spesifikasi','Merek','Produk / tipe','Harga satuan','Subtotal'].forEach(function(v){var th=document.createElement('th');th.textContent=v;head.appendChild(th);});table.appendChild(head);
+ var priced=0,total=0;
+ function field(value,type,placeholder){var el=document.createElement(type==='select'?'select':'input');if(type!=='select')el.type=type;el.placeholder=placeholder||'';el.value=value==null?'':String(value);return el;}
  result.rows.forEach(function(item){
-  var tr=document.createElement('tr');
-  [item.itemCode,item.label,Number(item.quantity).toLocaleString('id-ID',{maximumFractionDigits:3}),item.unit,'Belum dipilih','Belum diisi','—'].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
-  table.appendChild(tr);
+  var key=item.itemCode+'|'+item.unit,sel=assetRabSelections[key]||{},tr=document.createElement('tr');
+  function cell(node){var td=document.createElement('td');td.appendChild(node);tr.appendChild(td);}
+  [item.itemCode,item.label,Number(item.quantity).toLocaleString('id-ID',{maximumFractionDigits:3}),item.unit].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  var spec=document.createElement('select');spec.setAttribute('aria-label','Spesifikasi '+item.label);
+  var empty=document.createElement('option');empty.value='';empty.textContent='Pilih spesifikasi';spec.appendChild(empty);
+  (item.specificationOptions||[]).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;spec.appendChild(o);});spec.value=sel.specification||'';cell(spec);
+  var brand=field(sel.brand,'text','Merek');brand.setAttribute('aria-label','Merek '+item.label);cell(brand);
+  var product=field(sel.product,'text','Tipe / ukuran');product.setAttribute('aria-label','Produk atau tipe '+item.label);cell(product);
+  var price=field(sel.unitPrice,'number','Rp');price.min='0';price.step='any';price.inputMode='decimal';price.setAttribute('aria-label','Harga satuan '+item.label);cell(price);
+  var subtotal=document.createElement('td');subtotal.textContent='—';tr.appendChild(subtotal);
+  function update(){var n=Number(price.value),valid=price.value.trim()!==''&&Number.isFinite(n)&&n>=0;sel.specification=spec.value;sel.brand=brand.value.trim();sel.product=product.value.trim();sel.unitPrice=valid?n:null;assetRabSelections[key]=sel;
+   var complete=valid&&sel.specification!=='';var amount=complete?item.quantity*n:null;
+   subtotal.textContent=amount===null?'—':'Rp '+Math.round(amount).toLocaleString('id-ID');
+   if(amount!==null){priced++;total+=amount;}
+   summary.textContent='Terbentuk '+result.rows.length+' kelompok dari '+result.summary.assetCount+' aset. '+priced+' baris sudah memiliki spesifikasi dan harga. Total sementara: Rp '+Math.round(total).toLocaleString('id-ID')+'. Harga belum diisi pada baris lain tidak dimasukkan.';
+  }
+  [spec,brand,product,price].forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
+  update();host.appendChild(tr);
  });
  host.replaceChildren(table);
- summary.textContent='Terbentuk '+result.rows.length+' kelompok kebutuhan RAB dari '+result.summary.assetCount+' aset. '+result.unmapped.length+' aset belum memiliki rumus kebutuhan. Harga total belum dihitung karena merek dan harga satuan belum dipilih.';
+ summary.textContent='Terbentuk '+result.rows.length+' kelompok kebutuhan RAB dari '+result.summary.assetCount+' aset. Pilih spesifikasi dan isi merek serta harga satuan sesuai penawaran toko. Total hanya menjumlahkan baris yang sudah memiliki spesifikasi dan harga.';
  if(result.unmapped.length){var note=document.createElement('p');note.className='note';note.textContent='Aset belum dipetakan: '+result.unmapped.map(function(x){return x.code+' ('+x.assetId+')';}).join(', ');host.appendChild(note);}
  result.rows.forEach(function(item){if(item.review){var note=document.createElement('p');note.className='note';note.textContent=item.itemCode+': '+item.review;host.appendChild(note);}});
 }
