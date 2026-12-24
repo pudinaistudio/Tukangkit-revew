@@ -221,6 +221,10 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <p class="hint">Pilih salah satu aset untuk melihat kode, fungsi, ukuran aktual, posisi, bahan, dan bagian-bagiannya. Komponen yang dipilih akan disorot pada model 3D.</p>
     <div id="asset3DComponents" class="asset-component-list" aria-live="polite">Belum ada aset yang dimuat.</div>
     <div id="asset3DDetail" class="asset-component-detail">Buat ruang uji untuk membuka penjelasan komponen.</div>
+    <h4>Kebutuhan material untuk RAB</h4>
+    <p class="hint">Kuantitas dihitung dari aset terpasang. Merek dan harga satuan belum diisi agar dapat dipilih sesuai toko, spesifikasi, dan harga wilayah.</p>
+    <div id="asset3DRabSummary" class="asset-component-detail">Kebutuhan RAB muncul setelah aset dimuat.</div>
+    <div id="asset3DRabList" class="table-wrap">Belum ada rincian RAB.</div>
     <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
     <h4>Daftar aset resmi dan spesifikasi</h4>
@@ -647,10 +651,25 @@ if(componentList)componentList.addEventListener('click',function(e){
  var asset=activeInstances.find(function(x){return x.id===selectedAssetId;});
  if(asset){renderComponentList();renderComponentDetail(asset);if(viewer)viewer.select(selectedAssetId);}
 });
+function renderAssetRab(instances){
+ var summary=document.getElementById('asset3DRabSummary'),host=document.getElementById('asset3DRabList');
+ if(!summary||!host||!window.TukangKitAssetRabBridge)return;
+ var result=window.TukangKitAssetRabBridge.build(instances),table=document.createElement('table'),head=document.createElement('tr');
+ ['Kode item RAB','Uraian','Volume','Satuan','Merek','Harga satuan','Subtotal'].forEach(function(v){var th=document.createElement('th');th.textContent=v;head.appendChild(th);});table.appendChild(head);
+ result.rows.forEach(function(item){
+  var tr=document.createElement('tr');
+  [item.itemCode,item.label,Number(item.quantity).toLocaleString('id-ID',{maximumFractionDigits:3}),item.unit,'Belum dipilih','Belum diisi','—'].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  table.appendChild(tr);
+ });
+ host.replaceChildren(table);
+ summary.textContent='Terbentuk '+result.rows.length+' kelompok kebutuhan RAB dari '+result.summary.assetCount+' aset. '+result.unmapped.length+' aset belum memiliki rumus kebutuhan. Harga total belum dihitung karena merek dan harga satuan belum dipilih.';
+ if(result.unmapped.length){var note=document.createElement('p');note.className='note';note.textContent='Aset belum dipetakan: '+result.unmapped.map(function(x){return x.code+' ('+x.assetId+')';}).join(', ');host.appendChild(note);}
+ result.rows.forEach(function(item){if(item.review){var note=document.createElement('p');note.className='note';note.textContent=item.itemCode+': '+item.review;host.appendChild(note);}});
+}
 function showScene(scene,label){
  var checked=window.TukangKitAssetAssembly.assemble(scene);
  if(!checked.ok){status.textContent='Pemeriksaan aset gagal: '+checked.errors.join(' ');return;}
- activeInstances=checked.instances;activeWarnings=(scene.warnings||[]).concat(checked.warnings||[]);activeLabel=label+' ('+checked.instances.length+' aset)';selectedAssetId=null;renderComponentList();if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';if(roomSummary){var r=scene.room||{},s=scene.summary||{},op=scene.openings||[];roomSummary.textContent=(r.width&&r.depth?'Ukuran ruang: '+fmtM(r.width)+' × '+fmtM(r.depth)+' • Luas '+Number(r.area||0).toLocaleString('id-ID')+' m². ':'')+(r.height?'Tinggi dinding: '+fmtM(r.height)+'. ':'')+(r.wallThickness?'Tebal dinding: '+fmtM(r.wallThickness)+'. ':'')+(r.floorThickness?'Tebal lantai: '+fmtM(r.floorThickness)+'. ':'')+'Panel dinding: '+(s.wallPanelCount||activeInstances.filter(function(a){return a.code==='DIND-BATA-001';}).length)+'. Bukaan: '+op.length+'. '+op.map(function(o){return (o.kind==='door'?'Pintu':'Jendela')+' '+fmtM(o.width)+' lebar × '+fmtM(o.height)+' tinggi';}).join('; ')+'.';}
+ activeInstances=checked.instances;renderAssetRab(activeInstances);activeWarnings=(scene.warnings||[]).concat(checked.warnings||[]);activeLabel=label+' ('+checked.instances.length+' aset)';selectedAssetId=null;renderComponentList();if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';if(roomSummary){var r=scene.room||{},s=scene.summary||{},op=scene.openings||[];roomSummary.textContent=(r.width&&r.depth?'Ukuran ruang: '+fmtM(r.width)+' × '+fmtM(r.depth)+' • Luas '+Number(r.area||0).toLocaleString('id-ID')+' m². ':'')+(r.height?'Tinggi dinding: '+fmtM(r.height)+'. ':'')+(r.wallThickness?'Tebal dinding: '+fmtM(r.wallThickness)+'. ':'')+(r.floorThickness?'Tebal lantai: '+fmtM(r.floorThickness)+'. ':'')+'Panel dinding: '+(s.wallPanelCount||activeInstances.filter(function(a){return a.code==='DIND-BATA-001';}).length)+'. Bukaan: '+op.length+'. '+op.map(function(o){return (o.kind==='door'?'Pintu':'Jendela')+' '+fmtM(o.width)+' lebar × '+fmtM(o.height)+' tinggi';}).join('; ')+'.';}
  renderView('iso');
  if(threeCanvas&&window.TukangKit3DViewer){try{if(!viewer)viewer=new window.TukangKit3DViewer(threeCanvas,threeStatus);viewer.load(activeInstances);viewer.select(null);cutaway=false;var cb=document.getElementById('asset3DCutaway');if(cb)cb.textContent='Lihat bagian dalam';if(threeStatus)threeStatus.textContent='3D aktif • putar dengan satu jari; cubit dua jari untuk zoom.';}catch(e){if(threeStatus)threeStatus.textContent='3D belum aktif: '+e.message+' Pratinjau sudut 2D tetap tersedia.';}}else if(threeStatus){threeStatus.textContent='Pustaka 3D tidak termuat. Pratinjau sudut 2D tetap tersedia.';}
 }
@@ -2585,6 +2604,7 @@ paint();
 <script src="./engine/asset-workshop.js?v=0.2.0"></script>
 <script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
 <script src="./engine/asset-room-builder.js?v=0.1.0"></script>
+<script src="./engine/asset-rab-bridge.js?v=0.1.0"></script>
 
 <script src="./engine/architectural-engine.js?v=1.10.6"></script>
 <script src="./engine/structural-grid.js?v=0.2.0"></script>
