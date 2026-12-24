@@ -76,8 +76,34 @@ function editableObjects(model,pkg){
  out.push({id:'ai-fence',kind:'fence',name:'Pagar batas lahan',x:0,y:0,w:Number(pkg.plot.w),h:Number(pkg.plot.h)});
  return out;
 }
+function structuralGridSvg(grid,b){
+ if(!grid||!grid.axes||!grid.axes.x.length||!grid.axes.y.length)return '';
+ const w=b.w,h=b.h,pad=64,scale=Math.min(620/w,440/h),W=w*scale+pad*2,H=h*scale+pad*2+30;
+ const X=v=>pad+(v-b.x)*scale,Y=v=>pad+(v-b.y)*scale,out=[];
+ out.push('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="#fff"/>');
+ out.push('<text x="'+pad+'" y="25" font-size="15" font-weight="bold" fill="#24392d">TUKANGKIT · GRID STRUKTUR KONSEP</text>');
+ out.push('<rect x="'+pad+'" y="'+pad+'" width="'+(w*scale)+'" height="'+(h*scale)+'" fill="#faf9f5" stroke="#263d30" stroke-width="3"/>');
+ grid.axes.x.forEach((v,i)=>{const xx=X(v);out.push('<path d="M '+xx+' '+pad+' V '+(pad+h*scale)+'" stroke="#3976a5" stroke-width="1.5" stroke-dasharray="7 4"/>');out.push('<circle cx="'+xx+'" cy="'+(pad-20)+'" r="11" fill="#e6f0f7" stroke="#3976a5"/><text x="'+xx+'" y="'+(pad-16)+'" text-anchor="middle" font-size="11" fill="#214d70">'+String.fromCharCode(65+i)+'</text>');});
+ grid.axes.y.forEach((v,i)=>{const yy=Y(v);out.push('<path d="M '+pad+' '+yy+' H '+(pad+w*scale)+'" stroke="#3976a5" stroke-width="1.5" stroke-dasharray="7 4"/>');out.push('<circle cx="'+(pad-22)+'" cy="'+yy+'" r="11" fill="#e6f0f7" stroke="#3976a5"/><text x="'+(pad-22)+'" y="'+(yy+4)+'" text-anchor="middle" font-size="11" fill="#214d70">'+(i+1)+'</text>');});
+ grid.nodes.forEach(node=>out.push('<circle cx="'+X(node.x)+'" cy="'+Y(node.y)+'" r="3.5" fill="#bd7629"/>'));
+ out.push('<text x="'+pad+'" y="'+(H-12)+'" font-size="10" fill="#765c36">Titik dan garis adalah kandidat geometri, bukan posisi kolom/balok final.</text></svg>');
+ return out.join('');
+}
 function refine(model,pkg){
  pkg.editableObjects=editableObjects(model,pkg);
+ const rooms=model.rooms||[];
+ if(window.TukangKitStructuralGrid&&rooms.length){
+  const bx=Math.min.apply(null,rooms.map(r=>Number(r.x))),by=Math.min.apply(null,rooms.map(r=>Number(r.y)));
+  const br=Math.max.apply(null,rooms.map(r=>Number(r.x)+Number(r.w))),bb=Math.max.apply(null,rooms.map(r=>Number(r.y)+Number(r.h)));
+  const bounds={x:bx,y:by,w:br-bx,h:bb-by};
+  pkg.structuralGrid=window.TukangKitStructuralGrid.build({building:bounds,rooms:rooms});
+  const gridSvg=structuralGridSvg(pkg.structuralGrid,bounds);
+  if(gridSvg)pkg.drawings=pkg.drawings||[];
+  if(gridSvg)pkg.drawings.unshift({stage:'structure-grid',name:'01 · Grid struktur konseptual',svg:gridSvg});
+ }else{
+  pkg.structuralGrid={status:'unavailable',warnings:['Modul grid struktur belum dimuat atau denah belum memiliki ruang.'],limitations:['Grid struktur belum dibuat.']};
+ }
+
  pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(Object.assign({},model,{objects:pkg.editableObjects}),pkg):null;
  const svg=draw(model,pkg);
  if(pkg.architecture&&window.TukangKitConstructionPackage){
@@ -97,7 +123,8 @@ function refine(model,pkg){
   title:'Denah arsitektural konsep · hasil analisis geometri',
   generatedElements:['Dinding dan batas ruang','Pintu dan jendela kandidat','Pagar batas lahan konseptual','Simbol furnitur kamar tidur dan ruang keluarga','Perlengkapan dapur','Kloset dan wastafel untuk kamar mandi','Dimensi lahan dan label ruang'],
   limitations:['Tata ruang dan ukuran ruang masih mengikuti geometri sketsa; pengaturan ulang otomatis berdasarkan kebutuhan belum diterapkan.','Bukaan pintu/jendela adalah kandidat; pemeriksaan bidang bukaan terhadap furnitur belum memvalidasi arah ayun, area sapuan daun pintu, lebar bersih lintasan, privasi, ventilasi, atau jalur evakuasi.','Simbol furnitur dan sanitair adalah tata letak awal, bukan spesifikasi produk atau gambar kerja final.','Analisis geometri tidak menggantikan pemeriksaan arsitek/insinyur dan peraturan bangunan setempat.','Belum membaca foto/sketsa raster; masukan saat ini adalah objek ruang digital pada kanvas.'],
-  geometrySummary:pkg.architecture?{readiness:pkg.architecture.readiness,roomCount:pkg.architecture.rooms.length,adjacencyCount:pkg.architecture.adjacency.length,errorCount:pkg.architecture.errors.length,warningCount:pkg.architecture.warnings.length}:null
+  geometrySummary:pkg.architecture?{readiness:pkg.architecture.readiness,roomCount:pkg.architecture.rooms.length,adjacencyCount:pkg.architecture.adjacency.length,errorCount:pkg.architecture.errors.length,warningCount:pkg.architecture.warnings.length}:null,
+  structuralGridSummary:pkg.structuralGrid?pkg.structuralGrid.summary||{status:pkg.structuralGrid.status}:null
  };
  pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
  return pkg;
