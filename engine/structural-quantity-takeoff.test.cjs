@@ -13,5 +13,5 @@ assert.equal(calculate({columns:[{count:0,widthM:.3,depthM:.3,heightM:3}]}).stat
 assert.equal(calculate({wastePercent:31}).status,'invalid');
 assert.equal(calculate({beams:[{count:1,widthM:-.2,depthM:.3,lengthM:4}]}).status,'invalid');
 assert.equal(calculate({footings:[{count:1,lengthM:1,widthM:1,thicknessM:0}]}).status,'invalid');
-assert.ok(result.limitations.some(x=>x.includes('tidak merancang')));
+assert.ok(result.limitations.some(x=>x.includes('tidak merancang')));assert.ok(result.warnings.some(x=>x.includes('tidak terhitung ganda')));assert.ok(result.limitations.some(x=>x.includes('Pertemuan antar elemen')));
 console.log('Structural quantity takeoff tests passed');
