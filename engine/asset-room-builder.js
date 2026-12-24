@@ -25,9 +25,15 @@ function build(input){
  instances.push({id:'room-floor-001',code:'PEL-BET-001',dimensions:{length:width,width:depth,thickness:floorThickness},position:{x:width/2,y:depth/2,z:-floorThickness}});
  instances.push({id:'room-door-001',code:'PNT-STD-001',dimensions:{width:doorWidth,height:doorHeight,thickness:.04},position:{x:width/2,y:0,z:0}});
  instances.push({id:'room-window-001',code:'JND-STD-001',dimensions:{width:windowWidth,height:windowHeight,thickness:.06},position:{x:width/2,y:depth,z:windowSill}});
+ instances.push({id:'room-door-frame-001',code:'KUS-PNT-001',dimensions:{width:doorWidth,height:doorHeight,thickness:.05},position:{x:width/2,y:0,z:0}});
+ [1,2,3].forEach(function(n){instances.push({id:'room-door-hinge-'+n,code:'ENG-PNT-001',dimensions:{width:.08,height:.1,thickness:.003},position:{x:width/2-doorWidth/2+.04,y:0,z:doorHeight*n/4}});});
+ instances.push({id:'room-door-handle-001',code:'HND-PNT-001',dimensions:{width:.12,height:.12,thickness:.03},position:{x:width/2+doorWidth/2-.08,y:0,z:1.05}});
+ instances.push({id:'room-window-frame-001',code:'KUS-JND-001',dimensions:{width:windowWidth,height:windowHeight,thickness:.05},position:{x:width/2,y:depth,z:windowSill}});
+ instances.push({id:'room-window-glass-001',code:'KCA-JND-001',dimensions:{width:Math.max(.2,windowWidth-.1),height:Math.max(.2,windowHeight-.1),thickness:.005},position:{x:width/2,y:depth,z:windowSill+.05}});
+
  warnings=warnings.concat(wall.warnings||[]);
  warnings.push('Ini model geometri satu ruang untuk uji mesin. Pelat lantai, dinding, pintu, dan jendela bukan gambar kerja konstruksi atau verifikasi struktur.');
- return {ok:true,room:{name:room.name,width:width,depth:depth,height:height,wallThickness:thickness,floorThickness:floorThickness,doorWidth:doorWidth,doorHeight:doorHeight,windowWidth:windowWidth,windowHeight:windowHeight,windowSill:windowSill,area:Number((width*depth).toFixed(3))},instances:instances,connections:[],openings:wall.openings,errors:[],warnings:warnings,summary:{roomCount:1,wallPanelCount:wall.instances.length,floorCount:1,doorCount:1,windowCount:1,assetCount:instances.length,openingCount:wall.openings.length,wallHeight:height,wallThickness:thickness,floorThickness:floorThickness,doorWidth:doorWidth,doorHeight:doorHeight,windowWidth:windowWidth,windowHeight:windowHeight,windowSill:windowSill,floorArea:Number((width*depth).toFixed(3))}};
+ return {ok:true,room:{name:room.name,width:width,depth:depth,height:height,wallThickness:thickness,floorThickness:floorThickness,doorWidth:doorWidth,doorHeight:doorHeight,windowWidth:windowWidth,windowHeight:windowHeight,windowSill:windowSill,area:Number((width*depth).toFixed(3))},instances:instances,connections:[],openings:wall.openings,errors:[],warnings:warnings,summary:{roomCount:1,wallPanelCount:wall.instances.length,floorCount:1,doorCount:1,windowCount:1,assetCount:instances.length,doorFrameCount:1,hingeCount:3,doorHandleCount:1,windowFrameCount:1,glassPanelCount:1,openingCount:wall.openings.length,wallHeight:height,wallThickness:thickness,floorThickness:floorThickness,doorWidth:doorWidth,doorHeight:doorHeight,windowWidth:windowWidth,windowHeight:windowHeight,windowSill:windowSill,floorArea:Number((width*depth).toFixed(3))}};
 }
 window.TukangKitRoomBuilder={version:'0.1.0',build:build};
 })();
