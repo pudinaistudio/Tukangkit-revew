@@ -5,7 +5,13 @@ function dimsFor(asset,overrides,errors,id){
  var out={};Object.keys(asset.dimensions).forEach(function(key){var rule=asset.dimensions[key],value=overrides&&overrides[key]!==undefined?Number(overrides[key]):rule.default;if(!Number.isFinite(value)||value<rule.min-1e-9||value>rule.max+1e-9)errors.push(id+': ukuran '+key+' harus '+rule.min+'–'+rule.max+' m.');else out[key]=value;});return out;
 }
 function bounds(asset,d,pos,rotation){
- var x=d.width!==undefined?d.width:(d.length!==undefined?d.length:0),y=d.depth!==undefined?d.depth:(d.width!==undefined?d.width:0),z=d.height!==undefined?d.height:(d.thickness!==undefined?d.thickness:0);
+ var x=0,y=0,z=0,code=asset.code;
+ if(code==='KOL-BET-001'){x=d.width;y=d.depth;z=d.height;}
+ else if(code==='BAL-BET-001'){x=d.length;y=d.width;z=d.depth;}
+ else if(code==='DIND-BATA-001'){x=d.length;y=d.thickness;z=d.height;}
+ else if(code==='PEL-BET-001'||code==='POND-SET-001'){x=d.length;y=d.width;z=d.thickness;}
+ else if(code==='PNT-STD-001'||code==='JND-STD-001'){x=d.width;y=d.thickness;z=d.height;}
+ else if(code==='TUL-BESI-001'){x=d.length;y=d.diameter;z=d.diameter;}
  if(rotation===90||rotation===270){var t=x;x=y;y=t;}
  return {min:{x:pos.x-x/2,y:pos.y-y/2,z:pos.z},max:{x:pos.x+x/2,y:pos.y+y/2,z:pos.z+z}};
 }
