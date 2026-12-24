@@ -126,6 +126,7 @@ const entryToCorridor=api.analyze({rooms:[
 ],windows:[]});
 assert.equal(entryToCorridor.roomConnectivity.corridorDiagnostics[0].deadEndCandidate,false,'a corridor with a direct exterior entry and one room connection is not a dead end');
 assert.equal(entryToCorridor.roomConnectivity.corridorDiagnostics[0].circulationConnectionCount,2);
+assert.equal(entryToCorridor.roomConnectivity.corridorDiagnostics[0].circulationStatus,'entry-and-room-link','one exterior entry plus one room connection must not be mislabeled as a multi-branch corridor');
 const deadCorridor=api.analyze({rooms:[{id:'hall',name:'Koridor',x:0,y:0,w:2,h:3}]},{plot:{w:6,h:6},doors:[],windows:[]});
 assert.equal(deadCorridor.roomConnectivity.corridorDiagnostics[0].status,'unreachable');
 assert.ok(deadCorridor.warnings.some(x=>x.code==='CORRIDOR_UNREACHABLE'));
