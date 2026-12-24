@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const window={};vm.runInNewContext(fs.readFileSync('engine/asset-3d-viewer.js','utf8'),{window,Number,Math,Object,Array});
+const parts=window.TukangKit3DViewer.metadataParts;
+let p=parts({code:'KUS-PNT-001',dimensions:{width:.9,height:2.1,thickness:.05},position:{x:2,y:0,z:0}});
+assert.equal(p.length,3);assert.deepEqual(JSON.parse(JSON.stringify(p.map(x=>x.role))),['door-frame-left','door-frame-right','door-frame-head']);
+assert.ok(p.every(x=>x.size.every(n=>n>0)));
+p=parts({code:'ENG-PNT-001',dimensions:{width:.08,height:.1,thickness:.003},position:{x:1.64,y:0,z:.525}});
+assert.equal(p.length,1);assert.equal(p[0].position[1],.525);assert.equal(p[0].role,'door-hinge');
+p=parts({code:'HND-PNT-001',dimensions:{width:.12,height:.12,thickness:.03},position:{x:2.37,y:0,z:1.05}});
+assert.equal(p[0].position[1],1.05);assert.equal(p[0].role,'door-handle');
+p=parts({code:'KUS-JND-001',dimensions:{width:1.2,height:1.2,thickness:.05},position:{x:2,y:3,z:.9}});
+assert.equal(p.length,4);assert.ok(p.every(x=>x.role.indexOf('window-frame-')===0));
+p=parts({code:'KCA-JND-001',dimensions:{width:1.1,height:1.1,thickness:.005},position:{x:2,y:3,z:.95}});
+assert.equal(p.length,1);assert.equal(p[0].role,'window-glass');assert.ok(p[0].size[2]>=.006);
+assert.equal(parts({code:'UNSUPPORTED',dimensions:{},position:{}}).length,0);
+console.log('PASS: 3D metadata geometry for door frame, hinges, handle, window frame and glass.');
