@@ -7,7 +7,7 @@ vm.runInNewContext(fs.readFileSync('engine/room-standards.js','utf8'),{window,Ma
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.10.0');
+assert.equal(api.version,'1.10.1');
 assert.equal(window.TukangKitRoomStandards.version,'0.1.0');
 const standardKitchen=window.TukangKitRoomStandards.get('Dapur');
 const undersizedKitchen=api.analyze({rooms:[{id:'k',name:'Dapur',x:0,y:0,w:1.8,h:2.1}]},{plot:{w:8,h:8},doors:[],windows:[]});
@@ -97,12 +97,12 @@ assert.ok(deadCorridor.warnings.some(x=>x.code==='CORRIDOR_UNREACHABLE'));
 const invalidOpening=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1,wallLength:1,x:1.5,y:1.5}],windows:[{room:'Ruang keluarga',side:'left',x:1.5,y:1,width:1}]});assert.ok(invalidOpening.warnings.some(x=>x.code==='DOOR_POSITION_REVIEW'));assert.ok(invalidOpening.warnings.some(x=>x.code==='WINDOW_POSITION_REVIEW'));
 assert.equal(invalidOpening.checks.roomConnectivity,false,'an interior-point main door must not count as an exterior entrance');
 const falseExteriorEntry=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:2,y:2,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:3.5,y:2}],windows:[]});
-assert.equal(falseExteriorEntry.checks.roomConnectivity,false,'a door on an internal room wall must not count as an exterior entry');
-assert.ok(falseExteriorEntry.warnings.some(x=>x.code==='ENTRY_NOT_ON_PARCEL_EDGE'));
-assert.equal(falseExteriorEntry.doorReview[0].parcelBoundaryValid,false);
+assert.equal(falseExteriorEntry.checks.roomConnectivity,true,'a door on an exposed building wall is a valid exterior entry even when the building is set back from the parcel boundary');
+assert.equal(falseExteriorEntry.doorReview[0].exteriorWallValid,true);
+assert.equal(falseExteriorEntry.doorReview[0].parcelBoundaryValid,false,'parcel boundary contact is diagnostic only, not a building-wall requirement');
 const nearButInsetEntry=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:1,y:.03,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:2.5,y:.03}],windows:[]});
-assert.equal(nearButInsetEntry.doorReview[0].parcelBoundaryValid,false,'a wall inset 3cm from the parcel edge must not count as an exterior wall');
-assert.ok(nearButInsetEntry.warnings.some(x=>x.code==='ENTRY_NOT_ON_PARCEL_EDGE'));
+assert.equal(nearButInsetEntry.doorReview[0].exteriorWallValid,true,'an exposed wall inset 3cm from the parcel edge remains an exterior building wall');
+assert.equal(nearButInsetEntry.checks.roomConnectivity,true);
 
 
 const internalSourceMain=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},{id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}]},{plot:{w:8,h:8},doors:[{from:'Ruang keluarga',to:'Kamar tidur',main:true,width:.9,wallLength:3,x:4.5,y:0}],windows:[]});
@@ -118,9 +118,9 @@ const exteriorWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:0,y:0,w
 assert.equal(exteriorWindow.windowReview[0].exteriorWallValid,true);
 assert.equal(exteriorWindow.windowReview[0].parcelBoundaryValid,true);
 const internalWallWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:2,y:2,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:3.5,y:2,width:1.2,sill:1,head:2.1}]});
-assert.equal(internalWallWindow.windowReview[0].exteriorWallValid,false,'a window on a room wall away from the parcel edge must not be treated as a facade opening');
+assert.equal(internalWallWindow.windowReview[0].exteriorWallValid,true,'a window on an exposed building wall must be treated as a facade candidate even when the building is set back from the parcel edge');
 const nearInsetWindow=api.analyze({rooms:[{id:'a',name:'Ruang keluarga',x:1,y:.03,w:3,h:3}]},{plot:{w:8,h:8},doors:[],windows:[{room:'Ruang keluarga',side:'front',x:2.5,y:.03,width:1.2,sill:1,head:2.1}]});
-assert.equal(nearInsetWindow.windowReview[0].exteriorWallValid,false,'a window on a wall inset 3cm from the parcel edge must not be treated as a facade opening');
+assert.equal(nearInsetWindow.windowReview[0].exteriorWallValid,true,'a window on an exposed wall inset 3cm from the parcel edge remains a facade candidate');
 
 
 assert.equal(exteriorWindow.windowReview[0].clearHeight,1.1);
