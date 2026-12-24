@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const grid=require('./structural-grid.js');
+const elements=require('./structural-elements.js');
+const g=grid.build({building:{x:0,y:0,w:8,h:10},rooms:[{name:'Ruang',x:0,y:0,w:4,h:4},{name:'Kamar',x:4,y:0,w:4,h:4},{name:'Dapur',x:0,y:4,w:4,h:6},{name:'KM',x:4,y:4,w:4,h:2}]});
+const r=elements.build(g);
+assert.equal(r.status,'candidate-register-only');
+assert.equal(r.columns.length,g.nodes.length);
+assert.equal(r.beamLines.length,g.beams.length);
+assert.equal(r.foundationPoints.length,g.nodes.length);
+assert.ok(r.columns.every(c=>c.verified===false&&c.review==='requires-structural-engineer-review'));
+assert.ok(r.beamLines.every(b=>b.spanM>0&&b.verified===false));
+assert.ok(r.foundationPoints.every(p=>p.foundationType===null));
+assert.ok(r.limitations.some(x=>x.includes('investigasi tanah')));
+assert.ok(elements.svg(r,g,{x:0,y:0,w:8,h:10}).includes('REGISTER ELEMEN STRUKTUR'));
+assert.equal(elements.build({nodes:[]}).status,'no-grid');
+console.log('PASS: structural candidate register, foundation investigation points, and drawing labels.');
