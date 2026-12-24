@@ -528,6 +528,7 @@ function roomViewSvg(model,pkg,room,index,view){
   out.push(txt(x+sectionWidth+35,y+wallHpx+12,'Lantai / acuan ±0.00',12));
   out.push(txt(125,610,'Tinggi dinding input: '+wallH.toFixed(2)+' m',13));
   out.push(txt(125,635,'Tebal dinding: '+(wallThickness>0?wallThickness.toFixed(3)+' m':'BELUM DITENTUKAN')+(wallThickness>0?' · data model':' · gambar skematik, tidak berskala'),12));
+  out.push(txt(125,658,'Lintel: ukuran, material, dan penulangan BELUM DITENTUKAN; tidak dirancang oleh mesin.',12));
   out.push(txt(125,680,'Potongan ini hanya menunjukkan hubungan vertikal bukaan dan bidang dinding. Lintel, sloof, ring balok, tulangan,',11));
   out.push(txt(125,700,'sambungan, dan detail struktur wajib dihitung serta disahkan tenaga ahli sebelum pelaksanaan.',11));
  }else{
