@@ -37,8 +37,7 @@ function build(plan,options){
   var lo=n(edge.axis==='h'?x:y)-n(width)/2,hi=n(edge.axis==='h'?x:y)+n(width)/2;
   var wall=wallList.find(function(w){return w.axis===edge.axis&&Math.abs(w.coordinate-edge.coordinate)<.025&&lo>=w.start-.001&&hi<=w.end+.001;});
   if(!wall||width<=0||bottom<0||top<=bottom||top>wallHeight+.001){warnings.push(id+': ukuran/posisi bukaan belum valid; dinding dipertahankan utuh.');return;}
-  wall.cuts.push({lo:lo,hi:hi,bottom:bottom,top:top,kind:kind,id:id});
-  openings.push({id:id,kind:kind,room:roomName,wall:wall.key,width:width,sill:bottom,head:top,height:top-bottom});
+  if(!wall.cuts.some(function(c){return c.id===id;})){wall.cuts.push({lo:lo,hi:hi,bottom:bottom,top:top,kind:kind,id:id});openings.push({id:id,kind:kind,room:roomName,wall:wall.key,width:width,sill:bottom,head:top,height:top-bottom});}
  }
 var doorInputs=Array.isArray(options.doors)?options.doors.slice():[];
  if(!Array.isArray(options.doors)){
