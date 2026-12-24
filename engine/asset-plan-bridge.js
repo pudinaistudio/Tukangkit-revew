@@ -28,7 +28,7 @@ function build(plan,options){
   addWall(r,'left','v',r.x,r.y,r.y+r.h);
   addWall(r,'right','v',r.x+r.w,r.y,r.y+r.h);
  });
- var wallList=Object.keys(walls).map(function(k){return walls[k];});
+ var rawWalls=Object.keys(walls).map(function(k){return walls[k];}),wallList=[];rawWalls.sort(function(a,b){return a.axis.localeCompare(b.axis)||a.coordinate-b.coordinate||a.start-b.start;});rawWalls.forEach(function(w){var last=wallList[wallList.length-1];if(last&&last.axis===w.axis&&Math.abs(last.coordinate-w.coordinate)<.001&&w.start<=last.end+.001){last.end=Math.max(last.end,w.end);w.rooms.forEach(function(name){if(last.rooms.indexOf(name)<0)last.rooms.push(name);});}else wallList.push({key:w.key,axis:w.axis,coordinate:w.coordinate,start:w.start,end:w.end,rooms:w.rooms.slice(),cuts:[]});});wallList.forEach(function(w){w.key=w.axis+':'+w.coordinate.toFixed(3)+':'+w.start.toFixed(3)+':'+w.end.toFixed(3);});
  function addOpening(roomName,x,y,width,bottom,top,kind,id){
   var room=rooms.find(function(r){return r.name===roomName;});
   if(!room){warnings.push(id+': ruang bukaan tidak ditemukan; bukaan tidak dibuat.');return;}
