@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'engine/**'
+      - 'index.html'
       - '.github/workflows/design-engine-check.yml'
   pull_request:
     paths:
