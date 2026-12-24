@@ -1,0 +1,73 @@
+(function(){
+'use strict';
+function n(v){var x=Number(v);return Number.isFinite(x)?x:0;}
+function unique(a){return Array.from(new Set(a.map(function(x){return Number(x.toFixed(3));}))).sort(function(x,y){return x-y;});}
+function edgeFor(room,x,y,eps){
+ eps=eps||.05;
+ if(Math.abs(y-room.y)<=eps)return {axis:'h',coordinate:room.y,start:room.x,end:room.x+room.w};
+ if(Math.abs(y-(room.y+room.h))<=eps)return {axis:'h',coordinate:room.y+room.h,start:room.x,end:room.x+room.w};
+ if(Math.abs(x-room.x)<=eps)return {axis:'v',coordinate:room.x,start:room.y,end:room.y+room.h};
+ if(Math.abs(x-(room.x+room.w))<=eps)return {axis:'v',coordinate:room.x+room.w,start:room.y,end:room.y+room.h};
+ return null;
+}
+function build(plan,options){
+ options=options||{};plan=plan||{};
+ var rooms=Array.isArray(plan.rooms)?plan.rooms:[],wallHeight=n(options.wallHeight)||3,thickness=n(options.wallThickness)||.12,errors=[],warnings=[],walls=Object.create(null),openings=[];
+ if(!rooms.length)return {ok:false,errors:['Denah belum memiliki ruang untuk dibentuk menjadi aset dinding.'],warnings:[],instances:[],connections:[],openings:[]};
+ if(wallHeight<.2||wallHeight>6)return {ok:false,errors:['Tinggi dinding harus 0,20–6 m.'],warnings:[],instances:[],connections:[],openings:[]};
+ if(thickness<.06||thickness>.3)return {ok:false,errors:['Tebal dinding harus 0,06–0,30 m.'],warnings:[],instances:[],connections:[],openings:[]};
+ function addWall(room,side,axis,coordinate,start,end){
+  if(end-start<.2)return;
+  var key=axis+':'+coordinate.toFixed(3)+':'+start.toFixed(3)+':'+end.toFixed(3);
+  if(!walls[key])walls[key]={key:key,axis:axis,coordinate:coordinate,start:start,end:end,rooms:[],cuts:[]};
+  if(walls[key].rooms.indexOf(room.name)<0)walls[key].rooms.push(room.name);
+ }
+ rooms.forEach(function(r){
+  addWall(r,'top','h',r.y,r.x,r.x+r.w);
+  addWall(r,'bottom','h',r.y+r.h,r.x,r.x+r.w);
+  addWall(r,'left','v',r.x,r.y,r.y+r.h);
+  addWall(r,'right','v',r.x+r.w,r.y,r.y+r.h);
+ });
+ var wallList=Object.keys(walls).map(function(k){return walls[k];});
+ function addOpening(roomName,x,y,width,bottom,top,kind,id){
+  var room=rooms.find(function(r){return r.name===roomName;});
+  if(!room){warnings.push(id+': ruang bukaan tidak ditemukan; bukaan tidak dibuat.');return;}
+  var edge=edgeFor(room,n(x),n(y));
+  if(!edge){warnings.push(id+': koordinat tidak berada pada tepi ruang; bukaan tidak dipotong dari dinding.');return;}
+  var lo=n(edge.axis==='h'?x:y)-n(width)/2,hi=n(edge.axis==='h'?x:y)+n(width)/2;
+  var wall=wallList.find(function(w){return w.axis===edge.axis&&Math.abs(w.coordinate-edge.coordinate)<.025&&lo>=w.start-.001&&hi<=w.end+.001;});
+  if(!wall||width<=0||bottom<0||top<=bottom||top>wallHeight+.001){warnings.push(id+': ukuran/posisi bukaan belum valid; dinding dipertahankan utuh.');return;}
+  wall.cuts.push({lo:lo,hi:hi,bottom:bottom,top:top,kind:kind,id:id});
+  openings.push({id:id,kind:kind,room:roomName,wall:wall.key,width:width,sill:bottom,head:top,height:top-bottom});
+ }
+ (options.doors||[]).forEach(function(d,i){
+  var id='door-'+i,roomsToTry=[d.to,d.from].filter(function(x){return x&&!/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(x));});
+  var h=d.height==null||d.height===''?wallHeight:n(d.height);
+  if(d.height==null||d.height==='')warnings.push(id+': tinggi pintu belum diisi; pratinjau memakai bukaan penuh setinggi dinding agar pintu tidak digambar dengan ukuran asumsi.');
+  roomsToTry.forEach(function(name){addOpening(name,d.x,d.y,d.width,0,h,'door',id);});
+ });
+ (options.windows||[]).forEach(function(w,i){
+  var sill=n(w.sill),head=n(w.head);
+  if(w.sill==null||w.sill===''||w.head==null||w.head===''){warnings.push('window-'+i+': tinggi ambang/kepala belum lengkap; dinding dipertahankan utuh.');return;}
+  addOpening(w.room,w.x,w.y,w.width,sill,head,'window','window-'+i);
+ });
+ var instances=[];
+ wallList.forEach(function(w,wi){
+  var xs=[w.start,w.end],zs=[0,wallHeight];
+  w.cuts.forEach(function(c){xs.push(Math.max(w.start,c.lo),Math.min(w.end,c.hi));zs.push(c.bottom,c.top);});
+  xs=unique(xs.filter(function(x){return x>=w.start-.001&&x<=w.end+.001;}));
+  zs=unique(zs.filter(function(z){return z>=0&&z<=wallHeight+.001;}));
+  for(var i=0;i<xs.length-1;i++)for(var j=0;j<zs.length-1;j++){
+   var x0=xs[i],x1=xs[i+1],z0=zs[j],z1=zs[j+1],cx=(x0+x1)/2,cz=(z0+z1)/2;
+   var cut=w.cuts.some(function(c){return cx>c.lo-.001&&cx<c.hi+.001&&cz>c.bottom-.001&&cz<c.top+.001;});
+   if(cut||x1-x0<.2||z1-z0<.2)continue;
+   var id='wall-'+(wi+1)+'-'+(i+1)+'-'+(j+1),pos=w.axis==='h'?{x:cx,y:w.coordinate,z:z0}:{x:w.coordinate,y:cx,z:z0};
+   instances.push({id:id,code:'DIND-BATA-001',dimensions:{length:Number((x1-x0).toFixed(3)),height:Number((z1-z0).toFixed(3)),thickness:thickness},position:pos,rotation:w.axis==='v'?90:0});
+  }
+ });
+ if(!openings.length)warnings.push('Belum ada bukaan pintu/jendela yang lolos posisi; seluruh dinding ditampilkan utuh.');
+ if(wallList.some(function(w){return w.rooms.length>1;}))warnings.push('Dinding bersama antar ruang digabung agar tidak tergambar dua kali.');
+ return {ok:errors.length===0,errors:errors,warnings:warnings,instances:instances,connections:[],openings:openings,summary:{roomCount:rooms.length,uniqueWallCount:wallList.length,wallPanelCount:instances.length,openingCount:openings.length,wallHeight:wallHeight,wallThickness:thickness}};
+}
+window.TukangKitAssetPlanBridge={version:'0.1.0',build:build};
+})();
