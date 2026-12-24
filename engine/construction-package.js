@@ -517,6 +517,7 @@ function roomViewSvg(model,pkg,room,index,view){
    out.push(line(x-12,top-5,x+sectionWidth+12,top-5,'#bd7629',2,'4 4'));
    out.push(txt(x+sectionWidth+35,top+12,cutOpening.tag+' · '+cutOpening.side.toUpperCase()+' · '+(cutOpening.kind==='window'?'JENDELA':'PINTU'),12));
    out.push(txt(x+sectionWidth+35,top+34,'Kepala: '+cutHead.toFixed(2)+' m',12));
+   out.push(txt(x+sectionWidth+35,top+54,'Lebar: '+Number(cutOpening.raw.width).toFixed(2)+' m',12));
    out.push(txt(x+sectionWidth+35,base-cutSill*sy+18,'Ambang: '+cutSill.toFixed(2)+' m',12));
    out.push(txt(x+sectionWidth+35,top-12,'Lintel: detail belum ditentukan',11));
   }else{
