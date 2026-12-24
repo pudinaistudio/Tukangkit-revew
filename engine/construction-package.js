@@ -5,11 +5,35 @@ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function rect(r){return {x:n(r.x),y:n(r.y),w:n(r.w),h:n(r.h)}}
 function shared(a,b){
  let len=0,side='';
- if(Math.abs(a.x+a.w-b.x)<.03){len=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));side='right'}
- else if(Math.abs(b.x+b.w-a.x)<.03){len=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));side='left'}
- else if(Math.abs(a.y+a.h-b.y)<.03){len=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));side='bottom'}
- else if(Math.abs(b.y+b.h-a.y)<.03){len=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));side='top'}
+ if(Math.abs(a.x+a.w-b.x)<=.001){len=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));side='right'}
+ else if(Math.abs(b.x+b.w-a.x)<=.001){len=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));side='left'}
+ else if(Math.abs(a.y+a.h-b.y)<=.001){len=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));side='bottom'}
+ else if(Math.abs(b.y+b.h-a.y)<=.001){len=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));side='top'}
  return {len,side};
+}
+function exposedEdges(r,rooms){
+ const sides=[
+  {side:'front',axis:'h',coord:r.y,start:r.x,end:r.x+r.w},
+  {side:'back',axis:'h',coord:r.y+r.h,start:r.x,end:r.x+r.w},
+  {side:'left',axis:'v',coord:r.x,start:r.y,end:r.y+r.h},
+  {side:'right',axis:'v',coord:r.x+r.w,start:r.y,end:r.y+r.h}
+ ];
+ return sides.flatMap(edge=>{
+  const cuts=[];
+  rooms.forEach(q=>{
+   if(q===r)return;
+   const vertical=edge.axis==='v';
+   const same=vertical?Math.abs((q.x+q.w)-edge.coord)<=.001||Math.abs(q.x-edge.coord)<=.001:Math.abs((q.y+q.h)-edge.coord)<=.001||Math.abs(q.y-edge.coord)<=.001;
+   if(!same)return;
+   const lo=Math.max(edge.start,vertical?q.y:q.x),hi=Math.min(edge.end,vertical?q.y+q.h:q.x+q.w);
+   if(hi-lo>.001)cuts.push([lo,hi]);
+  });
+  cuts.sort((x,y)=>x[0]-y[0]);
+  const segments=[];let cursor=edge.start;
+  cuts.forEach(([lo,hi])=>{if(lo>cursor+.001)segments.push({side:edge.side,len:lo-cursor,start:cursor,end:lo,axis:edge.axis,coord:edge.coord});cursor=Math.max(cursor,hi);});
+  if(edge.end>cursor+.001)segments.push({side:edge.side,len:edge.end-cursor,start:cursor,end:edge.end,axis:edge.axis,coord:edge.coord});
+  return segments;
+ });
 }
 function entryPoint(r,side){
  if(side==='back')return {x:r.x+r.w/2,y:r.y+r.h};
@@ -42,21 +66,23 @@ function derive(model,opts){
  const doors=[],windows=[],connections=[];
  rooms.forEach((a,i)=>rooms.slice(i+1).forEach(b=>{const s=shared(a,b);if(s.len>=.85){const width=Math.min(.9,s.len*.8);const overlapStart=(s.side==='left'||s.side==='right')?Math.max(a.y,b.y):Math.max(a.x,b.x);const mid=overlapStart+s.len/2;const dx=s.side==='right'?a.x+a.w:s.side==='left'?a.x:s.side==='bottom'||s.side==='top'?mid:0;const dy=s.side==='bottom'?a.y+a.h:s.side==='top'?a.y:s.side==='left'||s.side==='right'?mid:0;doors.push({from:a.name,to:b.name,side:s.side,width:Number(width.toFixed(2)),wallLength:Number(s.len.toFixed(2)),x:dx,y:dy,swing:'perlu ditentukan saat gambar kerja'});connections.push({from:a.id,to:b.id,wall:s.len})}}));
  rooms.forEach(r=>{
+  const exposed=exposedEdges(r,rooms);
   if(r.name.toLowerCase().includes('keluarga')||r.name.toLowerCase().includes('tamu')){
-   const edge=[
-    {side:'front',len:r.w,touch:Math.abs(r.y-bounds.y)<.03},
-    {side:'left',len:r.h,touch:Math.abs(r.x-bounds.x)<.03},
-    {side:'right',len:r.h,touch:Math.abs(r.x+r.w-bounds.right)<.03},
-    {side:'back',len:r.w,touch:Math.abs(r.y+r.h-bounds.bottom)<.03}
-   ].find(e=>e.touch&&e.len>=.8);
-   if(edge){const point=entryPoint(r,edge.side);doors.push({from:'Luar',to:r.name,side:edge.side,width:Number(Math.min(.9,edge.len*.8).toFixed(2)),wallLength:Number(edge.len.toFixed(2)),x:point.x,y:point.y,main:true,swing:'perlu ditentukan'});}
+   const edge=exposed.find(e=>e.len>=.8&&((e.side==='front'&&Math.abs(e.coord-bounds.y)<.03)||(e.side==='back'&&Math.abs(e.coord-bounds.bottom)<.03)||(e.side==='left'&&Math.abs(e.coord-bounds.x)<.03)||(e.side==='right'&&Math.abs(e.coord-bounds.right)<.03)))||exposed.find(e=>e.len>=.8);
+   if(edge){
+    const width=Math.min(.9,edge.len*.8),center=(edge.start+edge.end)/2;
+    const point=edge.axis==='v'?{x:edge.coord,y:center}:{x:center,y:edge.coord};
+    doors.push({from:'Luar',to:r.name,side:edge.side,width:Number(width.toFixed(2)),wallLength:Number(edge.len.toFixed(2)),x:point.x,y:point.y,main:true,swing:'perlu ditentukan'});
+   }
   }
-  const sides=[];
-  if(Math.abs(r.x-bounds.x)<.03)sides.push({side:'left',length:r.h});
-  if(Math.abs(r.x+r.w-bounds.right)<.03)sides.push({side:'right',length:r.h});
-  if(Math.abs(r.y-bounds.y)<.03)sides.push({side:'front',length:r.w});
-  if(Math.abs(r.y+r.h-bounds.bottom)<.03)sides.push({side:'back',length:r.w});
-  sides.forEach(s=>{const hasEntry=doors.some(d=>d.main&&d.to===r.name&&d.side===s.side);if(s.length>=.6&&!hasEntry)windows.push({room:r.name,side:s.side,width:Number(Math.min(1.5,s.length*.55).toFixed(2)),sill:1.0,head:2.1,x:s.side==='left'?r.x:s.side==='right'?r.x+r.w:r.x+r.w/2,y:s.side==='front'?r.y:s.side==='back'?r.y+r.h:r.y+r.h/2,area:Number((Math.min(1.5,s.length*.55)*1.1).toFixed(2))})});
+  exposed.forEach(edge=>{
+   const hasEntry=doors.some(d=>d.main&&d.to===r.name&&d.side===edge.side&&Math.abs(d.x-(edge.axis==='v'?edge.coord:(edge.start+edge.end)/2))<.001&&Math.abs(d.y-(edge.axis==='h'?edge.coord:(edge.start+edge.end)/2))<.001);
+   if(edge.len>=.6&&!hasEntry){
+    const width=Math.min(1.5,edge.len*.55),center=(edge.start+edge.end)/2;
+    const point=edge.axis==='v'?{x:edge.coord,y:center}:{x:center,y:edge.coord};
+    windows.push({room:r.name,side:edge.side,width:Number(width.toFixed(2)),sill:1.0,head:2.1,x:point.x,y:point.y,area:Number((width*1.1).toFixed(2))});
+   }
+  });
  });
  const stairs=floors>1?{count:1,clearWidth:1,approxRun:3.2,approxRise:3.2,footprint:3.2,kind:'tangga lurus / L perlu dipilih',status:'lokasi dan tinggi antar-lantai wajib dikonfirmasi'}:null;
  if(floors>1)warnings.push('Tangga ditampilkan sebagai simbol dan kebutuhan ruang awal; posisi, jumlah anak tangga, bordes, tinggi riser, dan headroom belum dihitung tanpa tinggi lantai.');
@@ -422,5 +448,5 @@ function roomViewSvg(model,pkg,room,index,view){
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
-window.TukangKitConstructionPackage={version:'1.3.2',generate,derive,svg,roomViewSvg};
+window.TukangKitConstructionPackage={version:'1.3.3',generate,derive,svg,roomViewSvg};
 })();
