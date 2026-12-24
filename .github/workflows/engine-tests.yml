@@ -42,8 +42,8 @@ jobs:
       - name: Test construction package
         run: node engine/construction-package.test.cjs
       - name: Check asset modules syntax
-        run: node --check engine/asset-library.js && node --check engine/asset-catalog.js && node --check engine/asset-geometry.js && node --check engine/asset-workshop.js && node --check engine/asset-3d-viewer.js && node --check engine/asset-plan-bridge.js && node --check engine/asset-room-builder.js
+        run: node --check engine/asset-library.js && node --check engine/asset-catalog.js && node --check engine/asset-geometry.js && node --check engine/asset-workshop.js && node --check engine/asset-3d-viewer.js && node --check engine/asset-plan-bridge.js && node --check engine/asset-room-builder.js && node --check engine/asset-rab-bridge.js
       - name: Check inline app JavaScript syntax
         run: node engine/index-inline-syntax.test.cjs
       - name: Test asset registry, catalog, assembly and geometry
-        run: node engine/asset-assembly.test.cjs && node engine/asset-catalog.test.cjs && node engine/asset-geometry.test.cjs && node engine/asset-workshop.test.cjs && node engine/asset-room-builder.test.cjs
+        run: node engine/asset-assembly.test.cjs && node engine/asset-catalog.test.cjs && node engine/asset-geometry.test.cjs && node engine/asset-workshop.test.cjs && node engine/asset-room-builder.test.cjs && node engine/asset-rab-bridge.test.cjs
