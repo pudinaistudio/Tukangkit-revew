@@ -7,7 +7,7 @@ vm.runInNewContext(fs.readFileSync('engine/room-standards.js','utf8'),{window,Ma
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.10.4');
+assert.equal(api.version,'1.10.5');
 assert.equal(window.TukangKitRoomStandards.version,'0.1.0');
 const standardKitchen=window.TukangKitRoomStandards.get('Dapur');
 const undersizedKitchen=api.analyze({rooms:[{id:'k',name:'Dapur',x:0,y:0,w:1.8,h:2.1}]},{plot:{w:8,h:8},doors:[],windows:[]});
@@ -117,6 +117,15 @@ const reachableDeadEnd=api.analyze({rooms:[
 assert.equal(reachableDeadEnd.roomConnectivity.corridorDiagnostics[0].deadEndCandidate,true,'a reachable corridor with one connected room must be flagged as a potential dead end');
 assert.equal(reachableDeadEnd.roomConnectivity.corridorDiagnostics[0].circulationStatus,'potential-dead-end');
 assert.ok(reachableDeadEnd.warnings.some(x=>x.code==='CORRIDOR_POTENTIAL_DEAD_END'));
+const entryToCorridor=api.analyze({rooms:[
+ {id:'hall',name:'Koridor',x:0,y:0,w:2,h:3},
+ {id:'bed',name:'Kamar tidur',x:2,y:0,w:3,h:3}
+]},{plot:{w:6,h:6},doors:[
+ {from:'Luar',to:'Koridor',main:true,width:.9,wallLength:2,x:1,y:0},
+ {from:'Koridor',to:'Kamar tidur',width:.9,wallLength:3,x:2,y:1.5}
+],windows:[]});
+assert.equal(entryToCorridor.roomConnectivity.corridorDiagnostics[0].deadEndCandidate,false,'a corridor with a direct exterior entry and one room connection is not a dead end');
+assert.equal(entryToCorridor.roomConnectivity.corridorDiagnostics[0].circulationConnectionCount,2);
 const deadCorridor=api.analyze({rooms:[{id:'hall',name:'Koridor',x:0,y:0,w:2,h:3}]},{plot:{w:6,h:6},doors:[],windows:[]});
 assert.equal(deadCorridor.roomConnectivity.corridorDiagnostics[0].status,'unreachable');
 assert.ok(deadCorridor.warnings.some(x=>x.code==='CORRIDOR_UNREACHABLE'));
