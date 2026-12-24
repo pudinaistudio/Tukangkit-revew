@@ -44,6 +44,7 @@ nav button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
 nav{overflow-x:auto;overscroll-behavior-x:contain}
 nav button{flex:1 0 20%;min-width:0;padding:7px 3px;font-size:13px;white-space:nowrap}
 #arsitek .card{border-radius:12px}
+.asset-view-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.asset-view-toolbar button{min-width:0;padding:8px 3px;font-size:12px}.asset-view-toolbar button.sel{background:var(--blue);color:var(--onblue);border-color:var(--blue)}@media(max-width:390px){.asset-view-toolbar button{font-size:10px;padding:7px 1px}}
 #arsitek .card h3{margin-bottom:5px}
 @media(max-width:380px){nav button{font-size:12px}}
 
@@ -206,6 +207,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     </div>
     <div class="row"><button type="button" class="main" id="assetRoomBuild" style="width:100%">Buat ruangan uji dari aset</button></div>
     <canvas id="assetWorkshopCanvas" width="900" height="520" role="img" aria-label="Pratinjau isometrik aset bangunan konseptual"></canvas>
+    <div class="row asset-view-toolbar" role="group" aria-label="Sudut pandang ruangan"><button type="button" class="sel" data-asset-view="iso">3D isometrik</button><button type="button" data-asset-view="top">Atas</button><button type="button" data-asset-view="front">Depan</button><button type="button" data-asset-view="side">Samping</button><button type="button" data-asset-view="inside">Dalam</button></div>
     <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
     <h4>Daftar aset resmi dan spesifikasi</h4>
@@ -592,13 +594,22 @@ const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'�
 (function(){
 var preview=document.getElementById('assetWorkshopPreview'),build=document.getElementById('assetRoomBuild'),canvas=document.getElementById('assetWorkshopCanvas'),status=document.getElementById('assetWorkshopStatus');
 if(!canvas||!status||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;
+var activeInstances=[],activeWarnings=[],activeLabel='',activeView='iso';
+var viewNames={iso:'3D isometrik',top:'tampak atas',front:'tampak depan',side:'tampak samping',inside:'tampilan dalam'};
+function renderView(view){
+ if(!activeInstances.length){status.textContent='Buat ruangan uji atau tampilkan aset terlebih dahulu.';return;}
+ activeView=view;
+ var result=window.TukangKitAssetWorkshop.draw(canvas,activeInstances,view);
+ document.querySelectorAll('[data-asset-view]').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-asset-view')===view);});
+ status.textContent=result.ok?activeLabel+' • '+viewNames[view]+'. '+(activeWarnings.length?'Catatan: '+activeWarnings.join(' '):''):'Pratinjau belum tersedia.';
+}
 function showScene(scene,label){
  var checked=window.TukangKitAssetAssembly.assemble(scene);
  if(!checked.ok){status.textContent='Pemeriksaan aset gagal: '+checked.errors.join(' ');return;}
- var result=window.TukangKitAssetWorkshop.draw(canvas,checked.instances);
- var notes=(scene.warnings||[]).concat(checked.warnings||[]);
- status.textContent=result.ok?label+' berhasil: '+result.count+' aset tampil. '+(notes.length?'Catatan: '+notes.join(' '):''):'Pratinjau belum tersedia.';
+ activeInstances=checked.instances;activeWarnings=(scene.warnings||[]).concat(checked.warnings||[]);activeLabel=label+' ('+checked.instances.length+' aset)';
+ renderView('iso');
 }
+document.querySelectorAll('[data-asset-view]').forEach(function(b){b.addEventListener('click',function(){renderView(b.getAttribute('data-asset-view'));});});
 if(preview)preview.addEventListener('click',function(){try{
  var project=window.TukangKitSketchEngine&&window.TukangKitSketchEngine.getProject?window.TukangKitSketchEngine.getProject():null;
  if(project&&Array.isArray(project.rooms)&&project.rooms.length&&window.TukangKitAssetPlanBridge){
@@ -617,7 +628,7 @@ if(build)build.addEventListener('click',function(){try{
  if(!scene.ok){status.textContent='Ruangan belum terbentuk: '+scene.errors.join(' ');return;}
  showScene(scene,'Ruang uji '+scene.room.width+' × '+scene.room.depth+' m, luas '+scene.room.area+' m². Komponen: '+scene.summary.wallPanelCount+' panel dinding, 1 lantai, 1 pintu, 1 jendela');
  }catch(e){status.textContent='Pembentukan ruangan gagal: '+e.message;}});
-})();
+})();;
 
 (function(){
 var search=document.getElementById('assetCatalogSearch'),list=document.getElementById('assetCatalogList'),count=document.getElementById('assetCatalogCount');
@@ -2519,7 +2530,7 @@ paint();
 <script src="./engine/asset-catalog.js?v=1.0.0"></script>
 <script src="./engine/asset-assembly.js?v=0.1.0"></script>
 <script src="./engine/asset-geometry.js?v=0.1.0"></script>
-<script src="./engine/asset-workshop.js?v=0.1.0"></script>
+<script src="./engine/asset-workshop.js?v=0.2.0"></script>
 <script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
 <script src="./engine/asset-room-builder.js?v=0.1.0"></script>
 
