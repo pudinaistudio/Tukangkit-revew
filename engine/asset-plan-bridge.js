@@ -40,7 +40,21 @@ function build(plan,options){
   wall.cuts.push({lo:lo,hi:hi,bottom:bottom,top:top,kind:kind,id:id});
   openings.push({id:id,kind:kind,room:roomName,wall:wall.key,width:width,sill:bottom,head:top,height:top-bottom});
  }
- (options.doors||[]).forEach(function(d,i){
+var doorInputs=Array.isArray(options.doors)?options.doors.slice():[];
+ if(!Array.isArray(options.doors)){
+  var seenPairs=Object.create(null);
+  rooms.forEach(function(a,i){rooms.slice(i+1).forEach(function(b){
+   var axis='',coordinate=0,start=0,end=0;
+   if(Math.abs(a.x+a.w-b.x)<.025||Math.abs(b.x+b.w-a.x)<.025){axis='v';coordinate=Math.abs(a.x+a.w-b.x)<.025?a.x+a.w:a.x;start=Math.max(a.y,b.y);end=Math.min(a.y+a.h,b.y+b.h);}
+   else if(Math.abs(a.y+a.h-b.y)<.025||Math.abs(b.y+b.h-a.y)<.025){axis='h';coordinate=Math.abs(a.y+a.h-b.y)<.025?a.y+a.h:a.y;start=Math.max(a.x,b.x);end=Math.min(a.x+a.w,b.x+b.w);}
+   var length=end-start,key=[a.name,b.name].sort().join('|');
+   if(axis&&length>=.85&&!seenPairs[key]){seenPairs[key]=true;var width=Math.min(.9,length*.8),d={from:a.name,to:b.name,width:width,x:axis==='h'?(start+end)/2:coordinate,y:axis==='h'?coordinate:(start+end)/2,height:n(options.defaultDoorHeight)||2.1};doorInputs.push(d);}
+  });});
+  var entry=plan.mainEntryCandidate;
+  if(entry&&entry.room&&entry.side){var r=rooms.find(function(x){return x.name===entry.room;});if(r){var side=String(entry.side).toLowerCase(),w=Math.min(.9,n(entry.nominalWidthM)||.9),d={from:'Luar',to:r.name,width:w,height:n(options.defaultDoorHeight)||2.1};if(side==='front'){d.x=r.x+r.w/2;d.y=r.y;}else if(side==='back'){d.x=r.x+r.w/2;d.y=r.y+r.h;}else if(side==='left'){d.x=r.x;d.y=r.y+r.h/2;}else if(side==='right'){d.x=r.x+r.w;d.y=r.y+r.h/2;}else d=null;if(d)doorInputs.unshift(d);}}
+  if(doorInputs.length)warnings.push('Pintu yang dibuat otomatis adalah kandidat visual dari hubungan ruang; lebar/tinggi, posisi, arah ayun, kusen, dan akses wajib diperiksa. Tinggi default '+(n(options.defaultDoorHeight)||2.1).toFixed(2)+' m hanya asumsi pratinjau, bukan ukuran final.');
+ }
+ doorInputs.forEach(function(d,i){
   var id='door-'+i,roomsToTry=[d.to,d.from].filter(function(x){return x&&!/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(x));});
   var h=d.height==null||d.height===''?wallHeight:n(d.height);
   if(d.height==null||d.height==='')warnings.push(id+': tinggi pintu belum diisi; pratinjau memakai bukaan penuh setinggi dinding agar pintu tidak digambar dengan ukuran asumsi.');
