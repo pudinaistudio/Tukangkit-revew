@@ -27,7 +27,7 @@ function assemble(input){
   if(!finite(position.x)||!finite(position.y)||!finite(position.z))errors.push(id+': posisi harus berupa angka yang valid.');
   var rotation=Number(raw.rotation||0);if([0,90,180,270].indexOf(rotation)<0)errors.push(id+': rotasi hanya boleh 0, 90, 180, atau 270 derajat.');
   var dimensions=dimsFor(asset,raw.dimensions,errors,id);
-  normalized.push({id:id,code:asset.code,name:asset.name,category:asset.category,material:asset.material,review:asset.review,dimensions:dimensions,position:position,rotation:rotation,parentId:raw.parentId?String(raw.parentId):null,embedded:raw.embedded===true,description:asset.description,_asset:asset});
+  normalized.push({id:id,code:asset.code,name:asset.name,category:asset.category,material:asset.material,geometry:asset.geometry,review:asset.review,dimensions:dimensions,position:position,rotation:rotation,parentId:raw.parentId?String(raw.parentId):null,embedded:raw.embedded===true,description:asset.description,_asset:asset});
  });
  var byId=Object.create(null);normalized.forEach(function(v){byId[v.id]=v;});
  normalized.forEach(function(v){
