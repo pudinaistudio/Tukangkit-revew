@@ -100,6 +100,11 @@ function refine(model,pkg){
   const gridSvg=structuralGridSvg(pkg.structuralGrid,bounds);
   if(gridSvg)pkg.drawings=pkg.drawings||[];
   if(gridSvg)pkg.drawings.unshift({stage:'structure-grid',name:'01 · Grid struktur konseptual',svg:gridSvg});
+  if(window.TukangKitStructuralElements){
+   pkg.structuralElements=window.TukangKitStructuralElements.build(pkg.structuralGrid);
+   const registerSvg=window.TukangKitStructuralElements.svg(pkg.structuralElements,pkg.structuralGrid,bounds);
+   if(registerSvg)pkg.drawings.unshift({stage:'structure-register',name:'02 · Register titik dukung dan garis balok kandidat',svg:registerSvg});
+  }else{pkg.structuralElements={status:'unavailable',limitations:['Register elemen struktur belum tersedia.']};}
  }else{
   pkg.structuralGrid={status:'unavailable',warnings:['Modul grid struktur belum dimuat atau denah belum memiliki ruang.'],limitations:['Grid struktur belum dibuat.']};
  }
@@ -124,7 +129,8 @@ function refine(model,pkg){
   generatedElements:['Dinding dan batas ruang','Pintu dan jendela kandidat','Pagar batas lahan konseptual','Simbol furnitur kamar tidur dan ruang keluarga','Perlengkapan dapur','Kloset dan wastafel untuk kamar mandi','Dimensi lahan dan label ruang'],
   limitations:['Tata ruang dan ukuran ruang masih mengikuti geometri sketsa; pengaturan ulang otomatis berdasarkan kebutuhan belum diterapkan.','Bukaan pintu/jendela adalah kandidat; pemeriksaan bidang bukaan terhadap furnitur belum memvalidasi arah ayun, area sapuan daun pintu, lebar bersih lintasan, privasi, ventilasi, atau jalur evakuasi.','Simbol furnitur dan sanitair adalah tata letak awal, bukan spesifikasi produk atau gambar kerja final.','Analisis geometri tidak menggantikan pemeriksaan arsitek/insinyur dan peraturan bangunan setempat.','Belum membaca foto/sketsa raster; masukan saat ini adalah objek ruang digital pada kanvas.'],
   geometrySummary:pkg.architecture?{readiness:pkg.architecture.readiness,roomCount:pkg.architecture.rooms.length,adjacencyCount:pkg.architecture.adjacency.length,errorCount:pkg.architecture.errors.length,warningCount:pkg.architecture.warnings.length}:null,
-  structuralGridSummary:pkg.structuralGrid?pkg.structuralGrid.summary||{status:pkg.structuralGrid.status}:null
+  structuralGridSummary:pkg.structuralGrid?pkg.structuralGrid.summary||{status:pkg.structuralGrid.status}:null,
+  structuralElementSummary:pkg.structuralElements?pkg.structuralElements.summary||{status:pkg.structuralElements.status}:null
  };
  pkg.drawings.unshift({stage:'architecture',name:'00 · Denah arsitektur',svg:svg});
  return pkg;
