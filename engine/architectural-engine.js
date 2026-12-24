@@ -76,10 +76,9 @@ function analyze(model,pkg){
     const sameWall=edge.axis==='vertical'?seg.wall==='v:'+edge.coordinate.toFixed(3):seg.wall==='h:'+edge.coordinate.toFixed(3);
     return sameWall&&Math.min(seg.hi,edge.end)-Math.max(seg.lo,edge.start)>.001;
    });
-   d.parcelBoundaryValid=onParcelEdge(seg);
-   d.exteriorWallValid=!!seg&&d.withinWall&&!overlapsPartition&&d.parcelBoundaryValid;
+   d.parcelBoundaryValid=onParcelEdge(seg); // Informasi batas lahan, bukan syarat dinding luar bangunan.
+   d.exteriorWallValid=!!seg&&d.withinWall&&!overlapsPartition;
    if(overlapsPartition)warnings.push({code:'EXTERIOR_ENTRY_NOT_EXTERNAL',door:d.id,message:'Pintu masuk utama '+d.id+' berada pada segmen dinding yang berbatasan dengan ruang lain, bukan dinding luar yang bebas.'});
-   else if(seg&&!d.parcelBoundaryValid)warnings.push({code:'ENTRY_NOT_ON_PARCEL_EDGE',door:d.id,message:'Pintu masuk utama '+d.id+' berada pada dinding yang tidak berimpit dengan batas luar lahan; akses dari luar belum terbukti.'});
   }
   if(fromRoom&&room&&d.fromReferenceValid&&d.toReferenceValid){
    const physical=adjacency.find(edge=>{
@@ -110,8 +109,8 @@ function analyze(model,pkg){
    const sameWall=edge.axis==='vertical'?seg.wall==='v:'+edge.coordinate.toFixed(3):seg.wall==='h:'+edge.coordinate.toFixed(3);
    return sameWall&&Math.min(seg.hi,edge.end)-Math.max(seg.lo,edge.start)>.001;
   });
-  w.parcelBoundaryValid=onParcelEdge(seg);
-  w.exteriorWallValid=!!seg&&w.withinWall&&!overlapsSharedWall&&w.parcelBoundaryValid;
+  w.parcelBoundaryValid=onParcelEdge(seg); // Informasi batas lahan, bukan syarat fasad bangunan.
+  w.exteriorWallValid=!!seg&&w.withinWall&&!overlapsSharedWall;
   if(!w.positionValid)warnings.push({code:'WINDOW_POSITION_REVIEW',window:w.id,message:'Posisi kandidat '+w.id+' tidak tepat pada sisi ruang yang dinyatakan.'});
   if(!w.withinWall)warnings.push({code:'WINDOW_LENGTH_REVIEW',window:w.id,message:'Lebar kandidat '+w.id+' tidak muat seluruhnya pada sisi dinding yang tersedia.'});
   if(overlapsSharedWall)warnings.push({code:'WINDOW_ON_PARTITION',window:w.id,message:'Kandidat jendela '+w.id+' berada pada dinding bersama antarruang, bukan bidang fasad luar.'});
