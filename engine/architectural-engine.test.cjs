@@ -7,7 +7,7 @@ vm.runInNewContext(fs.readFileSync('engine/room-standards.js','utf8'),{window,Ma
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.10.1');
+assert.equal(api.version,'1.10.2');
 assert.equal(window.TukangKitRoomStandards.version,'0.1.0');
 const standardKitchen=window.TukangKitRoomStandards.get('Dapur');
 const undersizedKitchen=api.analyze({rooms:[{id:'k',name:'Dapur',x:0,y:0,w:1.8,h:2.1}]},{plot:{w:8,h:8},doors:[],windows:[]});
@@ -217,5 +217,14 @@ assert.equal(blockedDoor.doorClearanceReview[0].swingArc,'not-assessed','opening
 const clearDoor=api.analyze({rooms:[{id:'r',name:'Ruang keluarga',x:0,y:0,w:4,h:4}],objects:[{id:'sofa-clear',kind:'sofa',x:1,y:1,w:1,h:1}]},{plot:{w:6,h:6},doors:[{from:'Luar',to:'Ruang keluarga',main:true,width:1,wallLength:4,x:2,y:0}],windows:[]});
 assert.equal(clearDoor.doorClearanceReview[0].status,'opening-plane-clear');
 assert.equal(clearDoor.doorClearanceReview[0].clearWidth,'not-assessed');
+const blockedWindow=api.analyze({rooms:[{id:'r',name:'Ruang keluarga',x:0,y:0,w:4,h:4}],objects:[{id:'lemari-window',kind:'wardrobe',name:'Lemari penghalang jendela',x:1.5,y:-.3,w:1,h:.5}]},{plot:{w:6,h:6},wallHeight:3,doors:[],windows:[{room:'Ruang keluarga',side:'front',x:2,y:0,width:1,sill:.9,head:2.1}]});
+assert.equal(blockedWindow.windowClearanceReview[0].status,'opening-obstructed','furniture intersecting a window opening plane must be flagged');
+assert.ok(blockedWindow.warnings.some(x=>x.code==='WINDOW_OPENING_OBSTRUCTED'));
+assert.equal(blockedWindow.windowClearanceReview[0].verticalClearance,'not-assessed','window clearance must not imply furniture height or vertical clearance was assessed');
+const clearWindow=api.analyze({rooms:[{id:'r',name:'Ruang keluarga',x:0,y:0,w:4,h:4}],objects:[{id:'sofa-away',kind:'sofa',x:1,y:1,w:1,h:1}]},{plot:{w:6,h:6},wallHeight:3,doors:[],windows:[{room:'Ruang keluarga',side:'front',x:2,y:0,width:1,sill:.9,head:2.1}]});
+assert.equal(clearWindow.windowClearanceReview[0].status,'opening-plane-clear');
+const overlappingWindows=api.analyze({rooms:[{id:'r',name:'Ruang keluarga',x:0,y:0,w:4,h:4}]},{plot:{w:6,h:6},wallHeight:3,doors:[],windows:[{room:'Ruang keluarga',side:'front',x:1.5,y:0,width:1,sill:.9,head:2.1},{room:'Ruang keluarga',side:'front',x:2,y:0,width:1,sill:.9,head:2.1}]});
+assert.ok(overlappingWindows.warnings.some(x=>x.code==='OPENING_OVERLAP'),'overlapping windows on one wall must be flagged');
+
 
 console.log('PASS: architectural bounds, overlap, dimension-review status, and explicit unvalidated checks.');
