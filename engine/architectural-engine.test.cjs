@@ -7,7 +7,7 @@ vm.runInNewContext(fs.readFileSync('engine/room-standards.js','utf8'),{window,Ma
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.10.2');
+assert.equal(api.version,'1.10.3');
 assert.equal(window.TukangKitRoomStandards.version,'0.1.0');
 const standardKitchen=window.TukangKitRoomStandards.get('Dapur');
 const undersizedKitchen=api.analyze({rooms:[{id:'k',name:'Dapur',x:0,y:0,w:1.8,h:2.1}]},{plot:{w:8,h:8},doors:[],windows:[]});
@@ -53,6 +53,20 @@ assert.equal(connected.roomConnectivity.entryCount,1);
 assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].rooms),['Ruang keluarga','Kamar tidur']);
 assert.deepEqual(Array.from(connected.roomConnectivity.accessPaths['Kamar tidur'].doors),['door-1']);
 assert.equal(connected.checks.accessPathStatus,'single-exterior-entry');
+assert.equal(connected.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[0].doorWidthReview.minimumNominalWidth,.9,'each validated access route must report its narrowest nominal door width');
+assert.equal(connected.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[0].doorWidthReview.clearWidth,'not-assessed','nominal door width must never be mislabeled as clear passage width');
+assert.equal(connected.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[0].doorWidthReview.status,'nominal-width-screened');
+const narrowAccessRoute=api.analyze({rooms:[
+ {id:'l',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
+ {id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}
+]},{plot:{w:8,h:8},doors:[
+ {from:'Luar',to:'Ruang keluarga',main:true,width:.9,wallLength:3,x:1.5,y:0},
+ {from:'Ruang keluarga',to:'Kamar tidur',width:.7,wallLength:3,x:3,y:1.5}
+],windows:[]});
+const narrowRoute=narrowAccessRoute.roomConnectivity.accessPaths['Kamar tidur'].entryRoutes[0];
+assert.equal(narrowRoute.doorWidthReview.minimumNominalWidth,.7);
+assert.deepEqual(Array.from(narrowRoute.doorWidthReview.narrowDoorIds),['door-1']);
+assert.ok(narrowAccessRoute.warnings.some(x=>x.code==='ACCESS_ROUTE_NARROW_DOOR'),'a narrow nominal door on a validated access route must be flagged');
 const multipleEntryRoutes=api.analyze({rooms:[
  {id:'a',name:'Ruang keluarga',x:0,y:0,w:3,h:3},
  {id:'b',name:'Kamar tidur',x:3,y:0,w:3,h:3}
