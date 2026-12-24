@@ -7,7 +7,7 @@ vm.runInNewContext(fs.readFileSync('engine/room-standards.js','utf8'),{window,Ma
 vm.runInNewContext(fs.readFileSync('engine/architectural-engine.js','utf8'),{window,Math,Number,String,Object,Array});
 const api=window.TukangKitArchitecturalEngine;
 assert.ok(api);
-assert.equal(api.version,'1.10.3');
+assert.equal(api.version,'1.10.4');
 assert.equal(window.TukangKitRoomStandards.version,'0.1.0');
 const standardKitchen=window.TukangKitRoomStandards.get('Dapur');
 const undersizedKitchen=api.analyze({rooms:[{id:'k',name:'Dapur',x:0,y:0,w:1.8,h:2.1}]},{plot:{w:8,h:8},doors:[],windows:[]});
