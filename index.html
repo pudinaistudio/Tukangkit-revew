@@ -200,6 +200,13 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <canvas id="assetWorkshopCanvas" width="900" height="520" role="img" aria-label="Pratinjau isometrik aset bangunan konseptual"></canvas>
     <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
+    <h4>Daftar aset resmi dan spesifikasi</h4>
+    <p class="hint">Setiap aset memiliki kode tetap, fungsi, bahan, ukuran parameter, komponen, dan catatan pemeriksaan. Semua ukuran dasar memakai meter (m).</p>
+    <label for="assetCatalogSearch">Cari nama atau kode aset</label>
+    <input id="assetCatalogSearch" type="search" placeholder="Contoh: KOL-BET-001 atau pintu" autocomplete="off">
+    <div id="assetCatalogCount" class="note" aria-live="polite">Memuat katalog aset…</div>
+    <div id="assetCatalogList" class="table-wrap"></div>
+    <p class="note">Kode tidak boleh dipakai ulang untuk jenis berbeda. Perubahan spesifikasi harus menaikkan versi katalog dan tetap menyimpan riwayat. Status engineer-required berarti belum layak dijadikan acuan konstruksi.</p>
   </div>
   </div>
 </section>
@@ -576,6 +583,22 @@ const $=s=>document.querySelector(s);
 const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
 (function(){var b=document.getElementById('assetWorkshopPreview'),c=document.getElementById('assetWorkshopCanvas'),s=document.getElementById('assetWorkshopStatus');if(!b||!c||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;b.addEventListener('click',function(){try{var project=window.TukangKitSketchEngine&&window.TukangKitSketchEngine.getProject?window.TukangKitSketchEngine.getProject():null,scene=null,source='';if(project&&Array.isArray(project.rooms)&&project.rooms.length&&window.TukangKitAssetPlanBridge){scene=window.TukangKitAssetPlanBridge.build(project,{wallHeight:3});if(!scene.ok){s.textContent='Denah belum dapat diubah menjadi aset: '+scene.errors.join(' ');return;}source=' dari '+scene.summary.roomCount+' ruang pada denah aktif';}else{scene=window.TukangKitAssetWorkshop.starter();source=' contoh rakitan';}var checked=window.TukangKitAssetAssembly.assemble(scene);if(!checked.ok){s.textContent='Rakitan belum valid: '+checked.errors.join(' ');return;}var result=window.TukangKitAssetWorkshop.draw(c,checked.instances);var warning=(checked.warnings.length||scene.warnings&&scene.warnings.length)?' Catatan: '+(checked.warnings.length+(scene.warnings||[]).length)+' hal perlu ditinjau.':'';s.textContent=result.ok?'Pratinjau '+result.count+' panel/aset konseptual'+source+'.'+warning+' Bukaan pintu/jendela hanya dipotong bila koordinat dan ukuran tersedia. Bukan gambar kerja final atau bukti keamanan struktur.':'Pratinjau belum tersedia.';}catch(e){s.textContent='Pratinjau gagal: '+e.message;}});})();
 
+(function(){
+var search=document.getElementById('assetCatalogSearch'),list=document.getElementById('assetCatalogList'),count=document.getElementById('assetCatalogCount');
+if(!search||!list||!count||!window.TukangKitAssetCatalog)return;
+function cell(row,value,tag){var el=document.createElement(tag||'td');el.textContent=value==null?'':String(value);row.appendChild(el);return el;}
+function render(){
+ var items=window.TukangKitAssetCatalog.search(search.value),table=document.createElement('table'),head=document.createElement('tr');
+ ['Kode aset','Nama','Kategori / keluarga','Bahan','Ukuran standar (m)','Fungsi dan pemeriksaan'].forEach(function(x){cell(head,x,'th');});table.appendChild(head);
+ items.forEach(function(a){
+  var tr=document.createElement('tr'),dims=a.dimensions.map(function(d){return d.label+': '+d.default+' (min '+d.min+'–maks '+d.max+')';}).join('; ');
+  cell(tr,a.code);cell(tr,a.name);cell(tr,a.stage+' / '+a.family);cell(tr,a.material);cell(tr,dims);
+  var info=document.createElement('td');info.textContent=a.purpose+' | '+a.inspection;tr.appendChild(info);table.appendChild(tr);
+ });
+ list.replaceChildren(table);count.textContent=items.length+' dari '+window.TukangKitAssetCatalog.list().length+' aset terdaftar. Kode unik; ukuran adalah parameter awal, bukan otomatis ukuran konstruksi.';
+}
+search.addEventListener('input',render);render();
+})();
 let areaM2=0;var lastRows=[],lastTileRabRows=[],lastTileRabTotal=0;
 
 /* Tab */
@@ -2457,6 +2480,7 @@ paint();
 <script src="./engine/plot-geometry.js?v=1.0.1"></script>
 <script src="./engine/room-standards.js?v=0.1.0"></script>
 <script src="./engine/asset-library.js?v=0.1.0"></script>
+<script src="./engine/asset-catalog.js?v=1.0.0"></script>
 <script src="./engine/asset-assembly.js?v=0.1.0"></script>
 <script src="./engine/asset-geometry.js?v=0.1.0"></script>
 <script src="./engine/asset-workshop.js?v=0.1.0"></script>
