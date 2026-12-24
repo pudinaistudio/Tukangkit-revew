@@ -197,6 +197,14 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
   <div class="card" id="assetWorkshop">
     <h3>🧱 Bengkel Aset Orisinal TukangKit</h3>
     <p class="hint">Ubah dinding dari denah aktif menjadi panel aset parametrik. Jika belum ada denah, sistem menampilkan contoh rakitan. Bentuk dibuat dari kode dan ukuran.</p>
+    <h4>Uji pembentukan satu ruangan</h4>
+    <div class="grid">
+      <div><label for="assetRoomWidth">Lebar ruang (m)</label><input id="assetRoomWidth" type="number" min="1.5" max="20" step="0.1" value="4"></div>
+      <div><label for="assetRoomDepth">Panjang ruang (m)</label><input id="assetRoomDepth" type="number" min="1.5" max="20" step="0.1" value="3"></div>
+      <div><label for="assetRoomHeight">Tinggi dinding (m)</label><input id="assetRoomHeight" type="number" min="2" max="6" step="0.1" value="2.8"></div>
+      <div><label for="assetRoomWallThickness">Tebal dinding (m)</label><input id="assetRoomWallThickness" type="number" min="0.06" max="0.3" step="0.01" value="0.12"></div>
+    </div>
+    <div class="row"><button type="button" class="main" id="assetRoomBuild" style="width:100%">Buat ruangan uji dari aset</button></div>
     <canvas id="assetWorkshopCanvas" width="900" height="520" role="img" aria-label="Pratinjau isometrik aset bangunan konseptual"></canvas>
     <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
@@ -581,7 +589,35 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 <script>
 const $=s=>document.querySelector(s);
 const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
-(function(){var b=document.getElementById('assetWorkshopPreview'),c=document.getElementById('assetWorkshopCanvas'),s=document.getElementById('assetWorkshopStatus');if(!b||!c||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;b.addEventListener('click',function(){try{var project=window.TukangKitSketchEngine&&window.TukangKitSketchEngine.getProject?window.TukangKitSketchEngine.getProject():null,scene=null,source='';if(project&&Array.isArray(project.rooms)&&project.rooms.length&&window.TukangKitAssetPlanBridge){scene=window.TukangKitAssetPlanBridge.build(project,{wallHeight:3});if(!scene.ok){s.textContent='Denah belum dapat diubah menjadi aset: '+scene.errors.join(' ');return;}source=' dari '+scene.summary.roomCount+' ruang pada denah aktif';}else{scene=window.TukangKitAssetWorkshop.starter();source=' contoh rakitan';}var checked=window.TukangKitAssetAssembly.assemble(scene);if(!checked.ok){s.textContent='Rakitan belum valid: '+checked.errors.join(' ');return;}var result=window.TukangKitAssetWorkshop.draw(c,checked.instances);var warning=(checked.warnings.length||scene.warnings&&scene.warnings.length)?' Catatan: '+(checked.warnings.length+(scene.warnings||[]).length)+' hal perlu ditinjau.':'';s.textContent=result.ok?'Pratinjau '+result.count+' panel/aset konseptual'+source+'.'+warning+' Bukaan pintu/jendela hanya dipotong bila koordinat dan ukuran tersedia. Bukan gambar kerja final atau bukti keamanan struktur.':'Pratinjau belum tersedia.';}catch(e){s.textContent='Pratinjau gagal: '+e.message;}});})();
+(function(){
+var preview=document.getElementById('assetWorkshopPreview'),build=document.getElementById('assetRoomBuild'),canvas=document.getElementById('assetWorkshopCanvas'),status=document.getElementById('assetWorkshopStatus');
+if(!canvas||!status||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;
+function showScene(scene,label){
+ var checked=window.TukangKitAssetAssembly.assemble(scene);
+ if(!checked.ok){status.textContent='Pemeriksaan aset gagal: '+checked.errors.join(' ');return;}
+ var result=window.TukangKitAssetWorkshop.draw(canvas,checked.instances);
+ var notes=(scene.warnings||[]).concat(checked.warnings||[]);
+ status.textContent=result.ok?label+' berhasil: '+result.count+' aset tampil. '+(notes.length?'Catatan: '+notes.join(' '):''):'Pratinjau belum tersedia.';
+}
+if(preview)preview.addEventListener('click',function(){try{
+ var project=window.TukangKitSketchEngine&&window.TukangKitSketchEngine.getProject?window.TukangKitSketchEngine.getProject():null;
+ if(project&&Array.isArray(project.rooms)&&project.rooms.length&&window.TukangKitAssetPlanBridge){
+  var scene=window.TukangKitAssetPlanBridge.build(project,{wallHeight:3});
+  if(!scene.ok){status.textContent='Denah belum dapat diubah menjadi aset: '+scene.errors.join(' ');return;}
+  showScene(scene,'Denah aktif dari '+scene.summary.roomCount+' ruang');
+ }else showScene(window.TukangKitAssetWorkshop.starter(),'Contoh rakitan');
+ }catch(e){status.textContent='Pratinjau gagal: '+e.message;}});
+if(build)build.addEventListener('click',function(){try{
+ var scene=window.TukangKitRoomBuilder.build({
+  width:document.getElementById('assetRoomWidth').value,
+  depth:document.getElementById('assetRoomDepth').value,
+  height:document.getElementById('assetRoomHeight').value,
+  wallThickness:document.getElementById('assetRoomWallThickness').value
+ });
+ if(!scene.ok){status.textContent='Ruangan belum terbentuk: '+scene.errors.join(' ');return;}
+ showScene(scene,'Ruang uji '+scene.room.width+' × '+scene.room.depth+' m, luas '+scene.room.area+' m². Komponen: '+scene.summary.wallPanelCount+' panel dinding, 1 lantai, 1 pintu, 1 jendela');
+ }catch(e){status.textContent='Pembentukan ruangan gagal: '+e.message;}});
+})();
 
 (function(){
 var search=document.getElementById('assetCatalogSearch'),list=document.getElementById('assetCatalogList'),count=document.getElementById('assetCatalogCount');
@@ -2485,6 +2521,7 @@ paint();
 <script src="./engine/asset-geometry.js?v=0.1.0"></script>
 <script src="./engine/asset-workshop.js?v=0.1.0"></script>
 <script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
+<script src="./engine/asset-room-builder.js?v=0.1.0"></script>
 
 <script src="./engine/architectural-engine.js?v=1.10.6"></script>
 <script src="./engine/structural-grid.js?v=0.2.0"></script>
