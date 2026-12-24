@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const {calculate}=require('./structural-quantity-takeoff.js');
+const empty=calculate({});
+assert.equal(empty.status,'awaiting-input');
+assert.equal(empty.totals.concreteM3,0);
+const result=calculate({wastePercent:5,columns:[{name:'K1',count:4,widthM:.3,depthM:.3,heightM:3}],beams:[{name:'B1',count:2,widthM:.2,depthM:.4,lengthM:4}],footings:[{name:'F1',count:4,lengthM:1.2,widthM:1.2,thicknessM:.3}]});
+assert.equal(result.status,'calculated');
+assert.ok(Math.abs(result.totals.concreteM3-2.608)<1e-9);
+assert.ok(Math.abs(result.totals.formworkM2-19.04)<1e-9);
+assert.ok(Math.abs(result.totals.concreteWithWasteM3-2.7384)<1e-9);
+assert.equal(result.rows.length,3);
+assert.equal(calculate({columns:[{count:0,widthM:.3,depthM:.3,heightM:3}]}).status,'invalid');
+assert.equal(calculate({wastePercent:31}).status,'invalid');
+assert.equal(calculate({beams:[{count:1,widthM:-.2,depthM:.3,lengthM:4}]}).status,'invalid');
+assert.equal(calculate({footings:[{count:1,lengthM:1,widthM:1,thicknessM:0}]}).status,'invalid');
+assert.ok(result.limitations.some(x=>x.includes('tidak merancang')));
+console.log('Structural quantity takeoff tests passed');
