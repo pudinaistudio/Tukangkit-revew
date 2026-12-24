@@ -9,6 +9,7 @@ const allSideRoom={name:'Ruang Multi Sisi',x:0,y:0,w:4,h:4};const allSideOpening
 assert.equal(one.roomQuantities.length,model.rooms.length,'room-level wall quantities must be returned for every room');
 assert.ok(Math.abs(one.roomWallNetTotal-one.wallArea)<.01,'allocated per-room net wall areas must reconcile with the project wall total');
 assert.ok(one.roomQuantities.every(q=>q.grossWallAreaM2>=q.netWallAreaM2&&q.netWallAreaM2>=0),'room wall quantities must not be negative or exceed gross wall area');
+const brickRow=one.materialRows.find(r=>r.name==='Bata merah (perkiraan)'),hebelRow=one.materialRows.find(r=>r.name==='Hebel 60×20 cm (alternatif)'),plasterRow=one.materialRows.find(r=>r.name==='Plester + acian dua sisi');assert.equal(brickRow.base,one.roomQuantities.reduce((sum,q)=>sum+q.brickApproxUnits,0),'project brick count must equal the sum of room counts');assert.equal(hebelRow.base,one.roomQuantities.reduce((sum,q)=>sum+q.hebelApproxUnits,0),'project hebel alternative count must equal the sum of room counts');assert.ok(Math.abs(plasterRow.base-one.roomQuantities.reduce((sum,q)=>sum+q.plasterBothSidesM2,0))<1e-9,'project plaster area must equal the sum of room quantities');
 const lowWall=api.derive({plot:{width:5,depth:5},rooms:[{name:'Ruang keluarga',x:0,y:0,w:3,h:3}]},{wallHeight:2});
 assert.ok(lowWall.windows.every(w=>w.head<=2),'window head level must never exceed wall height');
 assert.ok(lowWall.windows.every(w=>w.head-w.sill>=.5),'window clear height must remain usable');
