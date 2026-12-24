@@ -10,7 +10,7 @@ case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 default:return null;}}
 function Viewer(canvas,status){
- this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.ready=false;
+ this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.ready=false;this.selectedId=null;
  if(!window.THREE||!THREE.OrbitControls)throw new Error('Pustaka 3D belum termuat. Periksa koneksi internet lalu muat ulang.');
  this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0xf1f3f4);
  this.camera=new THREE.PerspectiveCamera(42,1,.01,1000);
@@ -38,7 +38,7 @@ Viewer.prototype.load=function(instances){
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
   if(a.rotation===90||a.rotation===270)mesh.rotation.y=Math.PI/2;
-  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;self.group.add(mesh);bounds.expandByObject(mesh);
+  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;self.group.add(mesh);bounds.expandByObject(mesh);
  });
  if(bounds.isEmpty()){this.status.textContent='Belum ada bentuk 3D yang dapat ditampilkan.';return;}
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
@@ -46,6 +46,7 @@ Viewer.prototype.load=function(instances){
  this.camera.position.set(dist*.95,dist*.72,dist*1.15);this.camera.near=Math.max(.01,maxDim/1000);this.camera.far=maxDim*30;this.camera.updateProjectionMatrix();
  this.controls.target.set(0,size3.y*.42,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this.renderer.render(this.scene,this.camera);
 };
+Viewer.prototype.select=function(id){this.selectedId=id||null;this.group.children.forEach(function(mesh){if(!mesh.material||!mesh.material.emissive)return;mesh.material.emissive.setHex(mesh.userData.assetId===this.selectedId?0x554400:0x000000);mesh.material.emissiveIntensity=mesh.userData.assetId===this.selectedId?.75:0;},this);this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.setCutaway=function(enabled){
  this.cutaway=!!enabled;var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001';});
  var minZ=Infinity;walls.forEach(function(m){minZ=Math.min(minZ,-m.position.z);});
