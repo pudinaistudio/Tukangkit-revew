@@ -9,6 +9,30 @@ case 'PEL-BET-001':case 'POND-SET-001':return [d.length,d.width,d.thickness];
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 default:return null;}}
+function metadataParts(a){
+ var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
+ var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
+ function add(sx,sy,sz,px,py,pz,color,role){if(sx>0&&sy>0&&sz>0)parts.push({size:[sx,sy,sz],position:[px,py,pz],color:color,role:role});}
+ if(a.code==='KUS-PNT-001'&&w>0&&h>0){
+  var rail=Math.max(.035,Math.min(t,.09));
+  add(rail,h,rail,x-w/2+rail/2,z+h/2,y-.035,0x795438,'door-frame-left');
+  add(rail,h,rail,x+w/2-rail/2,z+h/2,y-.035,0x795438,'door-frame-right');
+  add(w,rail,rail,x,z+h-rail/2,y-.035,0x795438,'door-frame-head');
+ }else if(a.code==='ENG-PNT-001'){
+  add(Math.max(w,.055),Math.max(h,.07),Math.max(t,.018),x,z+h/2,y-.055,0xb8bec4,'door-hinge');
+ }else if(a.code==='HND-PNT-001'){
+  add(Math.max(w,.09),Math.max(h,.09),Math.max(t,.025),x,z+h/2,y-.065,0xc1a36b,'door-handle');
+ }else if(a.code==='KUS-JND-001'&&w>0&&h>0){
+  var r=Math.max(.035,Math.min(t,.08));
+  add(w,r,r,x,z+h-r/2,y-.035,0x526d7d,'window-frame-bottom');
+  add(w,r,r,x,z+r/2,y-.035,0x526d7d,'window-frame-top');
+  add(r,h,r,x-w/2+r/2,z+h/2,y-.035,0x526d7d,'window-frame-left');
+  add(r,h,r,x+w/2-r/2,z+h/2,y-.035,0x526d7d,'window-frame-right');
+ }else if(a.code==='KCA-JND-001'&&w>0&&h>0){
+  add(w,h,Math.max(t,.006),x,z+h/2,y-.012,0x8bc8df,'window-glass');
+ }
+ return parts;
+}
 function Viewer(canvas,status){
  this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.ready=false;this.selectedId=null;
  if(!window.THREE||!THREE.OrbitControls)throw new Error('Pustaka 3D belum termuat. Periksa koneksi internet lalu muat ulang.');
@@ -30,6 +54,18 @@ Viewer.prototype.load=function(instances){
  this.instances=instances||[];while(this.group.children.length)this.group.remove(this.group.children[0]);
  var bounds=new THREE.Box3(),self=this;
  this.instances.forEach(function(a){
+  var p=a.position||{};
+  var special=metadataParts(a);
+  if(special.length){
+   special.forEach(function(part){
+    var g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
+    var m=new THREE.MeshStandardMaterial({color:part.color,roughness:.48,metalness:part.role==='door-hinge'||part.role==='door-handle'?.48:.04,transparent:part.role==='window-glass',opacity:part.role==='window-glass'?.38:1});
+    var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
+    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;
+    self.group.add(piece);bounds.expandByObject(piece);
+   });
+   return;
+  }
   var s=size(a);if(!s||s.some(function(n){return !Number.isFinite(Number(n))||Number(n)<=0;}))return;
   var geometry=a.code==='TUL-BESI-001'?new THREE.CylinderGeometry(Number(a.dimensions.diameter)/2,Number(a.dimensions.diameter)/2,Number(a.dimensions.length),12):new THREE.BoxGeometry(Number(s[0]),Number(s[2]),Number(s[1]));
   if(a.code==='TUL-BESI-001')geometry.rotateZ(Math.PI/2);
@@ -55,5 +91,6 @@ Viewer.prototype.setCutaway=function(enabled){
 };
 Viewer.prototype.reset=function(){this.load(this.instances);};
 Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.controls.dispose();this.renderer.dispose();};
+Viewer.metadataParts=metadataParts;
 window.TukangKit3DViewer=Viewer;
 })();
