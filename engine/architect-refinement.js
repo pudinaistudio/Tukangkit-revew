@@ -98,8 +98,12 @@ function structuralGridSvg(grid,b){
 }
 function refine(model,pkg){
  pkg.editableObjects=editableObjects(model,pkg);
+ // Run parcel/room geometry validation before deriving any structural candidates.
+ pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(Object.assign({},model,{objects:pkg.editableObjects}),pkg):null;
  const rooms=model.rooms||[];
- if(window.TukangKitStructuralGrid&&rooms.length){
+ const blockingGeometryCodes=['INVALID_PARCEL','ROOM_OUT_OF_BOUNDS','ROOM_OUTSIDE_PARCEL_SHAPE','ROOM_OVERLAP'];
+ const structuralGeometryBlocked=!pkg.architecture||pkg.architecture.errors.some(e=>blockingGeometryCodes.includes(e.code));
+ if(window.TukangKitStructuralGrid&&rooms.length&&!structuralGeometryBlocked){
   const bx=Math.min.apply(null,rooms.map(r=>Number(r.x))),by=Math.min.apply(null,rooms.map(r=>Number(r.y)));
   const br=Math.max.apply(null,rooms.map(r=>Number(r.x)+Number(r.w))),bb=Math.max.apply(null,rooms.map(r=>Number(r.y)+Number(r.h)));
   const bounds={x:bx,y:by,w:br-bx,h:bb-by};
@@ -113,10 +117,10 @@ function refine(model,pkg){
    if(registerSvg)pkg.drawings.unshift({stage:'structure-register',name:'02 · Register titik dukung dan garis balok kandidat',svg:registerSvg});
   }else{pkg.structuralElements={status:'unavailable',limitations:['Register elemen struktur belum tersedia.']};}
  }else{
-  pkg.structuralGrid={status:'unavailable',warnings:['Modul grid struktur belum dimuat atau denah belum memiliki ruang.'],limitations:['Grid struktur belum dibuat.']};
+  pkg.structuralGrid={status:structuralGeometryBlocked?'blocked-by-geometry-review':'unavailable',warnings:structuralGeometryBlocked?['Grid struktur ditahan karena validasi batas lahan atau geometri ruang belum lolos. Perbaiki geometri terlebih dahulu.']:['Modul grid struktur belum dimuat atau denah belum memiliki ruang.'],limitations:['Grid struktur tidak dibuat dari geometri yang belum tervalidasi.']};
+  pkg.structuralElements={status:'not-generated',limitations:['Register elemen struktur menunggu geometri lahan dan ruang lolos validasi.']};
  }
 
- pkg.architecture=window.TukangKitArchitecturalEngine?window.TukangKitArchitecturalEngine.analyze(Object.assign({},model,{objects:pkg.editableObjects}),pkg):null;
  const svg=draw(model,pkg);
  if(pkg.architecture&&window.TukangKitConstructionPackage){
   pkg.drawings=(pkg.drawings||[]).map(d=>{
