@@ -5,9 +5,9 @@ let p=parts({code:'KUS-PNT-001',dimensions:{width:.9,height:2.1,thickness:.05},p
 assert.equal(p.length,3);assert.deepEqual(JSON.parse(JSON.stringify(p.map(x=>x.role))),['door-frame-left','door-frame-right','door-frame-head']);
 assert.ok(p.every(x=>x.size.every(n=>n>0)));
 p=parts({code:'ENG-PNT-001',dimensions:{width:.08,height:.1,thickness:.003},position:{x:1.64,y:0,z:.525}});
-assert.equal(p.length,1);assert.equal(p[0].position[1],.525);assert.equal(p[0].role,'door-hinge');
+assert.equal(p.length,3);assert.equal(p[0].position[1],.525);assert.equal(p[0].role,'door-hinge-leaf');assert.equal(p[2].role,'door-hinge-pin');assert.equal(p[2].shape,'cylinder');
 p=parts({code:'HND-PNT-001',dimensions:{width:.12,height:.12,thickness:.03},position:{x:2.37,y:0,z:1.05}});
-assert.equal(p[0].position[1],1.05);assert.equal(p[0].role,'door-handle');
+assert.equal(p.length,2);assert.equal(p[0].position[1],1.05);assert.equal(p[0].role,'door-handle-rosette');assert.equal(p[0].shape,'cylinder');assert.equal(p[1].role,'door-handle-lever');assert.equal(p[1].shape,'cylinder');
 p=parts({code:'KUS-JND-001',dimensions:{width:1.2,height:1.2,thickness:.05},position:{x:2,y:3,z:.9}});
 assert.equal(p.length,4);assert.ok(p.every(x=>x.role.indexOf('window-frame-')===0));
 p=parts({code:'KCA-JND-001',dimensions:{width:1.1,height:1.1,thickness:.005},position:{x:2,y:3,z:.95}});
