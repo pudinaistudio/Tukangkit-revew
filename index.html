@@ -215,6 +215,8 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <div class="asset-3d-wrap"><canvas id="asset3DCanvas" aria-label="Model bangunan 3D yang dapat diputar dengan sentuhan"></canvas></div>
     <div class="asset-3d-toolbar"><button type="button" id="asset3DReset">Atur ulang sudut</button><button type="button" id="asset3DCutaway">Lihat bagian dalam</button><button type="button" id="asset3DFit">Muat ulang model</button></div>
     <p class="asset-3d-hint" id="asset3DStatus" aria-live="polite">Model 3D akan muncul setelah ruangan uji atau aset dari denah ditampilkan.</p>
+    <h4>Ringkasan ruang uji</h4>
+    <div id="asset3DRoomSummary" class="asset-component-detail">Ringkasan akan muncul setelah ruang dibentuk.</div>
     <h4>Komponen yang terpasang</h4>
     <p class="hint">Pilih salah satu aset untuk melihat kode, fungsi, ukuran aktual, posisi, bahan, dan bagian-bagiannya. Komponen yang dipilih akan disorot pada model 3D.</p>
     <div id="asset3DComponents" class="asset-component-list" aria-live="polite">Belum ada aset yang dimuat.</div>
@@ -603,7 +605,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 const $=s=>document.querySelector(s);
 const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
 (function(){
-var preview=document.getElementById('assetWorkshopPreview'),build=document.getElementById('assetRoomBuild'),canvas=document.getElementById('assetWorkshopCanvas'),status=document.getElementById('assetWorkshopStatus'),threeCanvas=document.getElementById('asset3DCanvas'),threeStatus=document.getElementById('asset3DStatus'),componentList=document.getElementById('asset3DComponents'),componentDetail=document.getElementById('asset3DDetail'),viewer=null,cutaway=false,selectedAssetId=null;
+var preview=document.getElementById('assetWorkshopPreview'),build=document.getElementById('assetRoomBuild'),canvas=document.getElementById('assetWorkshopCanvas'),status=document.getElementById('assetWorkshopStatus'),threeCanvas=document.getElementById('asset3DCanvas'),threeStatus=document.getElementById('asset3DStatus'),componentList=document.getElementById('asset3DComponents'),componentDetail=document.getElementById('asset3DDetail'),roomSummary=document.getElementById('asset3DRoomSummary'),viewer=null,cutaway=false,selectedAssetId=null;
 if(!canvas||!status||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;
 var activeInstances=[],activeWarnings=[],activeLabel='',activeView='iso';
 var viewNames={iso:'3D isometrik',top:'tampak atas',front:'tampak depan',side:'tampak samping',inside:'tampilan dalam'};
@@ -621,7 +623,7 @@ function renderComponentDetail(asset){
  var dims=Object.keys(d).map(function(k){return (labels[k]||k)+': '+fmtM(d[k]);}).join(' • ');
  var p=asset.position||{},pos='X '+fmtM(p.x||0)+' • Y '+fmtM(p.y||0)+' • Z '+fmtM(p.z||0);
  var html='<h5>'+asset.name+' <small>('+asset.code+')</small></h5><p><b>Fungsi:</b> '+(meta?meta.purpose:asset.description||'Belum ada keterangan')+'</p><p><b>Ukuran aktual:</b> '+dims+'</p><p><b>Posisi dasar:</b> '+pos+'</p><p><b>Bahan:</b> '+(asset.material||'Belum ditentukan')+'</p>';
- if(meta&&meta.parts.length)html+='<p><b>Bagian/komponen:</b></p><ul>'+meta.parts.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
+ if(meta&&meta.parts.length)html+='<p><b>Bagian/komponen (daftar spesifikasi; tidak semuanya sudah menjadi model 3D terpisah):</b></p><ul>'+meta.parts.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
  if(meta&&meta.requiredData.length)html+='<p><b>Data yang masih perlu dilengkapi:</b> '+meta.requiredData.join(', ')+'.</p>';
  if(meta&&meta.inspection)html+='<p><b>Catatan pemeriksaan:</b> '+meta.inspection+'</p>';
  componentDetail.innerHTML=html;
@@ -648,7 +650,7 @@ if(componentList)componentList.addEventListener('click',function(e){
 function showScene(scene,label){
  var checked=window.TukangKitAssetAssembly.assemble(scene);
  if(!checked.ok){status.textContent='Pemeriksaan aset gagal: '+checked.errors.join(' ');return;}
- activeInstances=checked.instances;activeWarnings=(scene.warnings||[]).concat(checked.warnings||[]);activeLabel=label+' ('+checked.instances.length+' aset)';selectedAssetId=null;renderComponentList();if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';
+ activeInstances=checked.instances;activeWarnings=(scene.warnings||[]).concat(checked.warnings||[]);activeLabel=label+' ('+checked.instances.length+' aset)';selectedAssetId=null;renderComponentList();if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';if(roomSummary){var r=scene.room||{},s=scene.summary||{},op=scene.openings||[];roomSummary.textContent=(r.width&&r.depth?'Ukuran ruang: '+fmtM(r.width)+' × '+fmtM(r.depth)+' • Luas '+Number(r.area||0).toLocaleString('id-ID')+' m². ':'')+(r.height?'Tinggi dinding: '+fmtM(r.height)+'. ':'')+'Panel dinding: '+(s.wallPanelCount||activeInstances.filter(function(a){return a.code==='DIND-BATA-001';}).length)+'. Bukaan: '+op.length+'. '+op.map(function(o){return (o.kind==='door'?'Pintu':'Jendela')+' '+fmtM(o.width)+' lebar × '+fmtM(o.height)+' tinggi';}).join('; ')+'.';}
  renderView('iso');
  if(threeCanvas&&window.TukangKit3DViewer){try{if(!viewer)viewer=new window.TukangKit3DViewer(threeCanvas,threeStatus);viewer.load(activeInstances);viewer.select(null);cutaway=false;var cb=document.getElementById('asset3DCutaway');if(cb)cb.textContent='Lihat bagian dalam';if(threeStatus)threeStatus.textContent='3D aktif • putar dengan satu jari; cubit dua jari untuk zoom.';}catch(e){if(threeStatus)threeStatus.textContent='3D belum aktif: '+e.message+' Pratinjau sudut 2D tetap tersedia.';}}else if(threeStatus){threeStatus.textContent='Pustaka 3D tidak termuat. Pratinjau sudut 2D tetap tersedia.';}
 }
