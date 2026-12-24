@@ -16,12 +16,9 @@ function build(input){
  });
  var xs=uniqueSorted([x,x+w].concat(validRooms.flatMap(function(r){return [r.x,r.x+r.w];})),tol);
  var ys=uniqueSorted([y,y+h].concat(validRooms.flatMap(function(r){return [r.y,r.y+r.h];})),tol);
- var edges=[
-  {axis:'x',fixed:y,start:x,end:x+w,boundary:true},
-  {axis:'x',fixed:y+h,start:x,end:x+w,boundary:true},
-  {axis:'y',fixed:x,start:y,end:y+h,boundary:true},
-  {axis:'y',fixed:x+w,start:y,end:y+h,boundary:true}
- ];
+ // Only mapped room-wall edges become candidate segments. A rectangular
+ // envelope around irregular or separated rooms must never bridge empty space.
+ var edges=[];
  validRooms.forEach(function(r){
   edges.push({axis:'x',fixed:r.y,start:r.x,end:r.x+r.w},{axis:'x',fixed:r.y+r.h,start:r.x,end:r.x+r.w},
    {axis:'y',fixed:r.x,start:r.y,end:r.y+r.h},{axis:'y',fixed:r.x+r.w,start:r.y,end:r.y+r.h});
@@ -55,7 +52,7 @@ function build(input){
  if(maxSpan>6)warnings.push('Ada segmen garis kandidat lebih dari 6 m; perlu ditinjau insinyur.');
  if(xs.length>12||ys.length>12)warnings.push('Jumlah garis sangat rapat; sederhanakan berdasarkan sistem struktur yang direncanakan.');
  warnings.push('Titik dan segmen hanya mengikuti perpotongan serta batas dinding/footprint yang terpetakan; belum tentu merupakan kolom atau balok yang dibutuhkan.');
- warnings.push('Tidak dibuat titik atau garis pada perpotongan sumbu yang berada di ruang kosong tanpa hubungan dengan tepi geometri.');
+ warnings.push('Batas luar hanya diwakili tepi ruang yang benar-benar dipetakan; mesin tidak menarik garis perimeter imajiner melintasi area kosong atau bentuk lahan tidak beraturan.');
  return {version:'0.2.0',status:errors.length?'needs-geometry-review':'concept-grid-only',axes:{x:xs,y:ys},nodes:nodes,beams:beams,errors:errors,warnings:warnings,summary:{xAxisCount:xs.length,yAxisCount:ys.length,candidateJunctionCount:nodes.length,candidateBeamLineCount:beams.length,maxCandidateSpanM:Number(maxSpan.toFixed(3))},limitations:['Grid adalah koordinasi geometri, bukan penentuan jalur beban atau sistem rangka.','Titik pada tepi dinding bukan otomatis kolom; garis dinding bukan otomatis balok.','Tidak menghitung beban, momen, geser, lendutan, stabilitas, dimensi, atau tulangan.','Semua elemen harus ditinjau dan dihitung insinyur struktur berdasarkan data tanah, material, beban, dan aturan setempat.']};
 }
 var api={build:build,version:'0.2.0'};
