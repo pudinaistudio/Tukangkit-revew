@@ -12,16 +12,21 @@ default:return null;}}
 function metadataParts(a){
  var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
- function add(sx,sy,sz,px,py,pz,color,role){if(sx>0&&sy>0&&sz>0)parts.push({size:[sx,sy,sz],position:[px,py,pz],color:color,role:role});}
+ function add(sx,sy,sz,px,py,pz,color,role,shape,rotation){if(sx>0&&sy>0&&sz>0)parts.push({size:[sx,sy,sz],position:[px,py,pz],color:color,role:role,shape:shape||'box',rotation:rotation||[0,0,0]});}
  if(a.code==='KUS-PNT-001'&&w>0&&h>0){
   var rail=Math.max(.035,Math.min(t,.09));
   add(rail,h,rail,x-w/2+rail/2,z+h/2,y-.035,0x795438,'door-frame-left');
   add(rail,h,rail,x+w/2-rail/2,z+h/2,y-.035,0x795438,'door-frame-right');
   add(w,rail,rail,x,z+h-rail/2,y-.035,0x795438,'door-frame-head');
  }else if(a.code==='ENG-PNT-001'){
-  add(Math.max(w,.055),Math.max(h,.07),Math.max(t,.018),x,z,y-.055,0xb8bec4,'door-hinge');
+  var hw=Math.max(w,.08),hh=Math.max(h,.1),ht=Math.max(t,.012);
+  add(hw*.72,hh*.82,ht,x-hw*.12,z,y-.052,0xb8bec4,'door-hinge-leaf');
+  add(hw*.72,hh*.82,ht,x+hw*.12,z,y-.052,0xb8bec4,'door-hinge-leaf');
+  add(ht*1.65,hh,ht*1.65,x,z,y-.065,0x89939b,'door-hinge-pin','cylinder');
  }else if(a.code==='HND-PNT-001'){
-  add(Math.max(w,.09),Math.max(h,.09),Math.max(t,.025),x,z,y-.065,0xc1a36b,'door-handle');
+  var rw=Math.max(w,.12),rh=Math.max(h,.12),rd=Math.max(t,.025);
+  add(rw*.58,rh*.58,rd*.55,x-rw*.2,z,y-.06,0xc1a36b,'door-handle-rosette','cylinder',[Math.PI/2,0,0]);
+  add(rw*.82,Math.max(.018,rh*.16),Math.max(.018,rd*.62),x+rw*.18,z,y-.085,0xc1a36b,'door-handle-lever','cylinder',[0,0,Math.PI/2]);
  }else if(a.code==='KUS-JND-001'&&w>0&&h>0){
   var r=Math.max(.035,Math.min(t,.08));
   add(w,r,r,x,z+r/2,y-.035,0x526d7d,'window-frame-bottom');
@@ -68,10 +73,11 @@ Viewer.prototype.load=function(instances){
   var special=metadataParts(a);
   if(special.length){
    special.forEach(function(part){
-    var g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
+    var g=part.shape==='cylinder'?new THREE.CylinderGeometry(part.size[0]/2,part.size[0]/2,part.size[1],16):new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
+    if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=new THREE.MeshStandardMaterial({color:part.color,roughness:.48,metalness:part.role==='door-hinge'||part.role==='door-handle'?.48:.04,transparent:part.role==='window-glass',opacity:part.role==='window-glass'?.38:1});
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
-    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;
+    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';
     self.group.add(piece);bounds.expandByObject(piece);
    });
    return;
