@@ -683,13 +683,14 @@ function renderAssetRab(instances){
  if(!summary||!host||!window.TukangKitAssetRabBridge)return;
  if(assetRabLoadedProject!==((document.getElementById("assetRabProjectName")||{}).value||"").trim())loadAssetRabProject();
  var result=window.TukangKitAssetRabBridge.build(instances),table=document.createElement('table'),head=document.createElement('tr');
- ['Kode item RAB','Uraian','Volume','Satuan','Spesifikasi','Merek','Produk / tipe','Harga satuan','Subtotal'].forEach(function(v){var th=document.createElement('th');th.textContent=v;head.appendChild(th);});table.appendChild(head);
+ ['Kode item RAB','Uraian','Volume','Satuan','Sumber aset','Spesifikasi','Merek','Produk / tipe','Harga satuan','Subtotal'].forEach(function(v){var th=document.createElement('th');th.textContent=v;head.appendChild(th);});table.appendChild(head);
  var priced=0,total=0;
  function field(value,type,placeholder){var el=document.createElement(type==='select'?'select':'input');if(type!=='select')el.type=type;el.placeholder=placeholder||'';el.value=value==null?'':String(value);return el;}
  result.rows.forEach(function(item){
   var key=item.itemCode+'|'+item.unit,sel=assetRabSelections[key]||{},tr=document.createElement('tr');
   function cell(node){var td=document.createElement('td');td.appendChild(node);tr.appendChild(td);}
   [item.itemCode,item.label,Number(item.quantity).toLocaleString('id-ID',{maximumFractionDigits:3}),item.unit].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  var source=document.createElement('td');source.textContent=(item.sourceAssetCount||item.sourceAssetIds.length)+' aset';source.title='ID aset: '+item.sourceAssetIds.join(', ')+' | Kode: '+item.sourceAssetCodes.join(', ')+' | Rumus: '+item.formula;tr.appendChild(source);
   var spec=document.createElement('select');spec.setAttribute('aria-label','Spesifikasi '+item.label);
   var empty=document.createElement('option');empty.value='';empty.textContent='Pilih spesifikasi';spec.appendChild(empty);
   (item.specificationOptions||[]).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;spec.appendChild(o);});spec.value=sel.specification||'';cell(spec);
