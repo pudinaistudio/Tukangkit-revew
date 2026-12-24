@@ -68,7 +68,7 @@ function derive(model,opts){
  rooms.forEach(r=>{
   const exposed=exposedEdges(r,rooms);
   if(r.name.toLowerCase().includes('keluarga')||r.name.toLowerCase().includes('tamu')){
-   const edge=exposed.find(e=>e.len>=.8&&((e.side==='front'&&Math.abs(e.coord-bounds.y)<.03)||(e.side==='back'&&Math.abs(e.coord-bounds.bottom)<.03)||(e.side==='left'&&Math.abs(e.coord-bounds.x)<.03)||(e.side==='right'&&Math.abs(e.coord-bounds.right)<.03)))||exposed.find(e=>e.len>=.8);
+   const edge=exposed.find(e=>e.len>=.8&&((e.side==='front'&&Math.abs(e.coord-bounds.y)<.03)||(e.side==='back'&&Math.abs(e.coord-bounds.bottom)<.03)||(e.side==='left'&&Math.abs(e.coord-bounds.x)<.03)||(e.side==='right'&&Math.abs(e.coord-bounds.right)<.03)));
    if(edge){
     const width=Math.min(.9,edge.len*.8),center=(edge.start+edge.end)/2;
     const point=edge.axis==='v'?{x:edge.coord,y:center}:{x:center,y:edge.coord};
@@ -87,7 +87,7 @@ function derive(model,opts){
  const stairs=floors>1?{count:1,clearWidth:1,approxRun:3.2,approxRise:3.2,footprint:3.2,kind:'tangga lurus / L perlu dipilih',status:'lokasi dan tinggi antar-lantai wajib dikonfirmasi'}:null;
  if(floors>1)warnings.push('Tangga ditampilkan sebagai simbol dan kebutuhan ruang awal; posisi, jumlah anak tangga, bordes, tinggi riser, dan headroom belum dihitung tanpa tinggi lantai.');
  if(!doors.length)warnings.push('Belum ada hubungan ruang yang cukup panjang untuk kandidat pintu otomatis. Tambahkan ruang yang saling berbatasan atau tentukan pintu manual.');
- if(!windows.length)warnings.push('Belum ada jendela otomatis pada batas tapak ruang; periksa bukaan ke halaman atau void.');
+ if(!windows.length)warnings.push('Belum ada jendela kandidat pada sisi dinding ruang yang terbuka; periksa kebutuhan bukaan ke halaman atau void.');
  warnings.push('Pintu dan jendela adalah kandidat otomatis dari geometri ruang. Arah ayun, kusen, ventilasi, privasi, dan ukuran final perlu disunting.');
  const wallOuter=outerPerimeter*wallHeight,partitionLength=connections.reduce((s,c)=>s+c.wall,0),wallPartition=partitionLength*wallHeight;
  const doorHeightInput=opts&&opts.doorHeight,doorHeightValid=doorHeightInput!==undefined&&doorHeightInput!==null&&doorHeightInput!==''&&Number.isFinite(Number(doorHeightInput))&&Number(doorHeightInput)>0&&Number(doorHeightInput)<=wallHeight;
@@ -455,5 +455,5 @@ function roomViewSvg(model,pkg,room,index,view){
  out.push('</svg>');return out.join('');
 }
 function generate(model,opts){const p=derive(model,opts||{});const drawings=p.stages.map(s=>({stage:s.id,name:s.name,svg:svg(model,p,s)}));(model.rooms||[]).forEach((room,i)=>['plan','outside','inside','back','left','right','section'].forEach(view=>drawings.push({stage:'room-'+(i+1)+'-'+view,roomId:'R'+(i+1),roomName:room.name||('Ruang '+(i+1)),view,name:'R'+(i+1)+' · '+(room.name||('Ruang '+(i+1)))+' · '+({plan:'Denah ruang',outside:'Tampak luar',inside:'Tampak dalam',back:'Tampak belakang',left:'Tampak samping kiri',right:'Tampak samping kanan',section:'Potongan atas dinding'}[view]),svg:roomViewSvg(model,p,room,i,view)})));drawings.push({stage:'foundation-detail',name:'11 · Detail potongan pondasi dan stek kolom',svg:detailSvg('foundation-detail',p)});drawings.push({stage:'column-detail',name:'12 · Detail penulangan kolom',svg:detailSvg('column-detail',p)});drawings.push({stage:'joint-detail',name:'13 · Detail hubungan kolom dan sloof',svg:detailSvg('joint-detail',p)});return Object.assign({schema:'tukangkit-construction-package-v1',createdAt:new Date().toISOString()},p,{drawings})}
-window.TukangKitConstructionPackage={version:'1.3.4',generate,derive,svg,roomViewSvg};
+window.TukangKitConstructionPackage={version:'1.3.5',generate,derive,svg,roomViewSvg};
 })();
