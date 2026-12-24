@@ -77,16 +77,23 @@ function editableObjects(model,pkg){
  return out;
 }
 function structuralGridSvg(grid,b){
- if(!grid||!grid.axes||!grid.axes.x.length||!grid.axes.y.length)return '';
- const w=b.w,h=b.h,pad=64,scale=Math.min(620/w,440/h),W=w*scale+pad*2,H=h*scale+pad*2+30;
+ if(!grid||!Array.isArray(grid.nodes)||!Array.isArray(grid.beams)||!grid.nodes.length)return '';
+ const w=b.w,h=b.h,pad=64,scale=Math.min(620/w,440/h),W=w*scale+pad*2,H=h*scale+pad*2+44;
  const X=v=>pad+(v-b.x)*scale,Y=v=>pad+(v-b.y)*scale,out=[];
  out.push('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="#fff"/>');
- out.push('<text x="'+pad+'" y="25" font-size="15" font-weight="bold" fill="#24392d">TUKANGKIT · GRID STRUKTUR KONSEP</text>');
+ out.push('<text x="'+pad+'" y="25" font-size="15" font-weight="bold" fill="#24392d">TUKANGKIT · GARIS KOORDINASI STRUKTUR KONSEP</text>');
  out.push('<rect x="'+pad+'" y="'+pad+'" width="'+(w*scale)+'" height="'+(h*scale)+'" fill="#faf9f5" stroke="#263d30" stroke-width="3"/>');
- grid.axes.x.forEach((v,i)=>{const xx=X(v);out.push('<path d="M '+xx+' '+pad+' V '+(pad+h*scale)+'" stroke="#3976a5" stroke-width="1.5" stroke-dasharray="7 4"/>');out.push('<circle cx="'+xx+'" cy="'+(pad-20)+'" r="11" fill="#e6f0f7" stroke="#3976a5"/><text x="'+xx+'" y="'+(pad-16)+'" text-anchor="middle" font-size="11" fill="#214d70">'+String.fromCharCode(65+i)+'</text>');});
- grid.axes.y.forEach((v,i)=>{const yy=Y(v);out.push('<path d="M '+pad+' '+yy+' H '+(pad+w*scale)+'" stroke="#3976a5" stroke-width="1.5" stroke-dasharray="7 4"/>');out.push('<circle cx="'+(pad-22)+'" cy="'+yy+'" r="11" fill="#e6f0f7" stroke="#3976a5"/><text x="'+(pad-22)+'" y="'+(yy+4)+'" text-anchor="middle" font-size="11" fill="#214d70">'+(i+1)+'</text>');});
- grid.nodes.forEach(node=>out.push('<circle cx="'+X(node.x)+'" cy="'+Y(node.y)+'" r="3.5" fill="#bd7629"/>'));
- out.push('<text x="'+pad+'" y="'+(H-12)+'" font-size="10" fill="#765c36">Titik dan garis adalah kandidat geometri, bukan posisi kolom/balok final.</text></svg>');
+ grid.beams.forEach(seg=>{
+  const a=grid.nodes.find(n=>n.id===seg.from),z=grid.nodes.find(n=>n.id===seg.to);
+  if(!a||!z)return;
+  out.push('<path d="M '+X(a.x)+' '+Y(a.y)+' L '+X(z.x)+' '+Y(z.y)+'" stroke="#3976a5" stroke-width="3" stroke-dasharray="7 4"/>');
+ });
+ grid.nodes.forEach(node=>{
+  out.push('<circle cx="'+X(node.x)+'" cy="'+Y(node.y)+'" r="5" fill="#fff" stroke="#bd7629" stroke-width="2.5"/>');
+  out.push('<text x="'+(X(node.x)+7)+'" y="'+(Y(node.y)-7)+'" font-size="9" fill="#76501f">'+esc(node.id)+'</text>');
+ });
+ out.push('<text x="'+pad+'" y="'+(H-26)+'" font-size="10" fill="#765c36">Garis biru hanya segmen kandidat yang mengikuti tepi geometri terpetakan.</text>');
+ out.push('<text x="'+pad+'" y="'+(H-10)+'" font-size="9" fill="#65736a">Bukan penetapan balok/kolom final; wajib dihitung dan disahkan insinyur struktur.</text></svg>');
  return out.join('');
 }
 function refine(model,pkg){
