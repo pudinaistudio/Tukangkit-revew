@@ -19,9 +19,9 @@ function metadataParts(a){
   add(rail,h,rail,x+w/2-rail/2,z+h/2,y-.035,0x795438,'door-frame-right');
   add(w,rail,rail,x,z+h-rail/2,y-.035,0x795438,'door-frame-head');
  }else if(a.code==='ENG-PNT-001'){
-  add(Math.max(w,.055),Math.max(h,.07),Math.max(t,.018),x,z+h/2,y-.055,0xb8bec4,'door-hinge');
+  add(Math.max(w,.055),Math.max(h,.07),Math.max(t,.018),x,z,y-.055,0xb8bec4,'door-hinge');
  }else if(a.code==='HND-PNT-001'){
-  add(Math.max(w,.09),Math.max(h,.09),Math.max(t,.025),x,z+h/2,y-.065,0xc1a36b,'door-handle');
+  add(Math.max(w,.09),Math.max(h,.09),Math.max(t,.025),x,z,y-.065,0xc1a36b,'door-handle');
  }else if(a.code==='KUS-JND-001'&&w>0&&h>0){
   var r=Math.max(.035,Math.min(t,.08));
   add(w,r,r,x,z+h-r/2,y-.035,0x526d7d,'window-frame-bottom');
