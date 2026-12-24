@@ -24,8 +24,8 @@ function metadataParts(a){
   add(Math.max(w,.09),Math.max(h,.09),Math.max(t,.025),x,z,y-.065,0xc1a36b,'door-handle');
  }else if(a.code==='KUS-JND-001'&&w>0&&h>0){
   var r=Math.max(.035,Math.min(t,.08));
-  add(w,r,r,x,z+h-r/2,y-.035,0x526d7d,'window-frame-bottom');
-  add(w,r,r,x,z+r/2,y-.035,0x526d7d,'window-frame-top');
+  add(w,r,r,x,z+r/2,y-.035,0x526d7d,'window-frame-bottom');
+  add(w,r,r,x,z+h-r/2,y-.035,0x526d7d,'window-frame-top');
   add(r,h,r,x-w/2+r/2,z+h/2,y-.035,0x526d7d,'window-frame-left');
   add(r,h,r,x+w/2-r/2,z+h/2,y-.035,0x526d7d,'window-frame-right');
  }else if(a.code==='KCA-JND-001'&&w>0&&h>0){
