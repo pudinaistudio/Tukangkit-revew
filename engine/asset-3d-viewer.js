@@ -48,15 +48,15 @@ function Viewer(canvas,status){
  var grid=new THREE.GridHelper(30,30,0x9ba5ad,0xd5dade);grid.position.y=-.012;this.scene.add(grid);
  this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);
  this._tapStart=null;
- this._pointerDown=function(e){self._tapStart={x:e.clientX,y:e.clientY};};
+ this._pointerDown=function(e){if(!e.isPrimary)return;self._tapStart={x:e.clientX,y:e.clientY};};
  this._pointerUp=function(e){
-  if(!self._tapStart)return;
+  if(!e.isPrimary||!self._tapStart)return;
   var dx=e.clientX-self._tapStart.x,dy=e.clientY-self._tapStart.y;self._tapStart=null;
   if(dx*dx+dy*dy>64)return;
   self.pick(e.clientX,e.clientY);
  };
  canvas.addEventListener('pointerdown',this._pointerDown);
- canvas.addEventListener('pointerup',this._pointerUp);
+ canvas.addEventListener('pointerup',this._pointerUp);this._pointerCancel=function(){self._tapStart=null;};canvas.addEventListener('pointercancel',this._pointerCancel);
  this._animate=function(){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
 Viewer.prototype.resize=function(){var w=Math.max(280,this.canvas.clientWidth||this.canvas.parentElement.clientWidth||320),h=Math.max(260,this.canvas.clientHeight||390);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();};
@@ -94,7 +94,7 @@ Viewer.prototype.load=function(instances){
 };
 Viewer.prototype.pick=function(clientX,clientY){
  if(!this.ready||!this.renderer||!this.camera)return null;
- var rect=this.canvas.getBoundingClientRect(),x=(clientX-rect.left)/rect.width*2-1,y=-((clientY-rect.top)/rect.height)*2+1;
+ var rect=this.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;var x=(clientX-rect.left)/rect.width*2-1,y=-((clientY-rect.top)/rect.height)*2+1;
  var pointer=new THREE.Vector2(x,y),ray=new THREE.Raycaster();ray.setFromCamera(pointer,this.camera);
  var hits=ray.intersectObjects(this.group.children,false),id=hits.length?hits[0].object.userData.assetId:null;
  if(id){this.select(id);if(typeof this.onSelect==='function')this.onSelect(id);}
@@ -108,7 +108,7 @@ Viewer.prototype.setCutaway=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.reset=function(){this.load(this.instances);};
-Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.canvas.removeEventListener('pointerdown',this._pointerDown);this.canvas.removeEventListener('pointerup',this._pointerUp);this.controls.dispose();this.renderer.dispose();};
+Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.canvas.removeEventListener('pointerdown',this._pointerDown);this.canvas.removeEventListener('pointerup',this._pointerUp);this.canvas.removeEventListener('pointercancel',this._pointerCancel);this.controls.dispose();this.renderer.dispose();};
 Viewer.metadataParts=metadataParts;
 window.TukangKit3DViewer=Viewer;
 })();
