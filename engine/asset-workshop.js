@@ -25,7 +25,7 @@ function draw(canvas,instances){
  for(var g=-5;g<=5;g++){var a=project({x:g,y:-5,z:0},cx,base,scale),b=project({x:g,y:5,z:0},cx,base,scale),c=project({x:-5,y:g,z:0},cx,base,scale),d=project({x:5,y:g,z:0},cx,base,scale);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.stroke();}
  valid.sort(function(a,b){var pa=a.a.position||{},pb=b.a.position||{};return (pa.x||0)+(pa.y||0)+(pa.z||0)-(pb.x||0)-(pb.y||0)-(pb.z||0);});
  valid.forEach(function(o){
-  var a=o.a,d=o.d,p=a.position||{},x=(Number(p.x)||0)-d[0]/2,y=(Number(p.y)||0)-d[1]/2,z=Number(p.z)||0;
+  var a=o.a,d=o.d.slice(),p=a.position||{},x=(Number(p.x)||0)-d[0]/2,y=(Number(p.y)||0)-d[1]/2,z=Number(p.z)||0;if(a.rotation===90||a.rotation===270){var swap=d[0];d[0]=d[1];d[1]=swap;x=(Number(p.x)||0)-d[0]/2;y=(Number(p.y)||0)-d[1]/2;}
   var v=[{x:x,y:y,z:z},{x:x+d[0],y:y,z:z},{x:x+d[0],y:y+d[1],z:z},{x:x,y:y+d[1],z:z},{x:x,y:y,z:z+d[2]},{x:x+d[0],y:y,z:z+d[2]},{x:x+d[0],y:y+d[1],z:z+d[2]},{x:x,y:y+d[1],z:z+d[2]}].map(function(pt){return project(pt,cx,base,scale);});
   function face(ids,color){ctx.beginPath();ctx.moveTo(v[ids[0]].x,v[ids[0]].y);for(var i=1;i<ids.length;i++)ctx.lineTo(v[ids[i]].x,v[ids[i]].y);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#35404a';ctx.lineWidth=1.3;ctx.stroke();}
   var col=COLORS[a.code]||'#9ba5aa';face([0,1,5,4],col);face([1,2,6,5],shade(col,-18));face([4,5,6,7],shade(col,18));
