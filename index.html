@@ -196,9 +196,9 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <p class="note">Konsep dan estimasi bukan gambar kerja konstruksi. Struktur, utilitas, perizinan, dan keselamatan harus diperiksa tenaga profesional.</p>
   <div class="card" id="assetWorkshop">
     <h3>🧱 Bengkel Aset Orisinal TukangKit</h3>
-    <p class="hint">Lihat contoh rakitan parametrik dari pustaka aset internal. Bentuk dibuat dari kode dan ukuran, bukan model unduhan.</p>
+    <p class="hint">Ubah dinding dari denah aktif menjadi panel aset parametrik. Jika belum ada denah, sistem menampilkan contoh rakitan. Bentuk dibuat dari kode dan ukuran.</p>
     <canvas id="assetWorkshopCanvas" width="900" height="520" role="img" aria-label="Pratinjau isometrik aset bangunan konseptual"></canvas>
-    <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan contoh rakitan</button></div>
+    <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
   </div>
   </div>
@@ -574,7 +574,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 <script>
 const $=s=>document.querySelector(s);
 const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'–';
-(function(){var b=document.getElementById('assetWorkshopPreview'),c=document.getElementById('assetWorkshopCanvas'),s=document.getElementById('assetWorkshopStatus');if(!b||!c||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;b.addEventListener('click',function(){try{var scene=window.TukangKitAssetWorkshop.starter();var checked=window.TukangKitAssetAssembly.assemble(scene);if(!checked.ok){s.textContent='Rakitan belum valid: '+checked.errors.join(' ');return;}var result=window.TukangKitAssetWorkshop.draw(c,checked.instances);var warning=checked.warnings.length?' Catatan: '+checked.warnings.length+' elemen struktur wajib ditinjau insinyur.':'';s.textContent=result.ok?'Pratinjau berhasil: '+result.count+' aset orisinal konseptual lolos pemeriksaan geometri dasar.'+warning+' Bukan bukti keamanan atau gambar kerja final.':'Pratinjau belum tersedia.';}catch(e){s.textContent='Pratinjau gagal: '+e.message;}});})();
+(function(){var b=document.getElementById('assetWorkshopPreview'),c=document.getElementById('assetWorkshopCanvas'),s=document.getElementById('assetWorkshopStatus');if(!b||!c||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;b.addEventListener('click',function(){try{var project=window.TukangKitSketchEngine&&window.TukangKitSketchEngine.getProject?window.TukangKitSketchEngine.getProject():null,scene=null,source='';if(project&&Array.isArray(project.rooms)&&project.rooms.length&&window.TukangKitAssetPlanBridge){scene=window.TukangKitAssetPlanBridge.build(project,{wallHeight:3});if(!scene.ok){s.textContent='Denah belum dapat diubah menjadi aset: '+scene.errors.join(' ');return;}source=' dari '+scene.summary.roomCount+' ruang pada denah aktif';}else{scene=window.TukangKitAssetWorkshop.starter();source=' contoh rakitan';}var checked=window.TukangKitAssetAssembly.assemble(scene);if(!checked.ok){s.textContent='Rakitan belum valid: '+checked.errors.join(' ');return;}var result=window.TukangKitAssetWorkshop.draw(c,checked.instances);var warning=(checked.warnings.length||scene.warnings&&scene.warnings.length)?' Catatan: '+(checked.warnings.length+(scene.warnings||[]).length)+' hal perlu ditinjau.':'';s.textContent=result.ok?'Pratinjau '+result.count+' panel/aset konseptual'+source+'.'+warning+' Bukaan pintu/jendela hanya dipotong bila koordinat dan ukuran tersedia. Bukan gambar kerja final atau bukti keamanan struktur.':'Pratinjau belum tersedia.';}catch(e){s.textContent='Pratinjau gagal: '+e.message;}});})();
 
 let areaM2=0;var lastRows=[],lastTileRabRows=[],lastTileRabTotal=0;
 
@@ -2460,6 +2460,7 @@ paint();
 <script src="./engine/asset-assembly.js?v=0.1.0"></script>
 <script src="./engine/asset-geometry.js?v=0.1.0"></script>
 <script src="./engine/asset-workshop.js?v=0.1.0"></script>
+<script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
 
 <script src="./engine/architectural-engine.js?v=1.10.6"></script>
 <script src="./engine/structural-grid.js?v=0.2.0"></script>
