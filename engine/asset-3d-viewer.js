@@ -26,7 +26,7 @@ function metadataParts(a){
  }else if(a.code==='HND-PNT-001'){
   var rw=Math.max(w,.12),rh=Math.max(h,.12),rd=Math.max(t,.025);
   add(rw*.58,rh*.58,rd*.55,x-rw*.2,z,y-.06,0xc1a36b,'door-handle-rosette','cylinder',[Math.PI/2,0,0]);
-  add(rw*.82,Math.max(.018,rh*.16),Math.max(.018,rd*.62),x+rw*.18,z,y-.085,0xc1a36b,'door-handle-lever','cylinder',[0,0,Math.PI/2]);
+  add(Math.max(.018,rd*.72),rw*.82,Math.max(.018,rd*.72),x+rw*.18,z,y-.085,0xc1a36b,'door-handle-lever','cylinder',[0,0,Math.PI/2]);
  }else if(a.code==='KUS-JND-001'&&w>0&&h>0){
   var r=Math.max(.035,Math.min(t,.08));
   add(w,r,r,x,z+r/2,y-.035,0x526d7d,'window-frame-bottom');
