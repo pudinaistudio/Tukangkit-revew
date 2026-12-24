@@ -27,7 +27,7 @@ function build(input){
  instances.push({id:'room-window-001',code:'JND-STD-001',dimensions:{width:windowWidth,height:windowHeight,thickness:.06},position:{x:width/2,y:depth,z:windowSill}});
  warnings=warnings.concat(wall.warnings||[]);
  warnings.push('Ini model geometri satu ruang untuk uji mesin. Pelat lantai, dinding, pintu, dan jendela bukan gambar kerja konstruksi atau verifikasi struktur.');
- return {ok:true,room:{name:room.name,width:width,depth:depth,height:height,area:Number((width*depth).toFixed(3))},instances:instances,connections:[],openings:wall.openings,errors:[],warnings:warnings,summary:{roomCount:1,wallPanelCount:wall.instances.length,floorCount:1,doorCount:1,windowCount:1,assetCount:instances.length,openingCount:wall.openings.length,wallHeight:height,wallThickness:thickness,floorArea:Number((width*depth).toFixed(3))}};
+ return {ok:true,room:{name:room.name,width:width,depth:depth,height:height,wallThickness:thickness,floorThickness:floorThickness,doorWidth:doorWidth,doorHeight:doorHeight,windowWidth:windowWidth,windowHeight:windowHeight,windowSill:windowSill,area:Number((width*depth).toFixed(3))},instances:instances,connections:[],openings:wall.openings,errors:[],warnings:warnings,summary:{roomCount:1,wallPanelCount:wall.instances.length,floorCount:1,doorCount:1,windowCount:1,assetCount:instances.length,openingCount:wall.openings.length,wallHeight:height,wallThickness:thickness,floorThickness:floorThickness,doorWidth:doorWidth,doorHeight:doorHeight,windowWidth:windowWidth,windowHeight:windowHeight,windowSill:windowSill,floorArea:Number((width*depth).toFixed(3))}};
 }
 window.TukangKitRoomBuilder={version:'0.1.0',build:build};
 })();
