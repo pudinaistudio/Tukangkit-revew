@@ -39,7 +39,8 @@ function furnish(scene){
  scene.summary.bedroomFurnitureCount=10;
  scene.summary.assetCount=items.length;
  scene.warnings=scene.warnings||[];
- scene.warnings.push('Layout furnitur merupakan susunan awal yang diperiksa terhadap batas lantai dan tabrakan geometri; akses ergonomis tetap perlu ditinjau.');\n var validator=window.TukangKitBedroomValidation;if(validator){var report=validator.validate(scene);scene.validation=report;scene.warnings=scene.warnings.concat(report.warnings||[]);scene.errors=(scene.errors||[]).concat(report.errors||[]);scene.ok=scene.ok&&report.ok;}
+ scene.warnings.push('Layout furnitur merupakan susunan awal yang diperiksa terhadap batas lantai dan tabrakan geometri; akses ergonomis tetap perlu ditinjau.');
+ var validator=window.TukangKitBedroomValidation;if(validator){var report=validator.validate(scene);scene.validation=report;scene.warnings=scene.warnings.concat(report.warnings||[]);scene.errors=(scene.errors||[]).concat(report.errors||[]);scene.ok=scene.ok&&report.ok;}
  return scene;
 }
 var completion=window.TukangKitRoomCompletion;
