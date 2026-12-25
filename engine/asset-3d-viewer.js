@@ -205,7 +205,7 @@ function finishedMaterial(part){
 function Viewer(canvas,status){
  this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.wireframe=false;this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.ready=false;this.selectedId=null;this.selectedPartRole=null;
  if(!window.THREE||!THREE.OrbitControls)throw new Error('Pustaka 3D belum termuat. Periksa koneksi internet lalu muat ulang.');
- this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0xf1f3f4);
+ this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x252d35);
  this.camera=new THREE.PerspectiveCamera(42,1,.01,1000);
  this.renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'low-power'});
  this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
@@ -216,7 +216,7 @@ function Viewer(canvas,status){
  // Explicit mobile gestures: one finger orbits the complete model; two fingers zoom/pan.
  if(this.controls.touches&&THREE.TOUCH){this.controls.touches.ONE=THREE.TOUCH.ROTATE;this.controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;}
  this.group=new THREE.Group();this.group.name='TukangKitCompleteModel';this.scene.add(this.group);
- var grid=new THREE.GridHelper(30,30,0x9ba5ad,0xd5dade);grid.position.y=-.012;this.scene.add(grid);
+ var grid=new THREE.GridHelper(30,60,0x788795,0x46535f);grid.position.y=-.012;this.scene.add(grid);
  this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);
  this._tapStart=null;this.moveMode=false;this._drag=null;
  this._pointerDown=function(e){
