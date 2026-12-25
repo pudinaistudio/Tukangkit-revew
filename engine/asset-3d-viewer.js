@@ -148,7 +148,28 @@ function metadataParts(a){
 var FINISH_TEXTURES=Object.create(null);
 function tileTexture(){
  if(FINISH_TEXTURES.tile)return FINISH_TEXTURES.tile;
- var c=document.createElement('canvas');c.width=128;c.height=128;var x=c.getContext('2d');x.fillStyle='#c9c7c0';x.fillRect(0,0,128,128);x.strokeStyle='rgba(80,85,88,.24)';x.lineWidth=2;x.strokeRect(1,1,126,126);x.beginPath();x.moveTo(64,0);x.lineTo(64,128);x.moveTo(0,64);x.lineTo(128,64);x.stroke();FINISH_TEXTURES.tile=new THREE.CanvasTexture(c);return FINISH_TEXTURES.tile;
+ var c=document.createElement('canvas');c.width=256;c.height=256;
+ var x=c.getContext('2d');
+ x.fillStyle='#aaa9a4';x.fillRect(0,0,256,256);
+ // Four ceramic tiles with a fine grout gap and restrained stone-like variation.
+ for(var row=0;row<2;row++)for(var col=0;col<2;col++){
+  var ox=col*128,oy=row*128,seed=(row*7+col*13+19);
+  x.fillStyle='#bdbbb4';x.fillRect(ox+3,oy+3,122,122);
+  x.fillStyle='rgba(255,255,255,.22)';x.fillRect(ox+5,oy+5,118,2);x.fillRect(ox+5,oy+5,2,118);
+  x.fillStyle='rgba(65,65,60,.10)';x.fillRect(ox+5,oy+121,118,2);x.fillRect(ox+121,oy+5,2,118);
+  for(var n=0;n<95;n++){
+   seed=(seed*9301+49297)%233280;
+   var px=ox+7+(seed/233280)*114;
+   seed=(seed*9301+49297)%233280;
+   var py=oy+7+(seed/233280)*114;
+   var alpha=.012+(seed/233280)*.035;
+   x.fillStyle='rgba(74,76,73,'+alpha.toFixed(3)+')';x.fillRect(px,py,1.2,1.2);
+  }
+  x.fillStyle='rgba(255,255,255,.035)';x.fillRect(ox+8,oy+8,112,112);
+ }
+ x.strokeStyle='#777872';x.lineWidth=3;x.beginPath();x.moveTo(0,0);x.lineTo(256,0);x.moveTo(0,0);x.lineTo(0,256);x.stroke();
+ var t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace||THREE.LinearSRGBColorSpace;t.anisotropy=4;
+ FINISH_TEXTURES.tile=t;return t;
 }
 
 function finishTexture(kind){
@@ -267,12 +288,22 @@ Viewer.prototype.load=function(instances){
   var s=size(a);if(!s||s.some(function(n){return !Number.isFinite(Number(n))||Number(n)<=0;}))return;
   var geometry=a.code==='TUL-BESI-001'?new THREE.CylinderGeometry(Number(a.dimensions.diameter)/2,Number(a.dimensions.diameter)/2,Number(a.dimensions.length),12):new THREE.BoxGeometry(Number(s[0]),Number(s[2]),Number(s[1]));
   if(a.code==='TUL-BESI-001')geometry.rotateZ(Math.PI/2);
-  var genericOptions={color:COLORS[a.code]||0x9ba5aa,roughness:.82,metalness:a.code==='TUL-BESI-001'?.42:.02};if(a.id==='room-floor-001'){genericOptions.map=tileTexture();genericOptions.roughness=.9;}var material=new THREE.MeshStandardMaterial(genericOptions);
+  var isRoomFloor=a.id==='room-floor-001';
+  var genericOptions={color:COLORS[a.code]||0x9ba5aa,roughness:.82,metalness:a.code==='TUL-BESI-001'?.42:.02};
+  var material=new THREE.MeshStandardMaterial(genericOptions);
   var mesh=new THREE.Mesh(geometry,material),p=a.position||{};
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
   if(a.rotation===90||a.rotation===270)mesh.rotation.y=Math.PI/2;
   mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','DIND-BATA-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
+  if(isRoomFloor){
+   var tileMap=tileTexture().clone();tileMap.needsUpdate=true;tileMap.repeat.set(Math.max(1,Number(s[0])/.6),Math.max(1,Number(s[1])/.6));
+   var tileMat=new THREE.MeshStandardMaterial({color:0xffffff,map:tileMap,roughness:.34,metalness:.015});
+   var top=new THREE.Mesh(new THREE.PlaneGeometry(Number(s[0]),Number(s[1])),tileMat);
+   top.rotation.x=-Math.PI/2;top.position.set(mesh.position.x,mesh.position.y+Number(s[2])/2+.002,mesh.position.z);
+   top.userData.assetCode=a.code;top.userData.assetId=a.id;top.userData.baseColor=0xbdbbb4;top.userData.componentRole='ceramic-tile-finish';
+   self.group.add(top);bounds.expandByObject(top);
+  }
  });
  if(bounds.isEmpty()){this.status.textContent='Belum ada bentuk 3D yang dapat ditampilkan.';return;}
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
