@@ -212,6 +212,9 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 .asset-3d-toolbar{position:relative}
 .tk-picker-inline{display:none;position:absolute;z-index:30;left:48px;top:0;width:min(70vw,430px);max-height:min(48vh,360px);overflow:auto;padding:9px;background:var(--surface,#fff);color:var(--text,#18212a);border:1px solid var(--line,#ccd3d8);border-radius:13px;box-shadow:0 8px 28px #0005}
 .tk-picker-inline.open{display:block}
+.tk-picker-inline .tk-picker-icon-only{min-height:76px;padding:8px;display:flex;align-items:center;justify-content:center}
+.tk-picker-inline .tk-picker-icon-only .tk-picker-icon{font-size:38px;line-height:1.15}
+.tk-picker-inline .tk-picker-icon-only:focus-visible{outline:3px solid var(--blue,#2876b8);outline-offset:2px}
 .tk-picker-inline-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .tk-picker-inline-head strong{font-size:13px}
 .tk-picker-inline-head button{min-width:30px;min-height:30px;padding:2px;font-size:18px}
@@ -891,7 +894,7 @@ var toolbar=document.querySelector('.asset-3d-toolbar');if(toolbar)toolbar.appen
 var pickerGrid=picker.querySelector('.tk-picker-grid'),pickerTitle=picker.querySelector('.tk-picker-inline-head strong');
 var bedroomIcons={'BD-BED-001':'🛏️','BD-MAT-001':'🛌','BD-PIL-001':'🧸','BD-WRD-001':'🚪','BD-NSD-001':'🗄️','BD-DSK-001':'🪞','BD-CHR-001':'🪑','BD-MIR-001':'🪞','BD-CRT-001':'🪟','LMP-LED-001':'💡','KIP-PLF-001':'🌀','SKR-LST-001':'🔘','STP-LST-001':'🔌','GRL-VNT-001':'🌬️','PNT-STD-001':'🚪','JND-STD-001':'🪟','KOL-BET-001':'▥','BAL-BET-001':'▬','POND-SET-001':'▰','TUL-BESI-001':'〰️','PEL-BET-001':'▱','DIND-BATA-001':'🧱','KUS-PNT-001':'🚪','ENG-PNT-001':'🔩','HND-PNT-001':'🔑','KUS-JND-001':'🪟','KCA-JND-001':'🔲','SLF-BET-001':'▬','RNG-BET-001':'▬','ATAP-PEL-001':'▱'};
 var pickerOpen=false;
-function pickerTile(icon,label,sub,handler){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile';var i=document.createElement('span');i.className='tk-picker-icon';i.textContent=icon;var n=document.createElement('span');n.className='tk-picker-name';n.textContent=label;b.appendChild(i);b.appendChild(n);if(sub){var x=document.createElement('span');x.className='tk-picker-sub';x.textContent=sub;b.appendChild(x);}b.addEventListener('click',handler);pickerGrid.appendChild(b);}
+function pickerTile(icon,label,sub,handler){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile tk-picker-icon-only';b.setAttribute('aria-label',label);b.title=label;var i=document.createElement('span');i.className='tk-picker-icon';i.setAttribute('aria-hidden','true');i.textContent=icon;b.appendChild(i);b.addEventListener('click',handler);pickerGrid.appendChild(b);}
 function showBedroomPicker(){
  pickerTitle.textContent='Aset kamar tidur';
  pickerGrid.replaceChildren();
