@@ -39,7 +39,7 @@ function metadataParts(a){
  return parts;
 }
 function Viewer(canvas,status){
- this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.wireframe=false;this.ready=false;this.selectedId=null;
+ this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.wireframe=false;this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.ready=false;this.selectedId=null;
  if(!window.THREE||!THREE.OrbitControls)throw new Error('Pustaka 3D belum termuat. Periksa koneksi internet lalu muat ulang.');
  this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0xf1f3f4);
  this.camera=new THREE.PerspectiveCamera(42,1,.01,1000);
@@ -64,7 +64,7 @@ function Viewer(canvas,status){
  };
  canvas.addEventListener('pointerdown',this._pointerDown);
  canvas.addEventListener('pointerup',this._pointerUp);this._pointerCancel=function(){self._tapStart=null;};canvas.addEventListener('pointercancel',this._pointerCancel);
- this._animate=function(){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
+ this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
 Viewer.prototype.resize=function(){var w=Math.max(280,this.canvas.clientWidth||this.canvas.parentElement.clientWidth||320),h=Math.max(260,this.canvas.clientHeight||390);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();};
 Viewer.prototype.load=function(instances){
@@ -100,6 +100,43 @@ Viewer.prototype.load=function(instances){
  this.camera.position.set(dist*.95,dist*.72,dist*1.15);this.camera.near=Math.max(.01,maxDim/1000);this.camera.far=maxDim*30;this.camera.updateProjectionMatrix();
  this.controls.target.set(0,size3.y*.42,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this.renderer.render(this.scene,this.camera);
 };
+Viewer.prototype.setAirflow=function(enabled){
+ this.airflowEnabled=!!enabled;
+ if(this.airflowGroup){this.group.remove(this.airflowGroup);this.airflowGroup.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});else o.material.dispose();}});this.airflowGroup=null;}
+ this.airflowCurves=[];
+ if(!this.airflowEnabled){this.renderer.render(this.scene,this.camera);return {ok:true,active:false};}
+ var door=this.instances.find(function(a){return a.code==='PNT-STD-001';});
+ var win=this.instances.find(function(a){return a.code==='JND-STD-001';});
+ if(!door||!win){this.airflowEnabled=false;return {ok:false,message:'Model ini belum memiliki pintu dan jendela yang terdata untuk simulasi aliran silang.'};}
+ var dp=door.position||{},wp=win.position||{},dd=door.dimensions||{},wd=win.dimensions||{};
+ var start=new THREE.Vector3(Number(dp.x)||0,Math.max(.55,(Number(dd.height)||2.1)*.42),-(Number(dp.y)||0)-.16);
+ var end=new THREE.Vector3(Number(wp.x)||0,Math.max(.65,(Number(wp.z)||.9)+(Number(wd.height)||1.2)*.55),-(Number(wp.y)||0)+.16);
+ var group=new THREE.Group();group.name='AirflowVisualization';
+ var colors=[0x19a9d6,0x20b8c7,0x4b9de0],self=this;
+ for(var lane=0;lane<3;lane++){
+  var offset=(lane-1)*.38;
+  var a=start.clone();a.x+=offset;
+  var b=end.clone();b.x+=offset;
+  var mid1=a.clone().lerp(b,.32);mid1.y+=.28+(lane===1?.18:0);
+  var mid2=a.clone().lerp(b,.68);mid2.y+=.42;
+  var curve=new THREE.CubicBezierCurve3(a,mid1,mid2,b);
+  this.airflowCurves.push(curve);
+  var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)),new THREE.LineBasicMaterial({color:colors[lane],transparent:true,opacity:.7}));
+  line.userData.airflow=true;group.add(line);
+  var dotGeometry=new THREE.SphereGeometry(.035,8,6),dotMaterial=new THREE.MeshBasicMaterial({color:colors[lane]});
+  for(var i=0;i<8;i++){var dot=new THREE.Mesh(dotGeometry,dotMaterial);dot.userData.flowIndex=i;dot.userData.flowLane=lane;dot.userData.airflow=true;group.add(dot);}
+ }
+ var inlet=new THREE.Mesh(new THREE.ConeGeometry(.09,.22,12),new THREE.MeshBasicMaterial({color:0x18a9d6}));
+ inlet.position.copy(start);inlet.position.z+=.05;inlet.rotation.x=Math.PI/2;inlet.userData.airflow=true;group.add(inlet);
+ this.airflowGroup=group;this.group.add(group);this.renderer.render(this.scene,this.camera);
+ return {ok:true,active:true};
+};
+Viewer.prototype.updateAirflow=function(now){
+ if(!this.airflowEnabled||!this.airflowGroup||!this.airflowCurves.length)return;
+ var dots=this.airflowGroup.children.filter(function(o){return o.userData.airflow&&o.userData.flowLane!==undefined;});
+ var speed=.000055;
+ dots.forEach(function(dot){var curve=this.airflowCurves[dot.userData.flowLane],u=((now*speed)+(dot.userData.flowIndex/8))%1;dot.position.copy(curve.getPointAt(u));},this);
+};
 Viewer.prototype.pick=function(clientX,clientY){
  if(!this.ready||!this.renderer||!this.camera)return null;
  var rect=this.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;var x=(clientX-rect.left)/rect.width*2-1,y=-((clientY-rect.top)/rect.height)*2+1;
@@ -126,7 +163,7 @@ Viewer.prototype.setCutaway=function(enabled){
  walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs((-m.position.z)-minZ)<.08);},this);
  this.renderer.render(this.scene,this.camera);
 };
-Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.load(this.instances);};
+Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
 Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.canvas.removeEventListener('pointerdown',this._pointerDown);this.canvas.removeEventListener('pointerup',this._pointerUp);this.canvas.removeEventListener('pointercancel',this._pointerCancel);this.controls.dispose();this.renderer.dispose();};
 Viewer.metadataParts=metadataParts;
 window.TukangKit3DViewer=Viewer;
