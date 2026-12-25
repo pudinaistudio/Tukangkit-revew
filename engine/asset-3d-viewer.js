@@ -33,11 +33,15 @@ function canPlaceAsset(asset,instances,originalPosition){
  if(bounds&&(candidate.minX<bounds.minX-.0001||candidate.maxX>bounds.maxX+.0001||candidate.minY<bounds.minY-.0001||candidate.maxY>bounds.maxY+.0001))return false;
  var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before);
  for(var i=0;i<instances.length;i++){
-  var other=instances[i];if(other===asset||isFixedAsset(other))continue;
+  var other=instances[i];if(other===asset)continue;
+  var isWall=other.code==='DIND-BATA-001';
+  if(!isWall&&isFixedAsset(other))continue;
   var otherBox=footprint(other);if(!otherBox)continue;
   var previous=overlapArea(base,otherBox),next=overlapArea(candidate,otherBox);
-  // Allow a small edge-touch tolerance (2.5 dm²) to avoid rejecting harmless near-contact.
-  if(next>previous+.025)return false;
+  // Wall solids are physical barriers on BOTH faces: a new overlap means the
+  // furniture has crossed the inner face into the wall thickness or beyond it.
+  // Keep the existing small tolerance only for furniture-to-furniture contact.
+  if(isWall ? next>previous+.0001 : next>previous+.025)return false;
  }
  return true;
 }
@@ -332,10 +336,19 @@ function Viewer(canvas,status){
   // While dragging, allow the asset to pass over other furniture. Keep only the
   // room boundary constraint active; collision with other assets is checked on release.
   var candidate=footprint(asset),bounds=roomBounds(self.instances);
-  if(candidate&&bounds&&(candidate.minX<bounds.minX-.0001||candidate.maxX>bounds.maxX+.0001||candidate.minY<bounds.minY-.0001||candidate.maxY>bounds.maxY+.0001)){
+  var crossesWall=false;
+  if(candidate){
+   var previousAsset=Object.assign({},asset,{position:previous}),previousBox=footprint(previousAsset);
+   self.instances.forEach(function(wall){
+    if(wall.code!=='DIND-BATA-001')return;
+    var wallBox=footprint(wall);
+    if(wallBox&&overlapArea(candidate,wallBox)>overlapArea(previousBox,wallBox)+.0001)crossesWall=true;
+   });
+  }
+  if(candidate&&((bounds&&(candidate.minX<bounds.minX-.0001||candidate.maxX>bounds.maxX+.0001||candidate.minY<bounds.minY-.0001||candidate.maxY>bounds.maxY+.0001))||crossesWall)){
    asset.position.x=previous.x;asset.position.y=previous.y;
    self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;
-   if(self.status)self.status.textContent='Batas dinding tercapai. Geser kembali ke dalam ruang.';
+   if(self.status)self.status.textContent=crossesWall?'Batas sisi dalam/luar dinding tercapai. Furnitur tidak boleh masuk ke ketebalan tembok.':'Batas dinding tercapai. Geser kembali ke dalam ruang.';
    e.preventDefault();e.stopImmediatePropagation();return;
   }
   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
