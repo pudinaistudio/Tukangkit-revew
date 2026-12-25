@@ -302,7 +302,18 @@ Viewer.prototype.setCutaway=function(enabled){
  // Open the near/front wall and remove the ceiling so the room interior is directly visible.
  var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001'&&!m.userData.structuralInternal;});
  var frontZ=-Infinity;walls.forEach(function(m){frontZ=Math.max(frontZ,m.position.z);});
- walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs(m.position.z-frontZ)<.08);},this);
+ // Keep the remaining walls lightly transparent so the interior stays visible while orbiting 360 degrees.
+ walls.forEach(function(m){
+  if(!m.userData.wallOriginalMaterial)m.userData.wallOriginalMaterial=m.material;
+  if(!m.userData.cutawayWallMaterial){
+   m.userData.cutawayWallMaterial=m.userData.wallOriginalMaterial.clone();
+   m.userData.cutawayWallMaterial.transparent=true;
+   m.userData.cutawayWallMaterial.opacity=.16;
+   m.userData.cutawayWallMaterial.depthWrite=false;
+  }
+  m.material=this.cutaway?m.userData.cutawayWallMaterial:m.userData.wallOriginalMaterial;
+  m.visible=!(this.cutaway&&Math.abs(m.position.z-frontZ)<.08);
+ },this);
  this.group.children.forEach(function(m){var id=m.userData.assetId||'';if(id==='room-ceiling-001'||id==='room-roof-deck-001')m.visible=!this.cutaway;},this);
  if(this.cutaway){
   var bounds=new THREE.Box3().setFromObject(this.group),size=bounds.getSize(new THREE.Vector3()),dist=Math.max(size.x,size.y,size.z,2)*1.9;
