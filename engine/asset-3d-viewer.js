@@ -160,7 +160,7 @@ function finishedMaterial(part){
  return new THREE.MeshStandardMaterial(options);
 }
 function Viewer(canvas,status){
- this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.wireframe=false;this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.ready=false;this.selectedId=null;
+ this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.wireframe=false;this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.ready=false;this.selectedId=null;this.selectedPartRole=null;
  if(!window.THREE||!THREE.OrbitControls)throw new Error('Pustaka 3D belum termuat. Periksa koneksi internet lalu muat ulang.');
  this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0xf1f3f4);
  this.camera=new THREE.PerspectiveCamera(42,1,.01,1000);
@@ -262,11 +262,11 @@ Viewer.prototype.pick=function(clientX,clientY){
  if(!this.ready||!this.renderer||!this.camera)return null;
  var rect=this.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;var x=(clientX-rect.left)/rect.width*2-1,y=-((clientY-rect.top)/rect.height)*2+1;
  var pointer=new THREE.Vector2(x,y),ray=new THREE.Raycaster();ray.setFromCamera(pointer,this.camera);
- var hits=ray.intersectObjects(this.group.children,false),id=hits.length?hits[0].object.userData.assetId:null;
- if(id){this.select(id);if(typeof this.onSelect==='function')this.onSelect(id);}
+ var hits=ray.intersectObjects(this.group.children,false),hit=hits.length?hits[0].object:null,id=hit?hit.userData.assetId:null,role=hit?hit.userData.componentRole||null:null;
+ if(id){this.select(id,role);if(typeof this.onSelect==='function')this.onSelect(id,role);}
  return id;
 };
-Viewer.prototype.select=function(id){this.selectedId=id||null;this.group.children.forEach(function(mesh){if(!mesh.material||!mesh.material.emissive)return;mesh.material.emissive.setHex(mesh.userData.assetId===this.selectedId?0x554400:0x000000);mesh.material.emissiveIntensity=mesh.userData.assetId===this.selectedId?.75:0;},this);this.renderer.render(this.scene,this.camera);};
+Viewer.prototype.select=function(id,role){this.selectedId=id||null;this.selectedPartRole=role||null;this.group.children.forEach(function(mesh){if(!mesh.material||!mesh.material.emissive)return;var sameAsset=mesh.userData.assetId===this.selectedId,samePart=!this.selectedPartRole||mesh.userData.componentRole===this.selectedPartRole,active=sameAsset&&samePart;mesh.material.emissive.setHex(active?0x554400:0x000000);mesh.material.emissiveIntensity=active?.75:0;},this);this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.setWireframe=function(enabled){
  this.wireframe=!!enabled;
  this.group.children.forEach(function(mesh){
