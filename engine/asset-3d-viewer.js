@@ -112,7 +112,7 @@ Viewer.prototype.setWireframe=function(enabled){
  this.group.children.forEach(function(mesh){
   if(!mesh.userData.solidMaterial)mesh.userData.solidMaterial=mesh.material;
   if(this.wireframe){
-   if(mesh.material!==mesh.userData.wireMaterial){var c=mesh.userData.baseColor||0x87939b;mesh.userData.wireMaterial=new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.88});}
+   if(mesh.material!==mesh.userData.wireMaterial){var c=mesh.userData.baseColor||0x87939b;mesh.userData.wireMaterial=new THREE.MeshStandardMaterial({color:c,wireframe:true,transparent:true,opacity:.9,roughness:.7,metalness:.02});}
    mesh.material=mesh.userData.wireMaterial;
   }else mesh.material=mesh.userData.solidMaterial;
  },this);
