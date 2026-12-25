@@ -898,7 +898,7 @@ function pickerTile(icon,label,sub,handler){var b=document.createElement('button
 function showBedroomPicker(){
  pickerTitle.textContent='Aset kamar tidur';
  pickerGrid.replaceChildren();
- var groups=window.TukangKitBedroomAssetGroups,assets=groups?groups.list():[];
+ var groups=window.TukangKitBedroomAssetGroups,allowedGroups={furniture:true,interior:true,electrical:true,ventilation:true},assets=groups?groups.list().filter(function(a){return allowedGroups[a.assetGroup]===true;}):[];
  var seen=Object.create(null);
  assets.forEach(function(a){if(seen[a.code])return;seen[a.code]=true;var icon=bedroomIcons[a.code]||'◻️';pickerTile(icon,a.name,'Pilih untuk menambahkan',function(){addAsset(a.code);});});
  if(!assets.length){var empty=document.createElement('p');empty.className='note';empty.textContent='Data aset kamar tidur belum tersedia.';pickerGrid.appendChild(empty);}
