@@ -41,7 +41,10 @@ function canPlaceAsset(asset,instances,originalPosition){
   // Wall solids are physical barriers on BOTH faces: a new overlap means the
   // furniture has crossed the inner face into the wall thickness or beyond it.
   // Keep the existing small tolerance only for furniture-to-furniture contact.
-  if(isWall ? next>previous+.0001 : next>previous+.025)return false;
+  // Wall collision is absolute: furniture may not occupy any part of the wall,
+  // even when that overlap already existed before the drag. During a drag the
+  // user may reduce an existing overlap to pull the furniture back into the room.
+  if(isWall ? next>.0001 : next>previous+.025)return false;
  }
  return true;
 }
