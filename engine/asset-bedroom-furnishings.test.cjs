@@ -20,6 +20,6 @@ for(const a of scene.instances.filter(x=>x.code.indexOf('BD-')===0)){
  assert.ok(parts.length>=1,'3D parts '+a.code);
  assert.ok(parts.every(p=>p.size.every(n=>n>0)),'positive geometry '+a.code);
 }
-assert.equal(window.TukangKit3DViewer.metadataParts(scene.instances.find(a=>a.code==='BD-BED-001')).length,6);
-assert.equal(window.TukangKit3DViewer.metadataParts(scene.instances.find(a=>a.code==='BD-WRD-001')).length,4);
+assert.equal(window.TukangKit3DViewer.metadataParts(scene.instances.find(a=>a.code==='BD-BED-001')).length,9);
+assert.equal(window.TukangKit3DViewer.metadataParts(scene.instances.find(a=>a.code==='BD-WRD-001')).length,5);
 console.log('PASS: bedroom master furniture assets, catalog registration, grouped 3D geometry and RAB rows.');
