@@ -47,6 +47,12 @@ function metadataParts(a){
   add(rail,h,rail,x+w/2-rail/2,z+h/2,y,0x687a83,'vent-grille-right');
   for(var bar=1;bar<=4;bar++)add(w-2*rail,rail*.55,rail*.55,x,z+h*bar/5,y,0x9aa8af,'vent-grille-bar');
  }
+ if(structuralCode==='DIND-BATA-001'&&len>0&&h>0&&t>0){
+  var finish=Math.min(.018,t*.12),core=Math.max(.02,t-finish*2);
+  add(len,h,core,x,z+h/2,y,0xc58d68,'structural-wall-masonry-core');
+  add(len,h,finish,x,z+h/2,y-t/2+finish/2,0xd7c8ad,'structural-wall-finish-outside');
+  add(len,h,finish,x,z+h/2,y+t/2-finish/2,0xe8e3d8,'structural-wall-finish-inside');
+ }
  // Internal structural representation: longitudinal reinforcement and stirrup cages.
  // These are inspection visuals only; bar sizes/spacing are placeholders until an engineer's schedule is supplied.
  var structuralCode=a.code,sd=a.dimensions||{},len=Number(sd.length)||0,bw=Number(sd.width)||0,dep=Number(sd.depth)||Number(sd.thickness)||0,ht=Number(sd.height)||0;
@@ -207,7 +213,7 @@ Viewer.prototype.load=function(instances){
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
   if(a.rotation===90||a.rotation===270)mesh.rotation.y=Math.PI/2;
-  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
+  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','DIND-BATA-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
  });
  if(bounds.isEmpty()){this.status.textContent='Belum ada bentuk 3D yang dapat ditampilkan.';return;}
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
