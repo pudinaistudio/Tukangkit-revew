@@ -29,10 +29,10 @@ function furnish(scene){
  items.push(add('bed-mattress-001','BD-MAT-001',{width:bedW-.06,depth:bedD-.06,height:.22},{x:bx,y:by,z:.39}));
  items.push(add('bed-pillows-001','BD-PIL-001',{width:.5,depth:.7,height:.14},{x:bx,y:by+bedD*.28,z:.60}));
  var wardrobeW=Math.min(1.25,w*.32);
- items.push(add('wardrobe-001','BD-WRD-001',{width:wardrobeW,depth:.6,height:2.1},{x:w-.7,y:1.0,z:0}));
+ items.push(add('wardrobe-001','BD-WRD-001',{width:wardrobeW,depth:.6,height:2.1},{x:w-(r.wallThickness||.12)/2-wardrobeW/2-.10,y:1.0,z:0}));
  items.push(add('bedside-left-001','BD-NSD-001',{width:.38,depth:.36,height:.5},{x:.27,y:by+bedD*.34,z:0}));
  items.push(add('bedside-right-001','BD-NSD-001',{width:.38,depth:.36,height:.5},{x:2.23,y:by+bedD*.34,z:0}));
- items.push(add('desk-001','BD-DSK-001',{width:1.0,depth:.5,height:.75},{x:w-.75,y:d-.35,z:0}));
+ items.push(add('desk-001','BD-DSK-001',{width:1.0,depth:.5,height:.75},{x:w-.75,y:d-(r.wallThickness||.12)/2-.25-.10,z:0}));
  items.push(add('desk-chair-001','BD-CHR-001',{width:.45,depth:.45,height:.9},{x:w-.75,y:2.12,z:0}));
  // Mount on the inside face of the rear wall. Mirror geometry is built from metadata parts, so keep local rotation at zero; its thin depth already follows the wall normal.
   items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.65,y:d-(r.wallThickness||.12)/2-.015,z:1.15}));
