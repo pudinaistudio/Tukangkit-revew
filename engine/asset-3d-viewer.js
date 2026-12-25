@@ -38,20 +38,13 @@ function canPlaceAsset(asset,instances,originalPosition){
  var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before);
  for(var i=0;i<instances.length;i++){
   var other=instances[i];if(other===asset)continue;
-  var isWall=other.code==='DIND-BATA-001';
-  if(!isWall&&!isCollisionObstacle(other))continue;
+  if(!isCollisionObstacle(other))continue;
   var otherBox=footprint(other);if(!otherBox)continue;
   var previous=overlapArea(base,otherBox),next=overlapArea(candidate,otherBox);
-  // Wall solids are physical barriers on BOTH faces: a new overlap means the
-  // furniture has crossed the inner face into the wall thickness or beyond it.
-  // Keep the existing small tolerance only for furniture-to-furniture contact.
-  // Wall collision is absolute: furniture may not occupy any part of the wall,
-  // even when that overlap already existed before the drag. During a drag the
-  // user may reduce an existing overlap to pull the furniture back into the room.
-  // Structural obstacles are hard solids. Never allow a drag step to create
-  // or deepen an overlap, even by a tiny amount; this prevents slow "creeping"
-  // through a column/steel bar over many small pointer movements. If an asset
-  // already starts overlapped, it may only move in a direction that reduces it.
+  // Treat walls, columns and steel as hard solids. A drag step may not create
+  // or deepen any overlap, however small; this prevents incremental penetration.
+  // If the starting position already overlaps, only movement that reduces that
+  // overlap is allowed so the user can pull the furniture back out.
   if(next>.0001&&(previous<=.0001||next>=previous-.0001))return false;
  }
  return true;
