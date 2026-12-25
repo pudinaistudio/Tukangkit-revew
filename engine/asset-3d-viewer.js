@@ -300,7 +300,7 @@ Viewer.prototype.setCutaway=function(enabled){
  this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=(m.userData.solidMaterial||m.material).clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);
  // Open the near/front wall and remove the ceiling so the room interior is directly visible.
  var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001'&&!m.userData.structuralInternal;});
- var frontZ=Infinity;walls.forEach(function(m){frontZ=Math.min(frontZ,m.position.z);});
+ var frontZ=-Infinity;walls.forEach(function(m){frontZ=Math.max(frontZ,m.position.z);});
  walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs(m.position.z-frontZ)<.08);},this);
  this.group.children.forEach(function(m){var id=m.userData.assetId||'';if(id==='room-ceiling-001'||id==='room-roof-deck-001')m.visible=!this.cutaway;},this);
  if(this.cutaway){
