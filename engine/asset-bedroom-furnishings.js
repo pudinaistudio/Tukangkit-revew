@@ -23,7 +23,7 @@ function furnish(scene){
  if(!scene||!scene.ok||!scene.room)return scene;
  var r=scene.room,w=r.width,d=r.depth,h=r.height,items=scene.instances;
  // Bedroom furniture kept within the 4 x 3 m example footprint.
- var bedW=Math.min(1.6,w*.43),bedD=Math.min(2,d*.68),bx=w*.52,by=d*.56;
+ var bedW=Math.min(1.6,w*.43),bedD=Math.min(2,d*.68),bx=w*.40,by=d*.53;
  items.push(add('bed-frame-001','BD-BED-001',{width:bedW,depth:bedD,height:.38},{x:bx,y:by,z:0}));
  items.push(add('bed-mattress-001','BD-MAT-001',{width:bedW-.06,depth:bedD-.06,height:.22},{x:bx,y:by,z:.39}));
  items.push(add('bed-pillows-001','BD-PIL-001',{width:.5,depth:.7,height:.14},{x:bx,y:by-bedD*.34,z:.62}));
@@ -31,8 +31,8 @@ function furnish(scene){
  items.push(add('wardrobe-001','BD-WRD-001',{width:wardrobeW,depth:.6,height:2.1},{x:w-wardrobeW/2-.08,y:d-.36,z:0}));
  items.push(add('bedside-left-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:bx-bedW/2-.27,y:by-bedD*.28,z:0}));
  items.push(add('bedside-right-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:bx+bedW/2+.27,y:by-bedD*.28,z:0}));
- items.push(add('desk-001','BD-DSK-001',{width:1.1,depth:.5,height:.75},{x:.72,y:d-.38,z:0}));
- items.push(add('desk-chair-001','BD-CHR-001',{width:.48,depth:.48,height:.9},{x:.72,y:d-.95,z:0}));
+ items.push(add('desk-001','BD-DSK-001',{width:1.1,depth:.5,height:.75},{x:.58,y:d-.38,z:0}));
+ items.push(add('desk-chair-001','BD-CHR-001',{width:.48,depth:.48,height:.9},{x:.58,y:d-.95,z:0}));
  items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.4,y:d-.045,z:1.15}));
  items.push(add('window-curtain-001','BD-CRT-001',{width:r.windowWidth+.25,depth:.04,height:1.5},{x:w/2,y:d-.035,z:r.windowSill-.15}));
  scene.summary.bedroomFurnitureCount=9;
