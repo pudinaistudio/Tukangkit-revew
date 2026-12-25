@@ -636,6 +636,7 @@ function renderComponentDetail(asset){
   html+='<p><b>Titik konektor LEGO:</b></p><ul>'+structural.connectors.map(function(x){return '<li>'+x.id+' ('+x.kind+'), titik '+x.point.map(function(v){return Number(v).toFixed(3);}).join(', ')+' m; menerima '+x.accepts.join('/')+'</li>';}).join('')+'</ul>';
   var candidates=window.TukangKitAssetStructure.suggestConnections(activeInstances).filter(function(x){return x.from===asset.id||x.to===asset.id;});
   html+='<p><b>Sambungan kompatibel di sekitar aset:</b> '+(candidates.length?candidates.map(function(x){return x.from+' ↔ '+x.to+' ('+(x.distance*100).toFixed(1)+' cm)';}).join('; '):'Belum ada. Geser aset agar titik konektor bertemu.')+'</p>';
+  if(structural.notes&&structural.notes.length)html+='<p><b>Catatan struktur dan pemeriksaan:</b></p><ul>'+structural.notes.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
   html+='<p><b>Status material/harga:</b> belum ditentukan; tidak ada merek atau harga yang diasumsikan.</p>';
   html+='<p><b>Catatan:</b> '+structural.review+'</p>';
  }
