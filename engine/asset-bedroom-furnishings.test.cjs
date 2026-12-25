@@ -3,7 +3,7 @@ const window={};function load(p){vm.runInNewContext(fs.readFileSync(p,'utf8'),{w
 load('engine/asset-library.js');load('engine/asset-catalog.js');load('engine/asset-plan-bridge.js');load('engine/asset-room-builder.js');load('engine/asset-room-completion.js');load('engine/asset-rab-bridge.js');load('engine/asset-bedroom-furnishings.js');load('engine/asset-3d-viewer.js');
 const scene=window.TukangKitRoomCompletion.build({width:4,depth:3,height:2.8,wallThickness:.12});
 assert.equal(scene.ok,true,scene.errors.join('; '));
-assert.equal(scene.summary.bedroomFurnitureCount,9);
+assert.equal(scene.summary.bedroomFurnitureCount,10);
 const expected=['BD-BED-001','BD-MAT-001','BD-PIL-001','BD-WRD-001','BD-NSD-001','BD-DSK-001','BD-CHR-001','BD-MIR-001','BD-CRT-001'];
 for(const code of expected)assert.ok(scene.instances.some(a=>a.code===code),'missing '+code);
 assert.equal(scene.instances.filter(a=>a.code==='BD-NSD-001').length,2);
