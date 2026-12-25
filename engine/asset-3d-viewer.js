@@ -48,8 +48,10 @@ function Viewer(canvas,status){
  this.renderer.shadowMap.enabled=false;
  this.scene.add(new THREE.HemisphereLight(0xffffff,0x77818b,1.45));
  var light=new THREE.DirectionalLight(0xffffff,1.05);light.position.set(7,12,8);this.scene.add(light);
- this.controls=new THREE.OrbitControls(this.camera,canvas);this.controls.enableDamping=true;this.controls.dampingFactor=.08;this.controls.enablePan=true;this.controls.minDistance=1.2;this.controls.maxDistance=80;this.controls.maxPolarAngle=Math.PI*.49;
- this.group=new THREE.Group();this.scene.add(this.group);
+ this.controls=new THREE.OrbitControls(this.camera,canvas);this.controls.enableDamping=true;this.controls.dampingFactor=.08;this.controls.enableRotate=true;this.controls.enablePan=true;this.controls.minDistance=1.2;this.controls.maxDistance=80;this.controls.maxPolarAngle=Math.PI*.49;
+ // Explicit mobile gestures: one finger orbits the complete model; two fingers zoom/pan.
+ if(this.controls.touches&&THREE.TOUCH){this.controls.touches.ONE=THREE.TOUCH.ROTATE;this.controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;}
+ this.group=new THREE.Group();this.group.name='TukangKitCompleteModel';this.scene.add(this.group);
  var grid=new THREE.GridHelper(30,30,0x9ba5ad,0xd5dade);grid.position.y=-.012;this.scene.add(grid);
  this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);
  this._tapStart=null;
