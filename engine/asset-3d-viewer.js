@@ -85,7 +85,7 @@ function metadataParts(a){
    [[-w*.38,-dep*.35],[w*.38,-dep*.35],[-w*.38,dep*.35],[w*.38,dep*.35]].forEach(function(q){furniture(.04,.04,hei*.48,x+q[0],y+q[1],hei*.24,0x514b45,'chair-leg');});
   }else if(code==='BD-MIR-001'){
    furniture(w,Math.max(.012,dep),hei,x,y,z+hei/2,0x8fc4d3,'mirror-glass');
-   var frame=.035;furniture(w+.04,frame,frame,x,y-.018,z+frame/2,0x765c45,'mirror-frame-top');furniture(w+.04,frame,frame,x,y-.018,z+hei-frame/2,0x765c45,'mirror-frame-bottom');furniture(frame,frame,hei,x-w/2,z-.018,z+hei/2,0x765c45,'mirror-frame-left');furniture(frame,frame,hei,x+w/2,z-.018,z+hei/2,0x765c45,'mirror-frame-right');
+   var frame=.035;furniture(w+.04,frame,frame,x,y-.018,z+frame/2,0x765c45,'mirror-frame-top');furniture(w+.04,frame,frame,x,y-.018,z+hei-frame/2,0x765c45,'mirror-frame-bottom');furniture(frame,frame,hei,x-w/2,y-.018,z+hei/2,0x765c45,'mirror-frame-left');furniture(frame,frame,hei,x+w/2,y-.018,z+hei/2,0x765c45,'mirror-frame-right');
   }else if(code==='BD-CRT-001'){
    furniture(w*.44,dep,hei,x-w*.27,y,z+hei/2,0x7d91a6,'curtain-left');
    furniture(w*.44,dep,hei,x+w*.27,y,z+hei/2,0x7d91a6,'curtain-right');
