@@ -21,9 +21,9 @@ function metadataParts(a){
   add(w,rail,rail,x,z+h-rail/2,y-.035,0x795438,'door-frame-head');
  }else if(a.code==='ENG-PNT-001'){
   var hw=Math.max(w,.08),hh=Math.max(h,.1),ht=Math.max(t,.012);
-  add(hw*.72,ht,hh*.82,x-hw*.12,z+hh/2,y-.052,0xb8bec4,'door-hinge-leaf');
-  add(hw*.72,ht,hh*.82,x+hw*.12,z+hh/2,y-.052,0xb8bec4,'door-hinge-leaf');
-  add(ht*1.65,hh,ht*1.65,x,z+hh/2,y-.065,0x89939b,'door-hinge-pin','cylinder',[Math.PI/2,0,0]);
+  add(hw*.72,ht,hh*.82,x-hw*.12,z,y-.052,0xb8bec4,'door-hinge-leaf');
+  add(hw*.72,ht,hh*.82,x+hw*.12,z,y-.052,0xb8bec4,'door-hinge-leaf');
+  add(ht*1.65,hh,ht*1.65,x,z,y-.065,0x89939b,'door-hinge-pin','cylinder',[Math.PI/2,0,0]);
  }else if(a.code==='HND-PNT-001'){
   var rw=Math.max(w,.12),rh=Math.max(h,.12),rd=Math.max(t,.025);
   add(rw*.58,rd*.55,rh*.58,x-rw*.2,z,y-.06,0xc1a36b,'door-handle-rosette','cylinder');
