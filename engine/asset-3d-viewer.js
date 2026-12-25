@@ -245,7 +245,7 @@ function Viewer(canvas,status){
   self._tapStart={x:e.clientX,y:e.clientY};
  };
  this._pointerMove=function(e){
-  if(!self._drag)return;
+  if(!self._drag||e.pointerId!==self._drag.pointerId)return;
   var rect=self.canvas.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster(),point=new THREE.Vector3();
   ray.setFromCamera(pointer,self.camera);
   if(!ray.ray.intersectPlane(self._drag.plane,point))return;
@@ -260,17 +260,19 @@ function Viewer(canvas,status){
   e.preventDefault();e.stopImmediatePropagation();
  };
  this._pointerUp=function(e){
-  if(self._drag){var pointerId=self._drag.pointerId;self._drag=null;self.controls.enabled=true;if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}e.preventDefault();e.stopImmediatePropagation();return;}
+  if(self._drag&&e.pointerId===self._drag.pointerId){var pointerId=self._drag.pointerId;self._drag=null;self.controls.enabled=true;if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}e.preventDefault();e.stopImmediatePropagation();return;}
   if(!e.isPrimary||!self._tapStart)return;
   var dx=e.clientX-self._tapStart.x,dy=e.clientY-self._tapStart.y;self._tapStart=null;
   if(dx*dx+dy*dy>64)return;
   self.pick(e.clientX,e.clientY);
  };
  canvas.addEventListener('pointerdown',this._pointerDown,true);
- canvas.addEventListener('pointermove',this._pointerMove,true);
- canvas.addEventListener('pointerup',this._pointerUp,true);
- this._pointerCancel=function(){self._tapStart=null;self._drag=null;self.controls.enabled=true;};
- canvas.addEventListener('pointercancel',this._pointerCancel,true);
+ // Track the captured pointer at window level so Android browsers cannot lose a drag
+ // when the finger crosses a canvas edge or another overlay.
+ window.addEventListener('pointermove',this._pointerMove,true);
+ window.addEventListener('pointerup',this._pointerUp,true);
+ this._pointerCancel=function(e){if(self._drag&&e&&e.pointerId!==undefined&&self._drag.pointerId!==e.pointerId)return;self._tapStart=null;self._drag=null;self.controls.enabled=true;};
+ window.addEventListener('pointercancel',this._pointerCancel,true);
  this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
 Viewer.prototype.setMoveMode=function(enabled){this.moveMode=!!enabled;this._drag=null;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;this.renderer.render(this.scene,this.camera);};
