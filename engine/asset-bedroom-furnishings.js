@@ -66,7 +66,7 @@ if(rab&&!rab._bedroomWrapped){
   var out=oldRabBuild(instances),seen=Object.create(null);
   out.rows.forEach(function(row){(row.sourceAssetCodes||[]).forEach(function(code){seen[code]=true;});});
   (instances||[]).forEach(function(a){var def=defs[a.code];if(!def||seen[a.code])return;out.rows.push({itemCode:'INT-'+a.code,label:def[1],category:def[0],unit:def[2],quantity:1,formula:'1 '+def[2]+' per aset; spesifikasi dan harga diisi pengguna',brand:null,productName:null,unitPrice:null,subtotal:null,brandRequired:true,specificationLabel:'Material / spesifikasi',specificationOptions:['Pilih sesuai produk aktual'],priceStatus:'belum-diisi',sourceAssetIds:[a.id],sourceAssetCodes:[a.code],sourceAssetCount:1,review:'Ukuran dan harga perlu diverifikasi dari produk aktual.'});});
-  out.summary.rabLineCount=out.rows.length;out.summary.unmappedAssetCount=out.unmapped.length;
+  out.unmapped=out.unmapped.filter(function(item){return !defs[item.code];});\n  out.summary.rabLineCount=out.rows.length;out.summary.unmappedAssetCount=out.unmapped.length;
   return out;
  };
  rab._bedroomWrapped=true;
