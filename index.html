@@ -210,15 +210,15 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 @media(min-width:620px){.tk-asset-picker{align-items:center}.tk-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style><style>
 .asset-3d-toolbar{position:relative}
-.tk-picker-inline{display:none;position:absolute;z-index:30;left:48px;top:0;width:min(70vw,430px);max-height:min(48vh,360px);overflow:auto;padding:9px;background:var(--surface,#fff);color:var(--text,#18212a);border:1px solid var(--line,#ccd3d8);border-radius:13px;box-shadow:0 8px 28px #0005}
+.tk-picker-inline{display:none;position:absolute;z-index:60;left:42px;top:0;width:min(310px,calc(100vw - 58px));max-height:min(58vh,420px);overflow:auto;padding:9px;background:var(--surface,#fff);color:var(--text,#18212a);border:1px solid var(--line,#ccd3d8);border-radius:13px;box-shadow:0 8px 28px #0008}
 .tk-picker-inline.open{display:block}
-.tk-picker-inline .tk-picker-icon-only{min-height:76px;padding:8px;display:flex;align-items:center;justify-content:center}
-.tk-picker-inline .tk-picker-icon-only .tk-picker-icon{font-size:38px;line-height:1.15}
+.tk-picker-inline .tk-picker-icon-only{width:100%;min-width:0;min-height:64px;padding:6px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#ccd3d8);border-radius:10px;background:var(--soft,#f4f6f7)}
+.tk-picker-inline .tk-picker-icon-only .tk-picker-icon{font-size:30px;line-height:1.15}
 .tk-picker-inline .tk-picker-icon-only:focus-visible{outline:3px solid var(--blue,#2876b8);outline-offset:2px}
 .tk-picker-inline-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .tk-picker-inline-head strong{font-size:13px}
 .tk-picker-inline-head button{min-width:30px;min-height:30px;padding:2px;font-size:18px}
-.tk-picker-inline .tk-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tk-picker-inline .tk-picker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .tk-picker-inline .tk-picker-tile{min-height:68px;padding:5px 3px;gap:3px}
 .tk-picker-inline .tk-picker-icon{font-size:24px}
 .tk-picker-inline .tk-picker-name{font-size:10px}
@@ -685,7 +685,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 <script src="./engine/asset-geometry.js?v=0.1.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="./engine/asset-3d-viewer.js?v=0.18.0"></script>
+<script src="./engine/asset-3d-viewer.js?v=0.19.0"></script>
 <script src="./engine/asset-workshop.js?v=0.2.0"></script>
 <script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
 <script src="./engine/asset-room-builder.js?v=0.1.0"></script>
@@ -892,7 +892,7 @@ var selectedCode=null;
 var picker=document.createElement('div');picker.className='tk-picker-inline';picker.setAttribute('aria-hidden','true');picker.innerHTML='<div class="tk-picker-inline-head"><strong>Aset kamar tidur</strong><button type="button" class="tk-picker-close" aria-label="Tutup pilihan aset">×</button></div><div class="tk-picker-grid"></div>';
 var toolbar=document.querySelector('.asset-3d-toolbar');if(toolbar)toolbar.appendChild(picker);
 var pickerGrid=picker.querySelector('.tk-picker-grid'),pickerTitle=picker.querySelector('.tk-picker-inline-head strong');
-var bedroomIcons={'BD-BED-001':'🛏️','BD-MAT-001':'🛌','BD-PIL-001':'🧸','BD-WRD-001':'🚪','BD-NSD-001':'🗄️','BD-DSK-001':'🪞','BD-CHR-001':'🪑','BD-MIR-001':'🪞','BD-CRT-001':'🪟','LMP-LED-001':'💡','KIP-PLF-001':'🌀','SKR-LST-001':'🔘','STP-LST-001':'🔌','GRL-VNT-001':'🌬️','PNT-STD-001':'🚪','JND-STD-001':'🪟','KOL-BET-001':'▥','BAL-BET-001':'▬','POND-SET-001':'▰','TUL-BESI-001':'〰️','PEL-BET-001':'▱','DIND-BATA-001':'🧱','KUS-PNT-001':'🚪','ENG-PNT-001':'🔩','HND-PNT-001':'🔑','KUS-JND-001':'🪟','KCA-JND-001':'🔲','SLF-BET-001':'▬','RNG-BET-001':'▬','ATAP-PEL-001':'▱'};
+var bedroomIcons={'BD-BED-001':'🛏️','BD-MAT-001':'🧺','BD-PIL-001':'🧸','BD-WRD-001':'🗃️','BD-NSD-001':'🗄️','BD-DSK-001':'🖥️','BD-CHR-001':'🪑','BD-MIR-001':'🪞','BD-CRT-001':'🪟','LMP-LED-001':'💡','KIP-PLF-001':'🌀','SKR-LST-001':'🔘','STP-LST-001':'🔌','GRL-VNT-001':'🌬️','PNT-STD-001':'🚪','JND-STD-001':'▧','KOL-BET-001':'▥','BAL-BET-001':'━','POND-SET-001':'▰','TUL-BESI-001':'〰️','PEL-BET-001':'▱','DIND-BATA-001':'🧱','KUS-PNT-001':'🚪','ENG-PNT-001':'⚙️','HND-PNT-001':'🔑','KUS-JND-001':'▤','KCA-JND-001':'🔲','SLF-BET-001':'▰','RNG-BET-001':'▬','ATAP-PEL-001':'⛺'};
 var pickerOpen=false;
 function pickerTile(icon,label,sub,handler){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile tk-picker-icon-only';b.setAttribute('aria-label',label);b.title=label;var i=document.createElement('span');i.className='tk-picker-icon';i.setAttribute('aria-hidden','true');i.textContent=icon;b.appendChild(i);b.addEventListener('click',handler);pickerGrid.appendChild(b);}
 function showBedroomPicker(){
