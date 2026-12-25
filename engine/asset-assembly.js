@@ -7,9 +7,9 @@ function dimsFor(asset,overrides,errors,id){
 function bounds(asset,d,pos,rotation){
  var x=0,y=0,z=0,code=asset.code;
  if(code==='KOL-BET-001'){x=d.width;y=d.depth;z=d.height;}
- else if(code==='BAL-BET-001'){x=d.length;y=d.width;z=d.depth;}
+ else if(code==='BAL-BET-001'||code==='SLF-BET-001'||code==='RNG-BET-001'){x=d.length;y=d.width;z=d.depth;}
  else if(code==='DIND-BATA-001'){x=d.length;y=d.thickness;z=d.height;}
- else if(code==='PEL-BET-001'||code==='POND-SET-001'){x=d.length;y=d.width;z=d.thickness;}
+ else if(code==='PEL-BET-001'||code==='POND-SET-001'||code==='ATAP-PEL-001'){x=d.length;y=d.width;z=d.thickness;}
  else if(code==='PNT-STD-001'||code==='JND-STD-001'){x=d.width;y=d.thickness;z=d.height;}
  else if(code==='TUL-BESI-001'){x=d.length;y=d.diameter;z=d.diameter;}
  if(rotation===90||rotation===270){var t=x;x=y;y=t;}
