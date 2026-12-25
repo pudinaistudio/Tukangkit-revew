@@ -76,7 +76,7 @@ assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1})
 moving.position.x=.2;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'an asset must not cross the inside wall boundary');
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wall,roomAssets,{x:2,y:0}),false,'structural walls must never be movable');
-const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.16)<1e-9&&Math.abs(bounds.maxX-3.84)<1e-9&&Math.abs(bounds.minY-.16)<1e-9&&Math.abs(bounds.maxY-2.84)<1e-9,'usable room bounds must include half wall thickness plus 10 cm inward clearance on every edge and corner');
+const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.12)<1e-9&&Math.abs(bounds.maxX-3.88)<1e-9&&Math.abs(bounds.minY-.12)<1e-9&&Math.abs(bounds.maxY-2.88)<1e-9,'usable room bounds must follow the full 12 cm wall thickness on every edge and corner');
 // A real wall segment is an additional solid barrier, including its inner face.
 // This catches corner/segment penetrations that a rectangular room inset alone misses.
 const wallTestFloor={id:'room-floor-001',dimensions:{length:4,width:3,thickness:.1},position:{x:2,y:1.5,z:-.1}};
