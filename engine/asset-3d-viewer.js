@@ -374,7 +374,7 @@ Viewer.prototype.pick=function(clientX,clientY){
  if(id){this.select(id,role);if(typeof this.onSelect==='function')this.onSelect(id,role);}
  return id;
 };
-Viewer.prototype.select=function(id,role){this.selectedId=id||null;this.selectedPartRole=role||null;this.group.children.forEach(function(mesh){if(!mesh.material||!mesh.material.emissive)return;var sameAsset=mesh.userData.assetId===this.selectedId,samePart=!this.selectedPartRole||mesh.userData.componentRole===this.selectedPartRole,active=sameAsset&&samePart;mesh.material.emissive.setHex(active?0x554400:0x000000);mesh.material.emissiveIntensity=active?.75:0;},this);this.renderer.render(this.scene,this.camera);};
+Viewer.prototype.select=function(id,role){this.selectedId=id||null;this.selectedPartRole=role||null;this.group.children.forEach(function(mesh){if(!mesh.material||!mesh.material.emissive)return;var sameAsset=mesh.userData.assetId===this.selectedId,active=sameAsset;mesh.material.emissive.setHex(active?0x554400:0x000000);mesh.material.emissiveIntensity=active?.75:0;},this);this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.setWireframe=function(enabled){
  this.wireframe=!!enabled;
  this.group.children.forEach(function(mesh){
