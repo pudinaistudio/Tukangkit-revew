@@ -281,7 +281,16 @@ Viewer.prototype.pick=function(clientX,clientY){
  if(!this.ready||!this.renderer||!this.camera)return null;
  var rect=this.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;var x=(clientX-rect.left)/rect.width*2-1,y=-((clientY-rect.top)/rect.height)*2+1;
  var pointer=new THREE.Vector2(x,y),ray=new THREE.Raycaster();ray.setFromCamera(pointer,this.camera);
- var hits=ray.intersectObjects(this.group.children,false),hit=hits.length?hits[0].object:null,id=hit?hit.userData.assetId:null,role=hit?hit.userData.componentRole||null:null;
+ // Transparent cutaway walls, glass and hidden ceiling surfaces must not block interior picking.
+ var hits=ray.intersectObjects(this.group.children,false),hit=null;
+ for(var i=0;i<hits.length;i++){
+  var candidate=hits[i].object,material=candidate.material;
+  if(!candidate.visible)continue;
+  if(material&&material.transparent&&Number(material.opacity)<.5)continue;
+  if(!candidate.userData.assetId)continue;
+  hit=candidate;break;
+ }
+ var id=hit?hit.userData.assetId:null,role=hit?hit.userData.componentRole||null:null;
  if(id){this.select(id,role);if(typeof this.onSelect==='function')this.onSelect(id,role);}
  return id;
 };
