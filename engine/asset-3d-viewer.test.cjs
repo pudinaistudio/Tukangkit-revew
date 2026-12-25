@@ -60,6 +60,19 @@ assert.ok(p.filter(x=>x.role==='structural-slab-rebar-x').every(x=>longAxis(x)==
 assert.ok(p.filter(x=>x.role==='structural-slab-rebar-y').every(x=>longAxis(x)===2),'slab Y bars must follow Z');
 assert.ok(p.every(x=>x.position[1]-x.size[1]/2>=2.8-.001&&x.position[1]+x.size[1]/2<=2.92+.001),'slab bars remain within concrete thickness');
 assert.equal(parts({code:'UNSUPPORTED',dimensions:{},position:{}}).length,0);
+
+const floor={id:'room-floor-001',code:'PEL-BET-001',dimensions:{length:4,width:3,thickness:.1},position:{x:2,y:1.5,z:-.1}};
+const wall={id:'wall-1',code:'DIND-BATA-001',dimensions:{length:4,height:2.8,thickness:.12},position:{x:2,y:0,z:0}};
+const moving={id:'wardrobe-test',code:'BD-WRD-001',dimensions:{width:.8,depth:.6,height:2},position:{x:1,y:1,z:0}};
+const obstacle={id:'desk-test',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,height:.75},position:{x:2,y:1,z:0}};
+const roomAssets=[floor,wall,moving,obstacle];
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),true,'an asset may remain in its original clear position');
+moving.position.x=1.5;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'a move that newly overlaps another asset must be rejected');
+moving.position.x=.2;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'an asset must not cross the inside wall boundary');
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(wall,roomAssets,{x:2,y:0}),false,'structural walls must never be movable');
+assert.deepEqual(JSON.parse(JSON.stringify(window.TukangKit3DViewer.roomBounds(roomAssets))),{minX:.06,maxX:3.94,minY:.06,maxY:2.94},'usable room bounds must respect wall thickness');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
