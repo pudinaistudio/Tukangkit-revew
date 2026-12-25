@@ -198,29 +198,51 @@ function Viewer(canvas,status){
  this._pointerDown=function(e){
   if(!e.isPrimary)return;
   if(self.moveMode){
-   var rect=self.canvas.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
+   var rect=self.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+   var pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
    ray.setFromCamera(pointer,self.camera);
    var hits=ray.intersectObjects(self.group.children,false),hit=null;
    for(var i=0;i<hits.length;i++){var o=hits[i].object;if(o.visible&&o.userData.assetId&&!o.userData.airflow){hit=o;break;}}
    if(hit){
     var asset=self.instances.find(function(a){return a.id===hit.userData.assetId;});
-    if(asset){self.select(asset.id,hit.userData.componentRole||null);if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
+    if(asset){
+     self.select(asset.id,hit.userData.componentRole||null);
+     if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
      var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=new THREE.Vector3();
-     if(ray.ray.intersectPlane(plane,point)){self._drag={id:asset.id,plane:plane,last:point};if(self.controls.enabled)self.controls.enabled=false;e.preventDefault();e.stopImmediatePropagation();}}
+     if(ray.ray.intersectPlane(plane,point)){self._drag={id:asset.id,plane:plane,last:point};self.controls.enabled=false;e.preventDefault();e.stopImmediatePropagation();}
+    }
    }else{self.select(null);if(typeof self.onSelect==='function')self.onSelect(null,null);}
    return;
   }
   self._tapStart={x:e.clientX,y:e.clientY};
  };
+ this._pointerMove=function(e){
+  if(!self._drag||!self.moveMode)return;
+  var rect=self.canvas.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster(),point=new THREE.Vector3();
+  ray.setFromCamera(pointer,self.camera);
+  if(!ray.ray.intersectPlane(self._drag.plane,point))return;
+  var dx=point.x-self._drag.last.x,dz=point.z-self._drag.last.z;
+  if(Math.abs(dx)+Math.abs(dz)<.0001)return;
+  var delta=new THREE.Vector3(dx,0,dz);
+  self.group.children.forEach(function(o){if(o.userData.assetId===self._drag.id)o.position.add(delta);});
+  var asset=self.instances.find(function(a){return a.id===self._drag.id;});
+  if(asset){asset.position=asset.position||{};asset.position.x=(Number(asset.position.x)||0)+dx;asset.position.y=(Number(asset.position.y)||0)-dz;}
+  self._drag.last.copy(point);
+  if(typeof self.onAssetMove==='function')self.onAssetMove(self._drag.id,asset);
+  e.preventDefault();e.stopImmediatePropagation();
+ };
  this._pointerUp=function(e){
+  if(self._drag){self._drag=null;self.controls.enabled=true;e.preventDefault();e.stopImmediatePropagation();return;}
   if(!e.isPrimary||!self._tapStart)return;
   var dx=e.clientX-self._tapStart.x,dy=e.clientY-self._tapStart.y;self._tapStart=null;
   if(dx*dx+dy*dy>64)return;
   self.pick(e.clientX,e.clientY);
  };
- canvas.addEventListener('pointerdown',this._pointerDown);
+ canvas.addEventListener('pointerdown',this._pointerDown,true);
  canvas.addEventListener('pointermove',this._pointerMove,true);
- canvas.addEventListener('pointerup',this._pointerUp,true);this._pointerCancel=function(){self._tapStart=null;self._drag=null;if(self.controls.enabled===false)self.controls.enabled=true;};canvas.addEventListener('pointercancel',this._pointerCancel,true);
+ canvas.addEventListener('pointerup',this._pointerUp,true);
+ this._pointerCancel=function(){self._tapStart=null;self._drag=null;self.controls.enabled=true;};
+ canvas.addEventListener('pointercancel',this._pointerCancel,true);
  this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
 Viewer.prototype.setMoveMode=function(enabled){this.moveMode=!!enabled;this._drag=null;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;this.renderer.render(this.scene,this.camera);};
