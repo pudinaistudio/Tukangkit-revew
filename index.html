@@ -127,7 +127,7 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
 #asset3DStage:fullscreen .asset-3d-wrap canvas,#asset3DStage.tk-fullscreen .asset-3d-wrap canvas{width:100%;height:100%;min-height:0;touch-action:none}
 #asset3DStage:fullscreen .asset-3d-toolbar,#asset3DStage.tk-fullscreen .asset-3d-toolbar{position:absolute;right:max(7px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:38px;display:flex;flex-direction:column;gap:5px;margin:0;padding:4px}
 #asset3DStage:fullscreen .asset-3d-hint,#asset3DStage.tk-fullscreen .asset-3d-hint{position:absolute;left:7px;right:50px;bottom:5px;z-index:10;margin:0;padding:4px 7px;border-radius:7px;background:#101820c9;color:#f2f6f8;font-size:10px}
-</style>
+\n.asset-catalog-actions{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.asset-catalog-actions .row{display:flex;gap:8px;flex-wrap:wrap}.asset-catalog-actions button{min-height:40px;padding:8px 12px}.asset-catalog-actions button:disabled{opacity:.45;cursor:not-allowed}.asset-catalog-actions #assetSelectedDelete{border-color:#b94b40;color:#a52f28}#assetCatalogList button[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}</style>
 
 <style>
 /* RAB workspace */
@@ -263,7 +263,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <p class="hint">Setiap aset memiliki kode tetap, fungsi, bahan, ukuran parameter, komponen, dan catatan pemeriksaan. Semua ukuran dasar memakai meter (m).</p>
     <label for="assetCatalogSearch">Cari nama atau kode aset</label>
     <input id="assetCatalogSearch" type="search" placeholder="Contoh: KOL-BET-001 atau pintu" autocomplete="off">
-    <div id="assetCatalogCount" class="note" aria-live="polite">Memuat katalog aset…</div>
+    <div class="asset-catalog-actions"><p class="note" id="assetCatalogSelected" aria-live="polite">Belum ada aset katalog dipilih.</p><div class="row"><button type="button" class="main" id="assetCatalogAdd" disabled>＋ Tambah item</button><button type="button" id="assetSelectedDelete" disabled>× Hapus item terpilih</button></div></div><div id="assetCatalogCount" class="note" aria-live="polite">Memuat katalog aset…</div>
     <div id="assetCatalogList" class="table-wrap"></div>
     <p class="note">Kode tidak boleh dipakai ulang untuk jenis berbeda. Perubahan spesifikasi harus menaikkan versi katalog dan tetap menyimpan riwayat. Status engineer-required berarti belum layak dijadikan acuan konstruksi.</p>
   </div>
@@ -849,18 +849,66 @@ if(build)build.addEventListener('click',function(){try{
 
 (function(){
 var search=document.getElementById('assetCatalogSearch'),list=document.getElementById('assetCatalogList'),count=document.getElementById('assetCatalogCount');
+var selectedLabel=document.getElementById('assetCatalogSelected'),addButton=document.getElementById('assetCatalogAdd'),deleteButton=document.getElementById('assetSelectedDelete');
 if(!search||!list||!count||!window.TukangKitAssetCatalog)return;
+var selectedCode=null;
 function cell(row,value,tag){var el=document.createElement(tag||'td');el.textContent=value==null?'':String(value);row.appendChild(el);return el;}
+function choose(code){
+ var asset=window.TukangKitAssetCatalog.get(code);if(!asset)return;
+ selectedCode=asset.code;
+ if(selectedLabel)selectedLabel.textContent='Aset katalog dipilih: '+asset.name+' • '+asset.code;
+ if(addButton)addButton.disabled=false;
+ render();
+}
+function refreshScene(){
+ if(typeof activeInstances==='undefined')return;
+ renderComponentList();
+ var picked=activeInstances.find(function(x){return x.id===selectedAssetId;});
+ if(picked)renderComponentDetail(picked);
+ else if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';
+ renderAssetRab(activeInstances);
+ renderView(activeView);
+ if(viewer){viewer.load(activeInstances);viewer.select(selectedAssetId);}
+}
 function render(){
  var items=window.TukangKitAssetCatalog.search(search.value),table=document.createElement('table'),head=document.createElement('tr');
- ['Kode aset','Nama','Kategori / keluarga','Bahan','Ukuran standar (m)','Fungsi dan pemeriksaan'].forEach(function(x){cell(head,x,'th');});table.appendChild(head);
+ ['Aksi','Kode aset','Nama','Kategori / keluarga','Bahan','Ukuran standar (m)','Fungsi dan pemeriksaan'].forEach(function(x){cell(head,x,'th');});table.appendChild(head);
  items.forEach(function(a){
-  var tr=document.createElement('tr'),dims=a.dimensions.map(function(d){return d.label+': '+d.default+' (min '+d.min+'–maks '+d.max+')';}).join('; ');
+  var tr=document.createElement('tr'),action=document.createElement('td'),pick=document.createElement('button');
+  pick.type='button';pick.textContent=selectedCode===a.code?'✓ Dipilih':'Pilih';pick.setAttribute('aria-pressed',String(selectedCode===a.code));pick.addEventListener('click',function(){choose(a.code);});action.appendChild(pick);tr.appendChild(action);
+  var dims=a.dimensions.map(function(d){return d.label+': '+d.default+' (min '+d.min+'–maks '+d.max+')';}).join('; ');
   cell(tr,a.code);cell(tr,a.name);cell(tr,a.stage+' / '+a.family);cell(tr,a.material);cell(tr,dims);
   var info=document.createElement('td');info.textContent=a.purpose+' | '+a.inspection;tr.appendChild(info);table.appendChild(tr);
  });
- list.replaceChildren(table);count.textContent=items.length+' dari '+window.TukangKitAssetCatalog.list().length+' aset terdaftar. Kode unik; ukuran adalah parameter awal, bukan otomatis ukuran konstruksi.';
+ list.replaceChildren(table);count.textContent=items.length+' dari '+window.TukangKitAssetCatalog.list().length+' aset tersedia di katalog. Ukuran awal mengikuti parameter katalog; aset struktur tetap perlu desain dan pemeriksaan insinyur.';
 }
+if(addButton)addButton.addEventListener('click',function(){
+ if(!selectedCode||typeof activeInstances==='undefined'||!activeInstances.length){if(selectedLabel)selectedLabel.textContent='Buat atau tampilkan model ruangan terlebih dahulu, lalu pilih aset katalog.';return;}
+ var raw=window.TukangKitAssetLibrary.get(selectedCode);if(!raw)return;
+ var dimensions=window.TukangKitAssetLibrary.defaults(selectedCode),id='manual-'+selectedCode.toLowerCase()+'-'+Date.now().toString(36);
+ var n=activeInstances.length,position={x:((n%4)-1.5)*.55,y:(Math.floor(n/4)%4)*.55,z:0};
+ if(selectedCode==='LMP-LED-001'||selectedCode==='KIP-PLF-001')position.z=2.55;
+ if(selectedCode==='KOL-BET-001')position.z=0;
+ var candidate=activeInstances.concat([{id:id,code:selectedCode,dimensions:dimensions,position:position,rotation:0}]);
+ var checked=window.TukangKitAssetAssembly.assemble({instances:candidate,connections:[]});
+ if(!checked.ok){if(selectedLabel)selectedLabel.textContent='Item belum dapat ditambahkan: '+checked.errors.join(' ');return;}
+ activeInstances=checked.instances;selectedAssetId=id;refreshScene();
+ if(selectedLabel)selectedLabel.textContent=raw.name+' ditambahkan. Pilih item lain atau hapus item terpilih.';
+ if(deleteButton)deleteButton.disabled=false;
+});
+if(deleteButton)deleteButton.addEventListener('click',function(){
+ if(!selectedAssetId||typeof activeInstances==='undefined')return;
+ var target=activeInstances.find(function(x){return x.id===selectedAssetId;});
+ if(!target){if(selectedLabel)selectedLabel.textContent='Pilih aset pada daftar komponen atau langsung pada model 3D terlebih dahulu.';return;}
+ activeInstances=activeInstances.filter(function(x){return x.id!==selectedAssetId;});
+ selectedAssetId=null;if(viewer)viewer.select(null);refreshScene();
+ if(deleteButton)deleteButton.disabled=true;
+ if(selectedLabel)selectedLabel.textContent=target.name+' dihapus dari model. Aset katalog tetap tersedia.';
+});
+document.addEventListener('click',function(e){
+ var component=e.target.closest&&e.target.closest('#asset3DComponents [data-asset-id]');
+ if(component&&deleteButton)deleteButton.disabled=false;
+});
 search.addEventListener('input',render);render();
 })();
 let areaM2=0;var lastRows=[],lastTileRabRows=[],lastTileRabTotal=0;
