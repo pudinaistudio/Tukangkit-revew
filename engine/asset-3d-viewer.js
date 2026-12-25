@@ -94,7 +94,8 @@ function metadataParts(a){
  }
  return parts;
 }
-var FINISH_TEXTURES=Object.create(null);\nfunction tileTexture(){
+var FINISH_TEXTURES=Object.create(null);
+function tileTexture(){
  if(FINISH_TEXTURES.tile)return FINISH_TEXTURES.tile;
  var c=document.createElement('canvas');c.width=128;c.height=128;var x=c.getContext('2d');x.fillStyle='#c9c7c0';x.fillRect(0,0,128,128);x.strokeStyle='rgba(80,85,88,.24)';x.lineWidth=2;x.strokeRect(1,1,126,126);x.beginPath();x.moveTo(64,0);x.lineTo(64,128);x.moveTo(0,64);x.lineTo(128,64);x.stroke();FINISH_TEXTURES.tile=new THREE.CanvasTexture(c);return FINISH_TEXTURES.tile;
 }
