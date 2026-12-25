@@ -68,13 +68,11 @@ const obstacle={id:'desk-test',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,h
 const roomAssets=[floor,wall,moving,obstacle];
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),true,'an asset may remain in its original clear position');
 moving.position.x=1.5;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'a move that newly overlaps another asset must be rejected');
-moving.position.x=1.2;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),true,'exact edge contact without penetration must be allowed');
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),true,'furniture may overlap another furniture item');
 moving.position.x=1.7;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'substantial overlap must still be rejected');
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),true,'furniture may be stacked or overlapped freely with other furniture');
 moving.position.x=.2;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'an asset must not cross the inside wall boundary');
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'furniture must not cross the inside wall boundary');
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wall,roomAssets,{x:2,y:0}),false,'structural walls must never be movable');
 const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.12)<1e-9&&Math.abs(bounds.maxX-3.88)<1e-9&&Math.abs(bounds.minY-.12)<1e-9&&Math.abs(bounds.maxY-2.88)<1e-9,'usable room bounds must follow the full 12 cm wall thickness on every edge and corner');
 // A real wall segment is an additional solid barrier, including its inner face.
@@ -90,26 +88,23 @@ wallTestFurniture.position.x=.8;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),true,'furniture can be moved back out of an existing wall overlap');
 wallTestFurniture.position.x=1.25;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),false,'an existing furniture overlap with the wall must not be accepted as a valid final position');
-// Corner regression: reducing total overlap area must not hide deeper penetration
-// along one axis while furniture slides diagonally into a wall corner.
+// Corner regression: the wall remains a hard barrier when furniture approaches diagonally.
 const cornerWall={id:'corner-wall',code:'DIND-BATA-001',dimensions:{length:1.2,height:2.8,thickness:.12},position:{x:2.2,y:1.5,z:0}};
 const cornerFurniture={id:'corner-desk',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,height:.75},position:{x:1.5,y:1.2,z:0}};
 const cornerAssets=[wallTestFloor,cornerWall,cornerFurniture];
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(cornerFurniture,cornerAssets,{x:1.4,y:1.4}),false,'diagonal movement must not deepen X penetration merely because total overlap area decreases');
-// Vertical separation must permit intentional stacking, but not interpenetration.
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(cornerFurniture,cornerAssets,{x:1.4,y:1.4}),false,'diagonal movement must not let furniture penetrate a wall corner');
+// Furniture stacking and overlap must remain unrestricted.
 const bed={id:'stack-bed',code:'BD-BED-001',dimensions:{width:1.5,depth:1.9,height:.38},position:{x:2,y:1.5,z:0}};
-const mattress={id:'stack-mattress',code:'BD-MAT-001',dimensions:{width:1.4,depth:1.8,height:.15},position:{x:2,y:1.5,z:.38}};
+const mattress={id:'stack-mattress',code:'BD-MAT-001',dimensions:{width:1.4,depth:1.8,height:.15},position:{x:2,y:1.5,z:.2}};
 const stackAssets=[wallTestFloor,bed,mattress];
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(mattress,stackAssets,{x:2,y:1.5,z:.38}),true,'mattress may sit directly on top of the bed without 3D overlap');
-mattress.position.z=.35;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(mattress,stackAssets,{x:2,y:1.5,z:.38}),false,'mattress may not penetrate the bed frame vertically');
-// Fixed columns and explicit steel rods must be treated as collision solids too.
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(mattress,stackAssets,{x:2,y:1.5,z:.2}),true,'mattress may overlap the bed frame for free stacking');
+// Fixed columns and explicit steel rods are outside this wall-only furniture collision rule.
 const column={id:'column-corner',code:'KOL-BET-001',dimensions:{width:.2,depth:.2,height:2.8},position:{x:1.5,y:1.5,z:0}};
 const columnFurniture={id:'column-test-furniture',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,height:.75},position:{x:.9,y:1.5,z:0}};
 const columnAssets=[wallTestFloor,column,columnFurniture];
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:.9,y:1.5}),true,'furniture may remain outside a fixed column');
 columnFurniture.position.x=1.11;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:.9,y:1.5}),false,'even a small incremental overlap with a fixed column must be rejected');
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:.9,y:1.5}),true,'furniture-to-column collision is outside the wall-only rule');
 columnFurniture.position.x=.9;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:1.11,y:1.5}),true,'an existing column overlap may be reduced by moving furniture away');
 const steel={id:'steel-bar-obstacle',code:'TUL-BESI-001',dimensions:{length:.8,diameter:.016},position:{x:2,y:1.5,z:0}};
@@ -117,7 +112,7 @@ const steelFurniture={id:'steel-test-furniture',code:'BD-DSK-001',dimensions:{wi
 const steelAssets=[wallTestFloor,steel,steelFurniture];
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1,y:1.5}),true,'furniture may remain clear of a steel rod');
 steelFurniture.position.x=1.21;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1,y:1.5}),false,'even a small incremental overlap with a steel rod must be rejected');
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1,y:1.5}),true,'furniture-to-steel collision is outside the wall-only rule');
 steelFurniture.position.x=1;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1.21,y:1.5}),true,'an existing steel overlap may be reduced by moving furniture away');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
