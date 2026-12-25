@@ -231,15 +231,13 @@ function Viewer(canvas,status){
    if(asset){
     self.select(asset.id,hit.userData.componentRole||null);
     if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
-    if(self.moveMode){
-     var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=new THREE.Vector3();
-     if(ray.ray.intersectPlane(plane,point)){
-      self._drag={id:asset.id,plane:plane,last:point,pointerId:e.pointerId};
-      self.controls.enabled=false;
-      if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
-      e.preventDefault();e.stopImmediatePropagation();
-     }
-    }else self._tapStart={x:e.clientX,y:e.clientY};
+    var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=new THREE.Vector3();
+    if(ray.ray.intersectPlane(plane,point)){
+     self._drag={id:asset.id,plane:plane,last:point,pointerId:e.pointerId};
+     self.controls.enabled=false;
+     if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
+     e.preventDefault();e.stopImmediatePropagation();
+    }
    }
    return;
   }
