@@ -43,6 +43,7 @@ assert.equal(turnedBeam.find(x=>x.role==='structural-longitudinal-bar').rotation
 assert.equal(longAxis(turnedBeam.find(x=>x.role==='structural-stirrup-top')),0,'rotated stirrup top must follow X');
 assert.ok(beamSide.position[1]-beamSide.size[1]/2>=.025-1e-6,'stirrup vertical leg stays inside bottom cover');
 assert.ok(beamSide.position[1]+beamSide.size[1]/2<=.25-.025+1e-6,'stirrup vertical leg stays inside top cover');
+assert.ok(Math.abs(beamSide.position[2]+1)+beamSide.size[2]/2<=.1-.025+1e-6,'stirrup side stays inside side cover');
 p=parts({code:'KOL-BET-001',dimensions:{width:.2,depth:.2,height:2.8},position:{x:1,y:1,z:0}});
 assert.ok(p.some(x=>x.role==='structural-column-main-bar'));
 assert.ok(p.some(x=>x.role==='structural-column-tie'));
