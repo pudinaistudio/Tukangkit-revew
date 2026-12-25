@@ -208,6 +208,19 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 .tk-size-editor h5{margin:0 0 8px}.tk-size-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tk-size-grid label{font-size:12px}.tk-size-grid input{width:100%;margin-top:4px}
 @media(min-width:620px){.tk-asset-picker{align-items:center}.tk-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style><style>
+.asset-3d-toolbar{position:relative}
+.tk-picker-inline{display:none;position:absolute;z-index:30;left:48px;top:0;width:min(70vw,430px);max-height:min(48vh,360px);overflow:auto;padding:9px;background:var(--surface,#fff);color:var(--text,#18212a);border:1px solid var(--line,#ccd3d8);border-radius:13px;box-shadow:0 8px 28px #0005}
+.tk-picker-inline.open{display:block}
+.tk-picker-inline-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tk-picker-inline-head strong{font-size:13px}
+.tk-picker-inline-head button{min-width:30px;min-height:30px;padding:2px;font-size:18px}
+.tk-picker-inline .tk-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tk-picker-inline .tk-picker-tile{min-height:68px;padding:5px 3px;gap:3px}
+.tk-picker-inline .tk-picker-icon{font-size:24px}
+.tk-picker-inline .tk-picker-name{font-size:10px}
+.tk-picker-inline .tk-picker-sub{display:none}
+@media(min-width:620px){.tk-picker-inline{width:420px}.tk-picker-inline .tk-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head>
 <body>
 <header>
@@ -873,25 +886,26 @@ var search=document.getElementById('assetCatalogSearch'),list=document.getElemen
 var selectedLabel=document.getElementById('assetCatalogSelected'),addButton=document.getElementById('assetCatalogAdd'),deleteButton=document.getElementById('assetSelectedDelete');
 if(!search||!list||!count||!window.TukangKitAssetCatalog)return;
 var selectedCode=null;
-var picker=document.createElement('div');picker.className='tk-asset-picker';picker.setAttribute('aria-hidden','true');
-picker.innerHTML='<div class="tk-asset-picker-panel" role="dialog" aria-modal="true" aria-label="Pilih aset kamar tidur"><div class="tk-picker-head"><button type="button" class="tk-picker-back" hidden aria-label="Kembali">‹</button><strong>Tambah aset</strong><button type="button" class="tk-picker-close" aria-label="Tutup">×</button></div><p class="note tk-picker-help">Pilih kelompok aset.</p><div class="tk-picker-grid"></div></div>';
-document.body.appendChild(picker);
-var pickerGrid=picker.querySelector('.tk-picker-grid'),pickerTitle=picker.querySelector('.tk-picker-head strong'),pickerHelp=picker.querySelector('.tk-picker-help'),pickerBack=picker.querySelector('.tk-picker-back');
+var picker=document.createElement('div');picker.className='tk-picker-inline';picker.setAttribute('aria-hidden','true');picker.innerHTML='<div class="tk-picker-inline-head"><strong>Aset kamar tidur</strong><button type="button" class="tk-picker-close" aria-label="Tutup pilihan aset">×</button></div><div class="tk-picker-grid"></div>';
+var toolbar=document.querySelector('.asset-3d-toolbar');if(toolbar)toolbar.appendChild(picker);
+var pickerGrid=picker.querySelector('.tk-picker-grid'),pickerTitle=picker.querySelector('.tk-picker-inline-head strong');
 var bedroomIcons={'BD-BED-001':'🛏️','BD-MAT-001':'🛌','BD-PIL-001':'🧸','BD-WRD-001':'🚪','BD-NSD-001':'🗄️','BD-DSK-001':'🪞','BD-CHR-001':'🪑','BD-MIR-001':'🪞','BD-CRT-001':'🪟','LMP-LED-001':'💡','KIP-PLF-001':'🌀','SKR-LST-001':'🔘','STP-LST-001':'🔌','GRL-VNT-001':'🌬️','PNT-STD-001':'🚪','JND-STD-001':'🪟','KOL-BET-001':'▥','BAL-BET-001':'▬','POND-SET-001':'▰','TUL-BESI-001':'〰️','PEL-BET-001':'▱','DIND-BATA-001':'🧱','KUS-PNT-001':'🚪','ENG-PNT-001':'🔩','HND-PNT-001':'🔑','KUS-JND-001':'🪟','KCA-JND-001':'🔲','SLF-BET-001':'▬','RNG-BET-001':'▬','ATAP-PEL-001':'▱'};
-var bedroomGroupLabels={furniture:'Furnitur',interior:'Interior',electrical:'Listrik',ventilation:'Ventilasi',structure:'Struktur',shell:'Dinding & bukaan'};
-var pickerStage='room';
+var pickerOpen=false;
 function pickerTile(icon,label,sub,handler){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile';var i=document.createElement('span');i.className='tk-picker-icon';i.textContent=icon;var n=document.createElement('span');n.className='tk-picker-name';n.textContent=label;b.appendChild(i);b.appendChild(n);if(sub){var x=document.createElement('span');x.className='tk-picker-sub';x.textContent=sub;b.appendChild(x);}b.addEventListener('click',handler);pickerGrid.appendChild(b);}
 function showBedroomPicker(){
- pickerStage='items';pickerTitle.textContent='Aset Kamar Tidur';pickerHelp.textContent='Ketuk simbol untuk langsung memasang item ke model 3D.';pickerBack.hidden=false;pickerGrid.replaceChildren();
+ pickerTitle.textContent='Aset kamar tidur';
+ pickerGrid.replaceChildren();
  var groups=window.TukangKitBedroomAssetGroups,assets=groups?groups.list():[];
  var seen=Object.create(null);
- assets.forEach(function(a){var key=a.code;if(seen[key])return;seen[key]=true;var group=groups.groupFor(a.code)||'furniture';pickerTile(bedroomIcons[a.code]||'◻️',a.name,bedroomGroupLabels[group]||'Kamar tidur',function(){var ok=addAsset(a.code);if(ok){picker.classList.remove('open');picker.setAttribute('aria-hidden','true');}});});
+ assets.forEach(function(a){if(seen[a.code])return;seen[a.code]=true;var icon=bedroomIcons[a.code]||'◻️';pickerTile(icon,a.name,'Pilih untuk menambahkan',function(){addAsset(a.code);});});
+ if(!assets.length){var empty=document.createElement('p');empty.className='note';empty.textContent='Data aset kamar tidur belum tersedia.';pickerGrid.appendChild(empty);}
 }
-function openAssetPicker(){pickerStage='room';pickerTitle.textContent='Tambah aset';pickerHelp.textContent='Pilih kelompok aset yang ingin ditambahkan.';pickerBack.hidden=true;pickerGrid.replaceChildren();pickerTile('🛏️','Kamar Tidur','Furnitur, interior, listrik & bukaan',showBedroomPicker);picker.classList.add('open');picker.setAttribute('aria-hidden','false');}
-picker.querySelector('.tk-picker-close').addEventListener('click',function(){picker.classList.remove('open');picker.setAttribute('aria-hidden','true');});
-pickerBack.addEventListener('click',openAssetPicker);
-picker.addEventListener('click',function(e){if(e.target===picker){picker.classList.remove('open');picker.setAttribute('aria-hidden','true');}});
-function displayAssetName(asset){var same=activeInstances.filter(function(a){return a.code===asset.code;}),ordinal=same.findIndex(function(a){return a.id===asset.id;})+1;var base=asset.name||asset.code;return same.length>1||ordinal>0?base+' '+ordinal:base;}
+function openAssetPicker(){
+ if(!pickerOpen){showBedroomPicker();picker.classList.add('open');picker.setAttribute('aria-hidden','false');pickerOpen=true;}
+ else{picker.classList.remove('open');picker.setAttribute('aria-hidden','true');pickerOpen=false;}
+}
+picker.querySelector('.tk-picker-close').addEventListener('click',function(){picker.classList.remove('open');picker.setAttribute('aria-hidden','true');pickerOpen=false;});
+function displayAssetName(asset){var same=activeInstances.filter(function(a){return a.code===asset.code;}),ordinal=same.findIndex(function(a){return a.id===asset.id;})+1;var base=asset.name||asset.code;return same.length>1?base+' '+ordinal:base;}
 function renderSizeEditor(asset){
  var host=document.getElementById('asset3DSizeEditor');if(!host)return;host.replaceChildren();if(!asset)return;
  var meta=window.TukangKitAssetCatalog&&window.TukangKitAssetCatalog.get(asset.code);if(!meta||!meta.dimensions.length)return;
