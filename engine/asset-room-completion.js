@@ -10,7 +10,7 @@ function complete(scene){
  // Conceptual foundation pads below the four corner supports.
  var pad={length:.6,width:.6,thickness:.2};
  [[.15,.15],[w-.15,.15],[.15,d-.15],[w-.15,d-.15]].forEach(function(p,i){
-  add('room-footing-'+(i+1),'POND-SET-001',pad,{x:p[0],y:p[1],z:-.3});
+  add('room-footing-'+(i+1),'POND-SET-001',pad,{x:p[0],y:p[1],z:-.2});
  });
  // Four corner columns, aligned with the perimeter beam axes.
  var col={width:.2,depth:.2,height:h};
