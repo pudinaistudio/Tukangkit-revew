@@ -2,7 +2,7 @@
 'use strict';
 var COLORS={'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
 function footprint(a){
- var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||0,p=a.position||{};
+ var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{};
  if(!(w>0&&dep>0))return null;
  if(Number(a.rotation)===90||Number(a.rotation)===270){var swap=w;w=dep;dep=swap;}
  return {minX:(Number(p.x)||0)-w/2,maxX:(Number(p.x)||0)+w/2,minY:(Number(p.y)||0)-dep/2,maxY:(Number(p.y)||0)+dep/2};
