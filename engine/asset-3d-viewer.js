@@ -220,7 +220,7 @@ function Viewer(canvas,status){
  this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);
  this._tapStart=null;this.moveMode=false;this._drag=null;
  this._pointerDown=function(e){
-  if(!e.isPrimary)return;
+  if(e.isPrimary===false)return;
   var rect=self.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
   var pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
   ray.setFromCamera(pointer,self.camera);
@@ -236,7 +236,8 @@ function Viewer(canvas,status){
     var up=new THREE.Vector3().setFromMatrixColumn(self.camera.matrixWorld,1);
     var distance=self.camera.position.distanceTo(hit.point);
     var scale=(2*distance*Math.tan(self.camera.fov*Math.PI/360))/Math.max(1,rect.height);
-    self._drag={id:asset.id,lastX:e.clientX,lastY:e.clientY,scale:scale,right:right,up:up,pointerId:e.pointerId};
+    self._drag={id:asset.id,lastX:e.clientX,lastY:e.clientY,scale:scale,right:right,up:up,pointerId:e.pointerId,moved:false};
+    if(self.status)self.status.textContent='Aset tersentuh: '+asset.name+'. Geser jari untuk memindahkan seluruh aset.';
     self.controls.enabled=false;
     if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
     e.preventDefault();e.stopImmediatePropagation();
@@ -248,7 +249,6 @@ function Viewer(canvas,status){
  };
  this._pointerMove=function(e){
   if(!self._drag||e.pointerId!==self._drag.pointerId)return;
-  var rect=self.canvas.getBoundingClientRect();
   var sx=e.clientX-self._drag.lastX,sy=e.clientY-self._drag.lastY;
   if(Math.abs(sx)+Math.abs(sy)<.5)return;
   var delta=new THREE.Vector3(
@@ -260,12 +260,13 @@ function Viewer(canvas,status){
   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
   var asset=self.instances.find(function(a){return a.id===self._drag.id;});
   if(asset){asset.position=asset.position||{};asset.position.x=(Number(asset.position.x)||0)+dx;asset.position.y=(Number(asset.position.y)||0)-dz;}
-  self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;self.group.updateMatrixWorld(true);
+  self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;self._drag.moved=true;self.group.updateMatrixWorld(true);
   if(typeof self.onAssetMove==='function')self.onAssetMove(self._drag.id,asset);
+  if(self.status)self.status.textContent='Geser aktif: '+(asset?asset.name:'aset')+' • posisi sedang diperbarui.';
   e.preventDefault();e.stopImmediatePropagation();
  };
  this._pointerUp=function(e){
-  if(self._drag&&e.pointerId===self._drag.pointerId){var pointerId=self._drag.pointerId;self._drag=null;self.controls.enabled=true;if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}e.preventDefault();e.stopImmediatePropagation();return;}
+  if(self._drag&&e.pointerId===self._drag.pointerId){var pointerId=self._drag.pointerId,moved=self._drag.moved,dragged=self.instances.find(function(a){return a.id===self._drag.id;});self._drag=null;self.controls.enabled=true;if(self.status&&moved)self.status.textContent='Posisi '+(dragged?dragged.name:'aset')+' berubah. Simpan perubahan untuk mempertahankan posisi.';if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}e.preventDefault();e.stopImmediatePropagation();return;}
   if(!e.isPrimary||!self._tapStart)return;
   var dx=e.clientX-self._tapStart.x,dy=e.clientY-self._tapStart.y;self._tapStart=null;
   if(dx*dx+dy*dy>64)return;
