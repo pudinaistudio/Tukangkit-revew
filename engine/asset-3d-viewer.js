@@ -221,6 +221,9 @@ function Viewer(canvas,status){
  this._tapStart=null;this.moveMode=false;this._drag=null;
  this._pointerDown=function(e){
   if(e.isPrimary===false)return;
+  // Movement is gated by the explicit move-mode control. Outside that mode,
+  // OrbitControls handles gestures and pointerup handles simple tap selection.
+  if(!self.moveMode){self._tapStart={x:e.clientX,y:e.clientY};return;}
   // Use the exact same hit-test as a normal tap. This prevents a mismatch where
   // tap selection succeeds on pointerup but drag-start uses a different raycast.
   var id=self.pick(e.clientX,e.clientY);
