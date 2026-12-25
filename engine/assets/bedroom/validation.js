@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 function bounds(a){
- var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,dep=Number(d.depth)||0;if(a.code==='BD-MIR-001'){var swap=w;w=dep;dep=swap;}
+ var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,dep=Number(d.depth)||0;
  if(!w||!h||!dep)return null;
  return {left:(Number(p.x)||0)-w/2,right:(Number(p.x)||0)+w/2,front:(Number(p.y)||0)-dep/2,back:(Number(p.y)||0)+dep/2,bottom:Number(p.z)||0,top:(Number(p.z)||0)+h};
 }
