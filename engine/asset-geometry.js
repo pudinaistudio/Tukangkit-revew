@@ -5,8 +5,11 @@ function dimensionsFor(code,d){
  var table={
   'KOL-BET-001':{x:'width',y:'depth',z:'height'},
   'BAL-BET-001':{x:'length',y:'width',z:'depth'},
+  'SLF-BET-001':{x:'length',y:'width',z:'depth'},
+  'RNG-BET-001':{x:'length',y:'width',z:'depth'},
   'DIND-BATA-001':{x:'length',y:'thickness',z:'height'},
   'PEL-BET-001':{x:'length',y:'width',z:'thickness'},
+  'ATAP-PEL-001':{x:'length',y:'width',z:'thickness'},
   'POND-SET-001':{x:'length',y:'width',z:'thickness'},
   'PNT-STD-001':{x:'width',y:'thickness',z:'height'},
   'JND-STD-001':{x:'width',y:'thickness',z:'height'}
