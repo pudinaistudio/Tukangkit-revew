@@ -47,6 +47,32 @@ function metadataParts(a){
   add(rail,h,rail,x+w/2-rail/2,z+h/2,y,0x687a83,'vent-grille-right');
   for(var bar=1;bar<=4;bar++)add(w-2*rail,rail*.55,rail*.55,x,z+h*bar/5,y,0x9aa8af,'vent-grille-bar');
  }
+ // Internal structural representation: longitudinal reinforcement and stirrup cages.
+ // These are inspection visuals only; bar sizes/spacing are placeholders until an engineer's schedule is supplied.
+ var structuralCode=a.code,sd=a.dimensions||{},len=Number(sd.length)||0,bw=Number(sd.width)||0,dep=Number(sd.depth)||Number(sd.thickness)||0,ht=Number(sd.height)||0;
+ var dia=Math.max(.008,Math.min(.016,Math.min(bw||.2,dep||.2)*.07)),cover=Math.max(.025,dia*2.5);
+ function rebar(sx,sy,sz,px,py,pz,role){add(sx,sy,sz,px,py,pz,0x526b82,'structural-'+role);}
+ if(['SLF-BET-001','RNG-BET-001','BAL-BET-001'].indexOf(structuralCode)>=0&&len>0&&bw>0&&dep>0){
+  var ix=Math.max(dia*2,bw/2-cover),iz=Math.max(dia*2,dep/2-cover);
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(len*.9,dia,dia,x,z+dep/2+q[1]*iz,y+q[0]*ix,'longitudinal-bar');});
+  var stirrupCount=Math.max(2,Math.min(24,Math.ceil(len/.18)+1)),stirrupW=Math.max(.006,dia*.65),innerW=Math.max(.01,bw-2*cover),innerH=Math.max(.01,dep-2*cover);
+  for(var st=0;st<stirrupCount;st++){
+   var sx=x-len/2+cover+(len-2*cover)*(st/(stirrupCount-1));
+   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y-innerW/2,'stirrup-side');
+   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y+innerW/2,'stirrup-side');
+   rebar(stirrupW,stirrupW,innerW,sx,z+dep-cover,y,'stirrup-top');
+   rebar(stirrupW,stirrupW,innerW,sx,z+cover,y,'stirrup-bottom');
+  }
+ }else if(structuralCode==='KOL-BET-001'&&w>0&&h>0){
+  var cd=Number(sd.depth)||w,cov=Math.max(.025,Math.min(w,cd)*.12),bar=Math.max(.01,Math.min(.018,w*.075));
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(bar,h*.9,bar,x+q[0]*(w/2-cov),z+h/2,y+q[1]*(cd/2-cov),'column-main-bar');});
+  var ties=Math.max(3,Math.min(24,Math.ceil(h/.2)+1));
+  for(var ti=0;ti<ties;ti++){var ty=z+cov+(h-2*cov)*ti/(ties-1),tw=w-2*cov,td=cd-2*cov,th=Math.max(.006,bar*.55);rebar(tw,th,th,x,ty,y-td/2,'column-tie');rebar(tw,th,th,x,ty,y+td/2,'column-tie');rebar(th,th,td,x-tw/2,ty,y,'column-tie');rebar(th,th,td,x+tw/2,ty,y,'column-tie');}
+ }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001')&&w>0&&h>0){
+  var slabW=Number(sd.width)||w,slabT=Number(sd.thickness)||h,barD=Math.max(.008,Math.min(.014,slabT*.12)),spacing=Math.max(.10,Math.min(.20,slabW/5));
+  for(var bx=-slabW/2+cover;bx<=slabW/2-cover+.001;bx+=spacing)rebar(len-2*cover,barD,barD,x,z+cover+barD,y+bx,'slab-rebar-x');
+  for(var by=-slabW/2+cover;by<=slabW/2-cover+.001;by+=spacing)rebar(barD,barD,slabW-2*cover,x,z+cover+barD,y+by,'slab-rebar-y');
+ }
  // Bedroom furniture is modelled as independently selectable grouped sub-parts.
  var code=a.code;
  if(code.indexOf('BD-')===0&&w>0){
@@ -168,7 +194,7 @@ Viewer.prototype.load=function(instances){
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=finishedMaterial(part);
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
-    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';
+    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';piece.userData.structuralInternal=String(part.role||'').indexOf('structural-')===0;if(piece.userData.structuralInternal)piece.visible=false;
     self.group.add(piece);bounds.expandByObject(piece);
    });
    return;
@@ -181,7 +207,7 @@ Viewer.prototype.load=function(instances){
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
   if(a.rotation===90||a.rotation===270)mesh.rotation.y=Math.PI/2;
-  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;self.group.add(mesh);bounds.expandByObject(mesh);
+  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;self.group.add(mesh);bounds.expandByObject(mesh);
  });
  if(bounds.isEmpty()){this.status.textContent='Belum ada bentuk 3D yang dapat ditampilkan.';return;}
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
@@ -247,7 +273,7 @@ Viewer.prototype.setWireframe=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.setCutaway=function(enabled){
- this.cutaway=!!enabled;var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001';});
+ this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=m.material.clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001';});
  var minZ=Infinity;walls.forEach(function(m){minZ=Math.min(minZ,-m.position.z);});
  walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs((-m.position.z)-minZ)<.08);},this);
  // Lift the ceiling/roof layers from view so interior fixtures and connections remain inspectable.
