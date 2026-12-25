@@ -54,12 +54,12 @@ function metadataParts(a){
   function furniture(sx,sy,sz,px,py,pz,color,role){add(sx,sy,sz,px,py,pz,color,role||code+'-part');}
   if(code==='BD-BED-001'){
    var leg=.07,rail=.09;
-   [[-w/2+leg/2,-dep/2+leg/2],[w/2-leg/2,-dep/2+leg/2],[-w/2+leg/2,dep/2-leg/2],[w/2-leg/2,dep/2-leg/2]].forEach(function(q){furniture(leg,leg,hei*.72,x+q[0],y+q[1],hei*.36,0x795b43,'bed-leg');});
-   furniture(w,rail,hei*.45,x,y-dep/2+rail/2,hei*.28,0x795b43,'bed-side-rail');
-   furniture(w,rail,hei*.45,x,y+dep/2-rail/2,hei*.28,0x795b43,'bed-side-rail');
-   furniture(rail,dep,hei*.45,x-w/2+rail/2,y,hei*.28,0x795b43,'bed-end-rail');
-   furniture(rail,dep,hei*.45,x+w/2-rail/2,y,hei*.28,0x795b43,'bed-head-rail');
-   furniture(w,rail,hei*.5,x,y-dep/2+rail/2,hei*.72,0x8a684e,'bed-headboard');
+   [[-w/2+leg/2,-dep/2+leg/2],[w/2-leg/2,-dep/2+leg/2],[-w/2+leg/2,dep/2-leg/2],[w/2-leg/2,dep/2-leg/2]].forEach(function(q){furniture(leg,leg,hei,x+q[0],y+q[1],hei/2,0x795b43,'bed-leg');});
+   furniture(w,rail,.10,x,y-dep/2+rail/2,.24,0x795b43,'bed-side-rail');
+   furniture(w,rail,.10,x,y+dep/2-rail/2,.24,0x795b43,'bed-side-rail');
+   furniture(rail,dep,.10,x-w/2+rail/2,y,.24,0x795b43,'bed-end-rail');
+   furniture(rail,dep,.10,x+w/2-rail/2,y,.24,0x795b43,'bed-head-rail');
+   furniture(w,rail,.72,x,y-dep/2+rail/2,.38,0x8a684e,'bed-headboard');
   }else if(code==='BD-MAT-001'){
    furniture(w,dep,hei,x,y,z+hei/2,0xe8e3d9,'mattress');
   }else if(code==='BD-PIL-001'){
