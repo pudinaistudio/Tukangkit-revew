@@ -379,13 +379,9 @@ function Viewer(canvas,status){
  this._pointerUp=function(e){
   if(self._drag&&e.pointerId===self._drag.pointerId){
    var pointerId=self._drag.pointerId,dragState=self._drag,moved=dragState.moved,dragged=self.instances.find(function(a){return a.id===dragState.id;});
-   if(moved&&dragged&&!canPlaceAsset(dragged,self.instances,dragState.origin)){
-    var rollback=new THREE.Vector3(dragState.origin.x-(Number(dragged.position&&dragged.position.x)||0),0,-(dragState.origin.y-(Number(dragged.position&&dragged.position.y)||0)));
-    self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===dragState.id)o.position.add(rollback);});
-    dragged.position=dragged.position||{};dragged.position.x=dragState.origin.x;dragged.position.y=dragState.origin.y;
-    self.group.updateMatrixWorld(true);moved=false;
-    if(self.status)self.status.textContent='Posisi akhir bertumpuk atau melewati batas ruang. Barang dikembalikan ke posisi awal.';
-   }
+   // Every pointer-move step has already enforced wall collision. Do not validate
+   // against the drag origin here: an asset may start trapped inside a wall and
+   // must be allowed to remain at a safer intermediate position while being pulled out.
    self._drag=null;self.controls.enabled=true;
    if(self.status&&moved)self.status.textContent='Posisi '+(dragged?dragged.name:'aset')+' berubah. Simpan perubahan untuk mempertahankan posisi.';
    if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}
