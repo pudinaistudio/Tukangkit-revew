@@ -64,7 +64,7 @@ console.log('PASS: 3D metadata geometry for openings, furniture and inspectable 
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
 assert.match(viewerSource,/this\.canvas\.style\.touchAction='none'/,'3D canvas must disable browser touch gestures so Android can deliver drag pointers');
-assert.match(viewerSource,/this\._pointerDown=function\(e\)[\s\S]*?ray\.intersectObjects\(self\.group\.children,true\)[\s\S]*?self\._drag=\{id:asset\.id,lastX:e\.clientX,lastY:e\.clientY,scale:scale,right:right,up:up,pointerId:e\.pointerId,moved:false\}/,'touching a visible asset must start a tracked drag directly');
+assert.match(viewerSource,/this\\._pointerDown=function\\(e\\)[\\s\\S]*?var id=self\\.pick\\(e\\.clientX,e\\.clientY\\)[\\s\\S]*?self\\._drag=\\{id:id,lastX:e\\.clientX,lastY:e\\.clientY,scale:scale,right:right,up:up,pointerId:e\\.pointerId,moved:false\\}/,'drag must begin from the same hit-test used by tap selection');
 assert.match(viewerSource,/setFromMatrixColumn\(self\.camera\.matrixWorld,0\)[\s\S]*?setFromMatrixColumn\(self\.camera\.matrixWorld,1\)/,'drag movement must use camera screen axes projected onto the room floor');
 assert.match(fs.readFileSync('index.html','utf8'),/class="asset-3d-toolbar"[\s\S]*?id="assetCatalogAdd"/,'add asset action must be grouped with the 3D model controls');
 assert.match(viewerSource,/if\(!self\._drag\|\|e\.pointerId!==self\._drag\.pointerId\)return;/,'asset drag must track the active pointer');
