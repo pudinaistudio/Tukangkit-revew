@@ -297,7 +297,7 @@ Viewer.prototype.load=function(instances){
   if(a.rotation===90||a.rotation===270)mesh.rotation.y=Math.PI/2;
   mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','DIND-BATA-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
   if(isRoomFloor){
-   var tileMap=tileTexture().clone();tileMap.needsUpdate=true;tileMap.repeat.set(Math.max(1,Number(s[0])/.6),Math.max(1,Number(s[1])/.6));
+   var tileMap=tileTexture().clone();tileMap.needsUpdate=true;tileMap.repeat.set(Math.max(1,Number(s[0])/1.2),Math.max(1,Number(s[1])/1.2));
    var tileMat=new THREE.MeshStandardMaterial({color:0xffffff,map:tileMap,roughness:.34,metalness:.015});
    var top=new THREE.Mesh(new THREE.PlaneGeometry(Number(s[0]),Number(s[1])),tileMat);
    top.rotation.x=-Math.PI/2;top.position.set(mesh.position.x,mesh.position.y+Number(s[2])/2+.002,mesh.position.z);
