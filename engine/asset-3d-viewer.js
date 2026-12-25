@@ -23,10 +23,10 @@ function metadataParts(a){
   var hw=Math.max(w,.08),hh=Math.max(h,.1),ht=Math.max(t,.012);
   add(hw*.72,hh*.82,ht,x-hw*.12,z,y-.052,0xb8bec4,'door-hinge-leaf');
   add(hw*.72,hh*.82,ht,x+hw*.12,z,y-.052,0xb8bec4,'door-hinge-leaf');
-  add(ht*1.65,hh,ht*1.65,x,z,y-.065,0x89939b,'door-hinge-pin','cylinder');
+  add(ht*1.65,ht*1.65,hh,x,z,y-.065,0x89939b,'door-hinge-pin','cylinder',[Math.PI/2,0,0]);
  }else if(a.code==='HND-PNT-001'){
   var rw=Math.max(w,.12),rh=Math.max(h,.12),rd=Math.max(t,.025);
-  add(rw*.58,rh*.58,rd*.55,x-rw*.2,z,y-.06,0xc1a36b,'door-handle-rosette','cylinder',[Math.PI/2,0,0]);
+  add(rw*.58,rd*.55,rh*.58,x-rw*.2,z,y-.06,0xc1a36b,'door-handle-rosette','cylinder');
   add(Math.max(.018,rd*.72),rw*.82,Math.max(.018,rd*.72),x+rw*.18,z,y-.085,0xc1a36b,'door-handle-lever','cylinder',[0,0,Math.PI/2]);
  }else if(a.code==='KUS-JND-001'&&w>0&&h>0){
   var r=Math.max(.035,Math.min(t,.08));
@@ -37,8 +37,8 @@ function metadataParts(a){
  }else if(a.code==='KCA-JND-001'&&w>0&&h>0){
   add(w,h,Math.max(t,.006),x,z+h/2,y-.012,0x8bc8df,'window-glass');
  }else if(a.code==='KIP-PLF-001'&&w>0&&h>0){
-  add(.12,h,.12,x,z+h/2,y,0x68737b,'fan-motor','cylinder');
-  for(var blade=0;blade<3;blade++){var angle=blade*Math.PI*2/3;add(w*.52,.035,Math.max(.08,w*.13),x+Math.cos(angle)*w*.24,z+h*.35,y+Math.sin(angle)*w*.24,0x9ba6ad,'fan-blade','box',[0,angle,0]);}
+  add(.12,.12,h,x,z+h/2,y,0x68737b,'fan-motor','cylinder',[Math.PI/2,0,0]);
+  for(var blade=0;blade<3;blade++){var angle=blade*Math.PI*2/3;add(w*.52,Math.max(.08,w*.13),.035,x+Math.cos(angle)*w*.24,z+h*.35,y+Math.sin(angle)*w*.24,0x9ba6ad,'fan-blade','box',[0,0,angle]);}
  }else if(a.code==='GRL-VNT-001'&&w>0&&h>0){
   var rail=Math.max(.018,Math.min(t,.04));
   add(w,rail,rail,x,z+rail/2,y,0x687a83,'vent-grille-top');
@@ -59,6 +59,7 @@ function metadataParts(a){
  var dia=Math.max(.008,Math.min(.016,Math.min(bw||.2,dep||.2)*.07)),cover=Math.max(.025,dia*2.5);
  function rebar(sx,sy,sz,px,py,pz,role){add(sx,sy,sz,px,py,pz,0x526b82,'structural-'+role,'rod');}
  if(['SLF-BET-001','RNG-BET-001','BAL-BET-001'].indexOf(structuralCode)>=0&&len>0&&bw>0&&dep>0){
+  add(len,bw,dep,x,z+dep/2,y,COLORS[structuralCode]||0x858f98,'structural-concrete-body');
   var stirrupCount=Math.max(2,Math.min(24,Math.ceil(len/.18)+1)),stirrupW=Math.max(.006,dia*.65),innerW=Math.max(.01,bw-2*cover-stirrupW),innerH=Math.max(.01,dep-2*cover-stirrupW);
   var ix=Math.max(dia*2,bw/2-cover-stirrupW-dia/2),iz=Math.max(dia*2,dep/2-cover-stirrupW-dia/2);
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(len*.9,dia,dia,x,z+dep/2+q[1]*iz,y+q[0]*ix,'longitudinal-bar');});
@@ -70,14 +71,27 @@ function metadataParts(a){
    rebar(stirrupW,innerW,stirrupW,sx,z+cover+stirrupW/2,y,'stirrup-bottom');
   }
  }else if(structuralCode==='KOL-BET-001'&&w>0&&h>0){
+  var cd=Number(sd.depth)||w;add(w,cd,h,x,z+h/2,y,COLORS[structuralCode]||0xaeb6bd,'structural-concrete-body');
   var cd=Number(sd.depth)||w,cov=Math.max(.025,Math.min(w,cd)*.12),bar=Math.max(.01,Math.min(.018,w*.075));
   var ties=Math.max(3,Math.min(24,Math.ceil(h/.2)+1)),th=Math.max(.006,bar*.55),tw=Math.max(.01,w-2*cov-th),td=Math.max(.01,cd-2*cov-th);
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(bar,bar,h*.9,x+q[0]*(w/2-cov-th-bar/2),z+h/2,y+q[1]*(cd/2-cov-th-bar/2),'column-main-bar');});
   for(var ti=0;ti<ties;ti++){var ty=z+cov+(h-2*cov)*ti/(ties-1),sideY=cd/2-cov-th/2,sideX=w/2-cov-th/2;rebar(tw,th,th,x,ty,y-sideY,'column-tie');rebar(tw,th,th,x,ty,y+sideY,'column-tie');rebar(th,td,th,x-sideX,ty,y,'column-tie');rebar(th,td,th,x+sideX,ty,y,'column-tie');}
  }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001')&&len>0&&(Number(sd.width)||0)>0&&(Number(sd.thickness)||0)>0){
-  var slabW=Number(sd.width)||w,slabT=Number(sd.thickness)||h,barD=Math.max(.008,Math.min(.014,slabT*.12)),slabCover=Math.min(cover,Math.max(.008,slabT*.2)),spacing=Math.max(.10,Math.min(.20,Math.min(len,slabW)/5)),barZ=z+slabCover+barD/2;
+  var slabW=Number(sd.width)||w,slabT=Number(sd.thickness)||h;add(len,slabW,slabT,x,z+slabT/2,y,COLORS[structuralCode]||0xb8c0c5,'structural-concrete-body');var barD=Math.max(.008,Math.min(.014,slabT*.12)),slabCover=Math.min(cover,Math.max(.008,slabT*.2)),spacing=Math.max(.10,Math.min(.20,Math.min(len,slabW)/5)),barZ=z+slabCover+barD/2;
   for(var bx=-slabW/2+slabCover;bx<=slabW/2-slabCover+.001;bx+=spacing)rebar(len-2*slabCover,barD,barD,x,barZ,y+bx,'slab-rebar-x');
   for(var by=-len/2+slabCover;by<=len/2-slabCover+.001;by+=spacing)rebar(barD,slabW-2*slabCover,barD,x+by,barZ,y,'slab-rebar-y');
+ }
+ // Apply each asset's plan rotation to every generated sub-part, including its internal steel cage.
+ var turn=((Number(a.rotation)||0)%360+360)%360;
+ if(turn===90||turn===180||turn===270){
+  parts.forEach(function(part){
+   var dx=part.position[0]-x,dy=part.position[2]-y;
+   if(turn===90){part.position[0]=x+dy;part.position[2]=y-dx;}
+   else if(turn===180){part.position[0]=x-dx;part.position[2]=y-dy;}
+   else {part.position[0]=x-dy;part.position[2]=y+dx;}
+   if(part.shape!=='cylinder'&&(turn===90||turn===270)){var swap=part.size[0];part.size[0]=part.size[1];part.size[1]=swap;}
+   if(part.rotation)part.rotation[2]+=(turn===90?-1:turn===270?1:2)*Math.PI/2;
+  });
  }
  // Bedroom furniture is modelled as independently selectable grouped sub-parts.
  var code=a.code;
@@ -200,7 +214,7 @@ Viewer.prototype.load=function(instances){
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=finishedMaterial(part);
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
-    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';piece.userData.structuralInternal=String(part.role||'').indexOf('structural-')===0;if(piece.userData.structuralInternal)piece.visible=false;
+    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';piece.userData.structuralInternal=/^structural-(longitudinal-bar|stirrup-|column-main-bar|column-tie|slab-rebar-)/.test(String(part.role||''));piece.userData.structuralSolid=part.role==='structural-concrete-body';if(piece.userData.structuralSolid)piece.userData.solidMaterial=m;if(piece.userData.structuralInternal)piece.visible=false;
     self.group.add(piece);bounds.expandByObject(piece);
    });
    return;
