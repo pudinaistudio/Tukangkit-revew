@@ -1,0 +1,1 @@
+(function(){'use strict';window.TukangKitBedroomVentilationAssetCodes=['KIP-PLF-001','GRL-VNT-001'];})();
