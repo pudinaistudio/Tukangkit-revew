@@ -67,4 +67,5 @@ assert.match(viewerSource,/this\._pointerDown=function\(e\)[\s\S]*?ray\.intersec
 assert.match(viewerSource,/if\(!self\._drag\|\|e\.pointerId!==self\._drag\.pointerId\)return;/,'asset drag must track the active pointer');
 assert.match(viewerSource,/self\.canvas\.setPointerCapture/,'asset dragging must retain touch input when the finger leaves the canvas');
 assert.match(viewerSource,/self\.group\.traverse\(function\(o\).*o\.userData\.assetId===self\._drag\.id/,'dragging a nested component must move every part of its parent asset');
+assert.match(viewerSource,/var sameAsset=mesh\.userData\.assetId===this\.selectedId,active=sameAsset/,'selecting any furniture sub-part must highlight the complete parent asset');
 assert.match(viewerSource,/var isRoomFloor=a\.id==='room-floor-001'[\s\S]*?new THREE\.PlaneGeometry\(Number\(s\[0\]\),Number\(s\[1\]\)\)[\s\S]*?userData\.componentRole='ceramic-tile-finish'/,'bedroom slab must receive a separate visible ceramic finish');
