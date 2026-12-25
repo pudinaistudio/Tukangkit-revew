@@ -246,6 +246,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <div class="asset-3d-toolbar" role="toolbar" aria-label="Kontrol model 3D"><button type="button" id="asset3DFullscreen" title="Layar penuh" aria-label="Layar penuh">⛶</button><button type="button" id="asset3DMove" title="Pindah aset" aria-label="Pindah aset" aria-pressed="false">✥</button><button type="button" id="asset3DReset" title="Atur ulang sudut" aria-label="Atur ulang sudut">⟳</button><button type="button" id="asset3DCutaway" title="Lihat bagian dalam" aria-label="Lihat bagian dalam">◫</button><button type="button" id="asset3DWireframe" title="Lihat rangka" aria-label="Lihat rangka">▦</button><button type="button" id="asset3DAirflow" title="Simulasi udara" aria-label="Simulasi udara">≋</button><button type="button" id="asset3DFit" title="Muat ulang model" aria-label="Muat ulang model">⤢</button></div>
       <p class="asset-3d-hint" id="asset3DStatus" aria-live="polite">Model 3D akan muncul setelah ruangan uji atau aset dari denah ditampilkan.</p>
     </div>
+    <div class="asset-catalog-actions asset-editor-actions"><p class="note" id="assetCatalogSelected" aria-live="polite">Belum ada aset katalog dipilih.</p><div class="row"><button type="button" class="main" id="assetCatalogAdd" disabled>＋ Tambah item</button><button type="button" id="assetSelectedDelete" disabled>× Hapus item terpilih</button></div></div>
     <h4>Ringkasan ruang uji</h4>
     <div id="asset3DRoomSummary" class="asset-component-detail">Ringkasan akan muncul setelah ruang dibentuk.</div>
     <h4>Komponen yang terpasang</h4>
@@ -263,7 +264,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <p class="hint">Setiap aset memiliki kode tetap, fungsi, bahan, ukuran parameter, komponen, dan catatan pemeriksaan. Semua ukuran dasar memakai meter (m).</p>
     <label for="assetCatalogSearch">Cari nama atau kode aset</label>
     <input id="assetCatalogSearch" type="search" placeholder="Contoh: KOL-BET-001 atau pintu" autocomplete="off">
-    <div class="asset-catalog-actions"><p class="note" id="assetCatalogSelected" aria-live="polite">Belum ada aset katalog dipilih.</p><div class="row"><button type="button" class="main" id="assetCatalogAdd" disabled>＋ Tambah item</button><button type="button" id="assetSelectedDelete" disabled>× Hapus item terpilih</button></div></div><div id="assetCatalogCount" class="note" aria-live="polite">Memuat katalog aset…</div>
+    <div id="assetCatalogCount" class="note" aria-live="polite">Memuat katalog aset…</div>
     <div id="assetCatalogList" class="table-wrap"></div>
     <p class="note">Kode tidak boleh dipakai ulang untuk jenis berbeda. Perubahan spesifikasi harus menaikkan versi katalog dan tetap menyimpan riwayat. Status engineer-required berarti belum layak dijadikan acuan konstruksi.</p>
   </div>
