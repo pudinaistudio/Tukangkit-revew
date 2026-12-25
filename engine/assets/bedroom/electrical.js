@@ -1,0 +1,1 @@
+(function(){'use strict';window.TukangKitBedroomElectricalAssetCodes=['LMP-LED-001','SKR-LST-001','STP-LST-001'];})();
