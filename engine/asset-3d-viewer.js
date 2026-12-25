@@ -65,8 +65,8 @@ function metadataParts(a){
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(len*.9,dia,dia,x,z+dep/2+q[1]*iz,y+q[0]*ix,'longitudinal-bar');});
   for(var st=0;st<stirrupCount;st++){
    var sx=x-len/2+cover+(len-2*cover)*(st/(stirrupCount-1));
-   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y-(innerW/2+stirrupW/2),'stirrup-side');
-   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y+(innerW/2+stirrupW/2),'stirrup-side');
+   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y-innerW/2,'stirrup-side');
+   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y+innerW/2,'stirrup-side');
    rebar(stirrupW,stirrupW,innerW,sx,z+dep-cover-stirrupW/2,y,'stirrup-top');
    rebar(stirrupW,stirrupW,innerW,sx,z+cover+stirrupW/2,y,'stirrup-bottom');
   }
