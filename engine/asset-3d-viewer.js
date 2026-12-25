@@ -2,19 +2,30 @@
 'use strict';
 var COLORS={'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
 function footprint(a){
- var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{};
+ var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
- if(Number(a.rotation)===90||Number(a.rotation)===270){var swap=w;w=dep;dep=swap;}
- return {minX:(Number(p.x)||0)-w/2,maxX:(Number(p.x)||0)+w/2,minY:(Number(p.y)||0)-dep/2,maxY:(Number(p.y)||0)+dep/2};
+ var turn=((Number(a.rotation)||0)%360+360)%360;
+ if(turn===90||turn===270){var swap=w;w=dep;dep=swap;}
+ return {minX:(Number(p.x)||0)-w/2,maxX:(Number(p.x)||0)+w/2,minY:(Number(p.y)||0)-dep/2,maxY:(Number(p.y)||0)+dep/2,minZ:z,maxZ:z+height};
 }
 function isCollisionObstacle(a){
- // Walls, columns and explicit steel rods occupy real floor-plan space.
- // Beams/ring beams are overhead members and do not block furniture below.
- return !!a&&['DIND-BATA-001','KOL-BET-001','TUL-BESI-001'].indexOf(String(a.code||''))>=0;
+ // Walls, columns, steel and other bedroom furniture occupy collision space.
+ // Vertical overlap is checked separately so stacked bed components remain usable.
+ if(!a)return false;
+ var code=String(a.code||'');
+ return ['DIND-BATA-001','KOL-BET-001','TUL-BESI-001'].indexOf(code)>=0||code.indexOf('BD-')===0;
+}
+function overlapDepths(a,b){
+ if(!a||!b)return {x:0,y:0,z:0};
+ return {
+  x:Math.max(0,Math.min(a.maxX,b.maxX)-Math.max(a.minX,b.minX)),
+  y:Math.max(0,Math.min(a.maxY,b.maxY)-Math.max(a.minY,b.minY)),
+  z:Math.max(0,Math.min(a.maxZ,b.maxZ)-Math.max(a.minZ,b.minZ))
+ };
 }
 function overlapArea(a,b){
- if(!a||!b)return 0;
- return Math.max(0,Math.min(a.maxX,b.maxX)-Math.max(a.minX,b.minX))*Math.max(0,Math.min(a.maxY,b.maxY)-Math.max(a.minY,b.minY));
+ var v=overlapDepths(a,b);
+ return v.x*v.y;
 }
 function isFixedAsset(a){
  var c=String(a.code||'');
@@ -26,7 +37,7 @@ function roomBounds(instances){
  var d=floor.dimensions||{},p=floor.position||{},wall=(instances||[]).find(function(a){return a.code==='DIND-BATA-001';}),th=wall?Number(wall.dimensions&&wall.dimensions.thickness)||.12:.12;
  var x=Number(p.x)||0,y=Number(p.y)||0,w=Number(d.length)||0,h=Number(d.width)||0;
  if(!(w>0&&h>0))return null;
- // The wall is 12 cm thick by default; keep furniture inside the inner face of the wall, with no extra arbitrary clearance.
+ // The wall is 12 cm thick by default; furniture stays on its room-facing side.
  var inset=th;
  return {minX:x-w/2+inset,maxX:x+w/2-inset,minY:y-h/2+inset,maxY:y+h/2-inset};
 }
@@ -34,18 +45,30 @@ function canPlaceAsset(asset,instances,originalPosition){
  if(!asset||isFixedAsset(asset))return false;
  var candidate=footprint(asset),bounds=roomBounds(instances);
  if(!candidate)return true;
- if(bounds&&(candidate.minX<bounds.minX-.0001||candidate.maxX>bounds.maxX+.0001||candidate.minY<bounds.minY-.0001||candidate.maxY>bounds.maxY+.0001))return false;
- var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before);
+ var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before),tol=.0001;
+ // Check each wall of the usable room independently. This also lets a misplaced
+ // object be dragged back in without allowing it to move farther through a corner.
+ if(bounds){
+  var violations=[
+   {now:Math.max(0,bounds.minX-candidate.minX),was:Math.max(0,bounds.minX-base.minX)},
+   {now:Math.max(0,candidate.maxX-bounds.maxX),was:Math.max(0,base.maxX-bounds.maxX)},
+   {now:Math.max(0,bounds.minY-candidate.minY),was:Math.max(0,bounds.minY-base.minY)},
+   {now:Math.max(0,candidate.maxY-bounds.maxY),was:Math.max(0,base.maxY-bounds.maxY)}
+  ];
+  if(violations.some(function(v){return v.now>v.was+tol;}))return false;
+ }
  for(var i=0;i<instances.length;i++){
-  var other=instances[i];if(other===asset)continue;
-  if(!isCollisionObstacle(other))continue;
+  var other=instances[i];if(other===asset||!isCollisionObstacle(other))continue;
   var otherBox=footprint(other);if(!otherBox)continue;
-  var previous=overlapArea(base,otherBox),next=overlapArea(candidate,otherBox);
-  // Treat walls, columns and steel as hard solids. A drag step may not create
-  // or deepen any overlap, however small; this prevents incremental penetration.
-  // If the starting position already overlaps, only movement that reduces that
-  // overlap is allowed so the user can pull the furniture back out.
-  if(next>.0001&&(previous<=.0001||next>=previous-.0001))return false;
+  var previous=overlapDepths(base,otherBox),next=overlapDepths(candidate,otherBox);
+  // A collision exists only when the objects overlap in all three dimensions.
+  if(next.x>tol&&next.y>tol&&next.z>tol){
+   // Compare each penetration axis independently. Area-only checks can miss a
+   // corner collision when one axis gets deeper while the other gets shallower.
+   if(next.x>previous.x+tol||next.y>previous.y+tol||next.z>previous.z+tol)return false;
+   // Do not accept a stationary overlap as a valid final position.
+   if(next.x>=previous.x-tol&&next.y>=previous.y-tol&&next.z>=previous.z-tol)return false;
+  }
  }
  return true;
 }
