@@ -35,7 +35,7 @@ function furnish(scene){
  items.push(add('desk-chair-001','BD-CHR-001',{width:.48,depth:.48,height:.9},{x:.58,y:d-.95,z:0}));
  items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.4,y:d-.045,z:1.15}));
  items.push(add('window-curtain-001','BD-CRT-001',{width:r.windowWidth+.25,depth:.04,height:1.5},{x:w/2,y:d-.035,z:r.windowSill-.15}));
- scene.summary.bedroomFurnitureCount=9;
+ scene.summary.bedroomFurnitureCount=10;
  scene.summary.assetCount=items.length;
  scene.warnings=scene.warnings||[];
  scene.warnings.push('Penempatan furnitur adalah layout awal untuk ditinjau; cek jalur pintu, akses lemari, jarak bebas dan kenyamanan sebelum dianggap final.');
