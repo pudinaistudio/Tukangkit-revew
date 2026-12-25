@@ -47,6 +47,7 @@ function metadataParts(a){
   add(rail,h,rail,x+w/2-rail/2,z+h/2,y,0x687a83,'vent-grille-right');
   for(var bar=1;bar<=4;bar++)add(w-2*rail,rail*.55,rail*.55,x,z+h*bar/5,y,0x9aa8af,'vent-grille-bar');
  }
+ var structuralCode=a.code,sd=a.dimensions||{},len=Number(sd.length)||0,bw=Number(sd.width)||0,dep=Number(sd.depth)||Number(sd.thickness)||0,ht=Number(sd.height)||0;
  if(structuralCode==='DIND-BATA-001'&&len>0&&h>0&&t>0){
   var finish=Math.min(.018,t*.12),core=Math.max(.02,t-finish*2);
   add(len,h,core,x,z+h/2,y,0xc58d68,'structural-wall-masonry-core');
@@ -55,7 +56,6 @@ function metadataParts(a){
  }
  // Internal structural representation: longitudinal reinforcement and stirrup cages.
  // These are inspection visuals only; bar sizes/spacing are placeholders until an engineer's schedule is supplied.
- var structuralCode=a.code,sd=a.dimensions||{},len=Number(sd.length)||0,bw=Number(sd.width)||0,dep=Number(sd.depth)||Number(sd.thickness)||0,ht=Number(sd.height)||0;
  var dia=Math.max(.008,Math.min(.016,Math.min(bw||.2,dep||.2)*.07)),cover=Math.max(.025,dia*2.5);
  function rebar(sx,sy,sz,px,py,pz,role){add(sx,sy,sz,px,py,pz,0x526b82,'structural-'+role);}
  if(['SLF-BET-001','RNG-BET-001','BAL-BET-001'].indexOf(structuralCode)>=0&&len>0&&bw>0&&dep>0){
