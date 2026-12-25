@@ -697,7 +697,9 @@ function renderAssetRab(instances){
  ['Kode item RAB','Uraian','Volume','Satuan','Sumber aset','Spesifikasi','Merek','Produk / tipe','Harga satuan','Subtotal'].forEach(function(v){var th=document.createElement('th');th.textContent=v;head.appendChild(th);});table.appendChild(head);
  var priced=0,total=0;
  var displayRows=(result.buildingRows||result.rows).map(function(item){item._division='RAB Bangunan';return item;}).concat((result.furnitureRows||[]).map(function(item){item._division='RAB Furnitur & Interior';return item;}));
- var activeDivision='';
+ var activeDivision='',ownerApproval=null;
+ function divisionTotal(rows){var sum=0,complete=0;(rows||[]).forEach(function(row){var saved=assetRabSelections[row.itemCode+'|'+row.unit]||{},price=Number(saved.unitPrice);if(saved.specification&&saved.unitPrice!==null&&saved.unitPrice!==''&&Number.isFinite(price)&&price>=0){sum+=row.quantity*price;complete++;}});return {sum:sum,complete:complete};}
+ function renderRABSummary(){var b=divisionTotal(result.buildingRows||result.rows),fu=divisionTotal(result.furnitureRows||[]),all=b.sum+fu.sum;summary.textContent='RAB Bangunan: '+(result.buildingRows||result.rows).length+' kelompok (harga terisi '+b.complete+'). RAB Furnitur & Interior: '+(result.furnitureRows||[]).length+' kelompok (harga terisi '+fu.complete+'). Nilai divisi tetap terpisah.';if(ownerApproval&&ownerApproval.checked)summary.textContent+=' Pemilik menyetujui penggabungan: Bangunan Rp '+Math.round(b.sum).toLocaleString('id-ID')+' + Furnitur Rp '+Math.round(fu.sum).toLocaleString('id-ID')+' = Total proyek Rp '+Math.round(all).toLocaleString('id-ID')+'.';else summary.textContent+=' Total gabungan belum ditampilkan sampai pemilik memberi persetujuan.';}
  function field(value,type,placeholder){var el=document.createElement(type==='select'?'select':'input');if(type!=='select')el.type=type;el.placeholder=placeholder||'';el.value=value==null?'':String(value);return el;}
  displayRows.forEach(function(item){
   if(item._division!==activeDivision){activeDivision=item._division;var section=document.createElement('tr'),sectionCell=document.createElement('th');sectionCell.colSpan=10;sectionCell.textContent=activeDivision;section.appendChild(sectionCell);table.appendChild(section);}
@@ -716,13 +718,14 @@ function renderAssetRab(instances){
    var complete=valid&&sel.specification!=='';var amount=complete?item.quantity*n:null;
    subtotal.textContent=amount===null?'—':'Rp '+Math.round(amount).toLocaleString('id-ID');
    priced=0;total=0;displayRows.forEach(function(row){var saved=assetRabSelections[row.itemCode+'|'+row.unit]||{},p=Number(saved.unitPrice);if(saved.specification&&saved.unitPrice!==null&&saved.unitPrice!==''&&Number.isFinite(p)&&p>=0){priced++;total+=row.quantity*p;}});
-   summary.textContent='RAB bangunan: '+(result.buildingRows||result.rows).length+' kelompok. RAB furnitur & interior: '+(result.furnitureRows||[]).length+' kelompok. '+priced+' baris sudah memiliki spesifikasi dan harga. Nilai dihitung per divisi; penggabungan total proyek menunggu persetujuan pemilik.';
+   renderRABSummary();
   }
   [spec,brand,product,price].forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
   update();host.appendChild(tr);
  });
  host.replaceChildren(table);
- summary.textContent='RAB bangunan: '+(result.buildingRows||result.rows).length+' kelompok. RAB furnitur & interior: '+(result.furnitureRows||[]).length+' kelompok. Isi spesifikasi, merek, dan harga sesuai produk aktual. Kedua divisi tetap terpisah; total gabungan menunggu persetujuan pemilik.';
+ var approvalLabel=document.createElement('label');approvalLabel.style.display='block';approvalLabel.style.margin='12px 0';ownerApproval=document.createElement('input');ownerApproval.type='checkbox';ownerApproval.id='assetRabOwnerApproval';ownerApproval.addEventListener('change',renderRABSummary);approvalLabel.appendChild(ownerApproval);var approvalText=document.createElement('span');approvalText.textContent=' Saya sebagai pemilik menyetujui penggabungan total RAB bangunan dan furnitur.';approvalLabel.appendChild(approvalText);host.appendChild(approvalLabel);
+ renderRABSummary();
  if(result.unmapped.length){var note=document.createElement('p');note.className='note';note.textContent='Aset belum dipetakan: '+result.unmapped.map(function(x){return x.code+' ('+x.assetId+')';}).join(', ');host.appendChild(note);}
  result.rows.forEach(function(item){if(item.review){var note=document.createElement('p');note.className='note';note.textContent=item.itemCode+': '+item.review;host.appendChild(note);}});
 }
