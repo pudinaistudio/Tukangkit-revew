@@ -68,7 +68,7 @@ function metadataParts(a){
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(bar,h*.9,bar,x+q[0]*(w/2-cov),z+h/2,y+q[1]*(cd/2-cov),'column-main-bar');});
   var ties=Math.max(3,Math.min(24,Math.ceil(h/.2)+1));
   for(var ti=0;ti<ties;ti++){var ty=z+cov+(h-2*cov)*ti/(ties-1),tw=w-2*cov,td=cd-2*cov,th=Math.max(.006,bar*.55);rebar(tw,th,th,x,ty,y-td/2,'column-tie');rebar(tw,th,th,x,ty,y+td/2,'column-tie');rebar(th,th,td,x-tw/2,ty,y,'column-tie');rebar(th,th,td,x+tw/2,ty,y,'column-tie');}
- }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001')&&w>0&&h>0){
+ }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001')&&len>0&&(Number(sd.width)||0)>0&&(Number(sd.thickness)||0)>0){
   var slabW=Number(sd.width)||w,slabT=Number(sd.thickness)||h,barD=Math.max(.008,Math.min(.014,slabT*.12)),spacing=Math.max(.10,Math.min(.20,slabW/5));
   for(var bx=-slabW/2+cover;bx<=slabW/2-cover+.001;bx+=spacing)rebar(len-2*cover,barD,barD,x,z+cover+barD,y+bx,'slab-rebar-x');
   for(var by=-slabW/2+cover;by<=slabW/2-cover+.001;by+=spacing)rebar(barD,barD,slabW-2*cover,x,z+cover+barD,y+by,'slab-rebar-y');
@@ -207,7 +207,7 @@ Viewer.prototype.load=function(instances){
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
   if(a.rotation===90||a.rotation===270)mesh.rotation.y=Math.PI/2;
-  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;self.group.add(mesh);bounds.expandByObject(mesh);
+  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
  });
  if(bounds.isEmpty()){this.status.textContent='Belum ada bentuk 3D yang dapat ditampilkan.';return;}
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
@@ -273,7 +273,7 @@ Viewer.prototype.setWireframe=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.setCutaway=function(enabled){
- this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=m.material.clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001';});
+ this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=(m.userData.solidMaterial||m.material).clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001';});
  var minZ=Infinity;walls.forEach(function(m){minZ=Math.min(minZ,-m.position.z);});
  walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs((-m.position.z)-minZ)<.08);},this);
  // Lift the ceiling/roof layers from view so interior fixtures and connections remain inspectable.
