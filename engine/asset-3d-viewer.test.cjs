@@ -80,14 +80,14 @@ const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(
 // A real wall segment is an additional solid barrier, including its inner face.
 // This catches corner/segment penetrations that a rectangular room inset alone misses.
 const wallTestFloor={id:'room-floor-001',dimensions:{length:4,width:3,thickness:.1},position:{x:2,y:1.5,z:-.1}};
-const innerWall={id:'inner-wall-test',code:'DIND-BATA-001',dimensions:{length:1.2,height:2.8,thickness:.12},position:{x:1.4,y:1.5,z:0}};
-const wallTestFurniture={id:'wall-test-furniture',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,height:.75},position:{x:.8,y:1.5,z:0}};
+const innerWall={id:'inner-wall-test',code:'DIND-BATA-001',dimensions:{length:1.2,height:2.8,thickness:.12},position:{x:2.2,y:1.5,z:0}};
+const wallTestFurniture={id:'wall-test-furniture',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,height:.75},position:{x:1,y:1.5,z:0}};
 const wallTestAssets=[wallTestFloor,innerWall,wallTestFurniture];
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:.8,y:1.5}),true,'furniture may rest clear of the inner wall face');
-wallTestFurniture.position.x=1.05;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1,y:1.5}),true,'furniture may rest clear of the inner wall face');
+wallTestFurniture.position.x=1.25;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:.8,y:1.5}),false,'furniture must stop at the inner wall face and cannot enter wall thickness');
 wallTestFurniture.position.x=.8;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.05,y:1.5}),true,'furniture can be moved back out of an existing wall overlap');
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),true,'furniture can be moved back out of an existing wall overlap');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
