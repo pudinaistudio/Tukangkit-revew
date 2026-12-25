@@ -95,14 +95,18 @@ const column={id:'column-corner',code:'KOL-BET-001',dimensions:{width:.2,depth:.
 const columnFurniture={id:'column-test-furniture',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,height:.75},position:{x:.9,y:1.5,z:0}};
 const columnAssets=[wallTestFloor,column,columnFurniture];
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:.9,y:1.5}),true,'furniture may remain outside a fixed column');
-columnFurniture.position.x=1.1;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:.9,y:1.5}),false,'furniture must not penetrate a fixed column at a room corner');
+columnFurniture.position.x=1.11;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:.9,y:1.5}),false,'even a small incremental overlap with a fixed column must be rejected');
+columnFurniture.position.x=.9;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(columnFurniture,columnAssets,{x:1.11,y:1.5}),true,'an existing column overlap may be reduced by moving furniture away');
 const steel={id:'steel-bar-obstacle',code:'TUL-BESI-001',dimensions:{length:.8,diameter:.016},position:{x:2,y:1.5,z:0}};
 const steelFurniture={id:'steel-test-furniture',code:'BD-DSK-001',dimensions:{width:.8,depth:.6,height:.75},position:{x:1,y:1.5,z:0}};
 const steelAssets=[wallTestFloor,steel,steelFurniture];
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1,y:1.5}),true,'furniture may remain clear of a steel rod');
-steelFurniture.position.x=1.4;
-assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1,y:1.5}),false,'furniture must not penetrate a steel rod');
+steelFurniture.position.x=1.21;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1,y:1.5}),false,'even a small incremental overlap with a steel rod must be rejected');
+steelFurniture.position.x=1;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1.21,y:1.5}),true,'an existing steel overlap may be reduced by moving furniture away');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
