@@ -719,7 +719,7 @@ function renderComponentDetail(asset){
  var dims=Object.keys(d).map(function(k){return (labels[k]||k)+': '+fmtM(d[k]);}).join(' • ');
  var p=asset.position||{},pos='X '+fmtM(p.x||0)+' • Y '+fmtM(p.y||0)+' • Z '+fmtM(p.z||0);
  var structural=window.TukangKitAssetStructure&&window.TukangKitAssetStructure.inspect(asset);
- var html='<h5>'+displayAssetName(asset)+' <small>('+asset.code+')</small></h5><p><b>Fungsi:</b> '+(meta?meta.purpose:asset.description||'Belum ada keterangan')+'</p><p><b>Ukuran aktual:</b> '+dims+'</p><p><b>Posisi dasar:</b> '+pos+'</p><p><b>Bahan:</b> '+(asset.material||'Belum ditentukan')+'</p>';
+ var html='<h5>'+(window.TukangKitAssetDisplayName?window.TukangKitAssetDisplayName(asset):asset.name)+' <small>('+asset.code+')</small></h5><p><b>Fungsi:</b> '+(meta?meta.purpose:asset.description||'Belum ada keterangan')+'</p><p><b>Ukuran aktual:</b> '+dims+'</p><p><b>Posisi dasar:</b> '+pos+'</p><p><b>Bahan:</b> '+(asset.material||'Belum ditentukan')+'</p>';
  if(structural){
   html+='<hr><p><b>Identitas struktural:</b> '+structural.family+'</p><p><b>Susunan/lapisan aset:</b></p><ul>'+structural.layers.map(function(x){return '<li><b>'+x.name+'</b> — '+x.material+'. '+x.function+'</li>';}).join('')+'</ul>';
   html+='<p><b>Bagian penyusun dan kuantitas:</b></p><ul>'+structural.parts.map(function(x){return '<li>'+x.name+': '+x.quantity+' '+x.unit+'</li>';}).join('')+'</ul>';
@@ -734,7 +734,7 @@ function renderComponentDetail(asset){
  if(meta&&meta.parts.length)html+='<p><b>Bagian/komponen (daftar spesifikasi; tidak semuanya sudah menjadi model 3D terpisah):</b></p><ul>'+meta.parts.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
  if(meta&&meta.requiredData.length)html+='<p><b>Data yang masih perlu dilengkapi:</b> '+meta.requiredData.join(', ')+'.</p>';
  if(meta&&meta.inspection)html+='<p><b>Catatan pemeriksaan:</b> '+meta.inspection+'</p>';
- componentDetail.innerHTML=html;renderSizeEditor(asset);
+ componentDetail.innerHTML=html;if(window.TukangKitRenderSizeEditor)window.TukangKitRenderSizeEditor(asset);
 }
 function renderComponentList(){
  if(!componentList)return;
@@ -752,7 +752,7 @@ function renderComponentList(){
    index++;
    var b=document.createElement('button');b.type='button';b.className='asset-component-item'+(asset.id===selectedAssetId?' sel':'');b.setAttribute('data-asset-id',asset.id);
    var d=asset.dimensions||{},size=Object.keys(d).map(function(k){return (k==='width'?'L':k==='depth'?'D':k==='height'?'T':k==='length'?'P':k==='thickness'?'t':k)+' '+fmtM(d[k]);}).join(' × ');
-   var title=document.createElement('strong');title.textContent=index+'. '+displayAssetName(asset)+' • '+asset.code;
+   var title=document.createElement('strong');title.textContent=index+'. '+(window.TukangKitAssetDisplayName?window.TukangKitAssetDisplayName(asset):asset.name)+' • '+asset.code;
    var sub=document.createElement('small');sub.textContent=size+' | ID: '+asset.id;
    b.appendChild(title);b.appendChild(sub);componentList.appendChild(b);
   });
@@ -900,6 +900,7 @@ function renderSizeEditor(asset){
  meta.dimensions.forEach(function(rule){var label=document.createElement('label');label.textContent=rule.label+' (m)';var input=document.createElement('input');input.type='number';input.inputMode='decimal';input.min=rule.min;input.max=rule.max;input.step='0.01';input.value=Number((asset.dimensions||{})[rule.key]||rule.default);input.addEventListener('change',function(){var value=Number(input.value);if(!Number.isFinite(value)||value<rule.min||value>rule.max){input.value=Number((asset.dimensions||{})[rule.key]||rule.default);return;}var current=activeInstances.slice(),target=current.find(function(a){return a.id===asset.id;});if(!target)return;target.dimensions=Object.assign({},target.dimensions);target.dimensions[rule.key]=value;window.TukangKitAssetEditorBridge.setInstances(current);window.TukangKitAssetEditorBridge.refresh();var status=document.getElementById('asset3DStatus');if(status)status.textContent=displayAssetName(target)+' • '+rule.label.toLowerCase()+' diubah menjadi '+value.toLocaleString('id-ID')+' m.';});label.appendChild(input);grid.appendChild(label);});
  box.appendChild(grid);var note=document.createElement('p');note.className='note';note.textContent='Ubah angka sesuai ukuran barang sebenarnya. Rentang minimum dan maksimum mengikuti data aset.';box.appendChild(note);host.appendChild(box);
 }
+window.TukangKitAssetDisplayName=displayAssetName;window.TukangKitRenderSizeEditor=renderSizeEditor;
 function cell(row,value,tag){var el=document.createElement(tag||'td');el.textContent=value==null?'':String(value);row.appendChild(el);return el;}
 function choose(code){
  var asset=window.TukangKitAssetCatalog.get(code);if(!asset)return;
