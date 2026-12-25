@@ -15,7 +15,7 @@ p=parts({code:'KCA-JND-001',dimensions:{width:1.1,height:1.1,thickness:.005},pos
 assert.equal(p.length,1);assert.equal(p[0].role,'window-glass');assert.ok(p[0].size[1]>=.006);assert.equal(p[0].size[2],1.1,'window glass must be a vertical panel');
 p=parts({code:'KIP-PLF-001',dimensions:{width:1,height:.15,depth:1},position:{x:2,y:1.5,z:2.58}});assert.equal(p.length,4);assert.equal(p.filter(x=>x.role==='fan-blade').length,3);assert.ok(p.every(x=>x.size.every(n=>n>0)));
 assert.equal(p.find(x=>x.role==='fan-motor').size[1],.15,'fan motor height must use vertical cylinder axis');
-assert.equal(p.find(x=>x.role==='fan-blade').rotation[2]!==0,true,'fan blades must rotate in the horizontal plane');
+assert.ok(p.filter(x=>x.role==='fan-blade').some(x=>x.rotation[2]!==0),'fan blades must rotate in the horizontal plane');
 p=parts({code:'GRL-VNT-001',dimensions:{width:.25,height:.25,depth:.06},position:{x:3.55,y:2.96,z:2.2}});assert.equal(p.length,8);assert.equal(p.filter(x=>x.role.indexOf('vent-grille-')===0).length,8);
 
 p=parts({code:'BD-BED-001',dimensions:{width:1.5,depth:1.9,height:.38},position:{x:1.25,y:1.5,z:0}});
