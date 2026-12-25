@@ -202,7 +202,7 @@ function Viewer(canvas,status){
    var pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
    ray.setFromCamera(pointer,self.camera);
    var hits=ray.intersectObjects(self.group.children,false),hit=null;
-   for(var i=0;i<hits.length;i++){var o=hits[i].object;if(o.visible&&o.userData.assetId&&!o.userData.airflow){hit=o;break;}}
+   for(var i=0;i<hits.length;i++){var o=hits[i].object,mat=o.material;if(!o.visible||!o.userData.assetId||o.userData.airflow)continue;if(mat&&mat.transparent&&Number(mat.opacity)<.5)continue;hit=o;break;}
    if(hit){
     var asset=self.instances.find(function(a){return a.id===hit.userData.assetId;});
     if(asset){
