@@ -34,7 +34,8 @@ function furnish(scene){
  items.push(add('desk-chair-001','BD-CHR-001',{width:.48,depth:.48,height:.9},{x:.58,y:d-.95,z:0}));
  items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.4,y:d-.045,z:1.15}));
  items.push(add('window-curtain-001','BD-CRT-001',{width:r.windowWidth+.25,depth:.04,height:1.5},{x:w/2,y:d-.035,z:r.windowSill-.15}));
- scene.instances.forEach(function(a){if(GROUP_BY_CODE[a.code]){a.assetGroup=GROUP_BY_CODE[a.code];a.roomId='bedroom';}});\n scene.summary.bedroomFurnitureCount=10;
+ scene.instances.forEach(function(a){if(GROUP_BY_CODE[a.code]){a.assetGroup=GROUP_BY_CODE[a.code];a.roomId='bedroom';}});
+ scene.summary.bedroomFurnitureCount=10;
  scene.summary.assetCount=items.length;
  scene.warnings=scene.warnings||[];
  scene.warnings.push('Penempatan furnitur adalah layout awal untuk ditinjau; cek jalur pintu, akses lemari, jarak bebas dan kenyamanan sebelum dianggap final.');
@@ -65,10 +66,12 @@ if(rab&&!rab._bedroomWrapped){
   var out=oldRabBuild(instances),seen=Object.create(null);
   out.rows.forEach(function(row){(row.sourceAssetCodes||[]).forEach(function(code){seen[code]=true;});});
   (instances||[]).forEach(function(a){var def=defs[a.code];if(!def||seen[a.code])return;out.rows.push({itemCode:'INT-'+a.code,label:def[1],category:def[0],unit:def[2],quantity:1,formula:'1 '+def[2]+' per aset; spesifikasi dan harga diisi pengguna',brand:null,productName:null,unitPrice:null,subtotal:null,brandRequired:true,specificationLabel:'Material / spesifikasi',specificationOptions:['Pilih sesuai produk aktual'],priceStatus:'belum-diisi',sourceAssetIds:[a.id],sourceAssetCodes:[a.code],sourceAssetCount:1,review:'Ukuran dan harga perlu diverifikasi dari produk aktual.'});});
-  out.unmapped=out.unmapped.filter(function(item){return !defs[item.code];});\n  out.summary.rabLineCount=out.rows.length;out.summary.unmappedAssetCount=out.unmapped.length;
+  out.unmapped=out.unmapped.filter(function(item){return !defs[item.code];});
+  out.summary.rabLineCount=out.rows.length;out.summary.unmappedAssetCount=out.unmapped.length;
   return out;
  };
  rab._bedroomWrapped=true;
 }
-window.TukangKitBedroomAssetGroups={id:'room.bedroom',name:'Kumpulan Aset Kamar Tidur',groups:GROUPS.map(function(g){return {id:g.id,label:g.label,codes:(g.assets||[]).map(function(a){return a.code;}).concat(g.codes||[])};}),groupFor:function(code){return GROUP_BY_CODE[code]||null;},list:function(groupId){return lib.list({}).filter(function(a){return a.roomId==='bedroom'&&(!groupId||a.assetGroup===groupId);});}};\nwindow.TukangKitBedroomFurnishings={version:'1.0.0',assets:DEFINITIONS.map(function(a){return a.code;}),complete:furnish};
+window.TukangKitBedroomAssetGroups={id:'room.bedroom',name:'Kumpulan Aset Kamar Tidur',groups:GROUPS.map(function(g){return {id:g.id,label:g.label,codes:(g.assets||[]).map(function(a){return a.code;}).concat(g.codes||[])};}),groupFor:function(code){return GROUP_BY_CODE[code]||null;},list:function(groupId){return lib.list({}).filter(function(a){return a.roomId==='bedroom'&&(!groupId||a.assetGroup===groupId);});}};
+window.TukangKitBedroomFurnishings={version:'1.0.0',assets:DEFINITIONS.map(function(a){return a.code;}),complete:furnish};
 })();
