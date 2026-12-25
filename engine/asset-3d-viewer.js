@@ -336,22 +336,16 @@ function Viewer(canvas,status){
   if(!asset)return;
   var previous={x:Number(asset.position&&asset.position.x)||0,y:Number(asset.position&&asset.position.y)||0};
   asset.position=asset.position||{};asset.position.x=previous.x+dx;asset.position.y=previous.y-dz;
-  // While dragging, allow the asset to pass over other furniture. Keep only the
-  // room boundary constraint active; collision with other assets is checked on release.
-  var candidate=footprint(asset),bounds=roomBounds(self.instances);
-  var crossesWall=false;
-  if(candidate){
-   var previousAsset=Object.assign({},asset,{position:previous}),previousBox=footprint(previousAsset);
-   self.instances.forEach(function(wall){
-    if(wall.code!=='DIND-BATA-001')return;
-    var wallBox=footprint(wall);
-    if(wallBox&&overlapArea(candidate,wallBox)>overlapArea(previousBox,wallBox)+.0001)crossesWall=true;
-   });
-  }
-  if(candidate&&((bounds&&(candidate.minX<bounds.minX-.0001||candidate.maxX>bounds.maxX+.0001||candidate.minY<bounds.minY-.0001||candidate.maxY>bounds.maxY+.0001))||crossesWall)){
+  // Apply the same physical wall-solid collision rule on EVERY drag step,
+  // not only when the pointer is released. The previous position is supplied so
+  // furniture can always be pulled out of an invalid overlap, but cannot move
+  // farther into a wall or finish a drag inside its thickness.
+  var candidate=footprint(asset);
+  var allowed=canPlaceAsset(asset,self.instances,previous);
+  if(candidate&&!allowed){
    asset.position.x=previous.x;asset.position.y=previous.y;
    self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;
-   if(self.status)self.status.textContent=crossesWall?'Batas sisi dalam/luar dinding tercapai. Furnitur tidak boleh masuk ke ketebalan tembok.':'Batas dinding tercapai. Geser kembali ke dalam ruang.';
+   if(self.status)self.status.textContent='Batas benturan dinding tercapai. Furnitur tidak boleh masuk ke ketebalan tembok.';
    e.preventDefault();e.stopImmediatePropagation();return;
   }
   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
