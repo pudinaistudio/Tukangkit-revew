@@ -14,7 +14,7 @@ const catalog=window.TukangKitAssetCatalog.list();
 for(const code of expected)assert.ok(catalog.some(a=>a.code===code),'catalog '+code);
 const groups=window.TukangKitBedroomAssetGroups;
 assert.equal(groups.id,'room.bedroom');
-assert.equal(Array.from(groups.groups,function(g){return g.id;}).join(','),'furniture,interior,electrical,ventilation,shell');
+assert.equal(Array.from(groups.groups,function(g){return g.id;}).join(','),'furniture,interior,electrical,ventilation,structure,shell');
 assert.equal(groups.list('furniture').length,7);
 assert.ok(groups.list('interior').some(a=>a.code==='BD-MIR-001'));
 assert.ok(groups.list('electrical').some(a=>a.code==='LMP-LED-001'));
