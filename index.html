@@ -114,6 +114,19 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
 @media(min-width:520px){header,main{max-width:720px}nav{justify-content:center}nav button{max-width:120px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* 3D mobile layout override */
+#asset3DStage{position:relative;min-height:410px}
+#asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{margin:10px 48px 0 0}
+#asset3DStage .asset-3d-toolbar{position:absolute;z-index:30;right:5px;top:205px;transform:translateY(-50%);width:38px;display:flex;flex-direction:column;align-items:center;gap:5px;margin:0;padding:4px;border:1px solid #71808d;border-radius:12px;background:rgba(15,23,31,.94);box-shadow:0 2px 8px #0006}
+#asset3DStage .asset-3d-toolbar button{width:30px;min-width:30px;height:30px;min-height:30px;flex:0 0 30px;padding:0;font:700 18px/1 system-ui,sans-serif;color:#f2f6f8;background:#293946;border:1px solid #71808d;border-radius:8px;box-shadow:none;touch-action:manipulation}
+#asset3DStage .asset-3d-toolbar button[aria-pressed="true"]{background:#d9e8dd;color:#17251c;border-color:#d9e8dd}
+#asset3DStage .asset-3d-hint{margin:5px 48px 0 0;font-size:11px;color:#b8c3cd}
+#asset3DStage:fullscreen,#asset3DStage.tk-fullscreen{position:fixed;inset:0;z-index:9999;display:block;min-height:0;padding:0;background:#171e25}
+#asset3DStage:fullscreen .asset-3d-wrap,#asset3DStage.tk-fullscreen .asset-3d-wrap{position:absolute;inset:0;margin:0;border:0;border-radius:0;background-color:#202830}
+#asset3DStage:fullscreen .asset-3d-wrap canvas,#asset3DStage.tk-fullscreen .asset-3d-wrap canvas{width:100%;height:100%;min-height:0;touch-action:none}
+#asset3DStage:fullscreen .asset-3d-toolbar,#asset3DStage.tk-fullscreen .asset-3d-toolbar{position:absolute;right:max(7px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:38px;display:flex;flex-direction:column;gap:5px;margin:0;padding:4px}
+#asset3DStage:fullscreen .asset-3d-hint,#asset3DStage.tk-fullscreen .asset-3d-hint{position:absolute;left:7px;right:50px;bottom:5px;z-index:10;margin:0;padding:4px 7px;border-radius:7px;background:#101820c9;color:#f2f6f8;font-size:10px}
 </style>
 
 <style>
