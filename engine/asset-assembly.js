@@ -43,7 +43,7 @@ function transformAssembly(instances,options){
  options=options||{};if(!Array.isArray(instances))return {ok:false,error:'Daftar aset harus berupa array.',instances:[]};
  var pivot=options.pivot||{x:0,y:0,z:0},move=options.translation||{x:0,y:0,z:0},turn=Number(options.rotation||0);
  if([0,90,180,270].indexOf(turn)<0)return {ok:false,error:'Rotasi rakitan harus 0, 90, 180, atau 270 derajat.',instances:[]};
- ['x','y','z'].forEach(function(k){if(!Number.isFinite(Number(pivot[k]||0))||!Number.isFinite(Number(move[k]||0)))throw new Error('Titik putar dan perpindahan harus berupa angka.');});
+ var coordinatesValid=['x','y','z'].every(function(k){return Number.isFinite(Number(pivot[k]||0))&&Number.isFinite(Number(move[k]||0));});if(!coordinatesValid)return {ok:false,error:'Titik putar dan perpindahan harus berupa angka.',instances:[]};
  var angle=turn*Math.PI/180,cos=Math.round(Math.cos(angle)),sin=Math.round(Math.sin(angle));
  var result=instances.map(function(raw){
   var item=Object.assign({},raw),p=raw.position||{},dx=Number(p.x||0)-Number(pivot.x||0),dy=Number(p.y||0)-Number(pivot.y||0);
