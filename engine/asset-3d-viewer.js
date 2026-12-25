@@ -231,7 +231,10 @@ function Viewer(canvas,status){
    if(asset){
     self.select(asset.id,hit.userData.componentRole||null);
     if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
-    var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=new THREE.Vector3();
+    var plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();
+    // Drag on the room's ground plane, not the touched surface height. This keeps
+    // finger movement predictable when the user grabs a cabinet side or tall asset.
+    self.camera.updateMatrixWorld(true);self.group.updateMatrixWorld(true);
     if(ray.ray.intersectPlane(plane,point)){
      self._drag={id:asset.id,plane:plane,last:point,pointerId:e.pointerId};
      self.controls.enabled=false;
@@ -247,7 +250,7 @@ function Viewer(canvas,status){
  this._pointerMove=function(e){
   if(!self._drag||e.pointerId!==self._drag.pointerId)return;
   var rect=self.canvas.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster(),point=new THREE.Vector3();
-  ray.setFromCamera(pointer,self.camera);
+  self.camera.updateMatrixWorld(true);self.group.updateMatrixWorld(true);ray.setFromCamera(pointer,self.camera);
   if(!ray.ray.intersectPlane(self._drag.plane,point))return;
   var dx=point.x-self._drag.last.x,dz=point.z-self._drag.last.z;
   if(Math.abs(dx)+Math.abs(dz)<.0001)return;
@@ -255,7 +258,7 @@ function Viewer(canvas,status){
   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
   var asset=self.instances.find(function(a){return a.id===self._drag.id;});
   if(asset){asset.position=asset.position||{};asset.position.x=(Number(asset.position.x)||0)+dx;asset.position.y=(Number(asset.position.y)||0)-dz;}
-  self._drag.last.copy(point);
+  self._drag.last.copy(point);self.group.updateMatrixWorld(true);
   if(typeof self.onAssetMove==='function')self.onAssetMove(self._drag.id,asset);
   e.preventDefault();e.stopImmediatePropagation();
  };
