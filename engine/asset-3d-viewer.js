@@ -410,11 +410,11 @@ Viewer.prototype.load=function(instances){
    self.group.add(top);bounds.expandByObject(top);
   }
  });
- if(bounds.isEmpty()){this.status.textContent='Belum ada bentuk 3D yang dapat ditampilkan.';return;}
+ if(bounds.isEmpty()){this.status.textContent='Belum ada bentuk 3D yang dapat ditampilkan. Periksa data ukuran dan kode aset.';return {ok:false,count:0,message:this.status.textContent};}
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
  var maxDim=Math.max(size3.x,size3.y,size3.z,2),dist=maxDim*2.35;
  this.camera.position.set(dist*.95,dist*.72,dist*1.15);this.camera.near=Math.max(.01,maxDim/1000);this.camera.far=maxDim*30;this.camera.updateProjectionMatrix();
- this.controls.target.set(0,size3.y*.5,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this._outsideCamera={position:this.camera.position.clone(),target:this.controls.target.clone()};this.renderer.render(this.scene,this.camera);
+ this.controls.target.set(0,size3.y*.5,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this._outsideCamera={position:this.camera.position.clone(),target:this.controls.target.clone()};this.renderer.render(this.scene,this.camera);return {ok:true,count:this.group.children.length,instanceCount:this.instances.length};
 };
 Viewer.prototype.setAirflow=function(enabled){
  this.airflowEnabled=!!enabled;
