@@ -285,7 +285,7 @@ function Viewer(canvas,status){
  if(this.controls.touches&&THREE.TOUCH){this.controls.touches.ONE=THREE.TOUCH.ROTATE;this.controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;}
  this.group=new THREE.Group();this.group.name='TukangKitCompleteModel';this.scene.add(this.group);
  var grid=new THREE.GridHelper(30,60,0x788795,0x46535f);grid.position.y=-.012;this.scene.add(grid);
- this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);
+ this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);this._resizeObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(function(){self.resize();}):null;if(this._resizeObserver)this._resizeObserver.observe(this.canvas.parentElement||this.canvas);
  this._tapStart=null;this.moveMode=false;this._drag=null;
  this._pointerDown=function(e){
   if(e.isPrimary===false)return;
@@ -370,8 +370,9 @@ function Viewer(canvas,status){
  this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
 Viewer.prototype.setMoveMode=function(enabled){this.moveMode=!!enabled;this._drag=null;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;this.renderer.render(this.scene,this.camera);};
-Viewer.prototype.resize=function(){var w=Math.max(280,this.canvas.clientWidth||this.canvas.parentElement.clientWidth||320),h=Math.max(260,this.canvas.clientHeight||390);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();};
+Viewer.prototype.resize=function(){if(!this.canvas||!this.renderer||!this.camera)return;var rect=this.canvas.getBoundingClientRect(),parent=this.canvas.parentElement,parentRect=parent?parent.getBoundingClientRect():rect,w=Math.floor(rect.width||parentRect.width||0),h=Math.floor(rect.height||this.canvas.clientHeight||390);if(w<1)return;h=Math.max(260,h);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.ready)this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.load=function(instances){
+ this.resize();
  this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length)this.group.remove(this.group.children[0]);
  var bounds=new THREE.Box3(),self=this;
  this.instances.forEach(function(a){
@@ -511,7 +512,7 @@ Viewer.prototype.setCutaway=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
-Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.canvas.removeEventListener('pointerdown',this._pointerDown,true);this.canvas.removeEventListener('pointermove',this._pointerMove,true);this.canvas.removeEventListener('pointerup',this._pointerUp,true);this.canvas.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
+Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);if(this._resizeObserver)this._resizeObserver.disconnect();this.canvas.removeEventListener('pointerdown',this._pointerDown,true);this.canvas.removeEventListener('pointermove',this._pointerMove,true);this.canvas.removeEventListener('pointerup',this._pointerUp,true);this.canvas.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
 Viewer.metadataParts=metadataParts;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
 window.TukangKit3DViewer=Viewer;
 })();
