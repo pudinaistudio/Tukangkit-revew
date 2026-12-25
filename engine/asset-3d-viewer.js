@@ -9,11 +9,9 @@ function footprint(a){
  return {minX:(Number(p.x)||0)-w/2,maxX:(Number(p.x)||0)+w/2,minY:(Number(p.y)||0)-dep/2,maxY:(Number(p.y)||0)+dep/2,minZ:z,maxZ:z+height};
 }
 function isCollisionObstacle(a){
- // Walls, columns, steel and other bedroom furniture occupy collision space.
- // Vertical overlap is checked separately so stacked bed components remain usable.
- if(!a)return false;
- var code=String(a.code||'');
- return ['DIND-BATA-001','KOL-BET-001','TUL-BESI-001'].indexOf(code)>=0||code.indexOf('BD-')===0;
+ // Only room walls block furniture. Furniture may overlap or stack with other furniture,
+ // and columns/steel are not part of this furniture-to-wall placement rule.
+ return !!a&&String(a.code||'')==='DIND-BATA-001';
 }
 function overlapDepths(a,b){
  if(!a||!b)return {x:0,y:0,z:0};
