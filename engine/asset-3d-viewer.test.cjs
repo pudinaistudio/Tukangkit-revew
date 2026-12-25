@@ -41,6 +41,6 @@ assert.ok(p.some(x=>x.role==='structural-slab-rebar-x'));
 assert.ok(p.some(x=>x.role==='structural-slab-rebar-y'));
 assert.ok(p.filter(x=>x.role==='structural-slab-rebar-x').every(x=>longAxis(x)===0),'slab X bars must follow X');
 assert.ok(p.filter(x=>x.role==='structural-slab-rebar-y').every(x=>longAxis(x)===1),'slab Y bars must follow Y');
-assert.ok(p.every(x=>x.position[1]-x.size[1]/2>=2.8-.001&&x.position[1]+x.size[1]/2<=2.92+.001),'slab bars remain within concrete thickness');
+assert.ok(p.every(x=>x.position[1]-x.size[2]/2>=2.8-.001&&x.position[1]+x.size[2]/2<=2.92+.001),'slab bars remain within concrete thickness');
 assert.equal(parts({code:'UNSUPPORTED',dimensions:{},position:{}}).length,0);
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
