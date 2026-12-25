@@ -88,6 +88,8 @@ wallTestFurniture.position.x=1.25;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:.8,y:1.5}),false,'furniture must stop at the inner wall face and cannot enter wall thickness');
 wallTestFurniture.position.x=.8;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),true,'furniture can be moved back out of an existing wall overlap');
+wallTestFurniture.position.x=1.25;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),false,'an existing furniture overlap with the wall must not be accepted as a valid final position');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
