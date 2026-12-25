@@ -13,9 +13,10 @@ GROUPS.forEach(function(g){(g.assets||[]).forEach(function(a){a.assetGroup=g.id;
 var DEFINITIONS=GROUPS.reduce(function(all,g){return all.concat(g.assets||[]);},[]);
 var lib=window.TukangKitAssetLibrary;
 if(lib&&!lib._bedroomWrapped){
- var oldList=lib.list,oldGet=lib.get;
+ var oldList=lib.list,oldGet=lib.get,oldDefaults=lib.defaults;
  lib.list=function(filters){var base=oldList(filters).map(function(a){var group=GROUP_BY_CODE[a.code];if(group){a.assetGroup=group;a.roomId='bedroom';}return a;});return base.concat(DEFINITIONS.filter(function(a){return (!filters||!filters.category||a.category===filters.category)&&(!filters||!filters.review||a.review===filters.review);}).map(function(a){return JSON.parse(JSON.stringify(a));}));};
  lib.get=function(code){var a=DEFINITIONS.find(function(x){return x.code===code;});if(a)return JSON.parse(JSON.stringify(a));var core=oldGet(code);if(core&&GROUP_BY_CODE[code]){core.assetGroup=GROUP_BY_CODE[code];core.roomId='bedroom';}return core;};
+ lib.defaults=function(code){var asset=DEFINITIONS.find(function(x){return x.code===code;});if(asset){var out={};Object.keys(asset.dimensions).forEach(function(k){out[k]=asset.dimensions[k].default;});return out;}return oldDefaults(code);};
  lib._bedroomWrapped=true;
 }
 function add(id,code,dimensions,position,rotation){return {id:id,code:code,dimensions:dimensions,position:position,rotation:rotation||0,assetGroup:'furniture',roomId:'bedroom'};}
