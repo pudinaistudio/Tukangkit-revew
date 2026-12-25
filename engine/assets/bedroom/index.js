@@ -23,17 +23,17 @@ function furnish(scene){
  if(!scene||!scene.ok||!scene.room)return scene;
  var r=scene.room,w=r.width,d=r.depth,h=r.height,items=scene.instances;
  // Bedroom furniture kept within the 4 x 3 m example footprint.
- var bedW=Math.min(1.6,w*.43),bedD=Math.min(2,d*.68),bx=w*.3375,by=d*.467;
+ var bedW=Math.min(1.5,w*.4),bedD=Math.min(1.9,d*.63),bx=w*.3125,by=d*.50;
  items.push(add('bed-frame-001','BD-BED-001',{width:bedW,depth:bedD,height:.38},{x:bx,y:by,z:0}));
  items.push(add('bed-mattress-001','BD-MAT-001',{width:bedW-.06,depth:bedD-.06,height:.22},{x:bx,y:by,z:.39}));
- items.push(add('bed-pillows-001','BD-PIL-001',{width:.5,depth:.7,height:.14},{x:bx,y:by-bedD*.34,z:.60}));
+ items.push(add('bed-pillows-001','BD-PIL-001',{width:.5,depth:.7,height:.14},{x:bx,y:by+bedD*.34,z:.60}));
  var wardrobeW=Math.min(1.25,w*.32);
  items.push(add('wardrobe-001','BD-WRD-001',{width:wardrobeW,depth:.6,height:2.1},{x:w-.7,y:1.0,z:0}));
- items.push(add('bedside-left-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:.28,y:by-bedD*.34,z:0}));
- items.push(add('bedside-right-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:2.42,y:by-bedD*.34,z:0}));
- items.push(add('desk-001','BD-DSK-001',{width:1.1,depth:.5,height:.75},{x:2.85,y:d-.35,z:0}));
- items.push(add('desk-chair-001','BD-CHR-001',{width:.48,depth:.48,height:.9},{x:2.85,y:1.85,z:0}));
- items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.4,y:1.5,z:1.15}));
+ items.push(add('bedside-left-001','BD-NSD-001',{width:.38,depth:.36,height:.5},{x:.27,y:by+bedD*.34,z:0}));
+ items.push(add('bedside-right-001','BD-NSD-001',{width:.38,depth:.36,height:.5},{x:2.23,y:by+bedD*.34,z:0}));
+ items.push(add('desk-001','BD-DSK-001',{width:1.0,depth:.5,height:.75},{x:w-.75,y:d-.35,z:0}));
+ items.push(add('desk-chair-001','BD-CHR-001',{width:.45,depth:.45,height:.9},{x:w-.75,y:2.12,z:0}));
+ items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.08,y:1.5,z:1.15}));
  items.push(add('window-curtain-001','BD-CRT-001',{width:r.windowWidth+.25,depth:.04,height:1.5},{x:w/2,y:d-.035,z:r.windowSill-.15}));
  scene.instances.forEach(function(a){if(GROUP_BY_CODE[a.code]){a.assetGroup=GROUP_BY_CODE[a.code];a.roomId='bedroom';}});
  scene.summary.bedroomFurnitureCount=10;
