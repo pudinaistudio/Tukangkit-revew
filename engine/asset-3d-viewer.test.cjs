@@ -12,5 +12,7 @@ p=parts({code:'KUS-JND-001',dimensions:{width:1.2,height:1.2,thickness:.05},posi
 assert.equal(p.length,4);assert.ok(p.every(x=>x.role.indexOf('window-frame-')===0));
 p=parts({code:'KCA-JND-001',dimensions:{width:1.1,height:1.1,thickness:.005},position:{x:2,y:3,z:.95}});
 assert.equal(p.length,1);assert.equal(p[0].role,'window-glass');assert.ok(p[0].size[2]>=.006);
+p=parts({code:'KIP-PLF-001',dimensions:{width:1,height:.15,depth:1},position:{x:2,y:1.5,z:2.58}});assert.equal(p.length,4);assert.equal(p.filter(x=>x.role==='fan-blade').length,3);assert.ok(p.every(x=>x.size.every(n=>n>0)));
+p=parts({code:'GRL-VNT-001',dimensions:{width:.25,height:.25,depth:.06},position:{x:3.55,y:2.96,z:2.2}});assert.equal(p.length,8);assert.equal(p.filter(x=>x.role.indexOf('vent-grille-')===0).length,8);
 assert.equal(parts({code:'UNSUPPORTED',dimensions:{},position:{}}).length,0);
 console.log('PASS: 3D metadata geometry for door frame, hinges, handle, window frame and glass.');
