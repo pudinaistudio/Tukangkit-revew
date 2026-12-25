@@ -27,7 +27,7 @@ function furnish(scene){
  items.push(add('bed-frame-001','BD-BED-001',{width:bedW,depth:bedD,height:.38},{x:bx,y:by,z:0}));
  items.push(add('bed-mattress-001','BD-MAT-001',{width:bedW-.06,depth:bedD-.06,height:.22},{x:bx,y:by,z:.39}));
  items.push(add('bed-pillows-001','BD-PIL-001',{width:.5,depth:.7,height:.14},{x:bx,y:by-bedD*.34,z:.60}));
- var wardrobeW=Math.min(1.4,w*.36);
+ var wardrobeW=Math.min(1.25,w*.32);
  items.push(add('wardrobe-001','BD-WRD-001',{width:wardrobeW,depth:.6,height:2.1},{x:w-.7,y:1.0,z:0}));
  items.push(add('bedside-left-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:.28,y:by-bedD*.34,z:0}));
  items.push(add('bedside-right-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:2.42,y:by-bedD*.34,z:0}));
