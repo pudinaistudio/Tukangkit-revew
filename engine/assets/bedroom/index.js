@@ -5,7 +5,8 @@ var GROUPS=[
 {id:'interior',label:'Interior & dekorasi',assets:window.TukangKitBedroomInteriorAssets||[]},
 {id:'electrical',label:'Pencahayaan & listrik',codes:window.TukangKitBedroomElectricalAssetCodes||[]},
 {id:'ventilation',label:'Ventilasi & sirkulasi udara',codes:window.TukangKitBedroomVentilationAssetCodes||[]},
-{id:'shell',label:'Struktur & bukaan kamar',codes:['PEL-BET-001','DIND-BATA-001','PNT-STD-001','JND-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','KUS-JND-001','KCA-JND-001']}
+{id:'structure',label:'Struktur kamar',codes:['KOL-BET-001','BAL-BET-001','POND-SET-001','TUL-BESI-001']},
+{id:'shell',label:'Dinding, lantai & bukaan',codes:['PEL-BET-001','DIND-BATA-001','PNT-STD-001','JND-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','KUS-JND-001','KCA-JND-001']}
 ];
 var GROUP_LABELS=Object.create(null),GROUP_BY_CODE=Object.create(null);
 GROUPS.forEach(function(g){(g.assets||[]).forEach(function(a){a.assetGroup=g.id;a.roomId='bedroom';GROUP_LABELS[g.id]=g.label;GROUP_BY_CODE[a.code]=g.id;});(g.codes||[]).forEach(function(code){GROUP_BY_CODE[code]=g.id;});});
