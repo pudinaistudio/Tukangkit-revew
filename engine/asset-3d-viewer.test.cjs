@@ -76,7 +76,7 @@ assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1})
 moving.position.x=.2;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'an asset must not cross the inside wall boundary');
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wall,roomAssets,{x:2,y:0}),false,'structural walls must never be movable');
-const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.06)<1e-9&&Math.abs(bounds.maxX-3.94)<1e-9&&Math.abs(bounds.minY-.06)<1e-9&&Math.abs(bounds.maxY-2.94)<1e-9,'usable room bounds must respect wall thickness');
+const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.09)<1e-9&&Math.abs(bounds.maxX-3.91)<1e-9&&Math.abs(bounds.minY-.09)<1e-9&&Math.abs(bounds.maxY-2.91)<1e-9,'usable room bounds must include half wall thickness plus 3 cm inner-face clearance');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
