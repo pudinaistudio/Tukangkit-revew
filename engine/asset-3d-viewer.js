@@ -30,12 +30,13 @@ function metadataParts(a){
   add(Math.max(.018,rd*.72),rw*.82,Math.max(.018,rd*.72),x+rw*.18,z,y-.085,0xc1a36b,'door-handle-lever','cylinder',[0,0,Math.PI/2]);
  }else if(a.code==='KUS-JND-001'&&w>0&&h>0){
   var r=Math.max(.035,Math.min(t,.08));
-  add(w,r,r,x,z+r/2,y-.035,0x526d7d,'window-frame-bottom');
-  add(w,r,r,x,z+h-r/2,y-.035,0x526d7d,'window-frame-top');
-  add(r,h,r,x-w/2+r/2,z+h/2,y-.035,0x526d7d,'window-frame-left');
-  add(r,h,r,x+w/2-r/2,z+h/2,y-.035,0x526d7d,'window-frame-right');
+  var insideOffset=Number(p.y)>0?.035:-.035;
+  add(w,r,r,x,z+r/2,y+insideOffset,0x526d7d,'window-frame-bottom');
+  add(w,r,r,x,z+h-r/2,y+insideOffset,0x526d7d,'window-frame-top');
+  add(r,h,r,x-w/2+r/2,z+h/2,y+insideOffset,0x526d7d,'window-frame-left');
+  add(r,h,r,x+w/2-r/2,z+h/2,y+insideOffset,0x526d7d,'window-frame-right');
  }else if(a.code==='KCA-JND-001'&&w>0&&h>0){
-  add(w,h,Math.max(t,.006),x,z+h/2,y-.012,0x8bc8df,'window-glass');
+  add(w,h,Math.max(t,.006),x,z+h/2,y+(Number(p.y)>0?.012:-.012),0x8bc8df,'window-glass');
  }else if(a.code==='KIP-PLF-001'&&w>0&&h>0){
   add(.12,h,.12,x,z+h/2,y,0x68737b,'fan-motor','cylinder');
   for(var blade=0;blade<3;blade++){var angle=blade*Math.PI*2/3;add(w*.52,.035,Math.max(.08,w*.13),x+Math.cos(angle)*w*.24,z+h*.35,y+Math.sin(angle)*w*.24,0x9ba6ad,'fan-blade','box',[0,angle,0]);}
@@ -237,7 +238,7 @@ Viewer.prototype.load=function(instances){
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
  var maxDim=Math.max(size3.x,size3.y,size3.z,2),dist=maxDim*2.35;
  this.camera.position.set(dist*.95,dist*.72,dist*1.15);this.camera.near=Math.max(.01,maxDim/1000);this.camera.far=maxDim*30;this.camera.updateProjectionMatrix();
- this.controls.target.set(0,size3.y*.42,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this._outsideCamera={position:this.camera.position.clone(),target:this.controls.target.clone()};this.renderer.render(this.scene,this.camera);
+ this.controls.target.set(0,size3.y*.5,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this._outsideCamera={position:this.camera.position.clone(),target:this.controls.target.clone()};this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.setAirflow=function(enabled){
  this.airflowEnabled=!!enabled;
@@ -305,8 +306,10 @@ Viewer.prototype.setCutaway=function(enabled){
  this.group.children.forEach(function(m){var id=m.userData.assetId||'';if(id==='room-ceiling-001'||id==='room-roof-deck-001')m.visible=!this.cutaway;},this);
  if(this.cutaway){
   var bounds=new THREE.Box3().setFromObject(this.group),size=bounds.getSize(new THREE.Vector3()),dist=Math.max(size.x,size.y,size.z,2)*1.9;
-  this.controls.target.set(0,Math.max(.45,size.y*.34),0);
-  this.camera.position.set(0,dist*.9,dist*1.35);
+  var roomCenterY=size.y*.5;
+  this.controls.target.set(0,roomCenterY,0);
+  // Orbit around the room center; OrbitControls keeps one-finger drag as rotate on mobile.
+  this.camera.position.set(0,roomCenterY+dist*.62,dist*1.55);
   this.camera.near=Math.max(.01,dist/1000);this.camera.far=dist*30;this.camera.updateProjectionMatrix();this.controls.update();
  }else if(this._outsideCamera){
   this.camera.position.copy(this._outsideCamera.position);this.controls.target.copy(this._outsideCamera.target);this.controls.update();
