@@ -33,7 +33,8 @@ function canPlaceAsset(asset,instances,originalPosition){
   var other=instances[i];if(other===asset||isFixedAsset(other))continue;
   var otherBox=footprint(other);if(!otherBox)continue;
   var previous=overlapArea(base,otherBox),next=overlapArea(candidate,otherBox);
-  if(next>previous+.002)return false;
+  // Allow a small edge-touch tolerance (2.5 dm²) to avoid rejecting harmless near-contact.
+  if(next>previous+.025)return false;
  }
  return true;
 }
