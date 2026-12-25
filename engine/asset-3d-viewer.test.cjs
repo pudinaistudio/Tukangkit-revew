@@ -66,4 +66,4 @@ const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
 assert.match(viewerSource,/this\._pointerDown=function\(e\)[\s\S]*?ray\.intersectObjects\(self\.group\.children,false\)[\s\S]*?self\._drag=\{id:asset\.id,plane:plane,last:point,pointerId:e\.pointerId\}/,'touching a visible asset must start a drag without requiring a separate move-mode toggle');
 assert.match(viewerSource,/if\(!self\._drag\)return;/,'asset drag must continue even when the dedicated move-mode toggle is off');
 assert.match(viewerSource,/self\.canvas\.setPointerCapture/,'asset dragging must retain touch input when the finger leaves the canvas');
-assert.match(viewerSource,/if\(a\.id==='room-floor-001'\)[\s\S]*?new THREE\.PlaneGeometry\(floorLength,floorWidth\)[\s\S]*?userData.componentRole='ceramic-tile-finish'/,'metadata-built bedroom slab must receive a separate visible ceramic finish');
+assert.match(viewerSource,/var isRoomFloor=a\.id==='room-floor-001'[\s\S]*?new THREE\.PlaneGeometry\(Number\(s\[0\]\),Number\(s\[1\]\)\)[\s\S]*?userData\.componentRole='ceramic-tile-finish'/,'bedroom slab must receive a separate visible ceramic finish');
