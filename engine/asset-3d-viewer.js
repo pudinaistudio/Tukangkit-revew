@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82};
+var COLORS={'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
 function size(a){var d=a.dimensions||{};switch(a.code){
 case 'KOL-BET-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':return [d.length,d.width,d.depth];
@@ -8,6 +8,7 @@ case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':return [d.length,d.width,d.thickness];
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
+case 'LMP-LED-001':case 'SKR-LST-001':case 'STP-LST-001':case 'GRL-VNT-001':return [d.width,d.depth,d.height];
 default:return null;}}
 function metadataParts(a){
  var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
@@ -35,6 +36,16 @@ function metadataParts(a){
   add(r,h,r,x+w/2-r/2,z+h/2,y-.035,0x526d7d,'window-frame-right');
  }else if(a.code==='KCA-JND-001'&&w>0&&h>0){
   add(w,h,Math.max(t,.006),x,z+h/2,y-.012,0x8bc8df,'window-glass');
+ }else if(a.code==='KIP-PLF-001'&&w>0&&h>0){
+  add(.12,h,.12,x,z+h/2,y,0x68737b,'fan-motor','cylinder');
+  for(var blade=0;blade<3;blade++){var angle=blade*Math.PI*2/3;add(w*.52,.035,Math.max(.08,w*.13),x+Math.cos(angle)*w*.24,z+h*.35,y+Math.sin(angle)*w*.24,0x9ba6ad,'fan-blade','box',[0,angle,0]);}
+ }else if(a.code==='GRL-VNT-001'&&w>0&&h>0){
+  var rail=Math.max(.018,Math.min(t,.04));
+  add(w,rail,rail,x,z+rail/2,y,0x687a83,'vent-grille-top');
+  add(w,rail,rail,x,z+h-rail/2,y,0x687a83,'vent-grille-bottom');
+  add(rail,h,rail,x-w/2+rail/2,z+h/2,y,0x687a83,'vent-grille-left');
+  add(rail,h,rail,x+w/2-rail/2,z+h/2,y,0x687a83,'vent-grille-right');
+  for(var bar=1;bar<=4;bar++)add(w-2*rail,rail*.55,rail*.55,x,z+h*bar/5,y,0x9aa8af,'vent-grille-bar');
  }
  return parts;
 }
