@@ -72,12 +72,12 @@ assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1})
 moving.position.x=.2;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'an asset must not cross the inside wall boundary');
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wall,roomAssets,{x:2,y:0}),false,'structural walls must never be movable');
-assert.deepEqual(JSON.parse(JSON.stringify(window.TukangKit3DViewer.roomBounds(roomAssets))),{minX:.06,maxX:3.94,minY:.06,maxY:2.94},'usable room bounds must respect wall thickness');
+const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.06)<1e-9&&Math.abs(bounds.maxX-3.94)<1e-9&&Math.abs(bounds.minY-.06)<1e-9&&Math.abs(bounds.maxY-2.94)<1e-9,'usable room bounds must respect wall thickness');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
 assert.match(viewerSource,/this\.canvas\.style\.touchAction='none'/,'3D canvas must disable browser touch gestures so Android can deliver drag pointers');
-assert.match(viewerSource,/this\\._pointerDown=function\\(e\\)[\\s\\S]*?var id=self\\.pick\\(e\\.clientX,e\\.clientY\\)[\\s\\S]*?self\\._drag=\\{id:id,lastX:e\\.clientX,lastY:e\\.clientY,scale:scale,right:right,up:up,pointerId:e\\.pointerId,moved:false\\}/,'drag must begin from the same hit-test used by tap selection');
+assert.match(viewerSource,/this\\._pointerDown=function\\(e\\)[\\s\\S]*?var id=self\\.pick\\(e\\.clientX,e\\.clientY\\)[\\s\\S]*?self\\._drag=\\{id:id,lastX:e\\.clientX,lastY:e\\.clientY,scale:scale,right:right,up:up,pointerId:e\\.pointerId,moved:false(?:,origin:\\{[^}]+\\})?\\}/,'drag must begin from the same hit-test used by tap selection');
 assert.match(viewerSource,/setFromMatrixColumn\(self\.camera\.matrixWorld,0\)[\s\S]*?setFromMatrixColumn\(self\.camera\.matrixWorld,1\)/,'drag movement must use camera screen axes projected onto the room floor');
 assert.match(fs.readFileSync('index.html','utf8'),/class="asset-3d-toolbar"[\s\S]*?id="assetCatalogAdd"/,'add asset action must be grouped with the 3D model controls');
 assert.match(viewerSource,/if\(!self\._drag\|\|e\.pointerId!==self\._drag\.pointerId\)return;/,'asset drag must track the active pointer');
