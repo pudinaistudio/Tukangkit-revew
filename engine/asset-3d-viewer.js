@@ -94,6 +94,34 @@ function metadataParts(a){
  }
  return parts;
 }
+var FINISH_TEXTURES=Object.create(null);
+function finishTexture(kind){
+ if(FINISH_TEXTURES[kind])return FINISH_TEXTURES[kind];
+ var c=document.createElement('canvas');c.width=128;c.height=128;
+ var x=c.getContext('2d');
+ if(kind==='wood'){
+  x.fillStyle='#9a795b';x.fillRect(0,0,128,128);
+  for(var i=0;i<38;i++){var yy=(i*17)%128;x.strokeStyle=i%4===0?'rgba(55,35,20,.22)':'rgba(235,205,165,.13)';x.lineWidth=i%5===0?2:1;x.beginPath();x.moveTo(0,yy);x.bezierCurveTo(34,yy-5,80,yy+5,128,yy-2);x.stroke();}
+ }else if(kind==='fabric'){
+  x.fillStyle='#e7e1d7';x.fillRect(0,0,128,128);
+  for(var j=0;j<128;j+=4){x.strokeStyle=j%8===0?'rgba(90,90,90,.10)':'rgba(255,255,255,.18)';x.beginPath();x.moveTo(j,0);x.lineTo(j,128);x.moveTo(0,j);x.lineTo(128,j);x.stroke();}
+ }else if(kind==='curtain'){
+  x.fillStyle='#7d91a6';x.fillRect(0,0,128,128);
+  for(var k=0;k<128;k+=12){x.fillStyle='rgba(255,255,255,.10)';x.fillRect(k,0,4,128);x.fillStyle='rgba(20,35,55,.08)';x.fillRect(k+5,0,3,128);}
+ }
+ var t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace||THREE.LinearSRGBColorSpace;FINISH_TEXTURES[kind]=t;return t;
+}
+function finishedMaterial(part){
+ var role=part.role||'',kind=null,rough=.55,metal=.02,transparent=false,opacity=1;
+ if(/bed-|wardrobe-|nightstand-|desk-|mirror-frame|curtain-rod/.test(role)){kind='wood';rough=.72;}
+ if(/mattress|pillow|chair-seat|chair-back/.test(role)){kind='fabric';rough=.95;}
+ if(/curtain-/.test(role)){kind='curtain';rough=.98;}
+ if(/mirror-glass|window-glass/.test(role)){rough=.12;metal=.12;transparent=true;opacity=.4;}
+ if(/door-hinge|door-handle/.test(role)){rough=.28;metal=.62;}
+ var options={color:part.color,roughness:rough,metalness:metal,transparent:transparent,opacity:opacity};
+ if(kind)options.map=finishTexture(kind);
+ return new THREE.MeshStandardMaterial(options);
+}
 function Viewer(canvas,status){
  this.canvas=canvas;this.status=status;this.instances=[];this.cutaway=false;this.wireframe=false;this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.ready=false;this.selectedId=null;
  if(!window.THREE||!THREE.OrbitControls)throw new Error('Pustaka 3D belum termuat. Periksa koneksi internet lalu muat ulang.');
@@ -133,7 +161,7 @@ Viewer.prototype.load=function(instances){
    special.forEach(function(part){
     var g=part.shape==='cylinder'?new THREE.CylinderGeometry(part.size[0]/2,part.size[0]/2,part.size[1],16):new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
-    var m=new THREE.MeshStandardMaterial({color:part.color,roughness:.48,metalness:part.role==='door-hinge'||part.role==='door-handle'?.48:.04,transparent:part.role==='window-glass',opacity:part.role==='window-glass'?.38:1});
+    var m=finishedMaterial(part);
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
     piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';
     self.group.add(piece);bounds.expandByObject(piece);
