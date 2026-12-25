@@ -36,5 +36,5 @@ function complete(scene){
  return scene;
 }
 function build(input){var base=window.TukangKitRoomBuilder;if(!base)return {ok:false,errors:['Pembentuk ruang dasar belum dimuat.'],instances:[]};return complete(base.build(input));}
-window.TukangKitRoomCompletion={version:'0.1.0',complete:complete,build:build};
+window.TukangKitRoomCompletion={version:'0.1.1',complete:complete,build:build};
 })();
