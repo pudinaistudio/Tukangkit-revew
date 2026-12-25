@@ -221,27 +221,31 @@ function Viewer(canvas,status){
  this._tapStart=null;this.moveMode=false;this._drag=null;
  this._pointerDown=function(e){
   if(!e.isPrimary)return;
-  if(self.moveMode){
-   var rect=self.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-   var pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
-   ray.setFromCamera(pointer,self.camera);
-   var hits=ray.intersectObjects(self.group.children,false),hit=null;
-   for(var i=0;i<hits.length;i++){var o=hits[i].object,mat=o.material;if(!o.visible||!o.userData.assetId||o.userData.airflow)continue;if(mat&&mat.transparent&&Number(mat.opacity)<.5)continue;hit=o;break;}
-   if(hit){
-    var asset=self.instances.find(function(a){return a.id===hit.userData.assetId;});
-    if(asset){
-     self.select(asset.id,hit.userData.componentRole||null);
-     if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
-     var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=new THREE.Vector3();
-     if(ray.ray.intersectPlane(plane,point)){self._drag={id:asset.id,plane:plane,last:point};self.controls.enabled=false;e.preventDefault();e.stopImmediatePropagation();}
+  var rect=self.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+  var pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
+  ray.setFromCamera(pointer,self.camera);
+  var hits=ray.intersectObjects(self.group.children,false),hit=null;
+  for(var i=0;i<hits.length;i++){var o=hits[i].object,mat=o.material;if(!o.visible||!o.userData.assetId||o.userData.airflow)continue;if(mat&&mat.transparent&&Number(mat.opacity)<.5)continue;if(o.userData.assetId==='room-floor-001'||o.userData.assetId==='room-ceiling-001'||o.userData.assetId==='room-roof-deck-001')continue;hit=o;break;}
+  if(hit){
+   var asset=self.instances.find(function(a){return a.id===hit.userData.assetId;});
+   if(asset){
+    self.select(asset.id,hit.userData.componentRole||null);
+    if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
+    var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=new THREE.Vector3();
+    if(ray.ray.intersectPlane(plane,point)){
+     self._drag={id:asset.id,plane:plane,last:point,pointerId:e.pointerId};
+     self.controls.enabled=false;
+     if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
+     e.preventDefault();e.stopImmediatePropagation();
     }
-   }else{self.select(null);if(typeof self.onSelect==='function')self.onSelect(null,null);}
+   }
    return;
   }
+  if(self.moveMode){self.select(null);if(typeof self.onSelect==='function')self.onSelect(null,null);e.preventDefault();e.stopImmediatePropagation();return;}
   self._tapStart={x:e.clientX,y:e.clientY};
  };
  this._pointerMove=function(e){
-  if(!self._drag||!self.moveMode)return;
+  if(!self._drag)return;
   var rect=self.canvas.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster(),point=new THREE.Vector3();
   ray.setFromCamera(pointer,self.camera);
   if(!ray.ray.intersectPlane(self._drag.plane,point))return;
@@ -256,7 +260,7 @@ function Viewer(canvas,status){
   e.preventDefault();e.stopImmediatePropagation();
  };
  this._pointerUp=function(e){
-  if(self._drag){self._drag=null;self.controls.enabled=true;e.preventDefault();e.stopImmediatePropagation();return;}
+  if(self._drag){var pointerId=self._drag.pointerId;self._drag=null;self.controls.enabled=true;if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}e.preventDefault();e.stopImmediatePropagation();return;}
   if(!e.isPrimary||!self._tapStart)return;
   var dx=e.clientX-self._tapStart.x,dy=e.clientY-self._tapStart.y;self._tapStart=null;
   if(dx*dx+dy*dy>64)return;
