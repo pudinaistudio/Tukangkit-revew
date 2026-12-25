@@ -57,7 +57,7 @@ function metadataParts(a){
  // Internal structural representation: longitudinal reinforcement and stirrup cages.
  // These are inspection visuals only; bar sizes/spacing are placeholders until an engineer's schedule is supplied.
  var dia=Math.max(.008,Math.min(.016,Math.min(bw||.2,dep||.2)*.07)),cover=Math.max(.025,dia*2.5);
- function rebar(sx,sy,sz,px,py,pz,role){add(sx,sy,sz,px,py,pz,0x526b82,'structural-'+role);}
+ function rebar(sx,sy,sz,px,py,pz,role){add(sx,sy,sz,px,py,pz,0x526b82,'structural-'+role,'rod');}
  if(['SLF-BET-001','RNG-BET-001','BAL-BET-001'].indexOf(structuralCode)>=0&&len>0&&bw>0&&dep>0){
   var ix=Math.max(dia*2,bw/2-cover),iz=Math.max(dia*2,dep/2-cover);
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(len*.9,dia,dia,x,z+dep/2+q[1]*iz,y+q[0]*ix,'longitudinal-bar');});
@@ -196,7 +196,7 @@ Viewer.prototype.load=function(instances){
   var special=metadataParts(a);
   if(special.length){
    special.forEach(function(part){
-    var g=part.shape==='cylinder'?new THREE.CylinderGeometry(part.size[0]/2,part.size[0]/2,part.size[1],16):new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
+    var g;if(part.shape==='rod'){var axis=part.size.indexOf(Math.max.apply(Math,part.size)),cross=part.size.filter(function(v,i){return i!==axis;}),radius=Math.max(.002,Math.min(cross[0],cross[1])/2),length=part.size[axis];g=new THREE.CylinderGeometry(radius,radius,length,12);if(axis===0)g.rotateZ(Math.PI/2);else if(axis===2)g.rotateX(Math.PI/2);}else if(part.shape==='cylinder'){g=new THREE.CylinderGeometry(Math.max(part.size[0],part.size[2])/2,Math.max(part.size[0],part.size[2])/2,part.size[1],16);}else g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=finishedMaterial(part);
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
