@@ -39,7 +39,7 @@ function metadataParts(a){
   add(w,h,Math.max(t,.006),x,z+h/2,y+(Number(p.y)>0?.012:-.012),0x8bc8df,'window-glass');
  }else if(a.code==='KIP-PLF-001'&&w>0&&h>0){
   var fanRadius=w/2,bladePlane=z+h*.34,bladeThickness=Math.max(.012,Math.min(.022,w*.018));
-  add(Math.max(.10,w*.13),Math.max(.08,h*.72),Math.max(.10,w*.13),x,z+h*.56,y,0x65717a,'fan-motor','cylinder');
+  add(Math.max(.10,w*.13),h,Math.max(.10,w*.13),x,z+h/2,y,0x65717a,'fan-motor','cylinder');
   add(Math.max(.13,w*.17),bladeThickness*1.8,Math.max(.13,w*.17),x,bladePlane,y,0x87939b,'fan-hub','cylinder');
   // Three swept blades share one hub and radiate evenly as curved solid profiles.
   for(var blade=0;blade<3;blade++){var angle=blade*Math.PI*2/3;add(fanRadius,bladeThickness,Math.max(.018,w*.055),x,bladePlane,y,0xb8c2c8,'fan-blade','fan-blade',[0,angle,0]);}
