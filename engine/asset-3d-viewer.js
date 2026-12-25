@@ -48,7 +48,11 @@ function canPlaceAsset(asset,instances,originalPosition){
   // Wall collision is absolute: furniture may not occupy any part of the wall,
   // even when that overlap already existed before the drag. During a drag the
   // user may reduce an existing overlap to pull the furniture back into the room.
-  if(isWall ? next>.0001 : next>previous+.025)return false;
+  // Structural obstacles are hard solids. Never allow a drag step to create
+  // or deepen an overlap, even by a tiny amount; this prevents slow "creeping"
+  // through a column/steel bar over many small pointer movements. If an asset
+  // already starts overlapped, it may only move in a direction that reduces it.
+  if(next>.0001&&(previous<=.0001||next>=previous-.0001))return false;
  }
  return true;
 }
