@@ -75,7 +75,7 @@ function ringBeamAlignment(a,instances){
  var shift=outward*(beamWidth-best.thickness)/2;
  return normalAxis==='x'?{x:shift,y:0}:{x:0,y:shift};
 }
-function metadataParts(a){
+function metadataParts(a,instances){
  var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
  function add(sx,sy,sz,px,py,pz,color,role,shape,rotation){if(sx>0&&sy>0&&sz>0)parts.push({size:[sx,sy,sz],position:[px,py,pz],color:color,role:role,shape:shape||'box',rotation:rotation||[0,0,0]});}
