@@ -63,8 +63,8 @@ function metadataParts(a){
   }else if(code==='BD-MAT-001'){
    furniture(w,dep,hei,x,y,z+hei/2,0xe8e3d9,'mattress');
   }else if(code==='BD-PIL-001'){
-   furniture(w,dep,hei,x-w*.28,y,z+hei/2,0xf5f1e8,'pillow-left');
-   furniture(w,dep,hei,x+w*.28,y,z+hei/2,0xf5f1e8,'pillow-right');
+   furniture(w,dep,hei,x-w*.56,y,z+hei/2,0xf5f1e8,'pillow-left');
+   furniture(w,dep,hei,x+w*.56,y,z+hei/2,0xf5f1e8,'pillow-right');
   }else if(code==='BD-WRD-001'){
    furniture(w,dep,hei,x,y,z+hei/2,0x9a795b,'wardrobe-body');
    furniture(w*.48,.035,hei*.92,x-w*.245,y-dep/2-.02,z+hei*.5,0xb18e6d,'wardrobe-door-left');
@@ -85,7 +85,7 @@ function metadataParts(a){
    [[-w*.38,-dep*.35],[w*.38,-dep*.35],[-w*.38,dep*.35],[w*.38,dep*.35]].forEach(function(q){furniture(.04,.04,hei*.48,x+q[0],y+q[1],hei*.24,0x514b45,'chair-leg');});
   }else if(code==='BD-MIR-001'){
    furniture(w,Math.max(.012,dep),hei,x,y,z+hei/2,0x8fc4d3,'mirror-glass');
-   furniture(w+.04,.025,hei+.04,x,y-.018,z+hei/2,0x765c45,'mirror-frame');
+   var frame=.035;furniture(w+.04,frame,frame,x,y-.018,z+frame/2,0x765c45,'mirror-frame-top');furniture(w+.04,frame,frame,x,y-.018,z+hei-frame/2,0x765c45,'mirror-frame-bottom');furniture(frame,frame,hei,x-w/2,z-.018,z+hei/2,0x765c45,'mirror-frame-left');furniture(frame,frame,hei,x+w/2,z-.018,z+hei/2,0x765c45,'mirror-frame-right');
   }else if(code==='BD-CRT-001'){
    furniture(w*.44,dep,hei,x-w*.27,y,z+hei/2,0x7d91a6,'curtain-left');
    furniture(w*.44,dep,hei,x+w*.27,y,z+hei/2,0x7d91a6,'curtain-right');
@@ -94,7 +94,11 @@ function metadataParts(a){
  }
  return parts;
 }
-var FINISH_TEXTURES=Object.create(null);
+var FINISH_TEXTURES=Object.create(null);\nfunction tileTexture(){
+ if(FINISH_TEXTURES.tile)return FINISH_TEXTURES.tile;
+ var c=document.createElement('canvas');c.width=128;c.height=128;var x=c.getContext('2d');x.fillStyle='#c9c7c0';x.fillRect(0,0,128,128);x.strokeStyle='rgba(80,85,88,.24)';x.lineWidth=2;x.strokeRect(1,1,126,126);x.beginPath();x.moveTo(64,0);x.lineTo(64,128);x.moveTo(0,64);x.lineTo(128,64);x.stroke();FINISH_TEXTURES.tile=new THREE.CanvasTexture(c);return FINISH_TEXTURES.tile;
+}
+
 function finishTexture(kind){
  if(FINISH_TEXTURES[kind])return FINISH_TEXTURES[kind];
  var c=document.createElement('canvas');c.width=128;c.height=128;
@@ -171,7 +175,7 @@ Viewer.prototype.load=function(instances){
   var s=size(a);if(!s||s.some(function(n){return !Number.isFinite(Number(n))||Number(n)<=0;}))return;
   var geometry=a.code==='TUL-BESI-001'?new THREE.CylinderGeometry(Number(a.dimensions.diameter)/2,Number(a.dimensions.diameter)/2,Number(a.dimensions.length),12):new THREE.BoxGeometry(Number(s[0]),Number(s[2]),Number(s[1]));
   if(a.code==='TUL-BESI-001')geometry.rotateZ(Math.PI/2);
-  var material=new THREE.MeshStandardMaterial({color:COLORS[a.code]||0x9ba5aa,roughness:.82,metalness:a.code==='TUL-BESI-001'?.42:.02});
+  var genericOptions={color:COLORS[a.code]||0x9ba5aa,roughness:.82,metalness:a.code==='TUL-BESI-001'?.42:.02};if(a.id==='room-floor-001'){genericOptions.map=tileTexture();genericOptions.roughness=.9;}var material=new THREE.MeshStandardMaterial(genericOptions);
   var mesh=new THREE.Mesh(geometry,material),p=a.position||{};
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
