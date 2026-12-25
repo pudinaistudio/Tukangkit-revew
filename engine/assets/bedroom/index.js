@@ -23,23 +23,23 @@ function furnish(scene){
  if(!scene||!scene.ok||!scene.room)return scene;
  var r=scene.room,w=r.width,d=r.depth,h=r.height,items=scene.instances;
  // Bedroom furniture kept within the 4 x 3 m example footprint.
- var bedW=Math.min(1.6,w*.43),bedD=Math.min(2,d*.68),bx=w*.40,by=d*.53;
+ var bedW=Math.min(1.6,w*.43),bedD=Math.min(2,d*.68),bx=w*.3375,by=d*.467;
  items.push(add('bed-frame-001','BD-BED-001',{width:bedW,depth:bedD,height:.38},{x:bx,y:by,z:0}));
  items.push(add('bed-mattress-001','BD-MAT-001',{width:bedW-.06,depth:bedD-.06,height:.22},{x:bx,y:by,z:.39}));
- items.push(add('bed-pillows-001','BD-PIL-001',{width:.5,depth:.7,height:.14},{x:bx,y:by-bedD*.34,z:.62}));
+ items.push(add('bed-pillows-001','BD-PIL-001',{width:.5,depth:.7,height:.14},{x:bx,y:by-bedD*.34,z:.60}));
  var wardrobeW=Math.min(1.4,w*.36);
- items.push(add('wardrobe-001','BD-WRD-001',{width:wardrobeW,depth:.6,height:2.1},{x:w-wardrobeW/2-.08,y:d-.36,z:0}));
- items.push(add('bedside-left-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:bx-bedW/2-.27,y:by-bedD*.28,z:0}));
- items.push(add('bedside-right-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:bx+bedW/2+.27,y:by-bedD*.28,z:0}));
- items.push(add('desk-001','BD-DSK-001',{width:1.1,depth:.5,height:.75},{x:.58,y:d-.38,z:0}));
- items.push(add('desk-chair-001','BD-CHR-001',{width:.48,depth:.48,height:.9},{x:.58,y:d-.95,z:0}));
- items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.4,y:d-.045,z:1.15}));
+ items.push(add('wardrobe-001','BD-WRD-001',{width:wardrobeW,depth:.6,height:2.1},{x:w-.7,y:1.0,z:0}));
+ items.push(add('bedside-left-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:.28,y:by-bedD*.34,z:0}));
+ items.push(add('bedside-right-001','BD-NSD-001',{width:.45,depth:.4,height:.5},{x:2.42,y:by-bedD*.34,z:0}));
+ items.push(add('desk-001','BD-DSK-001',{width:1.1,depth:.5,height:.75},{x:2.85,y:d-.35,z:0}));
+ items.push(add('desk-chair-001','BD-CHR-001',{width:.48,depth:.48,height:.9},{x:2.85,y:1.85,z:0}));
+ items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.4,y:1.5,z:1.15}));
  items.push(add('window-curtain-001','BD-CRT-001',{width:r.windowWidth+.25,depth:.04,height:1.5},{x:w/2,y:d-.035,z:r.windowSill-.15}));
  scene.instances.forEach(function(a){if(GROUP_BY_CODE[a.code]){a.assetGroup=GROUP_BY_CODE[a.code];a.roomId='bedroom';}});
  scene.summary.bedroomFurnitureCount=10;
  scene.summary.assetCount=items.length;
  scene.warnings=scene.warnings||[];
- scene.warnings.push('Penempatan furnitur adalah layout awal untuk ditinjau; cek jalur pintu, akses lemari, jarak bebas dan kenyamanan sebelum dianggap final.');
+ scene.warnings.push('Layout furnitur merupakan susunan awal yang diperiksa terhadap batas lantai dan tabrakan geometri; akses ergonomis tetap perlu ditinjau.');\n var validator=window.TukangKitBedroomValidation;if(validator){var report=validator.validate(scene);scene.validation=report;scene.warnings=scene.warnings.concat(report.warnings||[]);scene.errors=(scene.errors||[]).concat(report.errors||[]);scene.ok=scene.ok&&report.ok;}
  return scene;
 }
 var completion=window.TukangKitRoomCompletion;
@@ -66,7 +66,7 @@ if(rab&&!rab._bedroomWrapped){
  rab.build=function(instances){
   var out=oldRabBuild(instances),seen=Object.create(null);
   out.rows.forEach(function(row){(row.sourceAssetCodes||[]).forEach(function(code){seen[code]=true;});});
-  (instances||[]).forEach(function(a){var def=defs[a.code];if(!def||seen[a.code])return;out.rows.push({itemCode:'INT-'+a.code,label:def[1],category:def[0],unit:def[2],quantity:1,formula:'1 '+def[2]+' per aset; spesifikasi dan harga diisi pengguna',brand:null,productName:null,unitPrice:null,subtotal:null,brandRequired:true,specificationLabel:'Material / spesifikasi',specificationOptions:['Pilih sesuai produk aktual'],priceStatus:'belum-diisi',sourceAssetIds:[a.id],sourceAssetCodes:[a.code],sourceAssetCount:1,review:'Ukuran dan harga perlu diverifikasi dari produk aktual.'});});
+  var bedroomGroups=Object.create(null);(instances||[]).forEach(function(a){var def=defs[a.code];if(!def||seen[a.code])return;if(!bedroomGroups[a.code])bedroomGroups[a.code]={def:def,ids:[],count:0};bedroomGroups[a.code].ids.push(a.id);bedroomGroups[a.code].count++;});Object.keys(bedroomGroups).forEach(function(code){var g=bedroomGroups[code],def=g.def;out.rows.push({itemCode:'INT-'+code,label:def[1],category:def[0],unit:def[2],quantity:g.count,formula:g.count+' '+def[2]+' sesuai jumlah aset terpasang; spesifikasi dan harga diisi pengguna',brand:null,productName:null,unitPrice:null,subtotal:null,brandRequired:true,specificationLabel:'Material / spesifikasi',specificationOptions:['Pilih sesuai produk aktual'],priceStatus:'belum-diisi',sourceAssetIds:g.ids,sourceAssetCodes:[code],sourceAssetCount:g.count,review:'Ukuran dan harga perlu diverifikasi dari produk aktual.'});});
   out.unmapped=out.unmapped.filter(function(item){return !defs[item.code];});
   out.summary.rabLineCount=out.rows.length;out.summary.unmappedAssetCount=out.unmapped.length;
   return out;
