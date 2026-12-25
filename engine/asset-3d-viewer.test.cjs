@@ -86,6 +86,8 @@ wallTestFurniture.position.x=1.25;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:.8,y:1.5}),false,'furniture must stop at the inner wall face and cannot enter wall thickness');
 wallTestFurniture.position.x=.8;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),true,'furniture can be moved back out of an existing wall overlap');
+wallTestFurniture.position.x=1.15;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),true,'furniture already trapped in a wall may move incrementally away even before fully clearing the wall');
 wallTestFurniture.position.x=1.25;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wallTestFurniture,wallTestAssets,{x:1.25,y:1.5}),false,'an existing furniture overlap with the wall must not be accepted as a valid final position');
 // Corner regression: the wall remains a hard barrier when furniture approaches diagonally.
@@ -122,7 +124,8 @@ assert.match(viewerSource,/this\.canvas\.style\.touchAction='none'/,'3D canvas m
 assert.match(viewerSource,/this\._pointerDown=function\(e\)[\s\S]*?var id=self\.pick\(e\.clientX,e\.clientY\)[\s\S]*?self\._drag=\{id:id,lastX:e\.clientX,lastY:e\.clientY,scale:scale,right:right,up:up,pointerId:e\.pointerId,moved:false,origin:/,'drag must begin from the same hit-test used by tap selection');
 assert.match(viewerSource,/setFromMatrixColumn\(self\.camera\.matrixWorld,0\)[\s\S]*?setFromMatrixColumn\(self\.camera\.matrixWorld,1\)/,'drag movement must use camera screen axes projected onto the room floor');
 assert.match(fs.readFileSync('index.html','utf8'),/class="asset-3d-toolbar"[\s\S]*?id="assetCatalogAdd"/,'add asset action must be grouped with the 3D model controls');
-assert.match(viewerSource,/this\._pointerMove=function\(e\)[\s\S]*?canPlaceAsset\(asset,self\.instances,previous\)[\s\S]*?this\._pointerUp=function\(e\)[\s\S]*?canPlaceAsset\(dragged,self\.instances,dragState\.origin\)/,'wall collision must be checked continuously during dragging and again on release');
+assert.match(viewerSource,/this\._pointerMove=function\(e\)[\s\S]*?canPlaceAsset\(asset,self\.instances,previous\)/,'wall collision must be checked continuously during dragging');
+assert.doesNotMatch(viewerSource,/canPlaceAsset\(dragged,self\.instances,dragState\.origin\)/,'pointer release must not roll back furniture safely pulled away from a wall');
 assert.match(viewerSource,/self\.canvas\.setPointerCapture/,'asset dragging must retain touch input when the finger leaves the canvas');
 assert.match(viewerSource,/self\._drag\.right\.x\*sx[\s\S]*?self\._drag\.up\.z\*sy/,'asset dragging must translate from finger screen movement');
 assert.match(viewerSource,/Aset siap dipindahkan:[\s\S]*?Geser aktif:[\s\S]*?Posisi /,'drag feedback must show when an asset is selected, moved and released');
