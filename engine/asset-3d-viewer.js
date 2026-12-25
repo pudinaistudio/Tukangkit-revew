@@ -38,8 +38,11 @@ function metadataParts(a){
  }else if(a.code==='KCA-JND-001'&&w>0&&h>0){
   add(w,h,Math.max(t,.006),x,z+h/2,y+(Number(p.y)>0?.012:-.012),0x8bc8df,'window-glass');
  }else if(a.code==='KIP-PLF-001'&&w>0&&h>0){
-  add(.12,h,.12,x,z+h/2,y,0x68737b,'fan-motor','cylinder');
-  for(var blade=0;blade<3;blade++){var angle=blade*Math.PI*2/3;add(w*.52,.035,Math.max(.08,w*.13),x+Math.cos(angle)*w*.24,z+h*.35,y+Math.sin(angle)*w*.24,0x9ba6ad,'fan-blade','box',[0,angle,0]);}
+  var fanRadius=w/2,bladePlane=z+h*.34,bladeThickness=Math.max(.012,Math.min(.022,w*.018));
+  add(Math.max(.10,w*.13),Math.max(.08,h*.72),Math.max(.10,w*.13),x,z+h*.56,y,0x65717a,'fan-motor','cylinder');
+  add(Math.max(.13,w*.17),bladeThickness*1.8,Math.max(.13,w*.17),x,bladePlane,y,0x87939b,'fan-hub','cylinder');
+  // Three swept blades share one hub and radiate evenly as curved solid profiles.
+  for(var blade=0;blade<3;blade++){var angle=blade*Math.PI*2/3;add(fanRadius,bladeThickness,Math.max(.018,w*.055),x,bladePlane,y,0xb8c2c8,'fan-blade','fan-blade',[0,angle,0]);}
  }else if(a.code==='GRL-VNT-001'&&w>0&&h>0){
   var rail=Math.max(.018,Math.min(t,.04));
   add(w,rail,rail,x,z+rail/2,y,0x687a83,'vent-grille-top');
@@ -276,7 +279,7 @@ Viewer.prototype.load=function(instances){
   var special=metadataParts(a);
   if(special.length){
    special.forEach(function(part){
-    var g;if(part.shape==='rod'){var axis=part.size.indexOf(Math.max.apply(Math,part.size)),cross=part.size.filter(function(v,i){return i!==axis;}),radius=Math.max(.002,Math.min(cross[0],cross[1])/2),length=part.size[axis];g=new THREE.CylinderGeometry(radius,radius,length,12);if(axis===0)g.rotateZ(Math.PI/2);else if(axis===2)g.rotateX(Math.PI/2);}else if(part.shape==='cylinder'){g=new THREE.CylinderGeometry(Math.max(part.size[0],part.size[2])/2,Math.max(part.size[0],part.size[2])/2,part.size[1],16);}else g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
+    var g;if(part.shape==='fan-blade'){var bladeShape=new THREE.Shape(),root=part.size[0]*.075,tip=part.size[0]*.49;bladeShape.moveTo(root,-part.size[0]*.045);bladeShape.quadraticCurveTo(part.size[0]*.22,-part.size[0]*.085,tip,-part.size[0]*.025);bladeShape.quadraticCurveTo(part.size[0]*.535,0,tip,part.size[0]*.035);bladeShape.quadraticCurveTo(part.size[0]*.34,part.size[0]*.075,root,part.size[0]*.045);bladeShape.closePath();g=new THREE.ExtrudeGeometry(bladeShape,{depth:part.size[1],bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:part.size[1]*.18,bevelThickness:part.size[1]*.18,curveSegments:8});g.translate(0,0,-part.size[1]/2);g.rotateX(-Math.PI/2);}else if(part.shape==='rod'){var axis=part.size.indexOf(Math.max.apply(Math,part.size)),cross=part.size.filter(function(v,i){return i!==axis;}),radius=Math.max(.002,Math.min(cross[0],cross[1])/2),length=part.size[axis];g=new THREE.CylinderGeometry(radius,radius,length,12);if(axis===0)g.rotateZ(Math.PI/2);else if(axis===2)g.rotateX(Math.PI/2);}else if(part.shape==='cylinder'){g=new THREE.CylinderGeometry(Math.max(part.size[0],part.size[2])/2,Math.max(part.size[0],part.size[2])/2,part.size[1],16);}else g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=finishedMaterial(part);
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
