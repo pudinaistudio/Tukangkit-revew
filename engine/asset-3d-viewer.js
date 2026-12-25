@@ -324,12 +324,13 @@ function Viewer(canvas,status){
   if(!asset)return;
   var previous={x:Number(asset.position&&asset.position.x)||0,y:Number(asset.position&&asset.position.y)||0};
   asset.position=asset.position||{};asset.position.x=previous.x+dx;asset.position.y=previous.y-dz;
-  if(!canPlaceAsset(asset,self.instances,self._drag.origin)){
-   var rollback=new THREE.Vector3(self._drag.origin.x-previous.x,0,-(self._drag.origin.y-previous.y));
-   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(rollback);});
-   asset.position.x=self._drag.origin.x;asset.position.y=self._drag.origin.y;
-   self._drag.blocked=true;self._drag.moved=false;self.group.updateMatrixWorld(true);
-   if(self.status)self.status.textContent='Perpindahan dibatalkan. Aset kembali ke posisi awal karena menabrak dinding atau bertumpuk.';
+  // While dragging, allow the asset to pass over other furniture. Keep only the
+  // room boundary constraint active; collision with other assets is checked on release.
+  var candidate=footprint(asset),bounds=roomBounds(self.instances);
+  if(candidate&&bounds&&(candidate.minX<bounds.minX-.0001||candidate.maxX>bounds.maxX+.0001||candidate.minY<bounds.minY-.0001||candidate.maxY>bounds.maxY+.0001)){
+   asset.position.x=previous.x;asset.position.y=previous.y;
+   self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;
+   if(self.status)self.status.textContent='Batas dinding tercapai. Geser kembali ke dalam ruang.';
    e.preventDefault();e.stopImmediatePropagation();return;
   }
   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
@@ -339,7 +340,20 @@ function Viewer(canvas,status){
   e.preventDefault();e.stopImmediatePropagation();
  };
  this._pointerUp=function(e){
-  if(self._drag&&e.pointerId===self._drag.pointerId){var pointerId=self._drag.pointerId,moved=self._drag.moved,dragged=self.instances.find(function(a){return a.id===self._drag.id;});self._drag=null;self.controls.enabled=true;if(self.status&&moved)self.status.textContent='Posisi '+(dragged?dragged.name:'aset')+' berubah. Simpan perubahan untuk mempertahankan posisi.';if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}e.preventDefault();e.stopImmediatePropagation();return;}
+  if(self._drag&&e.pointerId===self._drag.pointerId){
+   var pointerId=self._drag.pointerId,dragState=self._drag,moved=dragState.moved,dragged=self.instances.find(function(a){return a.id===dragState.id;});
+   if(moved&&dragged&&!canPlaceAsset(dragged,self.instances,dragState.origin)){
+    var rollback=new THREE.Vector3(dragState.origin.x-(Number(dragged.position&&dragged.position.x)||0),0,-(dragState.origin.y-(Number(dragged.position&&dragged.position.y)||0)));
+    self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===dragState.id)o.position.add(rollback);});
+    dragged.position=dragged.position||{};dragged.position.x=dragState.origin.x;dragged.position.y=dragState.origin.y;
+    self.group.updateMatrixWorld(true);moved=false;
+    if(self.status)self.status.textContent='Posisi akhir bertumpuk atau melewati batas ruang. Barang dikembalikan ke posisi awal.';
+   }
+   self._drag=null;self.controls.enabled=true;
+   if(self.status&&moved)self.status.textContent='Posisi '+(dragged?dragged.name:'aset')+' berubah. Simpan perubahan untuk mempertahankan posisi.';
+   if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}
+   e.preventDefault();e.stopImmediatePropagation();return;
+  }
   if(!e.isPrimary||!self._tapStart)return;
   var dx=e.clientX-self._tapStart.x,dy=e.clientY-self._tapStart.y;self._tapStart=null;
   if(dx*dx+dy*dy>64)return;
