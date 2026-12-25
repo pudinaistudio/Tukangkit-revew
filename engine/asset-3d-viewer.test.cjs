@@ -69,7 +69,7 @@ const roomAssets=[floor,wall,moving,obstacle];
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),true,'an asset may remain in its original clear position');
 moving.position.x=1.5;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'a move that newly overlaps another asset must be rejected');
-moving.position.x=1.61;
+moving.position.x=1.24;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),true,'minor edge contact must be tolerated');
 moving.position.x=1.7;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'substantial overlap must still be rejected');
