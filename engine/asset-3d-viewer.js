@@ -1,6 +1,42 @@
 (function(){
 'use strict';
 var COLORS={'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
+function footprint(a){
+ var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||0,p=a.position||{};
+ if(!(w>0&&dep>0))return null;
+ if(Number(a.rotation)===90||Number(a.rotation)===270){var swap=w;w=dep;dep=swap;}
+ return {minX:(Number(p.x)||0)-w/2,maxX:(Number(p.x)||0)+w/2,minY:(Number(p.y)||0)-dep/2,maxY:(Number(p.y)||0)+dep/2};
+}
+function overlapArea(a,b){
+ if(!a||!b)return 0;
+ return Math.max(0,Math.min(a.maxX,b.maxX)-Math.max(a.minX,b.minX))*Math.max(0,Math.min(a.maxY,b.maxY)-Math.max(a.minY,b.minY));
+}
+function isFixedAsset(a){
+ var c=String(a.code||'');
+ return /^room-/.test(String(a.id||''))||['DIND-BATA-001','KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001','POND-SET-001','PEL-BET-001','ATAP-PEL-001','TUL-BESI-001','PNT-STD-001','JND-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','KUS-JND-001','KCA-JND-001','LMP-LED-001','SKR-LST-001','STP-LST-001','GRL-VNT-001','KIP-PLF-001'].indexOf(c)>=0;
+}
+function roomBounds(instances){
+ var floor=(instances||[]).find(function(a){return a.id==='room-floor-001';});
+ if(!floor)return null;
+ var d=floor.dimensions||{},p=floor.position||{},wall=(instances||[]).find(function(a){return a.code==='DIND-BATA-001';}),th=wall?Number(wall.dimensions&&wall.dimensions.thickness)||.12:.12;
+ var x=Number(p.x)||0,y=Number(p.y)||0,w=Number(d.length)||0,h=Number(d.width)||0;
+ if(!(w>0&&h>0))return null;
+ return {minX:x-w/2+th/2,maxX:x+w/2-th/2,minY:y-h/2+th/2,maxY:y+h/2-th/2};
+}
+function canPlaceAsset(asset,instances,originalPosition){
+ if(!asset||isFixedAsset(asset))return false;
+ var candidate=footprint(asset),bounds=roomBounds(instances);
+ if(!candidate)return true;
+ if(bounds&&(candidate.minX<bounds.minX-.0001||candidate.maxX>bounds.maxX+.0001||candidate.minY<bounds.minY-.0001||candidate.maxY>bounds.maxY+.0001))return false;
+ var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before);
+ for(var i=0;i<instances.length;i++){
+  var other=instances[i];if(other===asset||isFixedAsset(other))continue;
+  var otherBox=footprint(other);if(!otherBox)continue;
+  var previous=overlapArea(base,otherBox),next=overlapArea(candidate,otherBox);
+  if(next>previous+.002)return false;
+ }
+ return true;
+}
 function size(a){var d=a.dimensions||{};switch(a.code){
 case 'KOL-BET-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.width,d.depth];
@@ -235,7 +271,7 @@ function Viewer(canvas,status){
    var up=new THREE.Vector3().setFromMatrixColumn(self.camera.matrixWorld,1);
    var distance=self.camera.position.distanceTo(self.controls.target);
    var scale=(2*distance*Math.tan(self.camera.fov*Math.PI/360))/Math.max(1,rect.height);
-   self._drag={id:id,lastX:e.clientX,lastY:e.clientY,scale:scale,right:right,up:up,pointerId:e.pointerId,moved:false};
+   self._drag={id:id,lastX:e.clientX,lastY:e.clientY,scale:scale,right:right,up:up,pointerId:e.pointerId,moved:false,origin:{x:Number(asset&&asset.position&&asset.position.x)||0,y:Number(asset&&asset.position&&asset.position.y)||0}};
    self.controls.enabled=false;
    if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
    if(self.status)self.status.textContent='Aset siap dipindahkan: '+(asset?asset.name:id)+'. Geser jari sekarang.';
@@ -253,9 +289,16 @@ function Viewer(canvas,status){
   );
   var dx=delta.x,dz=delta.z;
   if(Math.abs(dx)+Math.abs(dz)<.00001)return;
-  self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
   var asset=self.instances.find(function(a){return a.id===self._drag.id;});
-  if(asset){asset.position=asset.position||{};asset.position.x=(Number(asset.position.x)||0)+dx;asset.position.y=(Number(asset.position.y)||0)-dz;}
+  if(!asset)return;
+  var previous={x:Number(asset.position&&asset.position.x)||0,y:Number(asset.position&&asset.position.y)||0};
+  asset.position=asset.position||{};asset.position.x=previous.x+dx;asset.position.y=previous.y-dz;
+  if(!canPlaceAsset(asset,self.instances,self._drag.origin)){
+   asset.position.x=previous.x;asset.position.y=previous.y;
+   if(self.status)self.status.textContent='Posisi ditolak: aset tidak boleh menembus dinding atau bertumpuk. Kembali ke posisi aman.';
+   e.preventDefault();e.stopImmediatePropagation();return;
+  }
+  self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
   self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;self._drag.moved=true;self.group.updateMatrixWorld(true);
   if(typeof self.onAssetMove==='function')self.onAssetMove(self._drag.id,asset);
   if(self.status)self.status.textContent='Geser aktif: '+(asset?asset.name:'aset')+' • posisi sedang diperbarui.';
@@ -420,6 +463,6 @@ Viewer.prototype.setCutaway=function(enabled){
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
 Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.canvas.removeEventListener('pointerdown',this._pointerDown,true);this.canvas.removeEventListener('pointermove',this._pointerMove,true);this.canvas.removeEventListener('pointerup',this._pointerUp,true);this.canvas.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
-Viewer.metadataParts=metadataParts;
+Viewer.metadataParts=metadataParts;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
 window.TukangKit3DViewer=Viewer;
 })();
