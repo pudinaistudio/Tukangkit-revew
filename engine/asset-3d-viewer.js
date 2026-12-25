@@ -279,7 +279,7 @@ Viewer.prototype.setWireframe=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.setCutaway=function(enabled){
- this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=(m.userData.solidMaterial||m.material).clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001';});
+ this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=(m.userData.solidMaterial||m.material).clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001'&&!m.userData.structuralInternal;});
  var minZ=Infinity;walls.forEach(function(m){minZ=Math.min(minZ,-m.position.z);});
  walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs((-m.position.z)-minZ)<.08);},this);
  // Lift the ceiling/roof layers from view so interior fixtures and connections remain inspectable.
