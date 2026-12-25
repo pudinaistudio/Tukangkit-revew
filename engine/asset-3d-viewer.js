@@ -221,30 +221,23 @@ function Viewer(canvas,status){
  this._tapStart=null;this.moveMode=false;this._drag=null;
  this._pointerDown=function(e){
   if(e.isPrimary===false)return;
-  var rect=self.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  var pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
-  ray.setFromCamera(pointer,self.camera);
-  var hits=ray.intersectObjects(self.group.children,true),hit=null;
-  for(var i=0;i<hits.length;i++){var o=hits[i].object,mat=o.material;if(!o.visible||!o.userData.assetId||o.userData.airflow)continue;if(mat&&mat.transparent&&Number(mat.opacity)<.5)continue;if(o.userData.assetId==='room-floor-001'||o.userData.assetId==='room-ceiling-001'||o.userData.assetId==='room-roof-deck-001')continue;hit=o;break;}
-  if(hit){
-   var asset=self.instances.find(function(a){return a.id===hit.userData.assetId;});
-   if(asset){
-    self.select(asset.id,hit.userData.componentRole||null);
-    if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
-    self.camera.updateMatrixWorld(true);
-    var right=new THREE.Vector3().setFromMatrixColumn(self.camera.matrixWorld,0);
-    var up=new THREE.Vector3().setFromMatrixColumn(self.camera.matrixWorld,1);
-    var distance=self.camera.position.distanceTo(hit.point);
-    var scale=(2*distance*Math.tan(self.camera.fov*Math.PI/360))/Math.max(1,rect.height);
-    self._drag={id:asset.id,lastX:e.clientX,lastY:e.clientY,scale:scale,right:right,up:up,pointerId:e.pointerId,moved:false};
-    if(self.status)self.status.textContent='Aset tersentuh: '+asset.name+'. Geser jari untuk memindahkan seluruh aset.';
-    self.controls.enabled=false;
-    if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
-    e.preventDefault();e.stopImmediatePropagation();
-   }
-   return;
+  // Use the exact same hit-test as a normal tap. This prevents a mismatch where
+  // tap selection succeeds on pointerup but drag-start uses a different raycast.
+  var id=self.pick(e.clientX,e.clientY);
+  if(id){
+   var asset=self.instances.find(function(a){return a.id===id;});
+   var rect=self.canvas.getBoundingClientRect();
+   self.camera.updateMatrixWorld(true);
+   var right=new THREE.Vector3().setFromMatrixColumn(self.camera.matrixWorld,0);
+   var up=new THREE.Vector3().setFromMatrixColumn(self.camera.matrixWorld,1);
+   var distance=self.camera.position.distanceTo(self.controls.target);
+   var scale=(2*distance*Math.tan(self.camera.fov*Math.PI/360))/Math.max(1,rect.height);
+   self._drag={id:id,lastX:e.clientX,lastY:e.clientY,scale:scale,right:right,up:up,pointerId:e.pointerId,moved:false};
+   self.controls.enabled=false;
+   if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
+   if(self.status)self.status.textContent='Aset siap dipindahkan: '+(asset?asset.name:id)+'. Geser jari sekarang.';
+   e.preventDefault();e.stopImmediatePropagation();return;
   }
-  if(self.moveMode){self.select(null);if(typeof self.onSelect==='function')self.onSelect(null,null);e.preventDefault();e.stopImmediatePropagation();return;}
   self._tapStart={x:e.clientX,y:e.clientY};
  };
  this._pointerMove=function(e){
@@ -368,7 +361,7 @@ Viewer.prototype.pick=function(clientX,clientY){
  var rect=this.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;var x=(clientX-rect.left)/rect.width*2-1,y=-((clientY-rect.top)/rect.height)*2+1;
  var pointer=new THREE.Vector2(x,y),ray=new THREE.Raycaster();ray.setFromCamera(pointer,this.camera);
  // Transparent cutaway walls, glass and hidden ceiling surfaces must not block interior picking.
- var hits=ray.intersectObjects(this.group.children,false),hit=null;
+ var hits=ray.intersectObjects(this.group.children,true),hit=null;
  for(var i=0;i<hits.length;i++){
   var candidate=hits[i].object,material=candidate.material;
   if(!candidate.visible)continue;
