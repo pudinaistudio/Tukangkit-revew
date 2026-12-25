@@ -15,6 +15,7 @@ assert.equal(p.length,1);assert.equal(p[0].role,'window-glass');assert.ok(p[0].s
 p=parts({code:'KIP-PLF-001',dimensions:{width:1,height:.15,depth:1},position:{x:2,y:1.5,z:2.58}});assert.equal(p.length,4);assert.equal(p.filter(x=>x.role==='fan-blade').length,3);assert.ok(p.every(x=>x.size.every(n=>n>0)));
 p=parts({code:'GRL-VNT-001',dimensions:{width:.25,height:.25,depth:.06},position:{x:3.55,y:2.96,z:2.2}});assert.equal(p.length,8);assert.equal(p.filter(x=>x.role.indexOf('vent-grille-')===0).length,8);
 
+p=parts({code:'DIND-BATA-001',dimensions:{length:3,height:2.8,thickness:.12},position:{x:1.5,y:1,z:0}});assert.equal(p.length,3,'wall should expose masonry core and two finish faces');assert.ok(p.some(x=>x.role==='structural-wall-masonry-core'));assert.ok(p.some(x=>x.role==='structural-wall-finish-inside'));assert.ok(p.some(x=>x.role==='structural-wall-finish-outside'));
 p=parts({code:'SLF-BET-001',dimensions:{length:3,width:.2,depth:.25},position:{x:1.5,y:1,z:0}});
 assert.ok(p.length>10,'sloof should expose longitudinal bars and repeated stirrups');
 assert.ok(p.every(x=>x.role.indexOf('structural-')===0),'reinforcement pieces must be identifiable for cutaway');
