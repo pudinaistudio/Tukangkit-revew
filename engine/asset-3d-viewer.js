@@ -47,6 +47,51 @@ function metadataParts(a){
   add(rail,h,rail,x+w/2-rail/2,z+h/2,y,0x687a83,'vent-grille-right');
   for(var bar=1;bar<=4;bar++)add(w-2*rail,rail*.55,rail*.55,x,z+h*bar/5,y,0x9aa8af,'vent-grille-bar');
  }
+ // Bedroom furniture is modelled as independently selectable grouped sub-parts.
+ var code=a.code;
+ if(code.indexOf('BD-')===0&&w>0){
+  var dep=Number(d.depth)||.5,hei=Number(d.height)||.5;
+  function furniture(sx,sy,sz,px,py,pz,color,role){add(sx,sy,sz,px,py,pz,color,role||code+'-part');}
+  if(code==='BD-BED-001'){
+   var leg=.07,rail=.09;
+   [[-w/2+leg/2,-dep/2+leg/2],[w/2-leg/2,-dep/2+leg/2],[-w/2+leg/2,dep/2-leg/2],[w/2-leg/2,dep/2-leg/2]].forEach(function(q){furniture(leg,leg,hei*.72,x+q[0],y+q[1],hei*.36,0x795b43,'bed-leg');});
+   furniture(w,rail,hei*.45,x,y-dep/2+rail/2,hei*.28,0x795b43,'bed-side-rail');
+   furniture(w,rail,hei*.45,x,y+dep/2-rail/2,hei*.28,0x795b43,'bed-side-rail');
+   furniture(rail,dep,hei*.45,x-w/2+rail/2,y,hei*.28,0x795b43,'bed-end-rail');
+   furniture(rail,dep,hei*.45,x+w/2-rail/2,y,hei*.28,0x795b43,'bed-head-rail');
+   furniture(w,rail,hei*.5,x,y-dep/2+rail/2,hei*.72,0x8a684e,'bed-headboard');
+  }else if(code==='BD-MAT-001'){
+   furniture(w,dep,hei,x,y,z+hei/2,0xe8e3d9,'mattress');
+  }else if(code==='BD-PIL-001'){
+   furniture(w,dep,hei,x-w*.28,y,z+hei/2,0xf5f1e8,'pillow-left');
+   furniture(w,dep,hei,x+w*.28,y,z+hei/2,0xf5f1e8,'pillow-right');
+  }else if(code==='BD-WRD-001'){
+   furniture(w,dep,hei,x,y,z+hei/2,0x9a795b,'wardrobe-body');
+   furniture(w*.48,.035,hei*.92,x-w*.245,y-dep/2-.02,z+hei*.5,0xb18e6d,'wardrobe-door-left');
+   furniture(w*.48,.035,hei*.92,x+w*.245,y-dep/2-.02,z+hei*.5,0xb18e6d,'wardrobe-door-right');
+   furniture(w*.92,dep*.88,.025,x,y,z+hei*.34,0xd0b99d,'wardrobe-shelf');
+   furniture(w*.92,dep*.88,.025,x,y,z+hei*.67,0xd0b99d,'wardrobe-shelf');
+  }else if(code==='BD-NSD-001'){
+   furniture(w,dep,hei*.82,x,y,z+hei*.41,0x987451,'nightstand-body');
+   furniture(w*.9,.025,hei*.22,x,y-dep/2-.015,z+hei*.62,0xc29c6d,'nightstand-drawer');
+   furniture(w*1.08,dep*1.08,.045,x,y,z+hei*.84,0x6f5138,'nightstand-top');
+  }else if(code==='BD-DSK-001'){
+   furniture(w,dep,.07,x,y,z+hei-.035,0x8a694a,'desk-top');
+   var legx=w*.42,legy=dep*.4;
+   [[-legx,-legy],[legx,-legy],[-legx,legy],[legx,legy]].forEach(function(q){furniture(.045,.045,hei-.07,x+q[0],y+q[1],(hei-.07)/2,0x514b45,'desk-leg');});
+  }else if(code==='BD-CHR-001'){
+   furniture(w,dep*.9,.09,x,y+dep*.04,z+hei*.48,0x6b6258,'chair-seat');
+   furniture(w*.92,.07,hei*.48,x,y+dep*.42,z+hei*.74,0x6b6258,'chair-back');
+   [[-w*.38,-dep*.35],[w*.38,-dep*.35],[-w*.38,dep*.35],[w*.38,dep*.35]].forEach(function(q){furniture(.04,.04,hei*.48,x+q[0],y+q[1],hei*.24,0x514b45,'chair-leg');});
+  }else if(code==='BD-MIR-001'){
+   furniture(w,Math.max(.012,dep),hei,x,y,z+hei/2,0x8fc4d3,'mirror-glass');
+   furniture(w+.04,.025,hei+.04,x,y-.018,z+hei/2,0x765c45,'mirror-frame');
+  }else if(code==='BD-CRT-001'){
+   furniture(w*.44,dep,hei,x-w*.27,y,z+hei/2,0x7d91a6,'curtain-left');
+   furniture(w*.44,dep,hei,x+w*.27,y,z+hei/2,0x7d91a6,'curtain-right');
+   furniture(w*1.05,.035,.035,x,y,z+hei+.025,0x6c7277,'curtain-rod');
+  }
+ }
  return parts;
 }
 function Viewer(canvas,status){
