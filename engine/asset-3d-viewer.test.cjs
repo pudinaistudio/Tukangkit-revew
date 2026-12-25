@@ -63,4 +63,4 @@ assert.equal(parts({code:'UNSUPPORTED',dimensions:{},position:{}}).length,0);
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
-assert.match(viewerSource,/if\(a\.id==='room-floor-001'\)[\s\S]*?new THREE\.PlaneGeometry\(floorLength,floorWidth\)[\s\S]*?componentRole='ceramic-tile-finish'/,'metadata-built bedroom slab must receive a separate visible ceramic finish');
+assert.match(viewerSource,/if\(a\.id==='room-floor-001'\)[\s\S]*?new THREE\.PlaneGeometry\(floorLength,floorWidth\)[\s\S]*?userData.componentRole='ceramic-tile-finish'/,'metadata-built bedroom slab must receive a separate visible ceramic finish');
