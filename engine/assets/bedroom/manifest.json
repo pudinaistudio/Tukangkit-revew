@@ -1,0 +1,12 @@
+{
+  "id": "room.bedroom",
+  "name": "Kumpulan Aset Kamar Tidur",
+  "version": "1.0.0",
+  "groups": [
+    {"id":"furniture","label":"Furnitur","files":["furniture.js"],"assetCodes":["BD-BED-001","BD-MAT-001","BD-PIL-001","BD-WRD-001","BD-NSD-001","BD-DSK-001","BD-CHR-001"]},
+    {"id":"interior","label":"Interior & dekorasi","files":["interior.js"],"assetCodes":["BD-MIR-001","BD-CRT-001"]},
+    {"id":"electrical","label":"Pencahayaan & listrik","files":["electrical.js"],"assetCodes":["LMP-LED-001","SKR-LST-001","STP-LST-001"]},
+    {"id":"ventilation","label":"Ventilasi & sirkulasi udara","files":["ventilation.js"],"assetCodes":["KIP-PLF-001","GRL-VNT-001"]},
+    {"id":"shell","label":"Struktur & bukaan kamar","files":[],"assetCodes":["PEL-BET-001","DIND-BATA-001","PNT-STD-001","JND-STD-001","KUS-PNT-001","ENG-PNT-001","HND-PNT-001","KUS-JND-001","KCA-JND-001"]}
+  ]
+}
