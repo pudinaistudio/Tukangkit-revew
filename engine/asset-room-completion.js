@@ -27,9 +27,16 @@ function complete(scene){
  // Separate ceiling and roof layers make the cutaway and layer inspection useful.
  add('room-ceiling-001','PEL-BET-001',{length:w,width:d,thickness:.06},{x:w/2,y:d/2,z:h-.16});
  add('room-roof-deck-001','PEL-BET-001',{length:w,width:d,thickness:.1},{x:w/2,y:d/2,z:h+.02});
+ // Basic electrical and ventilation fixtures for the room-services test.
+ add('room-ceiling-light-001','LMP-LED-001',{width:.3,depth:.3,height:.06},{x:w*.28,y:d/2,z:h-.12});
+ add('room-ceiling-fan-001','KIP-PLF-001',{width:1,depth:1,height:.15},{x:w*.72,y:d/2,z:h-.22});
+ add('room-light-switch-001','SKR-LST-001',{width:.08,depth:.04,height:.12},{x:.35,y:.04,z:1.2});
+ add('room-power-outlet-001','STP-LST-001',{width:.08,depth:.04,height:.12},{x:.35,y:.04,z:.35});
+ add('room-vent-grille-001','GRL-VNT-001',{width:.25,depth:.06,height:.25},{x:w-.45,y:d-.04,z:2.2});
  scene.summary=scene.summary||{};
  scene.summary.footingCount=4;scene.summary.columnCount=4;scene.summary.beamCount=4;
  scene.summary.ceilingCount=1;scene.summary.roofDeckCount=1;
+ scene.summary.lightCount=1;scene.summary.fanCount=1;scene.summary.switchCount=1;scene.summary.outletCount=1;scene.summary.ventGrilleCount=1;
  scene.summary.assetCount=instances.length;
  scene.warnings=scene.warnings||[];
  scene.warnings.push('Struktur contoh (pondasi, kolom, balok, pelat atas) hanya untuk pengujian tampilan dan hubungan aset. Ukuran, posisi, tulangan, sambungan, dan kelayakan wajib ditentukan dari data tanah serta desain insinyur; bukan gambar kerja konstruksi.');
