@@ -89,8 +89,11 @@ function metadataParts(a){
    if(turn===90){part.position[0]=x+dy;part.position[2]=y-dx;}
    else if(turn===180){part.position[0]=x-dx;part.position[2]=y-dy;}
    else {part.position[0]=x-dy;part.position[2]=y+dx;}
-   if(part.shape!=='cylinder'&&(turn===90||turn===270)){var swap=part.size[0];part.size[0]=part.size[1];part.size[1]=swap;}
-   if(part.rotation)part.rotation[2]+=(turn===90?-1:turn===270?1:2)*Math.PI/2;
+   var angle=(turn===90?-1:turn===270?1:2)*Math.PI/2;
+   if(part.shape==='rod'){
+    if(turn===90||turn===270){var swap=part.size[0];part.size[0]=part.size[1];part.size[1]=swap;}
+   }else if(part.shape==='cylinder'||part.rotation.some(function(v){return v!==0}))part.rotation[2]+=angle;
+   else if(turn===90||turn===270){var swapBox=part.size[0];part.size[0]=part.size[1];part.size[1]=swapBox;}
   });
  }
  // Bedroom furniture is modelled as independently selectable grouped sub-parts.
