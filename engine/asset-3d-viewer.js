@@ -237,7 +237,7 @@ Viewer.prototype.load=function(instances){
  var center=bounds.getCenter(new THREE.Vector3()),size3=bounds.getSize(new THREE.Vector3());this.group.position.set(-center.x,-bounds.min.y,-center.z);
  var maxDim=Math.max(size3.x,size3.y,size3.z,2),dist=maxDim*2.35;
  this.camera.position.set(dist*.95,dist*.72,dist*1.15);this.camera.near=Math.max(.01,maxDim/1000);this.camera.far=maxDim*30;this.camera.updateProjectionMatrix();
- this.controls.target.set(0,size3.y*.42,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this.renderer.render(this.scene,this.camera);
+ this.controls.target.set(0,size3.y*.42,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this._outsideCamera={position:this.camera.position.clone(),target:this.controls.target.clone()};this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.setAirflow=function(enabled){
  this.airflowEnabled=!!enabled;
@@ -297,11 +297,20 @@ Viewer.prototype.setWireframe=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.setCutaway=function(enabled){
- this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=(m.userData.solidMaterial||m.material).clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001'&&!m.userData.structuralInternal;});
- var minZ=Infinity;walls.forEach(function(m){minZ=Math.min(minZ,-m.position.z);});
- walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs((-m.position.z)-minZ)<.08);},this);
- // Lift the ceiling/roof layers from view so interior fixtures and connections remain inspectable.
+ this.cutaway=!!enabled;this.group.children.forEach(function(m){if(m.userData.structuralInternal)m.visible=this.cutaway;if(m.userData.structuralSolid&&m.material){if(!m.userData.cutawayMaterial){m.userData.cutawayMaterial=(m.userData.solidMaterial||m.material).clone();m.userData.cutawayMaterial.transparent=true;m.userData.cutawayMaterial.opacity=.18;}m.material=this.cutaway?m.userData.cutawayMaterial:m.userData.solidMaterial||m.material;}},this);
+ // Open the near/front wall and remove the ceiling so the room interior is directly visible.
+ var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001'&&!m.userData.structuralInternal;});
+ var frontZ=Infinity;walls.forEach(function(m){frontZ=Math.min(frontZ,m.position.z);});
+ walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs(m.position.z-frontZ)<.08);},this);
  this.group.children.forEach(function(m){var id=m.userData.assetId||'';if(id==='room-ceiling-001'||id==='room-roof-deck-001')m.visible=!this.cutaway;},this);
+ if(this.cutaway){
+  var bounds=new THREE.Box3().setFromObject(this.group),size=bounds.getSize(new THREE.Vector3()),dist=Math.max(size.x,size.y,size.z,2)*1.9;
+  this.controls.target.set(0,Math.max(.45,size.y*.34),0);
+  this.camera.position.set(0,dist*.9,dist*1.35);
+  this.camera.near=Math.max(.01,dist/1000);this.camera.far=dist*30;this.camera.updateProjectionMatrix();this.controls.update();
+ }else if(this._outsideCamera){
+  this.camera.position.copy(this._outsideCamera.position);this.controls.target.copy(this._outsideCamera.target);this.controls.update();
+ }
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
