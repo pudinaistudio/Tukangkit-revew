@@ -13,6 +13,8 @@ assert.equal(scene.instances.filter(a=>a.code==='BD-NSD-001').length,2);
 for(const a of scene.instances.filter(a=>a.code.indexOf('BD-')===0))assert.ok(Object.values(a.dimensions).every(v=>Number.isFinite(v)&&v>0),a.code);
 const library=window.TukangKitAssetLibrary;
 for(const code of expected)assert.ok(library.get(code), 'library '+code);
+assert.equal(library.defaults('BD-WRD-001').width,1.4,'bedroom wardrobe must expose default dimensions for catalog insertion');
+assert.equal(library.defaults('BD-MIR-001').height,1.2,'bedroom mirror must expose default dimensions for catalog insertion');
 const catalog=window.TukangKitAssetCatalog.list();
 for(const code of expected)assert.ok(catalog.some(a=>a.code===code),'catalog '+code);
 const groups=window.TukangKitBedroomAssetGroups;
