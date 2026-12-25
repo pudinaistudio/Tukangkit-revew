@@ -39,6 +39,7 @@ function canPlaceAsset(asset,instances,originalPosition){
  return true;
 }
 function size(a){var d=a.dimensions||{};switch(a.code){
+case 'BD-BED-001':case 'BD-MAT-001':case 'BD-PIL-001':case 'BD-WRD-001':case 'BD-NSD-001':case 'BD-DSK-001':case 'BD-CHR-001':case 'BD-MIR-001':case 'BD-CRT-001':return [d.width,d.depth,d.height];
 case 'KOL-BET-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.width,d.depth];
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
