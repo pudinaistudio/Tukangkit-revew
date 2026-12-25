@@ -68,6 +68,9 @@ function ringBeamAlignment(a,instances){
  });
  if(!best)return {x:0,y:0};
  var roomCenter=normalAxis==='x'?cx:cy;
+ var roomHalfSpan=(Number(normalAxis==='x'?fd.length:fd.width)||0)/2;
+ // Only align perimeter ring beams; internal partition beams keep their designed centerline.
+ if(!(roomHalfSpan>0)||Math.abs(best.normal-roomCenter)<roomHalfSpan-.35)return {x:0,y:0};
  var outward=best.normal>=roomCenter?1:-1;
  var shift=outward*(beamWidth-best.thickness)/2;
  return normalAxis==='x'?{x:shift,y:0}:{x:0,y:shift};
