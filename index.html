@@ -243,7 +243,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <p class="hint">Simulasi udara menampilkan jalur konseptual dari pintu menuju jendela pada ruang uji 4 × 3 m. Potongan dinding dibuka agar jalur terlihat; bukan analisis CFD atau jaminan kecukupan ventilasi.</p>
     <div class="asset-3d-stage" id="asset3DStage">
       <div class="asset-3d-wrap"><canvas id="asset3DCanvas" aria-label="Model bangunan 3D yang dapat diputar dan diedit dengan sentuhan"></canvas></div>
-      <div class="asset-3d-toolbar" role="toolbar" aria-label="Kontrol model 3D"><button type="button" id="assetCatalogAdd" title="Tambah aset katalog terpilih" aria-label="Tambah aset katalog terpilih" disabled>＋</button><button type="button" id="asset3DFullscreen" title="Layar penuh" aria-label="Layar penuh">⛶</button><button type="button" id="asset3DMove" title="Pindah aset" aria-label="Pindah aset" aria-pressed="false">✥</button><button type="button" id="asset3DCutaway" title="Lihat bagian dalam" aria-label="Lihat bagian dalam">◫</button><button type="button" id="asset3DWireframe" title="Lihat rangka" aria-label="Lihat rangka">▦</button><button type="button" id="asset3DAirflow" title="Simulasi udara" aria-label="Simulasi udara">≋</button><button type="button" id="asset3DFit" title="Muat ulang model" aria-label="Muat ulang model">⤢</button></div>
+      <div class="asset-3d-toolbar" role="toolbar" aria-label="Kontrol model 3D"><button type="button" id="assetCatalogAdd" title="Tambah item" aria-label="Tambah item">＋</button><button type="button" id="asset3DDelete" title="Hapus item terpilih" aria-label="Hapus item terpilih" disabled>×</button><button type="button" id="asset3DFullscreen" title="Layar penuh" aria-label="Layar penuh">⛶</button><button type="button" id="asset3DMove" title="Pindah aset" aria-label="Pindah aset" aria-pressed="false">✥</button><button type="button" id="asset3DCutaway" title="Lihat bagian dalam" aria-label="Lihat bagian dalam">◫</button><button type="button" id="asset3DWireframe" title="Lihat rangka" aria-label="Lihat rangka">▦</button><button type="button" id="asset3DAirflow" title="Simulasi udara" aria-label="Simulasi udara">≋</button><button type="button" id="asset3DFit" title="Muat ulang model" aria-label="Muat ulang model">⤢</button></div>
       <p class="asset-3d-hint" id="asset3DStatus" aria-live="polite">Model 3D akan muncul setelah ruangan uji atau aset dari denah ditampilkan.</p>
       <div class="asset-3d-reset-row"><button type="button" id="asset3DReset" title="Atur ulang tampilan/model 3D" aria-label="Atur ulang tampilan/model 3D">⟳ Atur ulang</button></div>
     </div>
@@ -898,22 +898,25 @@ function addAsset(code){
  if(!checked.ok){var reason='Item belum dapat ditambahkan: '+(checked.errors||['pemeriksaan aset gagal.']).join(' ');if(selectedLabel)selectedLabel.textContent=reason;var status=document.getElementById('asset3DStatus');if(status)status.textContent=reason;return false;}
  bridge.setInstances(checked.instances);bridge.setSelectedId(id);refreshScene();
  if(selectedLabel)selectedLabel.textContent=raw.name+' berhasil ditambahkan ke model. '+checked.instances.length+' aset terpasang.';
- if(deleteButton)deleteButton.disabled=false;
+ syncDeleteButtons(true);
  var status=document.getElementById('asset3DStatus');if(status)status.textContent=raw.name+' ditambahkan. Seluruh bagian aset dipilih bersama.';
  return true;
 }
-if(addButton)addButton.addEventListener('click',function(){addAsset(selectedCode);});
-if(deleteButton)deleteButton.addEventListener('click',function(){
- var bridge=window.TukangKitAssetEditorBridge;if(!bridge)return;var selectedId=bridge.getSelectedId(),current=bridge.getInstances();if(!selectedId)return;
- var target=current.find(function(x){return x.id===selectedId;});
- if(!target){if(selectedLabel)selectedLabel.textContent='Pilih aset pada daftar komponen atau langsung pada model 3D terlebih dahulu.';return;}
- bridge.setInstances(current.filter(function(x){return x.id!==selectedId;}));bridge.setSelectedId(null);refreshScene();
- if(deleteButton)deleteButton.disabled=true;
+var toolbarDelete=document.getElementById('asset3DDelete');
+function syncDeleteButtons(enabled){if(deleteButton)deleteButton.disabled=!enabled;if(toolbarDelete)toolbarDelete.disabled=!enabled;}
+function deleteSelectedAsset(){
+ var bridge=window.TukangKitAssetEditorBridge;if(!bridge)return;var selectedId=bridge.getSelectedId(),current=bridge.getInstances()||[];if(!selectedId){if(selectedLabel)selectedLabel.textContent='Pilih item pada model 3D atau daftar komponen terlebih dahulu.';return;}
+ var target=current.find(function(x){return x.id===selectedId;});if(!target){syncDeleteButtons(false);return;}
+ bridge.setInstances(current.filter(function(x){return x.id!==selectedId;}));bridge.setSelectedId(null);refreshScene();syncDeleteButtons(false);
  if(selectedLabel)selectedLabel.textContent=target.name+' dihapus dari model. Aset katalog tetap tersedia.';
-});
+ var status=document.getElementById('asset3DStatus');if(status)status.textContent=target.name+' dihapus dari model.';
+}
+if(addButton)addButton.addEventListener('click',function(){if(!selectedCode){if(selectedLabel)selectedLabel.textContent='Pilih item pada katalog di bawah, lalu tekan ＋ Tambah.';var catalog=document.getElementById('assetCatalogList');if(catalog)catalog.scrollIntoView({behavior:'smooth',block:'center'});if(search)search.focus();return;}addAsset(selectedCode);});
+if(deleteButton)deleteButton.addEventListener('click',deleteSelectedAsset);
+if(toolbarDelete)toolbarDelete.addEventListener('click',deleteSelectedAsset);
 document.addEventListener('click',function(e){
  var component=e.target.closest&&e.target.closest('#asset3DComponents [data-asset-id]');
- if(component&&deleteButton)deleteButton.disabled=false;
+ if(component)syncDeleteButtons(true);
 });
 search.addEventListener('input',render);render();
 })();
