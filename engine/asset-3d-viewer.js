@@ -224,7 +224,7 @@ function Viewer(canvas,status){
   var rect=self.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
   var pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
   ray.setFromCamera(pointer,self.camera);
-  var hits=ray.intersectObjects(self.group.children,false),hit=null;
+  var hits=ray.intersectObjects(self.group.children,true),hit=null;
   for(var i=0;i<hits.length;i++){var o=hits[i].object,mat=o.material;if(!o.visible||!o.userData.assetId||o.userData.airflow)continue;if(mat&&mat.transparent&&Number(mat.opacity)<.5)continue;if(o.userData.assetId==='room-floor-001'||o.userData.assetId==='room-ceiling-001'||o.userData.assetId==='room-roof-deck-001')continue;hit=o;break;}
   if(hit){
    var asset=self.instances.find(function(a){return a.id===hit.userData.assetId;});
@@ -252,7 +252,7 @@ function Viewer(canvas,status){
   var dx=point.x-self._drag.last.x,dz=point.z-self._drag.last.z;
   if(Math.abs(dx)+Math.abs(dz)<.0001)return;
   var delta=new THREE.Vector3(dx,0,dz);
-  self.group.children.forEach(function(o){if(o.userData.assetId===self._drag.id)o.position.add(delta);});
+  self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
   var asset=self.instances.find(function(a){return a.id===self._drag.id;});
   if(asset){asset.position=asset.position||{};asset.position.x=(Number(asset.position.x)||0)+dx;asset.position.y=(Number(asset.position.y)||0)-dz;}
   self._drag.last.copy(point);
