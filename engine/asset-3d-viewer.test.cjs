@@ -64,7 +64,7 @@ console.log('PASS: 3D metadata geometry for openings, furniture and inspectable 
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
 assert.match(viewerSource,/this\.canvas\.style\.touchAction='none'/,'3D canvas must disable browser touch gestures so Android can deliver drag pointers');
-assert.match(viewerSource,/this\._pointerDown=function\(e\)[\s\S]*?if\(self\.moveMode\)[\s\S]*?self\._drag=\{id:asset\.id,plane:plane,last:point,pointerId:e\.pointerId\}/,'touching a visible asset in explicit move mode must start a drag');
+assert.match(viewerSource,/this\._pointerDown=function\(e\)[\s\S]*?ray\.intersectObjects\(self\.group\.children,true\)[\s\S]*?self\._drag=\{id:asset\.id,plane:plane,last:point,pointerId:e\.pointerId\}/,'touching a visible asset must start a drag directly while empty canvas remains available for camera orbit');
 assert.match(viewerSource,/if\(!self\._drag\|\|e\.pointerId!==self\._drag\.pointerId\)return;/,'asset drag must track the active pointer');
 assert.match(viewerSource,/self\.canvas\.setPointerCapture/,'asset dragging must retain touch input when the finger leaves the canvas');
 assert.match(viewerSource,/self\.group\.traverse\(function\(o\).*o\.userData\.assetId===self\._drag\.id/,'dragging a nested component must move every part of its parent asset');
