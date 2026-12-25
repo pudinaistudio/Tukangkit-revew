@@ -68,7 +68,7 @@ function Viewer(canvas,status){
 }
 Viewer.prototype.resize=function(){var w=Math.max(280,this.canvas.clientWidth||this.canvas.parentElement.clientWidth||320),h=Math.max(260,this.canvas.clientHeight||390);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();};
 Viewer.prototype.load=function(instances){
- this.instances=instances||[];while(this.group.children.length)this.group.remove(this.group.children[0]);
+ this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length)this.group.remove(this.group.children[0]);
  var bounds=new THREE.Box3(),self=this;
  this.instances.forEach(function(a){
   var p=a.position||{};
