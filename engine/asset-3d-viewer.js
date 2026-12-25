@@ -59,25 +59,25 @@ function metadataParts(a){
  var dia=Math.max(.008,Math.min(.016,Math.min(bw||.2,dep||.2)*.07)),cover=Math.max(.025,dia*2.5);
  function rebar(sx,sy,sz,px,py,pz,role){add(sx,sy,sz,px,py,pz,0x526b82,'structural-'+role,'rod');}
  if(['SLF-BET-001','RNG-BET-001','BAL-BET-001'].indexOf(structuralCode)>=0&&len>0&&bw>0&&dep>0){
-  var ix=Math.max(dia*2,bw/2-cover),iz=Math.max(dia*2,dep/2-cover);
+  var stirrupCount=Math.max(2,Math.min(24,Math.ceil(len/.18)+1)),stirrupW=Math.max(.006,dia*.65),innerW=Math.max(.01,bw-2*cover-stirrupW),innerH=Math.max(.01,dep-2*cover-stirrupW);
+  var ix=Math.max(dia*2,bw/2-cover-stirrupW-dia/2),iz=Math.max(dia*2,dep/2-cover-stirrupW-dia/2);
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(len*.9,dia,dia,x,z+dep/2+q[1]*iz,y+q[0]*ix,'longitudinal-bar');});
-  var stirrupCount=Math.max(2,Math.min(24,Math.ceil(len/.18)+1)),stirrupW=Math.max(.006,dia*.65),innerW=Math.max(.01,bw-2*cover),innerH=Math.max(.01,dep-2*cover);
   for(var st=0;st<stirrupCount;st++){
    var sx=x-len/2+cover+(len-2*cover)*(st/(stirrupCount-1));
-   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y-innerW/2,'stirrup-side');
-   rebar(stirrupW,innerH,stirrupW,sx,z+dep/2,y+innerW/2,'stirrup-side');
-   rebar(stirrupW,stirrupW,innerW,sx,z+dep-cover,y,'stirrup-top');
-   rebar(stirrupW,stirrupW,innerW,sx,z+cover,y,'stirrup-bottom');
+   rebar(stirrupW,stirrupW,innerH,sx,z+dep/2,y-(innerW/2+stirrupW/2),'stirrup-side');
+   rebar(stirrupW,stirrupW,innerH,sx,z+dep/2,y+(innerW/2+stirrupW/2),'stirrup-side');
+   rebar(stirrupW,innerW,stirrupW,sx,z+dep-cover-stirrupW/2,y,'stirrup-top');
+   rebar(stirrupW,innerW,stirrupW,sx,z+cover+stirrupW/2,y,'stirrup-bottom');
   }
  }else if(structuralCode==='KOL-BET-001'&&w>0&&h>0){
   var cd=Number(sd.depth)||w,cov=Math.max(.025,Math.min(w,cd)*.12),bar=Math.max(.01,Math.min(.018,w*.075));
-  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(bar,h*.9,bar,x+q[0]*(w/2-cov),z+h/2,y+q[1]*(cd/2-cov),'column-main-bar');});
-  var ties=Math.max(3,Math.min(24,Math.ceil(h/.2)+1));
-  for(var ti=0;ti<ties;ti++){var ty=z+cov+(h-2*cov)*ti/(ties-1),tw=w-2*cov,td=cd-2*cov,th=Math.max(.006,bar*.55);rebar(tw,th,th,x,ty,y-td/2,'column-tie');rebar(tw,th,th,x,ty,y+td/2,'column-tie');rebar(th,th,td,x-tw/2,ty,y,'column-tie');rebar(th,th,td,x+tw/2,ty,y,'column-tie');}
+  var ties=Math.max(3,Math.min(24,Math.ceil(h/.2)+1)),th=Math.max(.006,bar*.55),tw=Math.max(.01,w-2*cov-th),td=Math.max(.01,cd-2*cov-th);
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(bar,bar,h*.9,x+q[0]*(w/2-cov-th-bar/2),z+h/2,y+q[1]*(cd/2-cov-th-bar/2),'column-main-bar');});
+  for(var ti=0;ti<ties;ti++){var ty=z+cov+(h-2*cov)*ti/(ties-1),sideY=cd/2-cov-th/2,sideX=w/2-cov-th/2;rebar(tw,th,th,x,ty,y-sideY,'column-tie');rebar(tw,th,th,x,ty,y+sideY,'column-tie');rebar(th,td,th,x-sideX,ty,y,'column-tie');rebar(th,td,th,x+sideX,ty,y,'column-tie');}
  }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001')&&len>0&&(Number(sd.width)||0)>0&&(Number(sd.thickness)||0)>0){
-  var slabW=Number(sd.width)||w,slabT=Number(sd.thickness)||h,barD=Math.max(.008,Math.min(.014,slabT*.12)),spacing=Math.max(.10,Math.min(.20,slabW/5));
-  for(var bx=-slabW/2+cover;bx<=slabW/2-cover+.001;bx+=spacing)rebar(len-2*cover,barD,barD,x,z+cover+barD,y+bx,'slab-rebar-x');
-  for(var by=-slabW/2+cover;by<=slabW/2-cover+.001;by+=spacing)rebar(barD,barD,slabW-2*cover,x,z+cover+barD,y+by,'slab-rebar-y');
+  var slabW=Number(sd.width)||w,slabT=Number(sd.thickness)||h,barD=Math.max(.008,Math.min(.014,slabT*.12)),slabCover=Math.min(cover,Math.max(.008,slabT*.2)),spacing=Math.max(.10,Math.min(.20,Math.min(len,slabW)/5)),barZ=z+slabCover+barD/2;
+  for(var bx=-slabW/2+slabCover;bx<=slabW/2-slabCover+.001;bx+=spacing)rebar(len-2*slabCover,barD,barD,x,barZ,y+bx,'slab-rebar-x');
+  for(var by=-len/2+slabCover;by<=len/2-slabCover+.001;by+=spacing)rebar(barD,slabW-2*slabCover,barD,x+by,barZ,y,'slab-rebar-y');
  }
  // Bedroom furniture is modelled as independently selectable grouped sub-parts.
  var code=a.code;
