@@ -64,7 +64,7 @@ if(rab&&!rab._bedroomWrapped){
  'BD-MIR-001':['Interior','Cermin dinding','unit'],
  'BD-CRT-001':['Interior','Set tirai','set']
  };
- rab.build=function(instances){
+ rab.build=function(instances,options){
   var out=oldRabBuild(instances),seen=Object.create(null);
   out.rows.forEach(function(row){(row.sourceAssetCodes||[]).forEach(function(code){seen[code]=true;});});
   var bedroomGroups=Object.create(null);(instances||[]).forEach(function(a){var def=defs[a.code];if(!def||seen[a.code])return;if(!bedroomGroups[a.code])bedroomGroups[a.code]={def:def,ids:[],count:0};bedroomGroups[a.code].ids.push(a.id);bedroomGroups[a.code].count++;});Object.keys(bedroomGroups).forEach(function(code){var g=bedroomGroups[code],def=g.def;out.rows.push({itemCode:'INT-'+code,label:def[1],category:def[0],unit:def[2],quantity:g.count,formula:g.count+' '+def[2]+' sesuai jumlah aset terpasang; spesifikasi dan harga diisi pengguna',brand:null,productName:null,unitPrice:null,subtotal:null,brandRequired:true,specificationLabel:'Material / spesifikasi',specificationOptions:['Pilih sesuai produk aktual'],priceStatus:'belum-diisi',sourceAssetIds:g.ids,sourceAssetCodes:[code],sourceAssetCount:g.count,review:'Ukuran dan harga perlu diverifikasi dari produk aktual.'});});
@@ -73,7 +73,7 @@ if(rab&&!rab._bedroomWrapped){
   out.buildingRows=out.rows.filter(function(row){return !(row.sourceAssetCodes||[]).some(function(code){return code.indexOf('BD-')===0;});});
   out.furnitureRows=out.rows.filter(function(row){return (row.sourceAssetCodes||[]).some(function(code){return code.indexOf('BD-')===0;});});
   out.divisions={building:{label:'RAB Bangunan',rows:out.buildingRows},furniture:{label:'RAB Furnitur & Interior',rows:out.furnitureRows}};
-  out.combinedRows=arguments.length>1&&arguments[1]&&arguments[1].ownerApproved===true?out.buildingRows.concat(out.furnitureRows):null;
+  out.combinedRows=options&&options.ownerApproved===true?out.buildingRows.concat(out.furnitureRows):null;
   return out;
  };
  rab._bedroomWrapped=true;
