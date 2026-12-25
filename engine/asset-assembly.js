@@ -39,5 +39,19 @@ function assemble(input){
  var output=normalized.map(function(v){var out=Object.assign({},v);delete out._asset;return out;});
  return {ok:errors.length===0,errors:errors,warnings:warnings,instances:output,connections:connections.map(function(c){return Object.assign({},c);}),summary:{assetCount:output.length,embeddedCount:output.filter(function(v){return v.embedded;}).length,connectionCount:connections.length}};
 }
-window.TukangKitAssetAssembly={version:'0.1.0',assemble:assemble};
+function transformAssembly(instances,options){
+ options=options||{};if(!Array.isArray(instances))return {ok:false,error:'Daftar aset harus berupa array.',instances:[]};
+ var pivot=options.pivot||{x:0,y:0,z:0},move=options.translation||{x:0,y:0,z:0},turn=Number(options.rotation||0);
+ if([0,90,180,270].indexOf(turn)<0)return {ok:false,error:'Rotasi rakitan harus 0, 90, 180, atau 270 derajat.',instances:[]};
+ ['x','y','z'].forEach(function(k){if(!Number.isFinite(Number(pivot[k]||0))||!Number.isFinite(Number(move[k]||0)))throw new Error('Titik putar dan perpindahan harus berupa angka.');});
+ var angle=turn*Math.PI/180,cos=Math.round(Math.cos(angle)),sin=Math.round(Math.sin(angle));
+ var result=instances.map(function(raw){
+  var item=Object.assign({},raw),p=raw.position||{},dx=Number(p.x||0)-Number(pivot.x||0),dy=Number(p.y||0)-Number(pivot.y||0);
+  item.position={x:Number(pivot.x||0)+dx*cos-dy*sin+Number(move.x||0),y:Number(pivot.y||0)+dx*sin+dy*cos+Number(move.y||0),z:Number(p.z||0)+Number(move.z||0)};
+  item.rotation=((Number(raw.rotation||0)+turn)%360+360)%360;
+  return item;
+ });
+ return {ok:true,instances:result,rotation:turn,pivot:{x:Number(pivot.x||0),y:Number(pivot.y||0),z:Number(pivot.z||0)},translation:{x:Number(move.x||0),y:Number(move.y||0),z:Number(move.z||0)}};
+}
+window.TukangKitAssetAssembly={version:'0.2.0',assemble:assemble,transformAssembly:transformAssembly};
 })();
