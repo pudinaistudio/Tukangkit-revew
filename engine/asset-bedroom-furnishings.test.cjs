@@ -1,9 +1,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const window={};function load(p){vm.runInNewContext(fs.readFileSync(p,'utf8'),{window,Math,Number,String,Object,Array,JSON});}
-load('engine/asset-library.js');load('engine/asset-catalog.js');load('engine/asset-plan-bridge.js');load('engine/asset-room-builder.js');load('engine/asset-room-completion.js');load('engine/asset-rab-bridge.js');load('engine/assets/bedroom/furniture.js');load('engine/assets/bedroom/interior.js');load('engine/assets/bedroom/electrical.js');load('engine/assets/bedroom/ventilation.js');load('engine/assets/bedroom/index.js');load('engine/asset-3d-viewer.js');
+load('engine/asset-library.js');load('engine/asset-catalog.js');load('engine/asset-plan-bridge.js');load('engine/asset-room-builder.js');load('engine/asset-room-completion.js');load('engine/asset-rab-bridge.js');load('engine/assets/bedroom/furniture.js');load('engine/assets/bedroom/interior.js');load('engine/assets/bedroom/electrical.js');load('engine/assets/bedroom/ventilation.js');load('engine/assets/bedroom/index.js');load('engine/assets/bedroom/validation.js');load('engine/asset-3d-viewer.js');
 const scene=window.TukangKitRoomCompletion.build({width:4,depth:3,height:2.8,wallThickness:.12});
 assert.equal(scene.ok,true,scene.errors.join('; '));
 assert.equal(scene.summary.bedroomFurnitureCount,10);
+assert.ok(scene.validation,'bedroom validation report missing');
+assert.equal(scene.validation.ok,true,scene.validation.errors.join('; '));
+assert.equal(scene.room.doorSwing,'outward');
 const expected=['BD-BED-001','BD-MAT-001','BD-PIL-001','BD-WRD-001','BD-NSD-001','BD-DSK-001','BD-CHR-001','BD-MIR-001','BD-CRT-001'];
 for(const code of expected)assert.ok(scene.instances.some(a=>a.code===code),'missing '+code);
 assert.equal(scene.instances.filter(a=>a.code==='BD-NSD-001').length,2);
@@ -25,6 +28,14 @@ assert.equal(library.get('BD-WRD-001').assetGroup,'furniture');
 assert.equal(library.get('LMP-LED-001').assetGroup,'electrical');
 assert.equal(window.TukangKitAssetCatalog.get('BD-WRD-001').roomId,'bedroom');
 const rab=window.TukangKitAssetRabBridge.build(scene.instances);
+assert.ok(rab.buildingRows.length>0,'building RAB division missing');
+assert.ok(rab.furnitureRows.length>0,'furniture RAB division missing');
+assert.ok(rab.buildingRows.every(row=>(row.sourceAssetCodes||[]).every(code=>code.indexOf('BD-')!==0)),'furniture leaked into building RAB');
+assert.ok(rab.furnitureRows.every(row=>(row.sourceAssetCodes||[]).every(code=>code.indexOf('BD-')===0)),'building asset leaked into furniture RAB');
+assert.equal(rab.combinedRows,null,'combined RAB must remain unapproved by default');
+const approved=window.TukangKitAssetRabBridge.build(scene.instances,{ownerApproved:true});
+assert.equal(approved.combinedRows.length,approved.buildingRows.length+approved.furnitureRows.length);
+assert.equal(rab.furnitureRows.find(row=>row.itemCode==='INT-BD-NSD-001').quantity,2,'two bedside tables must count as two units');
 assert.equal(rab.unmapped.length,0,JSON.stringify(rab.unmapped));
 for(const code of expected)assert.ok(rab.rows.some(row=>(row.sourceAssetCodes||[]).includes(code)),'RAB '+code);
 for(const a of scene.instances.filter(x=>x.code.indexOf('BD-')===0)){
