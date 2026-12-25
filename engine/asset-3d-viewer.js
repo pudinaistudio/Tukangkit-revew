@@ -46,6 +46,32 @@ case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 case 'LMP-LED-001':case 'SKR-LST-001':case 'STP-LST-001':case 'GRL-VNT-001':return [d.width,d.depth,d.height];
 default:return null;}}
+function ringBeamAlignment(a,instances){
+ if(!a||a.code!=='RNG-BET-001'||!Array.isArray(instances))return {x:0,y:0};
+ var d=a.dimensions||{},p=a.position||{},beamWidth=Number(d.width)||0;
+ var floor=instances.find(function(v){return v.id==='room-floor-001';});
+ if(!(beamWidth>0)||!floor)return {x:0,y:0};
+ var fp=floor.position||{},fd=floor.dimensions||{},cx=Number(fp.x)||0,cy=Number(fp.y)||0;
+ var rotated=((Number(a.rotation)||0)%180)!==0,normalAxis=rotated?'x':'y';
+ var beamAlong=rotated?'y':'x',beamAlongPos=Number(p[beamAlong])||0,beamNormal=Number(p[normalAxis])||0;
+ var best=null,bestDistance=Infinity;
+ instances.forEach(function(wall){
+  if(wall.code!=='DIND-BATA-001')return;
+  var wd=wall.dimensions||{},wp=wall.position||{},wallRotated=((Number(wall.rotation)||0)%180)!==0;
+  if(wallRotated!==rotated)return;
+  var length=Number(wd.length)||0,thickness=Number(wd.thickness)||0;
+  if(!(length>0&&thickness>0))return;
+  var along=Number(wp[beamAlong])||0,normal=Number(wp[normalAxis])||0;
+  if(Math.abs(beamAlongPos-along)>length/2+.15)return;
+  var distance=Math.abs(beamNormal-normal);
+  if(distance<bestDistance){bestDistance=distance;best={normal:normal,thickness:thickness};}
+ });
+ if(!best)return {x:0,y:0};
+ var roomCenter=normalAxis==='x'?cx:cy;
+ var outward=best.normal>=roomCenter?1:-1;
+ var shift=outward*(beamWidth-best.thickness)/2;
+ return normalAxis==='x'?{x:shift,y:0}:{x:0,y:shift};
+}
 function metadataParts(a){
  var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
@@ -182,6 +208,8 @@ function metadataParts(a){
    furniture(w*1.05,.035,.035,x,y,z+hei+.025,0x6c7277,'curtain-rod');
   }
  }
+ var alignment=ringBeamAlignment(a,instances);
+ if(alignment.x||alignment.y)parts.forEach(function(part){part.position[0]+=alignment.x;part.position[2]-=alignment.y;});
  return parts;
 }
 var FINISH_TEXTURES=Object.create(null);
@@ -330,7 +358,7 @@ Viewer.prototype.load=function(instances){
  var bounds=new THREE.Box3(),self=this;
  this.instances.forEach(function(a){
   var p=a.position||{};
-  var special=metadataParts(a);
+  var special=metadataParts(a,self.instances);
   if(special.length){
    special.forEach(function(part){
     var g;if(part.shape==='fan-blade'){var bladeShape=new THREE.Shape(),root=part.size[0]*.075,tip=part.size[0]*.49;bladeShape.moveTo(root,-part.size[0]*.045);bladeShape.quadraticCurveTo(part.size[0]*.22,-part.size[0]*.085,tip,-part.size[0]*.025);bladeShape.quadraticCurveTo(part.size[0]*.535,0,tip,part.size[0]*.035);bladeShape.quadraticCurveTo(part.size[0]*.34,part.size[0]*.075,root,part.size[0]*.045);bladeShape.closePath();g=new THREE.ExtrudeGeometry(bladeShape,{depth:part.size[1],bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:part.size[1]*.18,bevelThickness:part.size[1]*.18,curveSegments:8});g.translate(0,0,-part.size[1]/2);g.rotateX(-Math.PI/2);}else if(part.shape==='rod'){var axis=part.size.indexOf(Math.max.apply(Math,part.size)),cross=part.size.filter(function(v,i){return i!==axis;}),radius=Math.max(.002,Math.min(cross[0],cross[1])/2),length=part.size[axis];g=new THREE.CylinderGeometry(radius,radius,length,12);if(axis===0)g.rotateZ(Math.PI/2);else if(axis===2)g.rotateX(Math.PI/2);}else if(part.shape==='cylinder'){g=new THREE.CylinderGeometry(Math.max(part.size[0],part.size[2])/2,Math.max(part.size[0],part.size[2])/2,part.size[1],16);}else g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
