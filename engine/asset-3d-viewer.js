@@ -25,7 +25,13 @@ function overlapArea(a,b){
  var v=overlapDepths(a,b);
  return v.x*v.y;
 }
+function isMovableCeiling(a){
+ if(!a)return false;
+ var id=String(a.id||''),code=String(a.code||'');
+ return id==='room-ceiling-001'||id==='room-roof-deck-001'||code==='ATAP-PEL-001';
+}
 function isFixedAsset(a){
+ if(isMovableCeiling(a))return false;
  var c=String(a.code||'');
  return /^room-/.test(String(a.id||''))||['DIND-BATA-001','KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001','POND-SET-001','PEL-BET-001','ATAP-PEL-001','TUL-BESI-001','PNT-STD-001','JND-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','KUS-JND-001','KCA-JND-001','LMP-LED-001','SKR-LST-001','STP-LST-001','GRL-VNT-001','KIP-PLF-001'].indexOf(c)>=0;
 }
@@ -40,7 +46,11 @@ function roomBounds(instances){
  return {minX:x-w/2+inset,maxX:x+w/2-inset,minY:y-h/2+inset,maxY:y+h/2-inset};
 }
 function canPlaceAsset(asset,instances,originalPosition){
- if(!asset||isFixedAsset(asset))return false;
+ if(!asset)return false;
+ // Ceiling/roof panels are independently movable; they do not use floor-level
+ // furniture bounds or wall-penetration checks.
+ if(isMovableCeiling(asset))return true;
+ if(isFixedAsset(asset))return false;
  var candidate=footprint(asset),bounds=roomBounds(instances);
  if(!candidate)return true;
  var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before),tol=.0001;
