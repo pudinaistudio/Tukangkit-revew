@@ -31,6 +31,7 @@ assert.ok(p.some(x=>x.role==='structural-concrete-body'),'beam must include visi
 const turnedBeam=parts({code:'SLF-BET-001',dimensions:{length:2.7,width:.2,depth:.2},position:{x:.15,y:1.5,z:0},rotation:90});
 assert.equal(longAxis(turnedBeam.find(x=>x.role==='structural-concrete-body')),1,'rotated sloof concrete must follow Y');
 assert.equal(longAxis(turnedBeam.find(x=>x.role==='structural-longitudinal-bar')),1,'rotated sloof steel must follow Y');
+assert.equal(turnedBeam.find(x=>x.role==='structural-longitudinal-bar').rotation[2],0,'rotated steel rod axis must not be rotated a second time');
 assert.equal(longAxis(turnedBeam.find(x=>x.role==='structural-stirrup-top')),0,'rotated stirrup top must follow X');
 assert.ok(beamSide.position[1]-beamSide.size[2]/2>=.025-1e-6,'stirrup vertical leg stays inside bottom cover');
 assert.ok(beamSide.position[1]+beamSide.size[2]/2<=.25-.025+1e-6,'stirrup vertical leg stays inside top cover');
