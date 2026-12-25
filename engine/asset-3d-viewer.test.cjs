@@ -61,6 +61,13 @@ assert.ok(p.filter(x=>x.role==='structural-slab-rebar-y').every(x=>longAxis(x)==
 assert.ok(p.every(x=>x.position[1]-x.size[1]/2>=2.8-.001&&x.position[1]+x.size[1]/2<=2.92+.001),'slab bars remain within concrete thickness');
 assert.equal(parts({code:'UNSUPPORTED',dimensions:{},position:{}}).length,0);
 
+// Ceiling and roof panels can be moved independently, without floor bounds or wall collision checks.
+const movableCeiling={id:'room-ceiling-001',dimensions:{length:4,width:3,thickness:.05},position:{x:2,y:1.5,z:2.8}};
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(movableCeiling,[],{x:2,y:1.5}),true,'room ceiling must be movable');
+movableCeiling.position.x=8;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(movableCeiling,[],{x:2,y:1.5}),true,'ceiling movement must not be blocked by room-floor bounds');
+const movableRoof={id:'roof-panel-test',code:'ATAP-PEL-001',dimensions:{length:4,width:3,thickness:.12},position:{x:2,y:1.5,z:2.8}};
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(movableRoof,[],{x:2,y:1.5}),true,'roof slab asset must be movable');
 const floor={id:'room-floor-001',code:'PEL-BET-001',dimensions:{length:4,width:3,thickness:.1},position:{x:2,y:1.5,z:-.1}};
 const wall={id:'wall-1',code:'DIND-BATA-001',dimensions:{length:4,height:2.8,thickness:.12},position:{x:2,y:0,z:0}};
 const moving={id:'wardrobe-test',code:'BD-WRD-001',dimensions:{width:.8,depth:.6,height:2},position:{x:1,y:1,z:0}};
