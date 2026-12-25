@@ -639,14 +639,24 @@ function renderComponentList(){
  if(!componentList)return;
  componentList.textContent='';
  if(!activeInstances.length){componentList.textContent='Belum ada aset yang dimuat.';return;}
- activeInstances.forEach(function(asset,index){
-  var b=document.createElement('button');b.type='button';b.className='asset-component-item'+(asset.id===selectedAssetId?' sel':'');b.setAttribute('data-asset-id',asset.id);
-  var d=asset.dimensions||{},size=Object.keys(d).map(function(k){return (k==='width'?'L':k==='depth'?'D':k==='height'?'T':k==='length'?'P':k==='thickness'?'t':k)+' '+fmtM(d[k]);}).join(' × ');
-  var title=document.createElement('strong');title.textContent=(index+1)+'. '+asset.name+' • '+asset.code;
-  var sub=document.createElement('small');sub.textContent=size+' | ID: '+asset.id;
-  b.appendChild(title);b.appendChild(sub);componentList.appendChild(b);
+ var labels={structure:'Struktur kamar',shell:'Dinding, lantai & bukaan',furniture:'Furnitur',interior:'Interior & dekorasi',electrical:'Pencahayaan & listrik',ventilation:'Ventilasi & sirkulasi udara'};
+ var order=['structure','shell','furniture','interior','electrical','ventilation','other'];
+ var groups=Object.create(null);
+ activeInstances.forEach(function(asset){var key=labels[asset.assetGroup]?asset.assetGroup:'other';(groups[key]||(groups[key]=[])).push(asset);});
+ var index=0;
+ order.forEach(function(key){
+  var list=groups[key];if(!list||!list.length)return;
+  var heading=document.createElement('h5');heading.textContent=(labels[key]||'Komponen lainnya')+' ('+list.length+')';heading.style.margin='12px 0 4px';heading.style.color='var(--blue)';componentList.appendChild(heading);
+  list.forEach(function(asset){
+   index++;
+   var b=document.createElement('button');b.type='button';b.className='asset-component-item'+(asset.id===selectedAssetId?' sel':'');b.setAttribute('data-asset-id',asset.id);
+   var d=asset.dimensions||{},size=Object.keys(d).map(function(k){return (k==='width'?'L':k==='depth'?'D':k==='height'?'T':k==='length'?'P':k==='thickness'?'t':k)+' '+fmtM(d[k]);}).join(' × ');
+   var title=document.createElement('strong');title.textContent=index+'. '+asset.name+' • '+asset.code;
+   var sub=document.createElement('small');sub.textContent=size+' | ID: '+asset.id;
+   b.appendChild(title);b.appendChild(sub);componentList.appendChild(b);
+  });
  });
- var total=document.createElement('p');total.className='note';total.textContent='Total '+activeInstances.length+' aset terpasang. Pilih aset untuk membuka penjelasan.';componentList.appendChild(total);
+ var total=document.createElement('p');total.className='note';total.textContent='Total '+activeInstances.length+' aset terpasang dalam kelompok kamar tidur. Pilih aset untuk membuka penjelasan.';componentList.appendChild(total);
 }
 if(componentList)componentList.addEventListener('click',function(e){
  var b=e.target.closest('[data-asset-id]');if(!b)return;
