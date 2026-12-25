@@ -194,8 +194,24 @@ function Viewer(canvas,status){
  this.group=new THREE.Group();this.group.name='TukangKitCompleteModel';this.scene.add(this.group);
  var grid=new THREE.GridHelper(30,30,0x9ba5ad,0xd5dade);grid.position.y=-.012;this.scene.add(grid);
  this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);
- this._tapStart=null;
- this._pointerDown=function(e){if(!e.isPrimary)return;self._tapStart={x:e.clientX,y:e.clientY};};
+ this._tapStart=null;this.moveMode=false;this._drag=null;
+ this._pointerDown=function(e){
+  if(!e.isPrimary)return;
+  if(self.moveMode){
+   var rect=self.canvas.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();
+   ray.setFromCamera(pointer,self.camera);
+   var hits=ray.intersectObjects(self.group.children,false),hit=null;
+   for(var i=0;i<hits.length;i++){var o=hits[i].object;if(o.visible&&o.userData.assetId&&!o.userData.airflow){hit=o;break;}}
+   if(hit){
+    var asset=self.instances.find(function(a){return a.id===hit.userData.assetId;});
+    if(asset){self.select(asset.id,hit.userData.componentRole||null);if(typeof self.onSelect==='function')self.onSelect(asset.id,hit.userData.componentRole||null);
+     var plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=new THREE.Vector3();
+     if(ray.ray.intersectPlane(plane,point)){self._drag={id:asset.id,plane:plane,last:point};if(self.controls.enabled)self.controls.enabled=false;e.preventDefault();e.stopImmediatePropagation();}}
+   }else{self.select(null);if(typeof self.onSelect==='function')self.onSelect(null,null);}
+   return;
+  }
+  self._tapStart={x:e.clientX,y:e.clientY};
+ };
  this._pointerUp=function(e){
   if(!e.isPrimary||!self._tapStart)return;
   var dx=e.clientX-self._tapStart.x,dy=e.clientY-self._tapStart.y;self._tapStart=null;
@@ -203,9 +219,11 @@ function Viewer(canvas,status){
   self.pick(e.clientX,e.clientY);
  };
  canvas.addEventListener('pointerdown',this._pointerDown);
- canvas.addEventListener('pointerup',this._pointerUp);this._pointerCancel=function(){self._tapStart=null;};canvas.addEventListener('pointercancel',this._pointerCancel);
+ canvas.addEventListener('pointermove',this._pointerMove,true);
+ canvas.addEventListener('pointerup',this._pointerUp,true);this._pointerCancel=function(){self._tapStart=null;self._drag=null;if(self.controls.enabled===false)self.controls.enabled=true;};canvas.addEventListener('pointercancel',this._pointerCancel,true);
  this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
+Viewer.prototype.setMoveMode=function(enabled){this.moveMode=!!enabled;this._drag=null;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.resize=function(){var w=Math.max(280,this.canvas.clientWidth||this.canvas.parentElement.clientWidth||320),h=Math.max(260,this.canvas.clientHeight||390);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();};
 Viewer.prototype.load=function(instances){
  this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length)this.group.remove(this.group.children[0]);
@@ -337,7 +355,7 @@ Viewer.prototype.setCutaway=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
-Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.canvas.removeEventListener('pointerdown',this._pointerDown);this.canvas.removeEventListener('pointerup',this._pointerUp);this.canvas.removeEventListener('pointercancel',this._pointerCancel);this.controls.dispose();this.renderer.dispose();};
+Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);this.canvas.removeEventListener('pointerdown',this._pointerDown,true);this.canvas.removeEventListener('pointermove',this._pointerMove,true);this.canvas.removeEventListener('pointerup',this._pointerUp,true);this.canvas.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
 Viewer.metadataParts=metadataParts;
 window.TukangKit3DViewer=Viewer;
 })();
