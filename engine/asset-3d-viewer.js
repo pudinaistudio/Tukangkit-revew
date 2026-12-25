@@ -21,8 +21,8 @@ function roomBounds(instances){
  var d=floor.dimensions||{},p=floor.position||{},wall=(instances||[]).find(function(a){return a.code==='DIND-BATA-001';}),th=wall?Number(wall.dimensions&&wall.dimensions.thickness)||.12:.12;
  var x=Number(p.x)||0,y=Number(p.y)||0,w=Number(d.length)||0,h=Number(d.width)||0;
  if(!(w>0&&h>0))return null;
- var clearance=.03;
- // Keep movable furniture at least 3 cm clear of the inner wall finish, not merely inside the wall centerline.
+ var clearance=.10;
+ // Keep movable furniture at least 10 cm inside the room from the inner wall finish, leaving clearance for structural steel at edges and corners.
  var inset=th/2+clearance;
  return {minX:x-w/2+inset,maxX:x+w/2-inset,minY:y-h/2+inset,maxY:y+h/2-inset};
 }
