@@ -743,7 +743,7 @@ if(build)build.addEventListener('click',function(){try{
   wallThickness:document.getElementById('assetRoomWallThickness').value
  });
  if(!scene.ok){status.textContent='Ruangan belum terbentuk: '+scene.errors.join(' ');return;}
- showScene(scene,'Ruang uji '+scene.room.width+' × '+scene.room.depth+' m, luas '+scene.room.area+' m². Aset: '+scene.summary.wallPanelCount+' panel dinding, lantai, pintu+jendela lengkap, 4 pondasi konseptual, 4 kolom, 4 balok, plafon dan pelat atap. Struktur hanya model visual untuk pengujian, bukan desain konstruksi.');
+ showScene(scene,'Ruang uji '+scene.room.width+' × '+scene.room.depth+' m, luas '+scene.room.area+' m². Aset: '+scene.summary.wallPanelCount+' panel dinding, lantai, pintu+jendela lengkap, 4 pondasi konseptual, 4 kolom, 4 balok, plafon, pelat atap, lampu, kipas, saklar, stop kontak dan kisi ventilasi. Struktur hanya model visual untuk pengujian, bukan desain konstruksi.');
  }catch(e){status.textContent='Pembentukan ruangan gagal: '+e.message;}});
 })();;
 
