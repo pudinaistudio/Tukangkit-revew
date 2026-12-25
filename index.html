@@ -736,7 +736,7 @@ if(preview)preview.addEventListener('click',function(){try{
  }else showScene(window.TukangKitAssetWorkshop.starter(),'Contoh rakitan');
  }catch(e){status.textContent='Pratinjau gagal: '+e.message;}});
 if(build)build.addEventListener('click',function(){try{
- var scene=window.TukangKitRoomBuilder.build({
+ var scene=window.TukangKitRoomCompletion.build({
   width:document.getElementById('assetRoomWidth').value,
   depth:document.getElementById('assetRoomDepth').value,
   height:document.getElementById('assetRoomHeight').value,
@@ -2653,6 +2653,7 @@ paint();
 <script src="./engine/asset-workshop.js?v=0.2.0"></script>
 <script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
 <script src="./engine/asset-room-builder.js?v=0.1.0"></script>
+<script src="./engine/asset-room-completion.js?v=0.1.0"></script>
 <script src="./engine/asset-rab-bridge.js?v=0.1.0"></script>
 
 <script src="./engine/architectural-engine.js?v=1.10.6"></script>
