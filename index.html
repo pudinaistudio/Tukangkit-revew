@@ -628,7 +628,17 @@ function renderComponentDetail(asset){
  var meta=window.TukangKitAssetCatalog&&window.TukangKitAssetCatalog.get(asset.code),d=asset.dimensions||{},labels={width:'Lebar',depth:'Kedalaman',height:'Tinggi',length:'Panjang',thickness:'Tebal',diameter:'Diameter'};
  var dims=Object.keys(d).map(function(k){return (labels[k]||k)+': '+fmtM(d[k]);}).join(' • ');
  var p=asset.position||{},pos='X '+fmtM(p.x||0)+' • Y '+fmtM(p.y||0)+' • Z '+fmtM(p.z||0);
+ var structural=window.TukangKitAssetStructure&&window.TukangKitAssetStructure.inspect(asset);
  var html='<h5>'+asset.name+' <small>('+asset.code+')</small></h5><p><b>Fungsi:</b> '+(meta?meta.purpose:asset.description||'Belum ada keterangan')+'</p><p><b>Ukuran aktual:</b> '+dims+'</p><p><b>Posisi dasar:</b> '+pos+'</p><p><b>Bahan:</b> '+(asset.material||'Belum ditentukan')+'</p>';
+ if(structural){
+  html+='<hr><p><b>Identitas struktural:</b> '+structural.family+'</p><p><b>Susunan/lapisan aset:</b></p><ul>'+structural.layers.map(function(x){return '<li><b>'+x.name+'</b> — '+x.material+'. '+x.function+'</li>';}).join('')+'</ul>';
+  html+='<p><b>Bagian penyusun dan kuantitas:</b></p><ul>'+structural.parts.map(function(x){return '<li>'+x.name+': '+x.quantity+' '+x.unit+'</li>';}).join('')+'</ul>';
+  html+='<p><b>Titik konektor LEGO:</b></p><ul>'+structural.connectors.map(function(x){return '<li>'+x.id+' ('+x.kind+'), titik '+x.point.map(function(v){return Number(v).toFixed(3);}).join(', ')+' m; menerima '+x.accepts.join('/')+'</li>';}).join('')+'</ul>';
+  var candidates=window.TukangKitAssetStructure.suggestConnections(activeInstances).filter(function(x){return x.from===asset.id||x.to===asset.id;});
+  html+='<p><b>Sambungan kompatibel di sekitar aset:</b> '+(candidates.length?candidates.map(function(x){return x.from+' ↔ '+x.to+' ('+(x.distance*100).toFixed(1)+' cm)';}).join('; '):'Belum ada. Geser aset agar titik konektor bertemu.')+'</p>';
+  html+='<p><b>Status material/harga:</b> belum ditentukan; tidak ada merek atau harga yang diasumsikan.</p>';
+  html+='<p><b>Catatan:</b> '+structural.review+'</p>';
+ }
  if(asset.geometry==='metadata')html+='<p class="note"><b>Mode aset:</b> komponen pendukung katalog dan RAB. Komponen pintu/jendela yang didukung akan ditampilkan sebagai bagian rakitan 3D; komponen lain tetap ditandai sebagai data sampai geometri visualnya tersedia.</p>';
  if(meta&&meta.parts.length)html+='<p><b>Bagian/komponen (daftar spesifikasi; tidak semuanya sudah menjadi model 3D terpisah):</b></p><ul>'+meta.parts.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
  if(meta&&meta.requiredData.length)html+='<p><b>Data yang masih perlu dilengkapi:</b> '+meta.requiredData.join(', ')+'.</p>';
@@ -2676,6 +2686,7 @@ paint();
 <script src="./engine/assets/bedroom/electrical.js?v=1.0.0"></script>
 <script src="./engine/assets/bedroom/ventilation.js?v=1.0.0"></script>
 <script src="./engine/assets/bedroom/index.js?v=1.0.0"></script>
+<script src="./engine/asset-structure.js?v=1.0.0"></script>
 
 <script src="./engine/architectural-engine.js?v=1.10.6"></script>
 <script src="./engine/structural-grid.js?v=0.2.0"></script>
