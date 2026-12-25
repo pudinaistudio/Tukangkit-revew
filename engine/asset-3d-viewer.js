@@ -280,7 +280,7 @@ function Viewer(canvas,status){
   self._tapStart={x:e.clientX,y:e.clientY};
  };
  this._pointerMove=function(e){
-  if(!self._drag||e.pointerId!==self._drag.pointerId)return;
+  if(!self._drag||e.pointerId!==self._drag.pointerId||self._drag.blocked)return;
   var sx=e.clientX-self._drag.lastX,sy=e.clientY-self._drag.lastY;
   if(Math.abs(sx)+Math.abs(sy)<.5)return;
   var delta=new THREE.Vector3(
@@ -294,8 +294,11 @@ function Viewer(canvas,status){
   var previous={x:Number(asset.position&&asset.position.x)||0,y:Number(asset.position&&asset.position.y)||0};
   asset.position=asset.position||{};asset.position.x=previous.x+dx;asset.position.y=previous.y-dz;
   if(!canPlaceAsset(asset,self.instances,self._drag.origin)){
-   asset.position.x=previous.x;asset.position.y=previous.y;
-   if(self.status)self.status.textContent='Posisi ditolak: aset tidak boleh menembus dinding atau bertumpuk. Kembali ke posisi aman.';
+   var rollback=new THREE.Vector3(self._drag.origin.x-previous.x,0,-(self._drag.origin.y-previous.y));
+   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(rollback);});
+   asset.position.x=self._drag.origin.x;asset.position.y=self._drag.origin.y;
+   self._drag.blocked=true;self._drag.moved=false;self.group.updateMatrixWorld(true);
+   if(self.status)self.status.textContent='Perpindahan dibatalkan. Aset kembali ke posisi awal karena menabrak dinding atau bertumpuk.';
    e.preventDefault();e.stopImmediatePropagation();return;
   }
   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
