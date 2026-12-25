@@ -12,7 +12,7 @@ const scene={room,instances:[
  asset('chair','BD-CHR-001',.45,.45,.9,3.25,2.12),
  asset('nightstand-left','BD-NSD-001',.38,.36,.5,.27,2.029),
  asset('nightstand-right','BD-NSD-001',.38,.36,.5,2.23,2.029),
- asset('mirror','BD-MIR-001',.55,.03,1.2,.075,1.5,1.15),
+ Object.assign(asset('mirror','BD-MIR-001',.55,.03,1.2,.075,1.5,1.15),{rotation:90}),
  asset('curtain','BD-CRT-001',1.45,.04,1.5,2,2.92,.75)
 ]};
 let report=validate(scene);
