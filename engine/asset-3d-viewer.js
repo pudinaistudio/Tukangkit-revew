@@ -172,6 +172,8 @@ Viewer.prototype.setCutaway=function(enabled){
  this.cutaway=!!enabled;var walls=this.group.children.filter(function(m){return m.userData.assetCode==='DIND-BATA-001';});
  var minZ=Infinity;walls.forEach(function(m){minZ=Math.min(minZ,-m.position.z);});
  walls.forEach(function(m){m.visible=!(this.cutaway&&Math.abs((-m.position.z)-minZ)<.08);},this);
+ // Lift the ceiling/roof layers from view so interior fixtures and connections remain inspectable.
+ this.group.children.forEach(function(m){var id=m.userData.assetId||'';if(id==='room-ceiling-001'||id==='room-roof-deck-001')m.visible=!this.cutaway;},this);
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
