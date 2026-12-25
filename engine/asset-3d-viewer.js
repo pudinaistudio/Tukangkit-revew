@@ -7,6 +7,11 @@ function footprint(a){
  if(Number(a.rotation)===90||Number(a.rotation)===270){var swap=w;w=dep;dep=swap;}
  return {minX:(Number(p.x)||0)-w/2,maxX:(Number(p.x)||0)+w/2,minY:(Number(p.y)||0)-dep/2,maxY:(Number(p.y)||0)+dep/2};
 }
+function isCollisionObstacle(a){
+ // Walls, columns and explicit steel rods occupy real floor-plan space.
+ // Beams/ring beams are overhead members and do not block furniture below.
+ return !!a&&['DIND-BATA-001','KOL-BET-001','TUL-BESI-001'].indexOf(String(a.code||''))>=0;
+}
 function overlapArea(a,b){
  if(!a||!b)return 0;
  return Math.max(0,Math.min(a.maxX,b.maxX)-Math.max(a.minX,b.minX))*Math.max(0,Math.min(a.maxY,b.maxY)-Math.max(a.minY,b.minY));
@@ -34,7 +39,7 @@ function canPlaceAsset(asset,instances,originalPosition){
  for(var i=0;i<instances.length;i++){
   var other=instances[i];if(other===asset)continue;
   var isWall=other.code==='DIND-BATA-001';
-  if(!isWall&&isFixedAsset(other))continue;
+  if(!isWall&&!isCollisionObstacle(other))continue;
   var otherBox=footprint(other);if(!otherBox)continue;
   var previous=overlapArea(base,otherBox),next=overlapArea(candidate,otherBox);
   // Wall solids are physical barriers on BOTH faces: a new overlap means the
