@@ -33,7 +33,7 @@ function furnish(scene){
  items.push(add('bedside-right-001','BD-NSD-001',{width:.38,depth:.36,height:.5},{x:2.23,y:by+bedD*.34,z:0}));
  items.push(add('desk-001','BD-DSK-001',{width:1.0,depth:.5,height:.75},{x:w-.75,y:d-.35,z:0}));
  items.push(add('desk-chair-001','BD-CHR-001',{width:.45,depth:.45,height:.9},{x:w-.75,y:2.12,z:0}));
- // Mount the mirror on the inside face of the left wall; rotate its thin depth into the wall-normal axis.\n  items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.09,y:1.5,z:1.15},90));
+ // Mount on the inside face of the rear wall. Mirror geometry is built from metadata parts, so keep local rotation at zero; its thin depth already follows the wall normal.\n  items.push(add('wall-mirror-001','BD-MIR-001',{width:.55,depth:.03,height:1.2},{x:.65,y:d-(r.wallThickness||.12)/2-.015,z:1.15}));
  items.push(add('window-curtain-001','BD-CRT-001',{width:r.windowWidth+.25,depth:.04,height:1.5},{x:w/2,y:d-r.wallThickness/2-.02,z:r.windowSill-.15}));
  scene.instances.forEach(function(a){if(GROUP_BY_CODE[a.code]){a.assetGroup=GROUP_BY_CODE[a.code];a.roomId='bedroom';}});
  scene.summary.bedroomFurnitureCount=10;
