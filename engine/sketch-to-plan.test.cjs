@@ -36,3 +36,6 @@ assert.ok(html.includes('savePlanWorkspaceToCloud')&&html.includes('/rest/v1/pro
 assert.ok(html.includes('TukangKitGetPlanSnapshot')&&html.includes('TukangKitRestoreCloudPlan'),'cloud project round-trip must expose plan snapshot and restore bridges');
 
 assert.ok(source.includes('function loadProject(input)')&&source.includes('state.constructionWorkflow=input.constructionWorkflow'),'cloud restore must validate and restore the full plot, rooms, objects, utilities and construction workflow');
+
+assert.ok(html.includes('assets:assets')&&html.includes('forms:formState')&&html.includes('assetRab:rabState'),'cloud project must include 3D instances, calculator form values and editable asset RAB choices');
+assert.ok(html.includes('restoreProjectFormState(snapshot.forms)')&&html.includes('TukangKitAssetEditorBridge.setInstances(snapshot.assets)'),'cloud restore must repopulate calculator fields and 3D asset instances');
