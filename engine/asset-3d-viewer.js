@@ -241,10 +241,10 @@ function metadataParts(a,instances){
   add(canopy,h*.48,canopy,x,z+h*.72,y,0x477b4b,'tree-canopy-lower','cylinder');
   add(canopy*.72,h*.34,canopy*.72,x,z+h*.88,y,0x5c9259,'tree-canopy-upper','cylinder');
  }else if((code==='SITE-POOL-001'||code==='SITE-FISHPOND-001')&&w>0&&h>0){
-  var wallT=Math.max(.10,dep*.10),baseT=Math.max(.08,dep*.08),waterZ=z+h*.58;
+  var wallT=.12,baseT=.15,waterZ=z+h*.58;
   add(w,baseT,dep,x,z+baseT/2,y,0x8b999f,'pond-base');
-  add(w,waterZ,wallT,x,z+waterZ/2,y-h/2+wallT/2,0xb9c6ca,'pond-wall-front');
-  add(w,waterZ,wallT,x,z+waterZ/2,y+h/2-wallT/2,0xb9c6ca,'pond-wall-back');
+  add(w,waterZ,wallT,x,z+waterZ/2,y-dep/2+wallT/2,0xb9c6ca,'pond-wall-front');
+  add(w,waterZ,wallT,x,z+waterZ/2,y+dep/2-wallT/2,0xb9c6ca,'pond-wall-back');
   add(wallT,waterZ,dep,x-w/2+wallT/2,z+waterZ/2,y,0xb9c6ca,'pond-wall-left');
   add(wallT,waterZ,dep,x+w/2-wallT/2,z+waterZ/2,y,0xb9c6ca,'pond-wall-right');
   add(w-wallT*2,.025,dep-wallT*2,x,z+waterZ*.72,y,0x5ba9c8,'pond-water');
@@ -262,7 +262,7 @@ function metadataParts(a,instances){
  }else if(code==='SITE-GARDEN-001'&&w>0&&h>0){
   add(w,.08,dep,x,z+.04,y,0x62834b,'garden-bed');
   for(var gx=1;gx<4;gx++)add(.025,.025,dep*.88,x-w/2+w*gx/4,z+.095,y,0x9aaa78,'garden-row');
-  for(var gy=1;gy<4;gy++)add(w*.88,.025,.025,x,z+.095,y-h/2+h*gy/4,0x9aaa78,'garden-row');
+  for(var gy=1;gy<4;gy++)add(w*.88,.025,.025,x,z+.095,y-dep/2+dep*gy/4,0x9aaa78,'garden-row');
  }else if(code==='SITE-STAIR-001'&&w>0&&h>0){
   var steps=8,stepH=Math.max(.12,h/steps),stepD=dep/steps;
   for(var si=0;si<steps;si++)add(w,stepH*(si+1),stepD,x,z+stepH*(si+1)/2,y+dep/2-stepD*(si+.5),0x9a9b96,'stair-step');
