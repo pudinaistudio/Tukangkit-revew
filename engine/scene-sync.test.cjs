@@ -44,5 +44,6 @@ assert.match(viewer, /onAssetMoveStart/);
 assert.match(viewer, /onAssetMoveEnd/);
 assert.match(html, /updateExternalObjectPosition\(sourceId/);
 assert.match(html, /cancelExternalEdit/);
+assert.match(html, /selectSourceObject:function/);
 assert.match(html, /scene-sync\.js/);
 console.log('TukangKit shared 2D/3D editor sync: all tests passed');
