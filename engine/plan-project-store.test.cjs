@@ -11,6 +11,17 @@ const saved=store.save({marks,pxPerMeter:75,viewScale:1.5,viewX:-12,viewY:8,base
 assert.equal(saved.ok,true);
 const loaded=store.load(storage);
 assert.equal(loaded.ok,true);assert.equal(loaded.state.marks.length,2);assert.equal(loaded.state.pxPerMeter,75);assert.equal(loaded.state.viewScale,1.5);assert.equal(loaded.state.viewX,-12);assert.equal(loaded.state.baseDataUrl,'data:image/jpeg;base64,AAAA');
+
+const assets=[{id:'wall-1',code:'DIND-BATA-001',dimensions:{length:4,height:3,thickness:.12},position:{x:2,y:0,z:0}},{id:'door-1',code:'PNT-STD-001',dimensions:{width:.9,height:2.1}}];
+const assetRab={'ARS-DINDING-PASANG|m2':{specification:'Bata merah',brand:'Contoh',unitPrice:125000}};
+assert.equal(store.save({marks,assets,assetRab,assetRabProjectName:'Rumah uji'},storage).ok,true);
+const workspace=store.load(storage).state;
+assert.deepEqual(JSON.parse(JSON.stringify(workspace.assets)),assets,'guest local save must retain 3D asset geometry and positions');
+assert.deepEqual(JSON.parse(JSON.stringify(workspace.assetRab)),assetRab,'guest local save must retain RAB specifications and prices');
+assert.equal(workspace.assetRabProjectName,'Rumah uji');
+assert.equal(store.save({marks,assets:new Array(1001).fill({id:'x'})},storage).ok,false,'excessive asset collections must be rejected');
+assert.equal(store.save({marks,assetRab:[]},storage).ok,false,'RAB selections must be a keyed object');
+
 assert.equal(store.save({marks:'not-an-array'},storage).ok,false);
 assert.equal(store.save({marks:new Array(8001).fill({})},storage).ok,false);
 assert.equal(store.save({marks,baseDataUrl:'https://example.com/image.jpg'},storage).ok,true);
