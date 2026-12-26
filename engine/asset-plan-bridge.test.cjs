@@ -5,6 +5,9 @@ const objectPlan={rooms:[{name:'Ruang Uji',x:0,y:0,w:4,h:3}],objects:[
 {id:'bed-manual',kind:'bed',name:'Tempat tidur',x:1,y:.7,w:1.6,h:1.9},
 {id:'toilet-manual',kind:'toilet',name:'Kloset',x:.3,y:1.8,w:.55,h:.65},
 {id:'sink-manual',kind:'sink',name:'Wastafel',x:2.8,y:1.8,w:.55,h:.4},
+{id:'table-manual',kind:'table',name:'Meja',x:1,y:2,w:1.2,h:.7},
+{id:'chair-manual',kind:'chair',name:'Kursi',x:2,y:2,w:.45,h:.45},
+{id:'closet-manual',kind:'closet',name:'Lemari',x:3,y:2,w:1.2,h:.6},
 {id:'sofa-manual',kind:'sofa',name:'Sofa',x:1,y:1,w:1.8,h:.8},
 {id:'fridge-manual',kind:'fridge',name:'Kulkas',x:2,y:1,w:.7,h:.7},
 {id:'stove-manual',kind:'stove',name:'Kompor',x:2,y:2,w:.6,h:.6},
@@ -21,6 +24,9 @@ assert.equal(byCode('JND-STD-001').length,1,'Window unit should be passed into t
 assert.equal(byCode('BD-BED-001').length,1,'Bedroom furniture should be passed into the 3D scene.');
 assert.equal(byCode('KLOSET-001').length,1,'Toilet asset should be passed into the 3D scene.');
 assert.equal(byCode('WASTAFEL-001').length,1,'Sink asset should be passed into the 3D scene.');
+assert.equal(byCode('BD-DSK-001').length,1,'Table should be passed into the 3D scene.');
+assert.equal(byCode('BD-CHR-001').length,1,'Chair should be passed into the 3D scene.');
+assert.equal(byCode('BD-WRD-001').length,1,'Closet should be passed into the 3D scene.');
 assert.equal(byCode('FURN-SOFA-001').length,1,'Sofa should be passed into the 3D scene.');
 assert.equal(byCode('FURN-FRIDGE-001').length,1,'Fridge should be passed into the 3D scene.');
 assert.equal(byCode('FURN-STOVE-001').length,1,'Stove should be passed into the 3D scene.');
@@ -29,6 +35,7 @@ assert.equal(byCode('VEH-MOTO-001').length,1,'Motorcycle should be passed into t
 assert.equal(byCode('PAGAR-PANEL-001').length,1,'Fence should be passed into the 3D scene.');
 assert.equal(byCode('PNT-STD-001')[0].dimensions.height,2.1);
 assert.equal(byCode('JND-STD-001')[0].position.z,.9);
+assert.equal(linked.summary.objectAssetCount,12,'All supported furniture and site objects should be counted in the scene summary.');
 assert.equal(linked.summary.doorAssetCount,1);assert.equal(linked.summary.windowAssetCount,1);
 const noWindowHeight=api.build({rooms:objectPlan.rooms,objects:[{kind:'window',room:'Ruang Uji',x:1,y:2.94,w:1,h:.12}]},{wallHeight:3});
 assert.equal(noWindowHeight.instances.some(x=>x.code==='JND-STD-001'),false,'A window without explicit sill/head must not invent vertical dimensions.');
