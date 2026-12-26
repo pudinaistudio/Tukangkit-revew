@@ -1,6 +1,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const window={};vm.runInNewContext(fs.readFileSync('engine/asset-3d-viewer.js','utf8'),{window,Number,Math,Object,Array});
 const parts=window.TukangKit3DViewer.metadataParts;
+const sizeFor=window.TukangKit3DViewer.sizeFor;
+assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'KLOSET-001',dimensions:{width:.38,depth:.68,height:.42}}))),[.38,.68,.42]);
+assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'WASTAFEL-001',dimensions:{width:.6,depth:.45,height:.18}}))),[.6,.45,.18]);
 let p=parts({code:'KUS-PNT-001',dimensions:{width:.9,height:2.1,thickness:.05},position:{x:2,y:0,z:0}});
 assert.equal(p.length,3);assert.deepEqual(JSON.parse(JSON.stringify(p.map(x=>x.role))),['door-frame-left','door-frame-right','door-frame-head']);
 assert.ok(p.every(x=>x.size.every(n=>n>0)));
