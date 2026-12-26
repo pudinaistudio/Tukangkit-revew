@@ -22,7 +22,19 @@ var DEFINITIONS={
  'SKR-LST-001':{itemCode:'EL-SAKLAR',label:'Saklar lampu',category:'Elektrikal',unit:'unit',quantity:function(){return 1;},formula:'1 unit per aset saklar',brandRequired:true,specificationLabel:'Jenis saklar',specificationOptions:['Saklar tunggal','Saklar seri','Saklar tukar']},
  'STP-LST-001':{itemCode:'EL-STOP-KONTAK',label:'Stop kontak',category:'Elektrikal',unit:'unit',quantity:function(){return 1;},formula:'1 unit per aset stop kontak',brandRequired:true,specificationLabel:'Jenis stop kontak',specificationOptions:['Stop kontak tunggal','Stop kontak ganda','Stop kontak tahan air']},
  'GRL-VNT-001':{itemCode:'ARS-KISI-VENTILASI',label:'Kisi ventilasi dinding',category:'Ventilasi',unit:'unit',quantity:function(){return 1;},formula:'1 unit per aset kisi ventilasi',brandRequired:true,specificationLabel:'Material kisi',specificationOptions:['Aluminium','Baja','PVC']}
-};
+,
+ 'POND-BATU-001':{itemCode:"STR-PONDASI-BATU-KALI",label:"Pasangan pondasi batu kali (volume geometris)",category:"Pondasi",unit:"m3",quantity:function(d){return d.width*d.depth*d.height;},formula:"lebar × kedalaman × tinggi; bentuk trapesium perlu faktor bentuk terpisah",brandRequired:false,review:"Volume balok ini pendekatan geometri; penampang aktual pondasi harus sesuai gambar desain."},
+ 'URUG-PASIR-001':{itemCode:"TANAH-URUG-PASIR",label:"Urugan pasir",category:"Pekerjaan tanah",unit:"m3",quantity:function(d){return d.width*d.height*d.depth;},formula:"luas bidang × tebal lapisan",brandRequired:false,review:null},
+ 'BATA-MRH-001':{itemCode:"ARS-PASANG-BATA-MERAH",label:"Pasangan bata merah",category:"Pekerjaan dinding",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"panjang panel × tinggi panel; kurangi bukaan sebelum menghitung",brandRequired:true,review:null},
+ 'HEBEL-001':{itemCode:"ARS-PASANG-HEBEL",label:"Pasangan bata ringan",category:"Pekerjaan dinding",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"panjang panel × tinggi panel; kurangi bukaan sebelum menghitung",brandRequired:true,review:null},
+ 'KERAMIK-LANTAI-001':{itemCode:"FIN-KERAMIK-LANTAI",label:"Pemasangan keramik lantai",category:"Finishing",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"luas bidang; tambahkan waste sesuai pola dan ukuran potongan",brandRequired:true,review:null},
+ 'PIPA-PVC-001':{itemCode:"PLB-PIPA-PVC",label:"Pipa PVC",category:"Plumbing",unit:"m",quantity:function(d){return d.width;},formula:"panjang segmen pipa",brandRequired:true,review:null},
+ 'ELBOW-PVC-001':{itemCode:"PLB-ELBOW-PVC",label:"Elbow PVC",category:"Plumbing",unit:"unit",quantity:function(d){return 1;},formula:"1 unit per aset fitting",brandRequired:true,review:null},
+ 'KLOSET-001':{itemCode:"SAN-KLOSET",label:"Kloset",category:"Sanitasi",unit:"unit",quantity:function(d){return 1;},formula:"1 unit per aset",brandRequired:true,review:null},
+ 'WASTAFEL-001':{itemCode:"SAN-WASTAFEL",label:"Wastafel",category:"Sanitasi",unit:"unit",quantity:function(d){return 1;},formula:"1 unit per aset",brandRequired:true,review:null},
+ 'TOREN-001':{itemCode:"PLB-TOREN",label:"Tangki air",category:"Plumbing",unit:"unit",quantity:function(d){return 1;},formula:"1 unit per aset; kapasitas produk harus dipilih",brandRequired:true,review:null},
+ 'GENTENG-BIDANG-001':{itemCode:"ATAP-GENTENG",label:"Penutup atap genteng",category:"Pekerjaan atap",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"luas bidang atap miring, bukan proyeksi datar",brandRequired:true,review:null},
+ 'PAGAR-PANEL-001':{itemCode:"TAP-PANEL-PAGAR",label:"Panel pagar",category:"Pekerjaan tapak",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"panjang panel × tinggi panel",brandRequired:true,review:null}};
 function round(n){return Math.round(n*1000)/1000;}
 function build(instances){
  var rows=[],unmapped=[],warnings=[];
@@ -35,7 +47,7 @@ function build(instances){
  var grouped=Object.create(null);
  rows.forEach(function(r){var key=r.itemCode+'|'+r.unit;if(!grouped[key])grouped[key]=Object.assign({},r,{quantity:0,sourceAssetIds:[],sourceAssetCodes:[],sourceAssetCount:0});var g=grouped[key];g.quantity=round(g.quantity+r.quantity);g.sourceAssetIds=g.sourceAssetIds.concat(r.sourceAssetIds);g.sourceAssetCodes=g.sourceAssetCodes.concat(r.sourceAssetCodes);g.sourceAssetCount+=r.sourceAssetCount;});
  var result=Object.keys(grouped).map(function(k){return grouped[k];});
- return {ok:true,version:'0.3.0',rows:result,assetRows:rows,unmapped:unmapped,warnings:warnings,summary:{assetCount:(instances||[]).length,rabLineCount:result.length,unmappedAssetCount:unmapped.length,pricedLineCount:0,total:null,status:'needs-price-and-brand'}};
+ return {ok:true,version:'0.4.0',rows:result,assetRows:rows,unmapped:unmapped,warnings:warnings,summary:{assetCount:(instances||[]).length,rabLineCount:result.length,unmappedAssetCount:unmapped.length,pricedLineCount:0,total:null,status:'needs-price-and-brand'}};
 }
 window.TukangKitAssetRabBridge={version:'0.3.0',build:build};
 })();
