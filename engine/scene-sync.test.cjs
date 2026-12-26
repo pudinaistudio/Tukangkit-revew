@@ -5,10 +5,12 @@ const handlers = Object.create(null);
 const timers = [];
 let timerId = 0;
 let previewClicks = 0;
+const deleteToolbar = { disabled: true };
+const deletePanel = { disabled: true };
 const preview = { click(){ previewClicks += 1; } };
 const document = {
   addEventListener(name, callback){ handlers[name] = callback; },
-  getElementById(id){ return id === 'assetWorkshopPreview' ? preview : null; }
+  getElementById(id){ return id === 'assetWorkshopPreview' ? preview : id === 'asset3DDelete' ? deleteToolbar : id === 'assetSelectedDelete' ? deletePanel : null; }
 };
 const context = {
   document,
@@ -42,6 +44,8 @@ assert.equal(timers[2].delay, 300);
 timers[2].fn();
 assert.equal(selectedAssetId, 'asset-1');
 assert.equal(bridgeRefreshes, 1, 'newly inserted plan objects should be selected in the refreshed 3D viewer');
+assert.equal(deleteToolbar.disabled, false);
+assert.equal(deletePanel.disabled, false);
 handlers['tukangkit:design-view']({ detail: { view: '2d' } });
 handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projectId: 'p1', rooms: [{ id: 'r1' }] } } });
 assert.equal(timers.length, 3, '3D preview must stay idle while the user is in 2D');
