@@ -30,3 +30,12 @@ New editor operations should update this canonical scene first. The 2D renderer 
 - `importJSON()`, `exportJSON()`, `save()`, and `load()` use the canonical schema and separate storage key.
 
 The adapter is deliberately opt-in: merely loading it does not replace the active editor or silently overwrite the user's project.
+
+## Shared editor synchronization milestone
+
+- The 2D editor publishes a project-change event only after persisted project data actually changes; selection and camera-only changes do not cause a rebuild.
+- While the user is in 3D view, 2D plan changes refresh the 3D preview after a short debounce.
+- Dragging a plan-backed object in 3D updates the corresponding 2D object's top-left coordinates. The operation is recorded as one undoable edit, not one history entry per pointer movement.
+- A drag that does not move an object is canceled and does not add a no-op history entry.
+- 3D-originated edits do not trigger a redundant 3D reload, preserving the active viewer state.
+- 3D-only assets without a matching 2D source object remain 3D-only for now; the next integration milestone will map catalog additions, deletions, rotations, and dimensions into the shared project model.
