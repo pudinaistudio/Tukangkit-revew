@@ -27,9 +27,14 @@ function normalizeScene(input){
  return scene;
 }
 function fromSketch(project){
- project=isObject(project)?project:{};
+ project=isObject(project)?clone(project):{};
  var plot=project.plot||{};
- return normalizeScene({schema:SCHEMA,projectId:project.projectId||project.id,name:project.projectName||project.name,parcel:{width:plot.width||plot.w,depth:plot.depth||plot.h,polygon:plot.polygon},rooms:project.rooms,objects:project.objects,utilities:project.utilities,workflow:project.constructionWorkflow,levels:project.levels,assets:project.assets});
+ project.schema=SCHEMA;
+ project.projectId=project.projectId||project.id;
+ project.name=project.projectName||project.name;
+ project.parcel={width:plot.width||plot.w,depth:plot.depth||plot.h,polygon:plot.polygon};
+ project.workflow=project.constructionWorkflow||project.workflow;
+ return normalizeScene(project);
 }
 function toSketch(sceneInput){
  var s=normalizeScene(sceneInput);
