@@ -2,7 +2,8 @@
 'use strict';
 var rootId='tk-sketch-engine';
 var state={plotW:12,plotH:6,polygon:null,rooms:[],objects:[],utilities:[],projectId:'project-'+Date.now()+'-'+Math.floor(Math.random()*100000),projectName:'Proyek TukangKit',constructionWorkflow:null,utilityMode:null,selectedUtilityNode:null,selectedObject:null,selected:null,tool:'room',zoom:1,panX:0,panY:0,undo:[],redo:[],pointers:new Map(),gesture:null};
-var canvas,ctx,host,scale=34,origin={x:0,y:0},draft=null,drag=null,persistTimer=null;\nvar lastPublishedProjectJSON=null,externalEditOpen=false,lastChangeSource='2d';
+var canvas,ctx,host,scale=34,origin={x:0,y:0},draft=null,drag=null,persistTimer=null;
+var lastPublishedProjectJSON=null,externalEditOpen=false,lastChangeSource='2d';
 var $=function(id){return document.getElementById(id);};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var snap=function(v){return window.TukangKitVectorEditor?window.TukangKitVectorEditor.snap(v,.1):Math.round(v*10)/10;};
