@@ -38,6 +38,6 @@ assert.ok(html.includes('TukangKitGetPlanSnapshot')&&html.includes('TukangKitRes
 assert.ok(source.includes('function loadProject(input)')&&source.includes('state.constructionWorkflow=input.constructionWorkflow'),'cloud restore must validate and restore the full plot, rooms, objects, utilities and construction workflow');
 
 assert.ok(html.includes('assets:assets')&&html.includes('forms:formState')&&html.includes('assetRab:rabState'),'cloud project must include 3D instances, calculator form values and editable asset RAB choices');
-assert.ok(html.includes('restoreProjectFormState(snapshot.forms)')&&html.includes('TukangKitAssetEditorBridge.setInstances(snapshot.assets)'),'cloud restore must repopulate calculator fields and 3D asset instances');
+assert.ok(html.includes('restoreProjectFormState(data.forms)')&&html.includes('TukangKitAssetEditorBridge.setInstances(data.assets)')&&html.includes('window.TukangKitRestoreCloudPlan(p.data)'),'cloud restore must repopulate calculator fields and 3D asset instances');
 
 assert.ok(html.includes("el.type==='checkbox'||el.type==='radio')?'change':'input"),'restored checkbox and radio controls must trigger their change handlers');
