@@ -12,6 +12,7 @@ function bounds(asset,d,pos,rotation){
  else if(code==='PEL-BET-001'||code==='POND-SET-001'||code==='ATAP-PEL-001'){x=d.length;y=d.width;z=d.thickness;}
  else if(code==='PNT-STD-001'||code==='JND-STD-001'){x=d.width;y=d.thickness;z=d.height;}
  else if(code==='TUL-BESI-001'){x=d.length;y=d.diameter;z=d.diameter;}
+ else if(d.width!==undefined&&d.depth!==undefined&&d.height!==undefined){x=d.width;y=d.depth;z=d.height;}
  if(rotation===90||rotation===270){var t=x;x=y;y=t;}
  return {min:{x:pos.x-x/2,y:pos.y-y/2,z:pos.z},max:{x:pos.x+x/2,y:pos.y+y/2,z:pos.z+z}};
 }
@@ -53,5 +54,5 @@ function transformAssembly(instances,options){
  });
  return {ok:true,instances:result,rotation:turn,pivot:{x:Number(pivot.x||0),y:Number(pivot.y||0),z:Number(pivot.z||0)},translation:{x:Number(move.x||0),y:Number(move.y||0),z:Number(move.z||0)}};
 }
-window.TukangKitAssetAssembly={version:'0.2.0',assemble:assemble,transformAssembly:transformAssembly};
+window.TukangKitAssetAssembly={version:'0.3.0',assemble:assemble,transformAssembly:transformAssembly};
 })();
