@@ -100,8 +100,8 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   if(!o||!objectCode[o.kind]){if(o&&['door','window'].indexOf(o.kind)<0)warnings.push('Objek "'+String(o.name||o.kind||'tanpa nama')+'" belum memiliki aset 3D terhubung; tetap dipertahankan pada denah 2D.');return;}
   var code=objectCode[o.kind],width=Math.max(0,n(o.w)),depth=Math.max(0,n(o.h)),dimensions;
   if(o.kind==='bed'){
-   dimensions={width:Math.max(1,Math.min(2.2,width)),depth:Math.max(1.8,Math.min(2.4,depth)),height:.38};
-   if(dimensions.width!==width||dimensions.depth!==depth)warnings.push('Ukuran aset 3D tempat tidur disesuaikan ke rentang katalog; periksa kembali kecocokannya dengan denah 2D.');
+   dimensions={width:width,depth:depth,height:.38};
+   if(width<1||width>2.2||depth<1.8||depth>2.4)warnings.push('Ukuran tempat tidur di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
   }else if(o.kind==='table'){
    dimensions={width:width,depth:depth,height:.75};
   }else if(o.kind==='chair'){
@@ -139,9 +139,10 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   }else if(o.kind==='tv'){
    dimensions={width:width,depth:Math.max(.08,depth),height:.75};
   }else if(o.kind==='toilet'){
-   dimensions={width:Math.max(.3,Math.min(.8,width)),depth:Math.max(.5,Math.min(1,depth)),height:.42};
+   dimensions={width:width,depth:depth,height:.42};
+    if(width<.3||width>.8||depth<.5||depth>1)warnings.push('Ukuran kloset di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
   }else{
-   dimensions={width:Math.max(.3,Math.min(1.5,width)),depth:Math.max(.25,Math.min(.8,depth)),height:.18};
+   dimensions={width:width,depth:depth,height:.18};
   }
   var center=objectCenter(o),rotation=[0,90,180,270].indexOf(Number(o.rotation))>=0?Number(o.rotation):0;
   instances.push({id:'plan-object-'+i,code:code,dimensions:dimensions,position:{x:center.x,y:center.y,z:0},rotation:rotation,sourceObjectId:o.id||null});
