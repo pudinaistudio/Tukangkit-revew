@@ -35,6 +35,7 @@ handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projec
 assert.equal(timers.length, 1, '3D preview must stay idle while the user is in 2D');
 const sketch = fs.readFileSync(require.resolve('./sketch-to-plan.js'), 'utf8');
 const viewer = fs.readFileSync(require.resolve('./asset-3d-viewer.js'), 'utf8');
+const sync = fs.readFileSync(require.resolve('./scene-sync.js'), 'utf8');
 const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 assert.match(sketch, /beginExternalEdit:function/);
 assert.match(sketch, /updateExternalObjectPosition:function/);
@@ -44,6 +45,9 @@ assert.match(viewer, /onAssetMoveStart/);
 assert.match(viewer, /onAssetMoveEnd/);
 assert.match(html, /updateExternalObjectPosition\(sourceId/);
 assert.match(html, /cancelExternalEdit/);
-assert.match(html, /selectSourceObject:function/);
+assert.match(sync, /selectSourceObject:function/);
+assert.match(html, /planKindsByCode/);
+assert.match(html, /removeExternalObject/);
+assert.match(html, /updateExternalObject/);
 assert.match(html, /scene-sync\.js/);
 console.log('TukangKit shared 2D/3D editor sync: all tests passed');
