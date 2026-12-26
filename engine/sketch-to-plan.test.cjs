@@ -30,3 +30,7 @@ assert.ok(source.includes('pkg.workflow=state.constructionWorkflow'),'final pack
 assert.ok(source.includes('function schedulePersistProject()')&&source.includes('setTimeout(function(){persistTimer=null;try{persistProject();}catch(e){}},180)')&&source.includes('schedulePersistProject();'),'committed sketch edits must be saved automatically after a short debounce');assert.ok(source.includes("window.addEventListener('pagehide',flushProjectSave)")&&source.includes("document.visibilityState==='hidden'") ,'pending autosave must flush when the page is hidden or closed');
 assert.ok(source.includes('function snapshotData()')&&source.includes('state.redo.push(JSON.stringify(snapshotData()))')&&source.includes('state.undo.push(JSON.stringify(snapshotData()))'),'undo and redo must preserve utilities, parcel geometry, and workflow state');
 assert.ok(source.includes('pkg.workflow'),'final package must render the workflow stored in the construction package');
+
+assert.ok(html.includes('data-open-plan=')&&html.includes('data-duplicate=')&&html.includes('data-rename='),'project list must support opening, duplicating, and renaming saved projects');
+assert.ok(html.includes('savePlanWorkspaceToCloud')&&html.includes('/rest/v1/projek?select=id')&&html.includes('data:data'),'plan save must persist workspace JSON to authenticated project row');
+assert.ok(html.includes('TukangKitGetPlanSnapshot')&&html.includes('TukangKitRestoreCloudPlan'),'cloud project round-trip must expose plan snapshot and restore bridges');

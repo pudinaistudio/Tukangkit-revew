@@ -604,7 +604,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <div class="row"><button type="button" id="planCalibrate">📏 Atur skala denah</button><button type="button" id="planScaleReset">↺ Skala awal</button><strong id="planZoomLabel">100%</strong><button type="button" id="planPanToggle" aria-label="Geser area denah" title="Mode geser area">✋</button></div>
     <p class="hint" id="planScaleStatus">Skala belum dikalibrasi — mode sketsa 60 px/m.</p>
     <p class="hint" id="planToolHint">Pilih ikon alat, tentukan ukuran, lalu sentuh posisi pada gambar untuk menempatkannya.</p>
-    <div class="row"><button id="planAddNote">Tambahkan catatan</button><button type="button" id="planSaveProject" class="main">Simpan proyek</button><button class="plan-action" id="planPrint" type="button" title="Cetak denah" aria-label="Cetak denah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 11h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><button class="plan-action main" id="planExport" type="button" title="Simpan gambar ke Galeri" aria-label="Simpan gambar ke Galeri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="row"><label for="planProjectName">Nama proyek</label><input id="planProjectName" type="text" maxlength="120" placeholder="Contoh: Rumah tinggal 1 lantai" style="flex:1;min-width:130px"><button id="planAddNote">Tambahkan catatan</button><button type="button" id="planSaveProject" class="main">Simpan proyek</button><button class="plan-action" id="planPrint" type="button" title="Cetak denah" aria-label="Cetak denah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 11h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><button class="plan-action main" id="planExport" type="button" title="Simpan gambar ke Galeri" aria-label="Simpan gambar ke Galeri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </div>
   <div class="plan-floating-tools" aria-label="Kontrol cepat kanvas">
     <button type="button" id="planZoomIn" title="Perbesar" aria-label="Perbesar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5M10.8 7.5v6.6M7.5 10.8h6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -2071,7 +2071,7 @@ update();
 
 /* Akun dan proyek memakai Supabase (proyek tukangkit). Kunci anon memang bersifat publik; data dilindungi RLS di server. */
 var SB='https://jukqakkynabrsgpvupcv.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1a3Fha2t5bmFicnNncHZ1cGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MzcwNDUsImV4cCI6MjExMzMxMzA0NX0.Y4FcZ63k4Ai5JaF_Ufsc1hRXqwu7CqP5hS_RscVSBFI';
-var FREE_LIMIT=3,session=null,plist=[],gmode='login',mem={},plan={paket:'gratis',batas_proyek:3,pro_mulai:null,pro_berakhir:null};
+var FREE_LIMIT=3,session=null,plist=[],currentPlanProjectId=null,gmode='login',mem={},plan={paket:'gratis',batas_proyek:3,pro_mulai:null,pro_berakhir:null};
 var store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
 var esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 var rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
@@ -2130,7 +2130,7 @@ async function loadP(){
   const t=await fresh();if(!t){plist=[];return}
   try{
     const a=await api('/rest/v1/projek?select=*&order=dibuat.desc',{},t);
-    plist=a.map(p=>({id:p.id,name:p.nama,kind:p.jenis,date:new Date(p.dibuat).toLocaleDateString('id-ID'),rows:p.baris,total:Number(p.total)}));
+    plist=a.map(p=>({id:p.id,name:p.nama,kind:p.jenis,date:new Date(p.dibuat).toLocaleDateString('id-ID'),rows:Array.isArray(p.baris)?p.baris:[],total:Number(p.total),data:p.data&&typeof p.data==='object'?p.data:{},updated:p.diubah||p.dibuat}));
   }catch(e){$('#plimit').textContent=typeof e==='string'?e:'Proyek belum bisa dimuat.'}
 }
 function gate(on){$('#gate').hidden=!on;if(on){$('#gerr').textContent='';$('#ge').focus()}}
@@ -2194,20 +2194,57 @@ function renderA(){
   el.innerHTML='<h3>'+esc(session.nama||'Pengguna')+'</h3><p class="note">'+esc(session.email)+'</p><p><b>Status paket:</b> '+esc(status)+'</p><p class="note">Paket Pro tersedia 30, 90, 180, atau 365 hari. Aktivasi dilakukan oleh Owner.</p><button id="aout">Keluar</button>';
   $('#aout').onclick=async()=>{
     try{await api('/auth/v1/logout',{method:'POST'},session.token)}catch(e){}
-    session=null;plist=[];plan={paket:'gratis',batas_proyek:3};store.set('tk_sb','');renderA();renderP();setGMode('login');gate(true);
+    session=null;plist=[];currentPlanProjectId=null;plan={paket:'gratis',batas_proyek:3};store.set('tk_sb','');renderA();renderP();setGMode('login');gate(true);
   };
 }
 function renderP(){
   const l=$('#plist');
   if(!session){l.innerHTML='<div class="card"><p>Masuk untuk menyimpan dan membuka proyek.</p><button class="main" id="pgo">Masuk atau daftar</button></div>';$('#pgo').onclick=()=>gate(true);$('#plimit').textContent='';return}
-  l.innerHTML=plist.length?plist.map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p class="note">'+esc(p.kind)+', '+esc(p.date)+'</p><table>'+p.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+(p.total?'<div class="big">'+esc(rp(p.total))+'</div>':'')+'<button class="danger" data-id="'+esc(p.id)+'">Hapus</button></div>').join(''):'<div class="card"><p>Belum ada proyek. Simpan hasil hitungan dari tab Hitung.</p></div>';
+  l.innerHTML=plist.length?plist.map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p class="note">'+esc(p.kind)+', '+esc(p.date)+'</p><table>'+p.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+(p.total?'<div class="big">'+esc(rp(p.total))+'</div>':'')+(p.data&&p.data.plan?'<button class="main" data-open-plan="'+esc(p.id)+'">Buka denah</button> ':'')+'<button data-duplicate="'+esc(p.id)+'">Duplikasi</button> <button data-rename="'+esc(p.id)+'">Ganti nama</button> <button class="danger" data-id="'+esc(p.id)+'">Hapus</button></div>').join(''):'<div class="card"><p>Belum ada proyek. Buat denah atau simpan hasil hitungan dari tab Hitung.</p></div>';
+  l.querySelectorAll('[data-open-plan]').forEach(b=>b.onclick=()=>{
+    const p=plist.find(x=>x.id===b.dataset.openPlan);if(!p||!p.data||!p.data.plan)return;
+    currentPlanProjectId=p.id;const name=$('#planProjectName');if(name)name.value=p.name;
+    if(window.TukangKitRestoreCloudPlan){const result=window.TukangKitRestoreCloudPlan(p.data.plan);if(!result||!result.ok)$('#plimit').textContent='Denah belum dapat dibuka: '+(result&&result.error||'data tidak valid');}
+  });
+  l.querySelectorAll('[data-duplicate]').forEach(b=>b.onclick=async()=>{
+    const p=plist.find(x=>x.id===b.dataset.duplicate);if(!p)return;
+    if(plan.paket==='gratis'&&plist.length>=(plan.batas_proyek??FREE_LIMIT)){ $('#plimit').textContent='Batas proyek Gratis tercapai. Hapus proyek lama atau minta Owner mengaktifkan Pro.';return; }
+    b.disabled=true;
+    try{const t=await fresh();if(!t)throw'Sesi berakhir. Masuk kembali.';const body={nama:(p.name+' - salinan').slice(0,120),jenis:p.kind,baris:p.rows,total:p.total,data:p.data||{}};await api('/rest/v1/projek',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)},t);await loadP();renderP();renderA();}
+    catch(e){$('#plimit').textContent=typeof e==='string'?e:'Duplikasi proyek gagal.';b.disabled=false;}
+  });
+  l.querySelectorAll('[data-rename]').forEach(b=>b.onclick=async()=>{
+    const p=plist.find(x=>x.id===b.dataset.rename);if(!p)return;
+    const name=window.prompt('Nama proyek baru:',p.name);if(name===null)return;
+    const next=name.trim();if(!next||next.length>120){$('#plimit').textContent='Nama proyek harus 1–120 karakter.';return;}
+    b.disabled=true;
+    try{const t=await fresh();if(!t)throw'Sesi berakhir. Masuk kembali.';await api('/rest/v1/projek?id=eq.'+encodeURIComponent(p.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({nama:next,diubah:new Date().toISOString()})},t);await loadP();renderP();renderA();}
+    catch(e){$('#plimit').textContent=typeof e==='string'?e:'Nama proyek gagal diubah.';b.disabled=false;}
+  });
   l.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{
     if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Ketuk lagi untuk menghapus';return}
     b.disabled=true;
-    try{const t=await fresh();await api('/rest/v1/projek?id=eq.'+encodeURIComponent(b.dataset.id),{method:'DELETE'},t);await loadP()}catch(e){}
+    try{const t=await fresh();await api('/rest/v1/projek?id=eq.'+encodeURIComponent(b.dataset.id),{method:'DELETE'},t);if(currentPlanProjectId===b.dataset.id)currentPlanProjectId=null;await loadP()}catch(e){$('#plimit').textContent=typeof e==='string'?e:'Penghapusan proyek gagal.';}
     renderP();renderA();
   });
   $('#plimit').textContent='Paket Gratis: '+plist.length+' dari '+FREE_LIMIT+' proyek tersimpan.';
+}
+async function savePlanWorkspaceToCloud(snapshot){
+  const t=await fresh();if(!t)throw'Sesi masuk diperlukan untuk menyimpan proyek ke akun.';
+  const existing=currentPlanProjectId?plist.find(p=>p.id===currentPlanProjectId):null;
+  if(!existing&&plan.paket==='gratis'&&plist.length>=(plan.batas_proyek??FREE_LIMIT))throw'Batas proyek Gratis tercapai. Hapus proyek lama atau minta Owner mengaktifkan Pro.';
+  const name=(($('#planProjectName')||{}).value||'').trim().slice(0,120)||'Denah tanpa nama';
+  const currentData=existing&&existing.data&&typeof existing.data==='object'?existing.data:{};
+  const data=Object.assign({},currentData,{version:1,plan:snapshot});
+  const rows=[['Denah',String((snapshot.marks||[]).length)+' objek / coretan'],['Skala',Number(snapshot.pxPerMeter||60).toFixed(1)+' px/m']];
+  const body={nama:name,jenis:existing?existing.kind:'Denah / Rancangan',baris:existing&&existing.rows&&existing.rows.length?existing.rows:rows,total:existing?existing.total:0,data:data,diubah:new Date().toISOString()};
+  if(existing)await api('/rest/v1/projek?id=eq.'+encodeURIComponent(existing.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)},t);
+  else{
+    const inserted=await api('/rest/v1/projek?select=id',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)},t);
+    if(!Array.isArray(inserted)||!inserted[0]||!inserted[0].id)throw'Proyek tersimpan tetapi ID tidak diterima. Muat ulang daftar proyek untuk memeriksa hasilnya.';
+    currentPlanProjectId=inserted[0].id;
+  }
+  await loadP();renderP();renderA();return {ok:true,id:currentPlanProjectId,name:name};
 }
 function priceCalc(){
   const main=lastRows.find(r=>typeof r[2]==='number'),pr=parseFloat($('#price').value)||0;
@@ -2884,12 +2921,30 @@ function savePlanProject(silent){
 function restorePlanProject(){
  var store=window.TukangKitPlanProjectStore;if(!store)return;
  var result=store.load();if(!result.ok||!result.state)return;
- var state=result.state;marks=state.marks;pxPerMeter=state.pxPerMeter;viewScale=state.viewScale;viewX=state.viewX;viewY=state.viewY;
+ var state=result.state;marks=state.marks;pxPerMeter=state.pxPerMeter;viewScale=state.viewScale;viewX=state.viewX;viewY=state.viewY;base=null;
  if(state.baseDataUrl){var restored=new Image();restored.onload=function(){base=restored;paint();};restored.onerror=function(){base=null;paint();$('planSavedHint').textContent='Objek dan ukuran dipulihkan, tetapi gambar latar tidak dapat dibuka.';};restored.src=state.baseDataUrl;}
  $('planScaleStatus').textContent='Skala proyek dipulihkan: '+pxPerMeter.toFixed(1)+' piksel per meter.';
  $('planSavedHint').textContent='Proyek denah terakhir dipulihkan dari penyimpanan perangkat.';
 }
-$('planSaveProject').addEventListener('click',function(){savePlanProject(false);});
+window.TukangKitGetPlanSnapshot=function(){return JSON.parse(JSON.stringify({marks:marks,pxPerMeter:pxPerMeter,viewScale:viewScale,viewX:viewX,viewY:viewY,baseDataUrl:planBaseSnapshot()}));};
+window.TukangKitRestoreCloudPlan=function(snapshot){
+ var store=window.TukangKitPlanProjectStore;if(!store||!snapshot||!Array.isArray(snapshot.marks))return {ok:false,error:'Format denah tidak valid.'};
+ var result=store.save(snapshot);if(!result.ok)return {ok:false,error:'Data denah terlalu besar atau tidak valid.'};
+ base=null;restorePlanProject();paint();openPlanEditor();return {ok:true};
+};
+$('planSaveProject').addEventListener('click',async function(){
+ var button=$('planSaveProject');button.disabled=true;
+ try{
+  savePlanProject(true);
+  if(!session){$('planSavedHint').textContent='Denah tersimpan di perangkat ini. Masuk untuk menyimpan salinan ke akun dan membukanya di perangkat lain.';gate(true);return;}
+  var snapshot=window.TukangKitGetPlanSnapshot&&window.TukangKitGetPlanSnapshot();
+  if(!snapshot)throw'Mesin denah belum siap mengambil data proyek.';
+  $('planSavedHint').textContent='Menyimpan denah ke akun...';
+  var result=await savePlanWorkspaceToCloud(snapshot);
+  $('planSavedHint').textContent='Proyek "'+result.name+'" tersimpan ke akun dan perangkat ini. Anda dapat membukanya dari menu Proyek.';
+ }catch(e){$('planSavedHint').textContent=typeof e==='string'?e:'Proyek belum berhasil disimpan ke akun.';}
+ finally{button.disabled=false;}
+});
 restorePlanProject();
 
 $('planToolHint').textContent='Pilih ikon dan ukuran. Objek muncul sebagai bayangan; sentuh sekali untuk memasang. Objek yang sudah terpasang dapat dipilih dan digeser tanpa membuat salinan. Gunakan Atur skala denah dengan dua titik berjarak diketahui agar ukuran simbol lebih sesuai.';
