@@ -26,7 +26,7 @@ document.addEventListener('tukangkit:project-change',function(event){
  },240);
 });
 root.TukangKitSceneSync={
- version:'1.0.0',
+ version:'1.1.0',
  getView:function(){return view;},
  refresh:refreshFromPlan,
  selectSourceObject:function(id){pendingSourceObjectId=String(id||'');if(view==='3d')setTimeout(consumePendingSelection,300);return !!pendingSourceObjectId;},
