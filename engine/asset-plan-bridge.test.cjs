@@ -3,6 +3,16 @@ const objectPlan={rooms:[{name:'Ruang Uji',x:0,y:0,w:4,h:3}],objects:[
 {id:'door-manual',kind:'door',name:'Pintu depan',room:'Ruang Uji',from:'Luar',to:'Ruang Uji',x:1.55,y:-.06,w:.9,h:.12,height:2.1},
 {id:'window-manual',kind:'window',name:'Jendela belakang',room:'Ruang Uji',x:1.4,y:2.94,w:1.2,h:.12,sill:.9,head:2.1},
 {id:'bed-manual',kind:'bed',name:'Tempat tidur',x:1,y:.7,w:1.6,h:1.9,height:1.85},
+{id:'mattress',kind:'mattress',x:.5,y:.5,w:1.6,h:1.9,height:.12},
+{id:'pillow',kind:'pillow',x:.5,y:.5,w:.5,h:.35,height:.15},
+{id:'nightstand',kind:'nightstand',x:.5,y:.5,w:.5,h:.45,height:.5},
+{id:'mirror',kind:'mirror',x:.5,y:.5,w:.55,h:.03,height:1.2},
+{id:'curtain',kind:'curtain',x:.5,y:.5,w:1.5,h:.04,height:1.5},
+{id:'lamp',kind:'lamp',x:.5,y:.5,w:.3,h:.3,height:.06},
+{id:'ceilingfan',kind:'ceilingfan',x:.5,y:.5,w:1.2,h:1.2,height:.2},
+{id:'switch',kind:'switch',x:.5,y:.5,w:.08,h:.03,height:.03},
+{id:'socket',kind:'socket',x:.5,y:.5,w:.08,h:.03,height:.03},
+{id:'vent',kind:'vent',x:.5,y:.5,w:.3,h:.1,height:.15},
 {id:'toilet-manual',kind:'toilet',name:'Kloset',x:.3,y:1.8,w:.55,h:.65},
 {id:'sink-manual',kind:'sink',name:'Wastafel',x:2.8,y:1.8,w:.55,h:.4},
 {id:'table-manual',kind:'table',name:'Meja',x:1,y:2,w:1.2,h:.7},
@@ -24,6 +34,16 @@ assert.equal(byCode('PNT-STD-001').length,1,'Door leaf should be passed into the
 assert.equal(byCode('JND-STD-001').length,1,'Window unit should be passed into the 3D scene.');
 assert.equal(byCode('BD-BED-001').length,1,'Bedroom furniture should be passed into the 3D scene.');
 assert.equal(byCode('BD-BED-001')[0].dimensions.height,1.85,'editable 2D object height must carry through to the 3D asset.');
+assert.equal(byCode('BD-MAT-001').length,1,'Mattress catalog items should project into 3D.');
+assert.equal(byCode('BD-PIL-001').length,1,'Pillow catalog items should project into 3D.');
+assert.equal(byCode('BD-NSD-001').length,1,'Nightstands should project into 3D.');
+assert.equal(byCode('BD-MIR-001').length,1,'Mirrors should project into 3D.');
+assert.equal(byCode('BD-CRT-001').length,1,'Curtains should project into 3D.');
+assert.equal(byCode('LMP-LED-001').length,1,'Lights should project into 3D.');
+assert.equal(byCode('KIP-PLF-001').length,1,'Ceiling fans should project into 3D.');
+assert.equal(byCode('SKR-LST-001').length,1,'Switches should project into 3D.');
+assert.equal(byCode('STP-LST-001').length,1,'Sockets should project into 3D.');
+assert.equal(byCode('GRL-VNT-001').length,1,'Vent grilles should project into 3D.');
 assert.equal(byCode('KLOSET-001').length,1,'Toilet asset should be passed into the 3D scene.');
 assert.equal(byCode('WASTAFEL-001').length,1,'Sink asset should be passed into the 3D scene.');
 assert.equal(byCode('BD-DSK-001').length,1,'Table should be passed into the 3D scene.');
