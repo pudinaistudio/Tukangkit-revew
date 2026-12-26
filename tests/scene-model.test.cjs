@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const model = require('../engine/scene-model.js');
 const legacy = {
-  projectId: 'legacy-1', projectName: 'Kamar 4x3',
+  projectId: 'legacy-1', projectName: 'Kamar 4x3', customLegacySetting: { keep: true },
   plot: { width: 4, depth: 3, polygon: [[0,0],[4,0],[4,3],[0,3]] },
   rooms: [{ id: 'r1', name: 'Kamar', x: 0, y: 0, w: 4, h: 3 }],
   objects: [{ id: 'bed1', kind: 'bed', name: 'Kasur', x: 1, y: 1, w: 2, h: 1.6, rotation: 90 }],
@@ -16,6 +16,7 @@ const roundTrip = model.toSketch(scene);
 assert.equal(roundTrip.rooms[0].id, 'r1');
 assert.equal(roundTrip.objects[0].kind, 'bed');
 assert.equal(roundTrip.utilities.length, 1);
+assert.deepEqual(roundTrip.customLegacySetting, { keep: true });
 const history = model.createHistory(scene);
 assert.equal(history.addObject({ id: 'chair1', kind: 'chair', x: 1, y: 1, w: .5, h: .5 }).ok, true);
 assert.equal(history.get().objects.length, 2);
