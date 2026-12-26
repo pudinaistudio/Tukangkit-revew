@@ -4,7 +4,7 @@ function snapValue(value,step){
  var n=Number(value),grid=Number(step);
  if(!Number.isFinite(n))return 0;
  if(!Number.isFinite(grid)||grid<.01||grid>1)grid=.05;
- return Math.round(n/grid)*grid;
+ return Number((Math.round(n/grid)*grid).toFixed(6));
 }
 function snapPosition(position,step){
  position=position||{};
