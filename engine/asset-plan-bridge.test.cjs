@@ -55,4 +55,20 @@ assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('toilet-wide').dimensi
 assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('sink-custom').dimensions)),{width:.72,depth:.46,height:.18},'3D fixture dimensions must preserve the exact 2D footprint');
 assert.ok(dimensionParity.warnings.some(x=>x.includes('Ukuran tempat tidur di luar rentang katalog umum')),'out-of-range furniture must be disclosed without changing its footprint');
 
+
+vm.runInNewContext(fs.readFileSync('engine/asset-rab-bridge.js','utf8'),{window,Math,Number,Object,String,Array});
+const rabPlan={rooms:[{name:'Ruang uji',x:0,y:0,w:4,h:3}],objects:[
+{id:'door-front',kind:'door',name:'Pintu depan',room:'Ruang uji',from:'Luar',to:'Ruang uji',x:1.55,y:-.06,w:.9,h:.12,height:2.1},
+{id:'window-back',kind:'window',name:'Jendela belakang',room:'Ruang uji',x:1.4,y:2.94,w:1.2,h:.12,sill:.9,head:2.1}
+]};
+function buildPlanRab(height){const scene=api.build(rabPlan,{wallHeight:height});assert.equal(scene.ok,true);return {scene,rab:window.TukangKitAssetRabBridge.build(scene.instances)};}
+const measured=buildPlanRab(3),measuredWall=measured.rab.rows.find(x=>x.itemCode==='ARS-DINDING-PASANG');
+assert.ok(measuredWall,'generated wall panels must become a billable RAB wall row');
+assert.equal(measuredWall.quantity,38.67,'wall area must deduct the measured door and window openings');
+assert.equal(measured.rab.rows.find(x=>x.itemCode==='ARS-UNIT-PINTU').quantity,1);
+assert.equal(measured.rab.rows.find(x=>x.itemCode==='ARS-UNIT-JENDELA').quantity,1);
+const taller=buildPlanRab(3.2),tallerWall=taller.rab.rows.find(x=>x.itemCode==='ARS-DINDING-PASANG');
+assert.equal(tallerWall.quantity,41.47,'changing generated wall height must recalculate RAB quantity');
+assert.notEqual(tallerWall.quantity,measuredWall.quantity);
+
 console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
