@@ -35,4 +35,29 @@ for (const match of inlineScripts) {
   new vm.Script(code, { filename: 'index.html:inline-' + (++checked) });
 }
 assert.ok(checked > 0, 'Harus ada skrip inline yang diperiksa.');
-console.log('PASS: kontrol tutup editor, pelestarian isi, file skrip lokal, dan sintaks skrip inline.');
+
+const sectionIds = new Set(
+  Array.from(html.matchAll(/<section\b[^>]*\bid=["']([^"']+)["'][^>]*>/gi), match => match[1])
+);
+const navButtons = Array.from(html.matchAll(/<button\b([^>]*\bdata-t=["']([^"']+)["'][^>]*)>([\s\S]*?)<\/button>/gi));
+assert.ok(navButtons.length >= 5, 'Navigasi utama harus menyediakan lima jalur inti.');
+for (const match of navButtons) {
+  const target = match[2];
+  assert.ok(sectionIds.has(target), 'Tujuan navigasi tidak memiliki section: ' + target);
+  assert.ok(/data-t=["'][^"']+["']/.test(match[1]), 'Tombol navigasi harus memiliki tujuan data-t.');
+  assert.ok(match[3].replace(/<[^>]*>/g, '').trim(), 'Tombol navigasi harus memiliki nama yang terlihat.');
+}
+
+const goControls = Array.from(html.matchAll(/<[^>]+\bdata-go=["']([^"']+)["'][^>]*>/gi), match => match[1]);
+for (const target of goControls) {
+  assert.ok(sectionIds.has(target), 'Tujuan pintasan data-go tidak ditemukan: ' + target);
+}
+
+const allButtons = Array.from(html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi));
+for (const match of allButtons) {
+  const visibleName = match[2].replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const hasAccessibleName = visibleName || /\baria-label=["'][^"']+["']|\btitle=["'][^"']+["']/i.test(match[1]);
+  assert.ok(hasAccessibleName, 'Tombol tanpa nama aksesibel: ' + match[0].slice(0, 180));
+}
+
+console.log('PASS: kontrol editor, navigasi/pintasan, nama aksesibel tombol, file skrip lokal, dan sintaks skrip inline.');
