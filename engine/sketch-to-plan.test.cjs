@@ -41,3 +41,5 @@ assert.ok(html.includes('assets:assets')&&html.includes('forms:formState')&&html
 assert.ok(html.includes('restoreProjectFormState(data.forms)')&&html.includes('TukangKitAssetEditorBridge.setInstances(data.assets)')&&html.includes('window.TukangKitRestoreCloudPlan(p.data)'),'cloud restore must repopulate calculator fields and 3D asset instances');
 
 assert.ok(html.includes("el.type==='checkbox'||el.type==='radio')?'change':'input"),'restored checkbox and radio controls must trigger their change handlers');
+
+assert.ok(html.includes("el.id==='tk-project-switch'"),'cloud restore must not trigger the local-project selector and overwrite the cloud project');

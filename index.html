@@ -2232,7 +2232,7 @@ function renderP(){
 function captureProjectFormState(){
  const out={};
  document.querySelectorAll('main input[id],main select[id],main textarea[id]').forEach(function(el){
-  if(el.closest('#planEditor')||el.type==='file'||el.type==='password'||el.type==='hidden'||el.type==='button'||el.type==='submit')return;
+  if(el.closest('#planEditor')||el.id==='tk-project-switch'||el.type==='file'||el.type==='password'||el.type==='hidden'||el.type==='button'||el.type==='submit')return;
   out[el.id]=(el.type==='checkbox'||el.type==='radio')?{checked:!!el.checked,value:el.value}:el.value;
  });
  return out;
@@ -2241,7 +2241,7 @@ function restoreProjectFormState(saved){
  if(!saved||typeof saved!=='object')return;
  Object.keys(saved).forEach(function(id){
   const el=document.getElementById(id),value=saved[id];
-  if(!el||el.closest('#planEditor')||el.type==='file'||el.type==='password'||el.type==='hidden')return;
+  if(!el||el.closest('#planEditor')||el.id==='tk-project-switch'||el.type==='file'||el.type==='password'||el.type==='hidden')return;
   if(value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'checked')){el.checked=!!value.checked;}
   else if(typeof value==='string'||typeof value==='number')el.value=String(value);
   el.dispatchEvent(new Event((el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio')?'change':'input',{bubbles:true}));
