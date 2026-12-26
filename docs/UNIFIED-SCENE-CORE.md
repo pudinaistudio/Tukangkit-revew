@@ -39,3 +39,12 @@ The adapter is deliberately opt-in: merely loading it does not replace the activ
 - A drag that does not move an object is canceled and does not add a no-op history entry.
 - 3D-originated edits do not trigger a redundant 3D reload, preserving the active viewer state.
 - 3D-only assets without a matching 2D source object remain 3D-only for now; the next integration milestone will map catalog additions, deletions, rotations, and dimensions into the shared project model.
+
+## Catalog objects linked to the shared plan
+
+- Furniture and site catalog items that have a supported 2D object kind are inserted into the active plan, then projected into 3D using the same stable source object ID.
+- Deleting a plan-backed object in 3D removes it from the 2D plan as well.
+- Width, depth, height, and quarter-turn rotation changes in the 3D property editor are written back to the plan object and rebuilt from the shared source.
+- Object height is preserved as explicit project data and overrides the 3D bridge's visual default.
+- Catalog items without a safe 2D representation (including structural elements that require engineering context) remain 3D-only instead of being forced into an inaccurate plan symbol.
+- Placement tries to find a free footprint inside the first room or parcel; if no free slot is found, the object is placed at the available area's origin and remains editable.

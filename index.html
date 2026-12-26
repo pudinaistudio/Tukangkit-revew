@@ -689,7 +689,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 <script src="./engine/asset-snap.js?v=0.1.0"></script>
 <script src="./engine/asset-3d-viewer.js?v=0.21.0"></script>
 <script src="./engine/asset-workshop.js?v=0.2.0"></script>
-<script src="./engine/asset-plan-bridge.js?v=0.1.0"></script>
+<script src="./engine/asset-plan-bridge.js?v=0.2.0"></script>
 <script src="./engine/asset-room-builder.js?v=0.1.0"></script>
 <script src="./engine/asset-room-completion.js?v=0.1.2"></script>
 <script src="./engine/asset-rab-bridge.js?v=0.1.0"></script>
@@ -709,10 +709,10 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 <script src="./engine/construction-workflow.js?v=0.1.1"></script>
 <script src="./engine/structural-quantity-takeoff.js?v=0.1.0"></script>
 <script src="./engine/construction-package.js?v=1.3.10"></script>
-<script src="./engine/sketch-to-plan.js?v=1.5.0"></script>
+<script src="./engine/sketch-to-plan.js?v=1.6.0"></script>
 <script src="./engine/scene-model.js?v=1.0.0"></script>
 <script src="./engine/scene-adapter.js?v=1.0.0"></script>
-<script src="./engine/scene-sync.js?v=1.0.0"></script>
+<script src="./engine/scene-sync.js?v=1.1.0"></script>
 <script src="./engine/foundation-screening.js?v=0.3.0"></script>
 <script src="./engine/site-utilities.js?v=0.1.0"></script>
 <script src="./engine/site-utility-clash.js?v=0.1.0"></script>
@@ -923,8 +923,8 @@ function renderSizeEditor(asset){
  var meta=window.TukangKitAssetCatalog&&window.TukangKitAssetCatalog.get(asset.code);if(!meta||!meta.dimensions.length)return;
  var box=document.createElement('div');box.className='tk-size-editor';var title=document.createElement('h5');title.textContent='Ukuran '+displayAssetName(asset)+' (meter)';box.appendChild(title);
  var grid=document.createElement('div');grid.className='tk-size-grid';
- meta.dimensions.forEach(function(rule){var label=document.createElement('label');label.textContent=rule.label+' (m)';var input=document.createElement('input');input.type='number';input.inputMode='decimal';input.min=rule.min;input.max=rule.max;input.step='0.01';input.value=Number((asset.dimensions||{})[rule.key]||rule.default);input.addEventListener('change',function(){var value=Number(input.value);if(!Number.isFinite(value)||value<rule.min||value>rule.max){input.value=Number((asset.dimensions||{})[rule.key]||rule.default);return;}var current=getActiveAssetInstances().slice(),target=current.find(function(a){return a.id===asset.id;});if(!target)return;target.dimensions=Object.assign({},target.dimensions);target.dimensions[rule.key]=value;window.TukangKitAssetEditorBridge.setInstances(current);window.TukangKitAssetEditorBridge.refresh();var status=document.getElementById('asset3DStatus');if(status)status.textContent=displayAssetName(target)+' • '+rule.label.toLowerCase()+' diubah menjadi '+value.toLocaleString('id-ID')+' m.';});label.appendChild(input);grid.appendChild(label);});
- box.appendChild(grid);var note=document.createElement('p');note.className='note';note.textContent='Ubah angka sesuai ukuran barang sebenarnya. Rentang minimum dan maksimum mengikuti data aset.';box.appendChild(note);host.appendChild(box);
+ meta.dimensions.forEach(function(rule){var label=document.createElement('label');label.textContent=rule.label+' (m)';var input=document.createElement('input');input.type='number';input.inputMode='decimal';input.min=rule.min;input.max=rule.max;input.step='0.01';input.value=Number((asset.dimensions||{})[rule.key]||rule.default);input.addEventListener('change',function(){var value=Number(input.value);if(!Number.isFinite(value)||value<rule.min||value>rule.max){input.value=Number((asset.dimensions||{})[rule.key]||rule.default);return;}var current=getActiveAssetInstances().slice(),target=current.find(function(a){return a.id===asset.id;});if(!target)return;target.dimensions=Object.assign({},target.dimensions);target.dimensions[rule.key]=value;var engine=window.TukangKitSketchEngine,sourceId=target.sourceObjectId;if(sourceId&&engine&&engine.updateExternalObject){var patch={};if(rule.key==='width'||rule.key==='length')patch.w=value;if(rule.key==='depth')patch.h=value;if(rule.key==='height')patch.height=value;if(Object.keys(patch).length)engine.updateExternalObject(sourceId,patch);}window.TukangKitAssetEditorBridge.setInstances(current);window.TukangKitAssetEditorBridge.refresh();var status=document.getElementById('asset3DStatus');if(status)status.textContent=displayAssetName(target)+' • '+rule.label.toLowerCase()+' diubah menjadi '+value.toLocaleString('id-ID')+' m.';});label.appendChild(input);grid.appendChild(label);});
+ box.appendChild(grid);var rotationLabel=document.createElement('label');rotationLabel.textContent='Rotasi objek (derajat)';var rotationSelect=document.createElement('select');[0,90,180,270].forEach(function(degree){var option=document.createElement('option');option.value=degree;option.textContent=degree+'°';rotationSelect.appendChild(option);});rotationSelect.value=String([0,90,180,270].indexOf(Number(asset.rotation))>=0?Number(asset.rotation):0);rotationSelect.addEventListener('change',function(){var angle=Number(rotationSelect.value),current=getActiveAssetInstances().slice(),target=current.find(function(a){return a.id===asset.id;});if(!target)return;target.rotation=angle;var engine=window.TukangKitSketchEngine;if(target.sourceObjectId&&engine&&engine.updateExternalObject)engine.updateExternalObject(target.sourceObjectId,{rotation:angle});window.TukangKitAssetEditorBridge.setInstances(current);window.TukangKitAssetEditorBridge.refresh();});rotationLabel.appendChild(rotationSelect);box.appendChild(rotationLabel);var note=document.createElement('p');note.className='note';note.textContent='Ubah angka sesuai ukuran barang sebenarnya. Rentang minimum dan maksimum mengikuti data aset.';box.appendChild(note);host.appendChild(box);
 }
 window.TukangKitAssetDisplayName=displayAssetName;window.TukangKitRenderSizeEditor=renderSizeEditor;
 function cell(row,value,tag){var el=document.createElement(tag||'td');el.textContent=value==null?'':String(value);row.appendChild(el);return el;}
@@ -960,6 +960,30 @@ function addAsset(code){
  if(!raw){if(selectedLabel)selectedLabel.textContent='Aset '+code+' belum tersedia di pustaka model 3D.';return false;}
  var dimensions=window.TukangKitAssetLibrary.defaults(code);
  if(!dimensions){if(selectedLabel)selectedLabel.textContent='Ukuran standar aset '+code+' belum tersedia.';return false;}
+ var planKindsByCode={'BD-BED-001':'bed','BD-MAT-001':'mattress','BD-PIL-001':'pillow','BD-DSK-001':'table','BD-CHR-001':'chair','BD-WRD-001':'closet','BD-NSD-001':'nightstand','BD-MIR-001':'mirror','BD-CRT-001':'curtain','KLOSET-001':'toilet','WASTAFEL-001':'sink','FURN-SOFA-001':'sofa','FURN-FRIDGE-001':'fridge','FURN-STOVE-001':'stove','VEH-CAR-001':'car','VEH-MOTO-001':'motorcycle','PAGAR-PANEL-001':'fence','SITE-TREE-001':'tree','SITE-POOL-001':'pool','SITE-FISHPOND-001':'fishpond','SITE-CARPORT-001':'carport','SITE-GATE-001':'gate','SITE-GARDEN-001':'garden','SITE-STAIR-001':'stairs','BATH-WASHER-001':'washingmachine','BATH-SHOWER-001':'shower','FURN-TV-001':'tv','LMP-LED-001':'lamp','KIP-PLF-001':'ceilingfan','SKR-LST-001':'switch','STP-LST-001':'socket','GRL-VNT-001':'vent'};
+ var planEngine=window.TukangKitSketchEngine,plan=planEngine&&planEngine.getProject?planEngine.getProject():null,planKind=planKindsByCode[code];
+ if(planKind&&plan&&Array.isArray(plan.rooms)&&plan.rooms.length&&planEngine.addExternalObject){
+  var planWidth=Number(dimensions.width)||Number(dimensions.length)||.6,planDepth=Number(dimensions.depth)||Number(dimensions.thickness)||.6;
+  var siteKinds=['fence','tree','pool','fishpond','carport','gate','garden','stairs'],bounds=siteKinds.indexOf(planKind)>=0?{x:0,y:0,w:Number(plan.plot.width),h:Number(plan.plot.depth)}:{x:Number(plan.rooms[0].x)||0,y:Number(plan.rooms[0].y)||0,w:Number(plan.rooms[0].w)||0,h:Number(plan.rooms[0].h)||0};
+  if(bounds.w<planWidth||bounds.h<planDepth)bounds={x:0,y:0,w:Number(plan.plot.width),h:Number(plan.plot.depth)};
+  var placement=null,objects=Array.isArray(plan.objects)?plan.objects:[];
+  for(var row=0;row<12&&!placement;row++)for(var col=0;col<12&&!placement;col++){
+   var px=bounds.x+.12+col*(planWidth+.12),py=bounds.y+.12+row*(planDepth+.12);
+   if(px+planWidth>bounds.x+bounds.w+.001||py+planDepth>bounds.y+bounds.h+.001)continue;
+   var occupied=objects.some(function(o){return o.levelId===(plan.rooms[0].levelId||o.levelId)&&px<Number(o.x)+Number(o.w)-.001&&px+planWidth>Number(o.x)+.001&&py<Number(o.y)+Number(o.h)-.001&&py+planDepth>Number(o.y)+.001;});
+   if(!occupied)placement={x:px,y:py};
+  }
+  if(!placement)placement={x:bounds.x,y:bounds.y};
+  var sharedId='catalog-'+code.toLowerCase()+'-'+Date.now().toString(36),added=planEngine.addExternalObject({id:sharedId,kind:planKind,name:raw.name,x:placement.x,y:placement.y,w:planWidth,h:planDepth,height:Number(dimensions.height)||undefined,rotation:0,levelId:plan.rooms[0].levelId||'L1'});
+  if(added&&added.ok){
+   if(window.TukangKitSceneSync&&window.TukangKitSceneSync.selectSourceObject)window.TukangKitSceneSync.selectSourceObject(sharedId);
+   if(selectedLabel)selectedLabel.textContent=raw.name+' ditambahkan ke denah bersama; model 3D akan ikut diperbarui.';
+   var sharedStatus=document.getElementById('asset3DStatus');if(sharedStatus)sharedStatus.textContent=raw.name+' ditambahkan ke denah 2D dan akan muncul pada model 3D.';
+   return true;
+  }
+  if(selectedLabel)selectedLabel.textContent=added&&added.error?added.error:'Objek belum dapat ditambahkan ke denah.';
+  return false;
+ }
  var current=bridge.getInstances()||[],id='manual-'+code.toLowerCase()+'-'+Date.now().toString(36)+'-'+(current.length+1);
  var n=current.length,position={x:((n%4)-1.5)*.55,y:(Math.floor(n/4)%4)*.55,z:0};
  if(code==='LMP-LED-001'||code==='KIP-PLF-001')position.z=2.55;
@@ -976,7 +1000,7 @@ var toolbarDelete=document.getElementById('asset3DDelete');
 function syncDeleteButtons(enabled){if(deleteButton)deleteButton.disabled=!enabled;if(toolbarDelete)toolbarDelete.disabled=!enabled;}
 function deleteSelectedAsset(){
  var bridge=window.TukangKitAssetEditorBridge;if(!bridge)return;var selectedId=bridge.getSelectedId(),current=bridge.getInstances()||[];if(!selectedId){if(selectedLabel)selectedLabel.textContent='Pilih item pada model 3D atau daftar komponen terlebih dahulu.';return;}
- var target=current.find(function(x){return x.id===selectedId;});if(!target){syncDeleteButtons(false);return;}
+ var target=current.find(function(x){return x.id===selectedId;});if(!target){syncDeleteButtons(false);return;}if(target.sourceObjectId){var planEngine=window.TukangKitSketchEngine,removed=planEngine&&planEngine.removeExternalObject?planEngine.removeExternalObject(target.sourceObjectId):null;if(removed&&removed.ok){bridge.setSelectedId(null);syncDeleteButtons(false);if(selectedLabel)selectedLabel.textContent=target.name+' dihapus dari denah dan model 3D.';var linkedStatus=document.getElementById('asset3DStatus');if(linkedStatus)linkedStatus.textContent=target.name+' dihapus dari denah bersama.';return;}}
  bridge.setInstances(current.filter(function(x){return x.id!==selectedId;}));bridge.setSelectedId(null);refreshScene();syncDeleteButtons(false);
  if(selectedLabel)selectedLabel.textContent=target.name+' dihapus dari model. Aset katalog tetap tersedia.';
  var status=document.getElementById('asset3DStatus');if(status)status.textContent=target.name+' dihapus dari model.';
