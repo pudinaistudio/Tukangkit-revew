@@ -307,6 +307,96 @@
       "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
       "thirdPartySource": null,
       "notes": "Panel pagar konseptual; fondasi, tiang, tinggi, material, dan ketahanan lingkungan harus ditentukan."
+    },
+    {
+      "code": "SITE-TREE-001",
+      "name": "Pohon tapak parametrik",
+      "category": "tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "SITE-POOL-001",
+      "name": "Kolam renang parametrik",
+      "category": "tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "SITE-FISHPOND-001",
+      "name": "Kolam ikan parametrik",
+      "category": "tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "SITE-CARPORT-001",
+      "name": "Kanopi carport parametrik",
+      "category": "tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "SITE-GATE-001",
+      "name": "Gerbang tapak parametrik",
+      "category": "tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "SITE-GARDEN-001",
+      "name": "Bidang taman parametrik",
+      "category": "tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "SITE-STAIR-001",
+      "name": "Tangga parametrik",
+      "category": "arsitektur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "BATH-WASHER-001",
+      "name": "Mesin cuci parametrik",
+      "category": "peralatan-servis",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "BATH-SHOWER-001",
+      "name": "Area shower parametrik",
+      "category": "sanitasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "FURN-TV-001",
+      "name": "Televisi parametrik",
+      "category": "furnitur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
     }
   ],
   "plannedFamilies": [

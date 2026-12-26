@@ -36,7 +36,7 @@ var DEFINITIONS={
  'GENTENG-BIDANG-001':{itemCode:"ATAP-GENTENG",label:"Penutup atap genteng",category:"Pekerjaan atap",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"luas bidang atap miring, bukan proyeksi datar",brandRequired:true,review:null},
  'PAGAR-PANEL-001':{itemCode:"TAP-PANEL-PAGAR",label:"Panel pagar",category:"Pekerjaan tapak",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"panjang panel × tinggi panel",brandRequired:true,review:null}};
 function round(n){return Math.round(n*1000)/1000;}
-var VISUAL_ONLY_CODES=['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','FURN-SOFA-001','FURN-FRIDGE-001','FURN-STOVE-001','VEH-CAR-001','VEH-MOTO-001','TREE-001','LAND-GARDEN-001','POOL-001','FISHPOND-001','CARPORT-001','GATE-001','STAIR-001','WASHING-MACHINE-001','SHOWER-001'];
+var VISUAL_ONLY_CODES=['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','FURN-SOFA-001','FURN-FRIDGE-001','FURN-STOVE-001','VEH-CAR-001','VEH-MOTO-001','SITE-TREE-001','SITE-POOL-001','SITE-FISHPOND-001','SITE-CARPORT-001','SITE-GATE-001','SITE-GARDEN-001','SITE-STAIR-001','BATH-WASHER-001','BATH-SHOWER-001','FURN-TV-001','TREE-001','LAND-GARDEN-001','POOL-001','FISHPOND-001','CARPORT-001','GATE-001','STAIR-001','WASHING-MACHINE-001','SHOWER-001'];
 function build(instances){
  var rows=[],unmapped=[],warnings=[],visualOnly=[];
  (Array.isArray(instances)?instances:[]).forEach(function(a){

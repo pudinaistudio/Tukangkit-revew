@@ -13,7 +13,8 @@ const objectPlan={rooms:[{name:'Ruang Uji',x:0,y:0,w:4,h:3}],objects:[
 {id:'stove-manual',kind:'stove',name:'Kompor',x:2,y:2,w:.6,h:.6},
 {id:'car-manual',kind:'car',name:'Mobil',x:5,y:5,w:1.8,h:4.5},
 {id:'moto-manual',kind:'motorcycle',name:'Motor',x:7,y:5,w:.8,h:2},
-{id:'fence-manual',kind:'fence',name:'Pagar',x:0,y:0,w:4,h:.15}
+{id:'fence-manual',kind:'fence',name:'Pagar',x:0,y:0,w:4,h:.15},
+{id:'tree',kind:'tree',x:5,y:5,w:2.5,h:2.5},{id:'pool',kind:'pool',x:8,y:3,w:4,h:8},{id:'fish',kind:'fishpond',x:2,y:8,w:2,h:3},{id:'carport',kind:'carport',x:4,y:8,w:3,h:5},{id:'gate',kind:'gate',x:0,y:0,w:3,h:.25},{id:'garden',kind:'garden',x:9,y:9,w:3,h:4},{id:'stairs',kind:'stairs',x:1,y:1,w:2.5,h:4},{id:'washer',kind:'washingmachine',x:2,y:2,w:.6,h:.6},{id:'shower',kind:'shower',x:2,y:2,w:.9,h:.9},{id:'tv',kind:'tv',x:2,y:2,w:1.2,h:.15}
 ]};
 const linked=api.build(objectPlan,{wallHeight:3});
 assert.equal(linked.ok,true);
@@ -35,7 +36,8 @@ assert.equal(byCode('VEH-MOTO-001').length,1,'Motorcycle should be passed into t
 assert.equal(byCode('PAGAR-PANEL-001').length,1,'Fence should be passed into the 3D scene.');
 assert.equal(byCode('PNT-STD-001')[0].dimensions.height,2.1);
 assert.equal(byCode('JND-STD-001')[0].position.z,.9);
-assert.equal(linked.summary.objectAssetCount,12,'All supported furniture and site objects should be counted in the scene summary.');
+assert.equal(linked.summary.objectAssetCount,22,'All supported furniture, bathroom, and site objects should be counted in the scene summary.');
+for(const code of ['SITE-TREE-001','SITE-POOL-001','SITE-FISHPOND-001','SITE-CARPORT-001','SITE-GATE-001','SITE-GARDEN-001','SITE-STAIR-001','BATH-WASHER-001','BATH-SHOWER-001','FURN-TV-001'])assert.equal(byCode(code).length,1,code+' should be bridged into the 3D scene.');
 assert.equal(linked.summary.doorAssetCount,1);assert.equal(linked.summary.windowAssetCount,1);
 const noWindowHeight=api.build({rooms:objectPlan.rooms,objects:[{kind:'window',room:'Ruang Uji',x:1,y:2.94,w:1,h:.12}]},{wallHeight:3});
 assert.equal(noWindowHeight.instances.some(x=>x.code==='JND-STD-001'),false,'A window without explicit sill/head must not invent vertical dimensions.');
