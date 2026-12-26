@@ -6,7 +6,20 @@ function normalize(input){
  if(!input||typeof input!=='object'||!Array.isArray(input.marks)||input.marks.length>MAX_MARKS)return null;
  var image=input.baseDataUrl==null?null:input.baseDataUrl;
  if(image!==null&&(typeof image!=='string'||!/^data:image\/(jpeg|png|webp);base64,/i.test(image)||image.length>MAX_IMAGE_CHARS))image=null;
- return {version:1,marks:input.marks,pxPerMeter:finite(input.pxPerMeter,60,1,10000),viewScale:finite(input.viewScale,1,.25,4),viewX:finite(input.viewX,0,-100000,100000),viewY:finite(input.viewY,0,-100000,100000),baseDataUrl:image,savedAt:new Date().toISOString()};
+ var state={version:1,marks:input.marks,pxPerMeter:finite(input.pxPerMeter,60,1,10000),viewScale:finite(input.viewScale,1,.25,4),viewX:finite(input.viewX,0,-100000,100000),viewY:finite(input.viewY,0,-100000,100000),baseDataUrl:image,savedAt:new Date().toISOString()};
+ if(Object.prototype.hasOwnProperty.call(input,'assets')){
+  if(!Array.isArray(input.assets)||input.assets.length>1000||input.assets.some(function(a){return !a||typeof a!=='object'||Array.isArray(a);}))return null;
+  state.assets=JSON.parse(JSON.stringify(input.assets));
+ }
+ if(Object.prototype.hasOwnProperty.call(input,'assetRab')){
+  if(!input.assetRab||typeof input.assetRab!=='object'||Array.isArray(input.assetRab)||Object.keys(input.assetRab).length>1000)return null;
+  state.assetRab=JSON.parse(JSON.stringify(input.assetRab));
+ }
+ if(Object.prototype.hasOwnProperty.call(input,'assetRabProjectName')){
+  if(typeof input.assetRabProjectName!=='string'||input.assetRabProjectName.length>80)return null;
+  state.assetRabProjectName=input.assetRabProjectName;
+ }
+ return state;
 }
 function save(input,storage){
  try{
