@@ -49,5 +49,7 @@ assert.match(sync, /selectSourceObject:function/);
 assert.match(html, /planKindsByCode/);
 assert.match(html, /removeExternalObject/);
 assert.match(html, /updateExternalObject/);
+assert.match(html, /sketch-to-plan.js\\?v=1.6.0/);
+assert.match(html, /asset-plan-bridge.js\\?v=0.2.0/);
 assert.match(html, /scene-sync\.js/);
 console.log('TukangKit shared 2D/3D editor sync: all tests passed');
