@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const window={};vm.runInNewContext(fs.readFileSync('engine/asset-snap.js','utf8'),{window,Number,Math});
+const api=window.TukangKitAssetSnap;
+assert.equal(api.version,'0.1.0');
+assert.deepEqual(JSON.parse(JSON.stringify(api.snapPosition({x:1.023,y:2.074},.05))),{x:1,y:2.05});
+assert.deepEqual(JSON.parse(JSON.stringify(api.snapPosition({x:-1.026,y:-2.074},.05))),{x:-1.05,y:-2.05});
+assert.deepEqual(JSON.parse(JSON.stringify(api.snapPosition({x:1.023,y:2.074},.1))),{x:1,y:2.1});
+assert.deepEqual(JSON.parse(JSON.stringify(api.snapPosition({x:1.023,y:2.074},0))),{x:1,y:2.05});
+assert.deepEqual(JSON.parse(JSON.stringify(api.snapPosition({x:'bad',y:null},.05))),{x:0,y:0});
+console.log('PASS: optional placement grid snapping, negative coordinates, invalid grid fallback and invalid coordinate handling.');
