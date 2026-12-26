@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const model = require('../engine/scene-model.js');
+const model = require('./scene-model.js');
 const legacy = {
   projectId: 'legacy-1', projectName: 'Kamar 4x3', customLegacySetting: { keep: true },
   plot: { width: 4, depth: 3, polygon: [[0,0],[4,0],[4,3],[0,3]] },
