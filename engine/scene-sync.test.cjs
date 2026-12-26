@@ -30,6 +30,17 @@ timers[0].fn();
 assert.equal(previewClicks, 1, '2D edits should refresh the visible 3D preview');
 handlers['tukangkit:project-change']({ detail: { source: '3d', project: { projectId: 'p1', objects: [] } } });
 assert.equal(timers.length, 1, '3D-originated changes must not reload the active 3D viewer');
+let selectedAssetId = null, bridgeRefreshes = 0;
+context.TukangKitAssetEditorBridge = {
+  getInstances(){ return [{ id: 'asset-1', sourceObjectId: 'plan-object-1' }]; },
+  setSelectedId(id){ selectedAssetId = id; },
+  refresh(){ bridgeRefreshes += 1; }
+};
+assert.equal(context.TukangKitSceneSync.selectSourceObject('plan-object-1'), true);
+assert.equal(timers[1].delay, 300);
+timers[1].fn();
+assert.equal(selectedAssetId, 'asset-1');
+assert.equal(bridgeRefreshes, 1, 'newly inserted plan objects should be selected in the refreshed 3D viewer');
 handlers['tukangkit:design-view']({ detail: { view: '2d' } });
 handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projectId: 'p1', rooms: [{ id: 'r1' }] } } });
 assert.equal(timers.length, 1, '3D preview must stay idle while the user is in 2D');
