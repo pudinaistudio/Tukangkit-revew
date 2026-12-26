@@ -2194,7 +2194,7 @@ function renderA(){
   el.innerHTML='<h3>'+esc(session.nama||'Pengguna')+'</h3><p class="note">'+esc(session.email)+'</p><p><b>Status paket:</b> '+esc(status)+'</p><p class="note">Paket Pro tersedia 30, 90, 180, atau 365 hari. Aktivasi dilakukan oleh Owner.</p><button id="aout">Keluar</button>';
   $('#aout').onclick=async()=>{
     try{await api('/auth/v1/logout',{method:'POST'},session.token)}catch(e){}
-    session=null;plist=[];plan={paket:'gratis',batas_proyek:3};store.set('tk_sb','');renderA();renderP();setGMode('login');gate(true);
+    session=null;plist=[];currentPlanProjectId=null;plan={paket:'gratis',batas_proyek:3};store.set('tk_sb','');renderA();renderP();setGMode('login');gate(true);
   };
 }
 function renderP(){
