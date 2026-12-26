@@ -39,9 +39,15 @@ function build(plan,options){
   if(!wall||width<=0||bottom<0||top<=bottom||top>wallHeight+.001){warnings.push(id+': ukuran/posisi bukaan belum valid; dinding dipertahankan utuh.');return;}
   if(!wall.cuts.some(function(c){return c.id===id;})){wall.cuts.push({lo:lo,hi:hi,bottom:bottom,top:top,kind:kind,id:id});openings.push({id:id,kind:kind,room:roomName,wall:wall.key,width:width,sill:bottom,head:top,height:top-bottom});}
  }
-var doorInputs=Array.isArray(options.doors)?options.doors.slice():[];
+var planObjects=Array.isArray(plan.objects)?plan.objects:[];
+ var planDoorObjects=planObjects.filter(function(o){return o&&o.kind==='door';});
+ var planWindowObjects=planObjects.filter(function(o){return o&&o.kind==='window';});
+ function objectCenter(o){return {x:n(o.x)+Math.max(0,n(o.w))/2,y:n(o.y)+Math.max(0,n(o.h))/2};}
+ var doorInputs=Array.isArray(options.doors)?options.doors.slice():planDoorObjects.map(function(o){var c=objectCenter(o);return {from:o.from||'Luar',to:o.to||o.room||'',x:c.x,y:c.y,width:Math.max(n(o.w),n(o.h)),height:o.height,sourceObjectId:o.id};});
+ var windowInputs=Array.isArray(options.windows)?options.windows.slice():planWindowObjects.map(function(o){var c=objectCenter(o);return {room:o.room||'',x:c.x,y:c.y,width:Math.max(n(o.w),n(o.h)),sill:o.sill,head:o.head,sourceObjectId:o.id};});
  if(!Array.isArray(options.doors)){
   var seenPairs=Object.create(null);
+  doorInputs.forEach(function(d){if(d.from&&d.to)seenPairs[[String(d.from),String(d.to)].sort().join('|')]=true;});
   rooms.forEach(function(a,i){rooms.slice(i+1).forEach(function(b){
    var axis='',coordinate=0,start=0,end=0;
    if(Math.abs(a.x+a.w-b.x)<.025||Math.abs(b.x+b.w-a.x)<.025){axis='v';coordinate=Math.abs(a.x+a.w-b.x)<.025?a.x+a.w:a.x;start=Math.max(a.y,b.y);end=Math.min(a.y+a.h,b.y+b.h);}
@@ -50,7 +56,7 @@ var doorInputs=Array.isArray(options.doors)?options.doors.slice():[];
    if(axis&&length>=.85&&!seenPairs[key]){seenPairs[key]=true;var width=Math.min(.9,length*.8),d={from:a.name,to:b.name,width:width,x:axis==='h'?(start+end)/2:coordinate,y:axis==='h'?coordinate:(start+end)/2,height:n(options.defaultDoorHeight)||2.1};doorInputs.push(d);}
   });});
   var entry=plan.mainEntryCandidate;
-  if(entry&&entry.room&&entry.side){var r=rooms.find(function(x){return x.name===entry.room;});if(r){var side=String(entry.side).toLowerCase(),w=Math.min(.9,n(entry.nominalWidthM)||.9),d={from:'Luar',to:r.name,width:w,height:n(options.defaultDoorHeight)||2.1};if(side==='front'){d.x=r.x+r.w/2;d.y=r.y;}else if(side==='back'){d.x=r.x+r.w/2;d.y=r.y+r.h;}else if(side==='left'){d.x=r.x;d.y=r.y+r.h/2;}else if(side==='right'){d.x=r.x+r.w;d.y=r.y+r.h/2;}else d=null;if(d)doorInputs.unshift(d);}}
+  if(entry&&entry.room&&entry.side&&!doorInputs.some(function(d){return String(d.to)===String(entry.room)&&/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(d.from||''));})){var r=rooms.find(function(x){return x.name===entry.room;});if(r){var side=String(entry.side).toLowerCase(),w=Math.min(.9,n(entry.nominalWidthM)||.9),d={from:'Luar',to:r.name,width:w,height:n(options.defaultDoorHeight)||2.1};if(side==='front'){d.x=r.x+r.w/2;d.y=r.y;}else if(side==='back'){d.x=r.x+r.w/2;d.y=r.y+r.h;}else if(side==='left'){d.x=r.x;d.y=r.y+r.h/2;}else if(side==='right'){d.x=r.x+r.w;d.y=r.y+r.h/2;}else d=null;if(d)doorInputs.unshift(d);}}
   if(doorInputs.length)warnings.push('Pintu yang dibuat otomatis adalah kandidat visual dari hubungan ruang; lebar/tinggi, posisi, arah ayun, kusen, dan akses wajib diperiksa. Tinggi default '+(n(options.defaultDoorHeight)||2.1).toFixed(2)+' m hanya asumsi pratinjau, bukan ukuran final.');
  }
  doorInputs.forEach(function(d,i){
@@ -59,7 +65,7 @@ var doorInputs=Array.isArray(options.doors)?options.doors.slice():[];
   if(d.height==null||d.height==='')warnings.push(id+': tinggi pintu belum diisi; pratinjau memakai bukaan penuh setinggi dinding agar pintu tidak digambar dengan ukuran asumsi.');
   roomsToTry.forEach(function(name){addOpening(name,d.x,d.y,d.width,0,h,'door',id);});
  });
- (options.windows||[]).forEach(function(w,i){
+ windowInputs.forEach(function(w,i){
   var sill=n(w.sill),head=n(w.head);
   if(w.sill==null||w.sill===''||w.head==null||w.head===''){warnings.push('window-'+i+': tinggi ambang/kepala belum lengkap; dinding dipertahankan utuh.');return;}
   addOpening(w.room,w.x,w.y,w.width,sill,head,'window','window-'+i);
@@ -78,9 +84,35 @@ var doorInputs=Array.isArray(options.doors)?options.doors.slice():[];
    instances.push({id:id,code:'DIND-BATA-001',dimensions:{length:Number((x1-x0).toFixed(3)),height:Number((z1-z0).toFixed(3)),thickness:thickness},position:pos,rotation:w.axis==='v'?90:0});
   }
  });
+ doorInputs.forEach(function(d,i){
+  var opening=openings.find(function(o){return o.id==='door-'+i;});if(!opening)return;
+  var room=rooms.find(function(r){return r.name===d.to||r.name===d.from;});
+  var edge=room?edgeFor(room,n(d.x),n(d.y)):null;
+  instances.push({id:'door-leaf-'+i,code:'PNT-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.04},position:{x:n(d.x),y:n(d.y),z:0},rotation:edge&&edge.axis==='v'?90:0,sourceObjectId:d.sourceObjectId||null});
+ });
+ windowInputs.forEach(function(w,i){
+  var opening=openings.find(function(o){return o.id==='window-'+i;});if(!opening)return;
+  var room=rooms.find(function(r){return r.name===w.room;}),edge=room?edgeFor(room,n(w.x),n(w.y)):null;
+  instances.push({id:'window-unit-'+i,code:'JND-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.06},position:{x:n(w.x),y:n(w.y),z:opening.sill},rotation:edge&&edge.axis==='v'?90:0,sourceObjectId:w.sourceObjectId||null});
+ });
+ var objectCode={bed:'BD-BED-001',toilet:'KLOSET-001',sink:'WASTAFEL-001'};
+ planObjects.forEach(function(o,i){
+  if(!o||!objectCode[o.kind]){if(o&&['door','window'].indexOf(o.kind)<0)warnings.push('Objek "'+String(o.name||o.kind||'tanpa nama')+'" belum memiliki aset 3D terhubung; tetap dipertahankan pada denah 2D.');return;}
+  var code=objectCode[o.kind],width=Math.max(0,n(o.w)),depth=Math.max(0,n(o.h)),dimensions;
+  if(o.kind==='bed'){
+   dimensions={width:Math.max(1,Math.min(2.2,width)),depth:Math.max(1.8,Math.min(2.4,depth)),height:.38};
+   if(dimensions.width!==width||dimensions.depth!==depth)warnings.push('Ukuran aset 3D tempat tidur disesuaikan ke rentang katalog; periksa kembali kecocokannya dengan denah 2D.');
+  }else if(o.kind==='toilet'){
+   dimensions={width:Math.max(.3,Math.min(.8,width)),depth:Math.max(.5,Math.min(1,depth)),height:.42};
+  }else{
+   dimensions={width:Math.max(.3,Math.min(1.5,width)),depth:Math.max(.25,Math.min(.8,depth)),height:.18};
+  }
+  var center=objectCenter(o),rotation=[0,90,180,270].indexOf(Number(o.rotation))>=0?Number(o.rotation):0;
+  instances.push({id:'plan-object-'+i,code:code,dimensions:dimensions,position:{x:center.x,y:center.y,z:0},rotation:rotation,sourceObjectId:o.id||null});
+ });
  if(!openings.length)warnings.push('Belum ada bukaan pintu/jendela yang lolos posisi; seluruh dinding ditampilkan utuh.');
  if(wallList.some(function(w){return w.rooms.length>1;}))warnings.push('Dinding bersama antar ruang digabung agar tidak tergambar dua kali.');
- return {ok:errors.length===0,errors:errors,warnings:warnings,instances:instances,connections:[],openings:openings,summary:{roomCount:rooms.length,uniqueWallCount:wallList.length,wallPanelCount:instances.length,openingCount:openings.length,wallHeight:wallHeight,wallThickness:thickness}};
+ return {ok:errors.length===0,errors:errors,warnings:warnings,instances:instances,connections:[],openings:openings,summary:{roomCount:rooms.length,uniqueWallCount:wallList.length,wallPanelCount:wallList.length,openingCount:openings.length,doorAssetCount:instances.filter(function(a){return a.code==='PNT-STD-001';}).length,windowAssetCount:instances.filter(function(a){return a.code==='JND-STD-001';}).length,objectAssetCount:instances.filter(function(a){return ['BD-BED-001','KLOSET-001','WASTAFEL-001'].indexOf(a.code)>=0;}).length,assetCount:instances.length,wallHeight:wallHeight,wallThickness:thickness}};
 }
 window.TukangKitAssetPlanBridge={version:'0.1.0',build:build};
 })();
