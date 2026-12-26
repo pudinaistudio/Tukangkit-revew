@@ -2,7 +2,7 @@ name: Engine regression tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/catalog-shared-objects-validation]
     paths:
       - "engine/**"
       - ".github/workflows/engine-tests.yml"
