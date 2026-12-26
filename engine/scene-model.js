@@ -23,7 +23,7 @@ function normalizeScene(input){
  var objects=(Array.isArray(source.objects)?source.objects:[]).map(function(o){return Object.assign(normalizeRect(o,'object'),{kind:String(o.kind||o.type||'object'),name:cleanName(o.name,o.kind||'Objek'),levelId:levelOf(o.levelId)});});
  var polygon=Array.isArray(plot.polygon)?plot.polygon.map(normalizePoint):null;
  if(polygon&&polygon.length<3)polygon=null;
- var scene={schema:SCHEMA,version:1,projectId:String(source.projectId||source.id||id('project')),name:cleanName(source.name||source.projectName,'Proyek TukangKit'),unit:'m',activeLevelId:levelOf(source.activeLevelId),parcel:{width:width,depth:depth,polygon:polygon},levels:levels,rooms:rooms,objects:objects,utilities:Array.isArray(source.utilities)?clone(source.utilities):[],assets:Array.isArray(source.assets)?clone(source.assets):[],workflow:isObject(source.workflow)?clone(source.workflow):(isObject(source.constructionWorkflow)?clone(source.constructionWorkflow):null),metadata:isObject(source.metadata)?clone(source.metadata):{},updatedAt:String(source.updatedAt||new Date().toISOString())};
+ var known={schema:1,version:1,projectId:1,id:1,name:1,projectName:1,unit:1,activeLevelId:1,parcel:1,plot:1,levels:1,rooms:1,objects:1,utilities:1,assets:1,workflow:1,constructionWorkflow:1,metadata:1,updatedAt:1,legacyData:1};var legacyData=isObject(source.legacyData)?clone(source.legacyData):{};Object.keys(source).forEach(function(k){if(!known[k]&&!Object.prototype.hasOwnProperty.call(legacyData,k))legacyData[k]=clone(source[k]);});var scene={schema:SCHEMA,version:1,projectId:String(source.projectId||source.id||id('project')),name:cleanName(source.name||source.projectName,'Proyek TukangKit'),unit:'m',activeLevelId:levelOf(source.activeLevelId),parcel:{width:width,depth:depth,polygon:polygon},levels:levels,rooms:rooms,objects:objects,utilities:Array.isArray(source.utilities)?clone(source.utilities):[],assets:Array.isArray(source.assets)?clone(source.assets):[],workflow:isObject(source.workflow)?clone(source.workflow):(isObject(source.constructionWorkflow)?clone(source.constructionWorkflow):null),metadata:isObject(source.metadata)?clone(source.metadata):{},legacyData:legacyData,updatedAt:String(source.updatedAt||new Date().toISOString())};
  return scene;
 }
 function fromSketch(project){
@@ -33,7 +33,7 @@ function fromSketch(project){
 }
 function toSketch(sceneInput){
  var s=normalizeScene(sceneInput);
- return {schema:'tukangkit-sketch-v1',projectId:s.projectId,projectName:s.name,plot:{width:s.parcel.width,depth:s.parcel.depth,polygon:s.parcel.polygon?clone(s.parcel.polygon):null},rooms:clone(s.rooms),objects:clone(s.objects),utilities:clone(s.utilities),constructionWorkflow:clone(s.workflow),levels:clone(s.levels),assets:clone(s.assets),updatedAt:s.updatedAt};
+ return Object.assign({},clone(s.legacyData||{}),{schema:'tukangkit-sketch-v1',projectId:s.projectId,projectName:s.name,plot:{width:s.parcel.width,depth:s.parcel.depth,polygon:s.parcel.polygon?clone(s.parcel.polygon):null},rooms:clone(s.rooms),objects:clone(s.objects),utilities:clone(s.utilities),constructionWorkflow:clone(s.workflow),levels:clone(s.levels),assets:clone(s.assets),updatedAt:s.updatedAt});
 }
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 function validate(input){
