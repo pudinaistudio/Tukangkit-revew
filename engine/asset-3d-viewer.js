@@ -568,6 +568,6 @@ Viewer.prototype.setCutaway=function(enabled){
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
 Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);if(this._resizeObserver)this._resizeObserver.disconnect();this.canvas.removeEventListener('pointerdown',this._pointerDown,true);this.canvas.removeEventListener('pointermove',this._pointerMove,true);this.canvas.removeEventListener('pointerup',this._pointerUp,true);this.canvas.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
-Viewer.metadataParts=metadataParts;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
+Viewer.metadataParts=metadataParts;Viewer.sizeFor=size;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
 window.TukangKit3DViewer=Viewer;
 })();
