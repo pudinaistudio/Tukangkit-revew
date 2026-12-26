@@ -45,13 +45,14 @@ function roomBounds(instances){
  var inset=th;
  return {minX:x-w/2+inset,maxX:x+w/2-inset,minY:y-h/2+inset,maxY:y+h/2-inset};
 }
+function isSiteAsset(asset){return !!asset&&['VEH-CAR-001','VEH-MOTO-001','PAGAR-PANEL-001'].indexOf(String(asset.code||''))>=0;}
 function canPlaceAsset(asset,instances,originalPosition){
  if(!asset)return false;
  // Ceiling/roof panels are independently movable; they do not use floor-level
  // furniture bounds or wall-penetration checks.
  if(isMovableCeiling(asset))return true;
  if(isFixedAsset(asset))return false;
- var candidate=footprint(asset),bounds=roomBounds(instances);
+ var candidate=footprint(asset),bounds=isSiteAsset(asset)?null:roomBounds(instances);
  if(!candidate)return true;
  var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before),tol=.0001;
  // Check each wall of the usable room independently. This also lets a misplaced
