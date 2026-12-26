@@ -141,6 +141,24 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   }else if(o.kind==='toilet'){
    dimensions={width:width,depth:depth,height:.42};
     if(width<.3||width>.8||depth<.5||depth>1)warnings.push('Ukuran kloset di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
+  }else if(o.kind==='mattress'){
+   dimensions={width:width,depth:depth,height:.18};
+  }else if(o.kind==='pillow'){
+   dimensions={width:width,depth:depth,height:.14};
+  }else if(o.kind==='nightstand'){
+   dimensions={width:width,depth:depth,height:.52};
+  }else if(o.kind==='mirror'){
+   dimensions={width:width,depth:Math.max(.025,depth),height:1.2};
+  }else if(o.kind==='curtain'){
+   dimensions={width:width,depth:Math.max(.025,depth),height:1.5};
+  }else if(o.kind==='lamp'){
+   dimensions={width:width,depth:depth,height:.12};
+  }else if(o.kind==='ceilingfan'){
+   dimensions={width:width,depth:depth,height:.22};
+  }else if(o.kind==='switch'||o.kind==='socket'){
+   dimensions={width:width,depth:Math.max(.025,depth),height:.04};
+  }else if(o.kind==='vent'){
+   dimensions={width:width,depth:Math.max(.025,depth),height:.16};
   }else{
    dimensions={width:width,depth:depth,height:.18};
   }
