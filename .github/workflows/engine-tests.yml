@@ -51,5 +51,7 @@ jobs:
         run: node engine/asset-3d-viewer.test.cjs
       - name: Check inline app JavaScript syntax
         run: node engine/index-inline-syntax.test.cjs
+      - name: Check editor close control and local script contracts
+        run: node engine/ui-contract.test.cjs
       - name: Test asset registry, catalog, assembly and geometry
         run: node engine/asset-assembly.test.cjs && node engine/asset-catalog.test.cjs && node engine/asset-geometry.test.cjs && node engine/asset-workshop.test.cjs && node engine/asset-room-builder.test.cjs && node engine/asset-room-completion.test.cjs && node engine/asset-rab-bridge.test.cjs && node engine/asset-bedroom-furnishings.test.cjs && node engine/asset-structural-elements.test.cjs && node engine/assets/bedroom/validation.test.cjs && node engine/asset-structure.test.cjs
