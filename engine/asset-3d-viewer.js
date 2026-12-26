@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
+var COLORS={'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -82,7 +82,7 @@ function canPlaceAsset(asset,instances,originalPosition){
 }
 function size(a){var d=a.dimensions||{};switch(a.code){
 case 'BD-BED-001':case 'BD-MAT-001':case 'BD-PIL-001':case 'BD-WRD-001':case 'BD-NSD-001':case 'BD-DSK-001':case 'BD-CHR-001':case 'BD-MIR-001':case 'BD-CRT-001':return [d.width,d.depth,d.height];
-case 'KOL-BET-001':return [d.width,d.depth,d.height];
+case 'KLOSET-001':case 'WASTAFEL-001':case 'KOL-BET-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.width,d.depth];
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
@@ -568,6 +568,6 @@ Viewer.prototype.setCutaway=function(enabled){
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
 Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);if(this._resizeObserver)this._resizeObserver.disconnect();this.canvas.removeEventListener('pointerdown',this._pointerDown,true);this.canvas.removeEventListener('pointermove',this._pointerMove,true);this.canvas.removeEventListener('pointerup',this._pointerUp,true);this.canvas.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
-Viewer.metadataParts=metadataParts;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
+Viewer.metadataParts=metadataParts;Viewer.sizeFor=size;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
 window.TukangKit3DViewer=Viewer;
 })();

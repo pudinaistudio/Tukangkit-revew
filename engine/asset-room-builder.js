@@ -23,8 +23,7 @@ function build(input){
  if(!wall.ok)return {ok:false,errors:wall.errors,warnings:wall.warnings,instances:[],connections:[],summary:null};
  var instances=wall.instances.slice();
  instances.push({id:'room-floor-001',code:'PEL-BET-001',dimensions:{length:width,width:depth,thickness:floorThickness},position:{x:width/2,y:depth/2,z:-floorThickness}});
- instances.push({id:'room-door-001',code:'PNT-STD-001',dimensions:{width:doorWidth,height:doorHeight,thickness:.04},position:{x:width/2,y:0,z:0}});
- instances.push({id:'room-window-001',code:'JND-STD-001',dimensions:{width:windowWidth,height:windowHeight,thickness:.06},position:{x:width/2,y:depth,z:windowSill}});
+ // The plan bridge supplies the door leaf and window unit with their wall-opening transforms.
  instances.push({id:'room-door-frame-001',code:'KUS-PNT-001',dimensions:{width:doorWidth,height:doorHeight,thickness:.05},position:{x:width/2,y:0,z:0}});
  [1,2,3].forEach(function(n){instances.push({id:'room-door-hinge-'+n,code:'ENG-PNT-001',dimensions:{width:.08,height:.1,thickness:.003},position:{x:width/2-doorWidth/2+.04,y:0,z:doorHeight*n/4}});});
  instances.push({id:'room-door-handle-001',code:'HND-PNT-001',dimensions:{width:.12,height:.12,thickness:.03},position:{x:width/2+doorWidth/2-.08,y:0,z:1.05}});
