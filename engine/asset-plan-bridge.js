@@ -139,9 +139,10 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   }else if(o.kind==='tv'){
    dimensions={width:width,depth:Math.max(.08,depth),height:.75};
   }else if(o.kind==='toilet'){
-   dimensions={width:Math.max(.3,Math.min(.8,width)),depth:Math.max(.5,Math.min(1,depth)),height:.42};
+   dimensions={width:width,depth:depth,height:.42};
+    if(width<.3||width>.8||depth<.5||depth>1)warnings.push('Ukuran kloset di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
   }else{
-   dimensions={width:Math.max(.3,Math.min(1.5,width)),depth:Math.max(.25,Math.min(.8,depth)),height:.18};
+   dimensions={width:width,depth:depth,height:.18};
   }
   var center=objectCenter(o),rotation=[0,90,180,270].indexOf(Number(o.rotation))>=0?Number(o.rotation):0;
   instances.push({id:'plan-object-'+i,code:code,dimensions:dimensions,position:{x:center.x,y:center.y,z:0},rotation:rotation,sourceObjectId:o.id||null});
