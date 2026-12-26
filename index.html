@@ -964,8 +964,9 @@ function addAsset(code){
  var planEngine=window.TukangKitSketchEngine,plan=planEngine&&planEngine.getProject?planEngine.getProject():null,planKind=planKindsByCode[code];
  if(planKind&&plan&&Array.isArray(plan.rooms)&&plan.rooms.length&&planEngine.addExternalObject){
   var planWidth=Number(dimensions.width)||Number(dimensions.length)||.6,planDepth=Number(dimensions.depth)||Number(dimensions.thickness)||.6;
-  var siteKinds=['fence','tree','pool','fishpond','carport','gate','garden','stairs'],bounds=siteKinds.indexOf(planKind)>=0?{x:0,y:0,w:Number(plan.plot.width),h:Number(plan.plot.depth)}:{x:Number(plan.rooms[0].x)||0,y:Number(plan.rooms[0].y)||0,w:Number(plan.rooms[0].w)||0,h:Number(plan.rooms[0].h)||0};
-  if(bounds.w<planWidth||bounds.h<planDepth)bounds={x:0,y:0,w:Number(plan.plot.width),h:Number(plan.plot.depth)};
+  var siteKinds=['fence','tree','pool','fishpond','carport','gate','garden','stairs'],isSiteObject=siteKinds.indexOf(planKind)>=0,roomForObject=isSiteObject?null:plan.rooms.find(function(room){return Number(room.w)>=planWidth&&Number(room.h)>=planDepth;});
+  if(!isSiteObject&&!roomForObject){if(selectedLabel)selectedLabel.textContent='Tidak ada ruang yang cukup luas untuk '+raw.name+'. Pilih ukuran aset yang lebih kecil atau sesuaikan ukuran ruang.';return false;}
+  var bounds=isSiteObject?{x:0,y:0,w:Number(plan.plot.width),h:Number(plan.plot.depth)}:{x:Number(roomForObject.x)||0,y:Number(roomForObject.y)||0,w:Number(roomForObject.w)||0,h:Number(roomForObject.h)||0};
   var placement=null,objects=Array.isArray(plan.objects)?plan.objects:[];
   for(var row=0;row<12&&!placement;row++)for(var col=0;col<12&&!placement;col++){
    var px=bounds.x+.12+col*(planWidth+.12),py=bounds.y+.12+row*(planDepth+.12);
@@ -974,7 +975,7 @@ function addAsset(code){
    if(!occupied)placement={x:px,y:py};
   }
   if(!placement){if(selectedLabel)selectedLabel.textContent='Tidak ada bidang kosong yang cukup untuk '+raw.name+'. Perbesar area atau pindahkan objek lain terlebih dahulu.';var fullStatus=document.getElementById('asset3DStatus');if(fullStatus)fullStatus.textContent='Penempatan dibatalkan agar objek tidak bertumpuk secara otomatis.';return false;}
-  var sharedId='catalog-'+code.toLowerCase()+'-'+Date.now().toString(36),added=planEngine.addExternalObject({id:sharedId,kind:planKind,name:raw.name,x:placement.x,y:placement.y,w:planWidth,h:planDepth,height:Number(dimensions.height)||undefined,rotation:0,levelId:plan.rooms[0].levelId||'L1'});
+  var sharedId='catalog-'+code.toLowerCase()+'-'+Date.now().toString(36),added=planEngine.addExternalObject({id:sharedId,kind:planKind,name:raw.name,x:placement.x,y:placement.y,w:planWidth,h:planDepth,height:Number(dimensions.height)||undefined,rotation:0,levelId:(roomForObject&&roomForObject.levelId)||plan.rooms[0].levelId||'L1'});
   if(added&&added.ok){
    if(window.TukangKitSceneSync&&window.TukangKitSceneSync.selectSourceObject)window.TukangKitSceneSync.selectSourceObject(sharedId);
    if(selectedLabel)selectedLabel.textContent=raw.name+' ditambahkan ke denah bersama; model 3D akan ikut diperbarui.';
