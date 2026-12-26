@@ -24,9 +24,10 @@ assert.equal(timers.length, 0, '2D-only mode must not rebuild the 3D scene');
 handlers['tukangkit:design-view']({ detail: { view: '3d' } });
 assert.equal(context.TukangKitSceneSync.getView(), '3d');
 handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projectId: 'p1', rooms: [] } } });
-assert.equal(timers.length, 1);
-assert.equal(timers[0].delay, 240);
+assert.equal(timers.length, 2, 'entering 3D schedules a pending-selection check before the plan refresh');
+assert.equal(timers[1].delay, 240);
 timers[0].fn();
+timers[1].fn();
 assert.equal(previewClicks, 1, '2D edits should refresh the visible 3D preview');
 handlers['tukangkit:project-change']({ detail: { source: '3d', project: { projectId: 'p1', objects: [] } } });
 assert.equal(timers.length, 1, '3D-originated changes must not reload the active 3D viewer');
@@ -37,8 +38,8 @@ context.TukangKitAssetEditorBridge = {
   refresh(){ bridgeRefreshes += 1; }
 };
 assert.equal(context.TukangKitSceneSync.selectSourceObject('plan-object-1'), true);
-assert.equal(timers[1].delay, 300);
-timers[1].fn();
+assert.equal(timers[2].delay, 300);
+timers[2].fn();
 assert.equal(selectedAssetId, 'asset-1');
 assert.equal(bridgeRefreshes, 1, 'newly inserted plan objects should be selected in the refreshed 3D viewer');
 handlers['tukangkit:design-view']({ detail: { view: '2d' } });
