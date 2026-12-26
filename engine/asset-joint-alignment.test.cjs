@@ -14,7 +14,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(r.translation)),{x:-.5,y:0,z:.1499999
 assert.equal(structure.validateConnection(first,r.instances).ok,true);
 assert.equal(structure.validateConnection(second,r.instances).ok,true,'existing far-end joint must remain intact');
 assert.deepEqual(JSON.parse(JSON.stringify(beam.position)),{x:2.5,y:0,z:2.85},'source input must remain unchanged');
-r=api.align(first,[left,beam],[first,{from:'right',fromPort:'top',to:'beam',toPort:'end'}].map((c,i)=>i===1?Object.assign({},c,{from:'right'}):c));
+r=api.align(first,[left,beam,column('right',4.5)],[first,second]);
 assert.equal(r.ok,false,'alignment that breaks another joint must be rejected');
 assert.ok(r.conflicts&&r.conflicts.length);
 r=api.align({from:'left',fromPort:'top',to:'beam',toPort:'start'},[left,beam],[]);
