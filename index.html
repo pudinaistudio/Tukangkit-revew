@@ -2229,6 +2229,24 @@ function renderP(){
   });
   $('#plimit').textContent='Paket Gratis: '+plist.length+' dari '+FREE_LIMIT+' proyek tersimpan.';
 }
+function captureProjectFormState(){
+ const out={};
+ document.querySelectorAll('main input[id],main select[id],main textarea[id]').forEach(function(el){
+  if(el.closest('#planEditor')||el.type==='file'||el.type==='password'||el.type==='hidden'||el.type==='button'||el.type==='submit')return;
+  out[el.id]=(el.type==='checkbox'||el.type==='radio')?{checked:!!el.checked,value:el.value}:el.value;
+ });
+ return out;
+}
+function restoreProjectFormState(saved){
+ if(!saved||typeof saved!=='object')return;
+ Object.keys(saved).forEach(function(id){
+  const el=document.getElementById(id),value=saved[id];
+  if(!el||el.closest('#planEditor')||el.type==='file'||el.type==='password'||el.type==='hidden')return;
+  if(value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'checked')){el.checked=!!value.checked;}
+  else if(typeof value==='string'||typeof value==='number')el.value=String(value);
+  el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));
+ });
+}
 async function savePlanWorkspaceToCloud(snapshot){
   const t=await fresh();if(!t)throw'Sesi masuk diperlukan untuk menyimpan proyek ke akun.';
   const existing=currentPlanProjectId?plist.find(p=>p.id===currentPlanProjectId):null;
@@ -2236,7 +2254,12 @@ async function savePlanWorkspaceToCloud(snapshot){
   const name=(($('#planProjectName')||{}).value||'').trim().slice(0,120)||'Denah tanpa nama';
   const currentData=existing&&existing.data&&typeof existing.data==='object'?existing.data:{};
   const sketch=window.TukangKitSketchEngine&&window.TukangKitSketchEngine.getProject?window.TukangKitSketchEngine.getProject():null;
-  const data=Object.assign({},currentData,{version:1,plan:snapshot,sketch:sketch});
+  const bridge=window.TukangKitAssetEditorBridge;
+  const assets=bridge&&bridge.getInstances?bridge.getInstances():(Array.isArray(activeInstances)?activeInstances:[]);
+  const formState=captureProjectFormState();
+  const rabState=typeof assetRabSelections==='object'&&assetRabSelections?JSON.parse(JSON.stringify(assetRabSelections)):{};
+  const rabProjectName=(document.getElementById('assetRabProjectName')||{}).value||name;
+  const data=Object.assign({},currentData,{version:1,plan:snapshot,sketch:sketch,assets:assets,forms:formState,assetRab:rabState,assetRabProjectName:rabProjectName});
   const rows=[['Denah',String((snapshot.marks||[]).length)+' objek / coretan'],['Skala',Number(snapshot.pxPerMeter||60).toFixed(1)+' px/m']];
   const body={nama:name,jenis:existing?existing.kind:'Denah / Rancangan',baris:existing&&existing.rows&&existing.rows.length?existing.rows:rows,total:existing?existing.total:0,data:data,diubah:new Date().toISOString()};
   if(existing)await api('/rest/v1/projek?id=eq.'+encodeURIComponent(existing.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)},t);
@@ -2932,6 +2955,9 @@ window.TukangKitRestoreCloudPlan=function(snapshot){
  var store=window.TukangKitPlanProjectStore;if(!store||!snapshot||!Array.isArray(snapshot.marks))return {ok:false,error:'Format denah tidak valid.'};
  var result=store.save(snapshot);if(!result.ok)return {ok:false,error:'Data denah terlalu besar atau tidak valid.'};
  if(snapshot.sketch&&window.TukangKitSketchEngine&&window.TukangKitSketchEngine.loadProject){var sketchResult=window.TukangKitSketchEngine.loadProject(snapshot.sketch);if(!sketchResult.ok)return {ok:false,error:sketchResult.error||'Data sketsa tidak dapat dipulihkan.'};}
+ if(snapshot.forms)restoreProjectFormState(snapshot.forms);
+ if(Array.isArray(snapshot.assets)&&window.TukangKitAssetEditorBridge){window.TukangKitAssetEditorBridge.setInstances(snapshot.assets);window.TukangKitAssetEditorBridge.refresh();}
+ if(snapshot.assetRab&&typeof snapshot.assetRab==='object'){assetRabSelections=JSON.parse(JSON.stringify(snapshot.assetRab));var rabName=document.getElementById('assetRabProjectName');if(rabName)rabName.value=String(snapshot.assetRabProjectName||snapshot.projectName||'');assetRabLoadedProject=(rabName&&rabName.value.trim())||'';if(typeof persistAssetRabProject==='function')persistAssetRabProject();if(typeof renderAssetRab==='function'&&Array.isArray(activeInstances))renderAssetRab(activeInstances);}
  base=null;restorePlanProject();paint();openPlanEditor();return {ok:true};
 };
 $('planSaveProject').addEventListener('click',async function(){
