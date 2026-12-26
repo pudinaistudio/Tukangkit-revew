@@ -2999,7 +2999,7 @@ window.TukangKitGetPlanSnapshot=function(){return JSON.parse(JSON.stringify({mar
 window.TukangKitRestoreCloudPlan=function(saved){
  var data=saved&&saved.plan?saved:{plan:saved},snapshot=data.plan,store=window.TukangKitPlanProjectStore;
  if(!store||!snapshot||!Array.isArray(snapshot.marks))return {ok:false,error:'Format denah tidak valid.'};
- var result=store.save(snapshot);if(!result.ok)return {ok:false,error:'Data denah terlalu besar atau tidak valid.'};
+ var localSnapshot=Object.assign({},snapshot);if(Array.isArray(data.assets))localSnapshot.assets=data.assets;if(data.assetRab&&typeof data.assetRab==='object'&&!Array.isArray(data.assetRab))localSnapshot.assetRab=data.assetRab;if(typeof data.assetRabProjectName==='string')localSnapshot.assetRabProjectName=data.assetRabProjectName;var result=store.save(localSnapshot);if(!result.ok)return {ok:false,error:'Data denah terlalu besar atau tidak valid.'};
  if(data.sketch&&window.TukangKitSketchEngine&&window.TukangKitSketchEngine.loadProject){var sketchResult=window.TukangKitSketchEngine.loadProject(data.sketch);if(!sketchResult.ok)return {ok:false,error:sketchResult.error||'Data sketsa tidak dapat dipulihkan.'};}
  if(data.forms)restoreProjectFormState(data.forms);
  if(Array.isArray(data.assets)&&window.TukangKitAssetEditorBridge){window.TukangKitAssetEditorBridge.setInstances(data.assets);window.TukangKitAssetEditorBridge.refresh();}
