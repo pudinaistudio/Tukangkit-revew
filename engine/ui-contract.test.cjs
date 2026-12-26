@@ -44,7 +44,7 @@ assert.ok(navButtons.length >= 5, 'Navigasi utama harus menyediakan lima jalur i
 for (const match of navButtons) {
   const target = match[2];
   assert.ok(sectionIds.has(target), 'Tujuan navigasi tidak memiliki section: ' + target);
-  assert.match(match[1], /type=["']button["']|class=/, 'Kontrol navigasi harus berupa tombol yang dikenali.');
+  assert.ok(/data-t=["'][^"']+["']/.test(match[1]), 'Tombol navigasi harus memiliki tujuan data-t.');
   assert.ok(match[3].replace(/<[^>]*>/g, '').trim(), 'Tombol navigasi harus memiliki nama yang terlihat.');
 }
 
