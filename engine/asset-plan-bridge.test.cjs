@@ -42,4 +42,17 @@ assert.equal(linked.summary.doorAssetCount,1);assert.equal(linked.summary.window
 const noWindowHeight=api.build({rooms:objectPlan.rooms,objects:[{kind:'window',room:'Ruang Uji',x:1,y:2.94,w:1,h:.12}]},{wallHeight:3});
 assert.equal(noWindowHeight.instances.some(x=>x.code==='JND-STD-001'),false,'A window without explicit sill/head must not invent vertical dimensions.');
 
+
+const dimensionParity=api.build({rooms:[{name:'Ruang Uji',x:0,y:0,w:5,h:5}],objects:[
+{id:'bed-wide',kind:'bed',x:1,y:1,w:2.4,h:1.5,rotation:90},
+{id:'toilet-wide',kind:'toilet',x:2,y:2,w:.95,h:1.1},
+{id:'sink-custom',kind:'sink',x:3,y:3,w:.72,h:.46}
+]},{wallHeight:3});
+const dimensionAsset=id=>dimensionParity.instances.find(x=>x.sourceObjectId===id);
+assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('bed-wide').dimensions)),{width:2.4,depth:1.5,height:.38},'3D bed dimensions must preserve the exact 2D footprint rather than silently clamp it');
+assert.equal(dimensionAsset('bed-wide').rotation,90,'3D object rotation must preserve the plan rotation');
+assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('toilet-wide').dimensions)),{width:.95,depth:1.1,height:.42},'3D toilet dimensions must preserve the exact 2D footprint');
+assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('sink-custom').dimensions)),{width:.72,depth:.46,height:.18},'3D fixture dimensions must preserve the exact 2D footprint');
+assert.ok(dimensionParity.warnings.some(x=>x.includes('Ukuran tempat tidur di luar rentang katalog umum')),'out-of-range furniture must be disclosed without changing its footprint');
+
 console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
