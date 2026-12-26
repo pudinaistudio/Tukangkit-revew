@@ -1,0 +1,46 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const handlers = Object.create(null);
+const timers = [];
+let timerId = 0;
+let previewClicks = 0;
+const preview = { click(){ previewClicks += 1; } };
+const document = {
+  addEventListener(name, callback){ handlers[name] = callback; },
+  getElementById(id){ return id === 'assetWorkshopPreview' ? preview : null; }
+};
+const context = {
+  document,
+  setTimeout(fn, delay){ const item = { id: ++timerId, fn, delay, cleared: false }; timers.push(item); return item.id; },
+  clearTimeout(id){ const item = timers.find(x => x.id === id); if (item) item.cleared = true; }
+};
+context.window = context;
+context.globalThis = context;
+vm.runInNewContext(fs.readFileSync(require.resolve('./scene-sync.js'), 'utf8'), context);
+assert.equal(context.TukangKitSceneSync.getView(), '2d');
+handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projectId: 'p1' } } });
+assert.equal(timers.length, 0, '2D-only mode must not rebuild the 3D scene');
+handlers['tukangkit:design-view']({ detail: { view: '3d' } });
+assert.equal(context.TukangKitSceneSync.getView(), '3d');
+handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projectId: 'p1', rooms: [] } } });
+assert.equal(timers.length, 1);
+assert.equal(timers[0].delay, 240);
+timers[0].fn();
+assert.equal(previewClicks, 1, '2D edits should refresh the visible 3D preview');
+handlers['tukangkit:project-change']({ detail: { source: '3d', project: { projectId: 'p1', objects: [] } } });
+assert.equal(timers.length, 1, '3D-originated changes must not reload the active 3D viewer');
+handlers['tukangkit:design-view']({ detail: { view: '2d' } });
+handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projectId: 'p1', rooms: [{ id: 'r1' }] } } });
+assert.equal(timers.length, 1, '3D preview must stay idle while the user is in 2D');
+const sketch = fs.readFileSync(require.resolve('./sketch-to-plan.js'), 'utf8');
+const viewer = fs.readFileSync(require.resolve('./asset-3d-viewer.js'), 'utf8');
+const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+assert.match(sketch, /beginExternalEdit:function/);
+assert.match(sketch, /updateExternalObjectPosition:function/);
+assert.match(sketch, /endExternalEdit:function/);
+assert.match(viewer, /onAssetMoveStart/);
+assert.match(viewer, /onAssetMoveEnd/);
+assert.match(html, /updateExternalObjectPosition\(sourceId/);
+assert.match(html, /scene-sync\.js/);
+console.log('TukangKit shared 2D/3D editor sync: all tests passed');
