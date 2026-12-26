@@ -60,4 +60,13 @@ for (const match of allButtons) {
   assert.ok(hasAccessibleName, 'Tombol tanpa nama aksesibel: ' + match[0].slice(0, 180));
 }
 
-console.log('PASS: kontrol editor, navigasi/pintasan, nama aksesibel tombol, file skrip lokal, dan sintaks skrip inline.');
+
+const noteHandler = html.match(/\$\('planAddNote'\)\.addEventListener\('click',function\(\)\{([\s\S]*?)\}\);/);
+assert.ok(noteHandler, 'Tombol tambah catatan harus tersedia.');
+assert.ok(noteHandler[1].indexOf('savePlanHistory()') < noteHandler[1].indexOf('marks.push'), 'Tambah catatan harus masuk ke undo history sebelum mengubah denah.');
+
+const keyboardDelete = html.match(/else if\(\(e\.key==='Delete'\|\|e\.key==='Backspace'\)[\s\S]*?\}\);/);
+assert.ok(keyboardDelete, 'Hapus objek dengan keyboard harus tersedia.');
+assert.ok(keyboardDelete[0].indexOf('savePlanHistory()') < keyboardDelete[0].indexOf('marks.splice'), 'Hapus dengan keyboard harus dapat dibatalkan melalui undo.');
+
+console.log('PASS: kontrol editor, navigasi/pintasan, nama aksesibel tombol, riwayat undo untuk tambah/hapus, file skrip lokal, dan sintaks skrip inline.');
