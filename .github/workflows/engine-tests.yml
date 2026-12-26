@@ -51,6 +51,8 @@ jobs:
         run: node engine/asset-snap.test.cjs
       - name: Test 3D viewer component geometry
         run: node engine/asset-3d-viewer.test.cjs
+      - name: Test plan-to-3D object bridge
+        run: node engine/asset-plan-bridge.test.cjs
       - name: Check inline app JavaScript syntax
         run: node engine/index-inline-syntax.test.cjs
       - name: Check editor close control and local script contracts
