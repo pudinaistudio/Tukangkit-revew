@@ -12,7 +12,13 @@ function dimensionsFor(code,d){
   'ATAP-PEL-001':{x:'length',y:'width',z:'thickness'},
   'POND-SET-001':{x:'length',y:'width',z:'thickness'},
   'PNT-STD-001':{x:'width',y:'thickness',z:'height'},
-  'JND-STD-001':{x:'width',y:'thickness',z:'height'}
+  'JND-STD-001':{x:'width',y:'thickness',z:'height'},
+  'FURN-SOFA-001':{x:'width',y:'depth',z:'height'},
+  'FURN-FRIDGE-001':{x:'width',y:'depth',z:'height'},
+  'FURN-STOVE-001':{x:'width',y:'depth',z:'height'},
+  'VEH-CAR-001':{x:'width',y:'depth',z:'height'},
+  'VEH-MOTO-001':{x:'width',y:'depth',z:'height'},
+  'PAGAR-PANEL-001':{x:'width',y:'depth',z:'height'}
  };
  if(code==='PIPA-PVC-001'){var pd=Number(d.depth);return {kind:'cylinder',length:Number(d.width),diameter:pd,radius:pd/2,x:Number(d.width),y:pd,z:pd,baseOffset:pd/2};}
  if(code==='TUL-BESI-001'){
