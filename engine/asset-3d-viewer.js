@@ -121,7 +121,7 @@ function ringBeamAlignment(a,instances){
  return normalAxis==='x'?{x:shift,y:0}:{x:0,y:shift};
 }
 function metadataParts(a,instances){
- var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
+ var code=a.code,d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
  function add(sx,sy,sz,px,py,pz,color,role,shape,rotation){if(sx>0&&sy>0&&sz>0)parts.push({size:[sx,sy,sz],position:[px,py,pz],color:color,role:role,shape:shape||'box',rotation:rotation||[0,0,0]});}
  if(a.code==='KUS-PNT-001'&&w>0&&h>0){
@@ -252,7 +252,6 @@ function metadataParts(a,instances){
   });
  }
  // Bedroom furniture is modelled as independently selectable grouped sub-parts.
- var code=a.code;
  if(code.indexOf('BD-')===0&&w>0){
   var dep=Number(d.depth)||.5,hei=Number(d.height)||.5;
   function furniture(sx,sy,sz,px,py,pz,color,role){add(sx,sz,sy,px,pz,py,color,role||code+'-part');}
