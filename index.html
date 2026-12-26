@@ -2244,7 +2244,7 @@ function restoreProjectFormState(saved){
   if(!el||el.closest('#planEditor')||el.type==='file'||el.type==='password'||el.type==='hidden')return;
   if(value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'checked')){el.checked=!!value.checked;}
   else if(typeof value==='string'||typeof value==='number')el.value=String(value);
-  el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));
+  el.dispatchEvent(new Event((el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio')?'change':'input',{bubbles:true}));
  });
 }
 async function savePlanWorkspaceToCloud(snapshot){
