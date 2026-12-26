@@ -199,6 +199,114 @@
       "source": "TukangKit repository definition; individual authorship/assignment evidence not yet audited",
       "thirdPartySource": null,
       "notes": "Parametric representation"
+    },
+    {
+      "code": "POND-BATU-001",
+      "name": "Pondasi batu kali konseptual",
+      "category": "pondasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Representasi geometri pondasi batu kali; lebar, kedalaman, dan bentuk harus mengikuti data tanah serta desain."
+    },
+    {
+      "code": "URUG-PASIR-001",
+      "name": "Lapisan urugan pasir",
+      "category": "pekerjaan-tanah",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Lapisan pasir urug; volume dihitung dari luas bidang dan tebal aktual setelah pemadatan."
+    },
+    {
+      "code": "BATA-MRH-001",
+      "name": "Pasangan bata merah",
+      "category": "dinding",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Panel pasangan bata merah konseptual; kebutuhan bata dan mortar bergantung ukuran bata, tebal spesi, pola, dan bukaan."
+    },
+    {
+      "code": "HEBEL-001",
+      "name": "Pasangan bata ringan / hebel",
+      "category": "dinding",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Panel pasangan bata ringan; kebutuhan blok dan perekat mengikuti ukuran produk dan detail bukaan."
+    },
+    {
+      "code": "KERAMIK-LANTAI-001",
+      "name": "Bidang keramik lantai",
+      "category": "finishing",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Lapisan bidang keramik; luas efektif, pola potongan, nat, dan cadangan pemasangan dihitung terpisah."
+    },
+    {
+      "code": "PIPA-PVC-001",
+      "name": "Pipa PVC lurus",
+      "category": "plumbing",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Segmen pipa lurus konseptual; diameter, kelas tekanan, fungsi air bersih/kotor, kemiringan dan sambungan harus dipilih."
+    },
+    {
+      "code": "ELBOW-PVC-001",
+      "name": "Sambungan elbow PVC",
+      "category": "plumbing",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Fitting elbow konseptual untuk perubahan arah pipa; sudut dan diameter harus cocok dengan jalur."
+    },
+    {
+      "code": "KLOSET-001",
+      "name": "Kloset duduk",
+      "category": "sanitasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Representasi ruang kloset; posisi pembuangan, suplai air, ruang bebas, dan tipe produk perlu diverifikasi."
+    },
+    {
+      "code": "WASTAFEL-001",
+      "name": "Wastafel",
+      "category": "sanitasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Representasi wastafel; tinggi pemasangan, keran, sifon, dan sambungan air perlu diperiksa."
+    },
+    {
+      "code": "TOREN-001",
+      "name": "Tangki air / toren",
+      "category": "plumbing",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Representasi tangki air; kapasitas, dudukan, beban terisi, ventilasi, overflow, dan akses perawatan harus diperiksa."
+    },
+    {
+      "code": "GENTENG-BIDANG-001",
+      "name": "Bidang penutup atap genteng",
+      "category": "atap",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Bidang konseptual penutup atap; luas miring, overlap, kemiringan, reng, dan detail tepi harus dihitung."
+    },
+    {
+      "code": "PAGAR-PANEL-001",
+      "name": "Panel pagar",
+      "category": "tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Panel pagar konseptual; fondasi, tiang, tinggi, material, dan ketahanan lingkungan harus ditentukan."
     }
   ],
   "plannedFamilies": [
@@ -364,5 +472,5 @@
     "ports",
     "reviewLevel"
   ],
-  "note": "ORIGINAL-PENDING-PROOF does not certify legal ownership. It means the current implementation is an in-repository definition and its contributor/rights evidence still needs verification."
+  "note": "ORIGINAL-PENDING-PROOF does not certify legal ownership. It means the current implementation is an in-repository definition and its contributor/rights evidence still needs verification. Newly added parametric definitions are original in-repository implementations; legal ownership remains pending contributor and rights verification."
 }

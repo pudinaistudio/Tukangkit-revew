@@ -27,11 +27,11 @@ var LABEL={width:'Lebar',depth:'Kedalaman',height:'Tinggi',length:'Panjang',thic
 function list(){
  var lib=window.TukangKitAssetLibrary;if(!lib)return [];
  return lib.list().map(function(a){
-  var m=META[a.code]||{};
+  var m=META[a.code]||{family:'AST-'+String(a.category||'LAIN').toUpperCase(),stage:a.category||'Lainnya',purpose:a.description||'Aset parametrik TukangKit',parts:['Badan utama'],requiredData:Object.keys(a.dimensions||{}),inspection:a.review==='engineer-required'?'Wajib ditinjau insinyur sebelum pelaksanaan.':'Periksa ukuran, posisi, material, dan detail pemasangan.'};
   return {code:a.code,name:a.name,category:a.category,assetGroup:a.assetGroup||null,roomId:a.roomId||null,material:a.material,geometry:a.geometry,review:a.review,description:a.description,family:m.family||'LAIN',stage:m.stage||a.category,purpose:m.purpose||a.description,parts:(m.parts||[]).slice(),requiredData:(m.requiredData||[]).slice(),inspection:m.inspection||'Perlu pemeriksaan teknis.',dimensions:Object.keys(a.dimensions).map(function(k){var d=a.dimensions[k];return {key:k,label:LABEL[k]||k,unit:'m',min:d.min,max:d.max,default:d.default};})};
  });
 }
 function get(code){return list().find(function(x){return x.code===String(code||'').trim();})||null;}
 function search(query){var q=String(query||'').trim().toLowerCase();return list().filter(function(a){return !q||[a.code,a.name,a.category,a.material,a.family,a.purpose].join(' ').toLowerCase().indexOf(q)>=0;});}
-window.TukangKitAssetCatalog={version:'1.0.0',list:list,get:get,search:search};
+window.TukangKitAssetCatalog={version:'1.1.0',list:list,get:get,search:search};
 })();
