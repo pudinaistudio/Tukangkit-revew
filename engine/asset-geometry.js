@@ -17,7 +17,7 @@ function dimensionsFor(code,d){
  if(code==='TUL-BESI-001'){
   var dia=Number(d.diameter);return {kind:'cylinder',length:Number(d.length),diameter:dia,radius:dia/2,x:Number(d.length),y:dia,z:dia,baseOffset:dia/2};
  }
- var axes=table[code];if(!axes)throw new Error('Kode aset belum memiliki geometri orisinal: '+code);
+ var axes=table[code];if(!axes && d.width!==undefined && d.depth!==undefined && d.height!==undefined){axes={x:'width',y:'depth',z:'height'};}if(!axes)throw new Error('Kode aset belum memiliki geometri orisinal: '+code);
  var size={x:Number(d[axes.x]),y:Number(d[axes.y]),z:Number(d[axes.z])};
  Object.keys(size).forEach(function(k){if(!Number.isFinite(size[k])||size[k]<=0)throw new Error('Dimensi geometri '+k+' tidak valid.');});
  return {kind:'box',x:size.x,y:size.y,z:size.z,baseOffset:size.z/2};
@@ -43,5 +43,5 @@ function createMesh(code,d,THREE,options){
  if(typeof mesh.position.set==='function')mesh.position.set(Number(options.x)||0,Number(options.y)||0,(Number(options.z)||0)+s.baseOffset);
  return mesh;
 }
-window.TukangKitAssetGeometry={version:'0.1.0',dimensionsFor:dimensionsFor,createGeometry:createGeometry,createMesh:createMesh};
+window.TukangKitAssetGeometry={version:'0.2.0',dimensionsFor:dimensionsFor,createGeometry:createGeometry,createMesh:createMesh};
 })();
