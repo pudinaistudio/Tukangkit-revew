@@ -43,3 +43,6 @@ assert.ok(html.includes('restoreProjectFormState(data.forms)')&&html.includes('T
 assert.ok(html.includes("el.type==='checkbox'||el.type==='radio')?'change':'input"),'restored checkbox and radio controls must trigger their change handlers');
 
 assert.ok(html.includes("el.id==='tk-project-switch'"),'cloud restore must not trigger the local-project selector and overwrite the cloud project');
+
+assert.ok(html.includes("schema:'tukangkit-workspace-v1'")&&html.includes('data-export-project=')&&html.includes('projectImportFile'),'project workspace must support complete JSON backup export and import');
+assert.ok(html.includes('function validateWorkspaceBackup(payload)')&&html.includes('payload.data.sketch.schema')&&html.includes('file.size>6000000'),'workspace import must validate schema, nested sketch and file size before upload');

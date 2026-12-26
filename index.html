@@ -500,7 +500,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
   </div>
 </section>
 
-<section id="proyek"><h2>Proyek</h2><div id="plist"></div><p class="note" id="plimit"></p></section>
+<section id="proyek"><h2>Proyek</h2><div class="row"><button type="button" id="projectImportBtn">＋ Impor proyek JSON</button><input type="file" id="projectImportFile" accept=".json,application/json" hidden></div><p class="note" id="projectTransferStatus" aria-live="polite">Cadangkan proyek sebagai JSON untuk memindahkan pekerjaan antarperangkat.</p><div id="plist"></div><p class="note" id="plimit"></p></section>
 <section id="asisten">
   <h2>ChatGPT — Jalur Terpisah</h2>
   <div class="card">
@@ -2200,11 +2200,21 @@ function renderA(){
 function renderP(){
   const l=$('#plist');
   if(!session){l.innerHTML='<div class="card"><p>Masuk untuk menyimpan dan membuka proyek.</p><button class="main" id="pgo">Masuk atau daftar</button></div>';$('#pgo').onclick=()=>gate(true);$('#plimit').textContent='';return}
-  l.innerHTML=plist.length?plist.map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p class="note">'+esc(p.kind)+', '+esc(p.date)+'</p><table>'+p.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+(p.total?'<div class="big">'+esc(rp(p.total))+'</div>':'')+(p.data&&p.data.plan?'<button class="main" data-open-plan="'+esc(p.id)+'">Buka denah</button> ':'')+'<button data-duplicate="'+esc(p.id)+'">Duplikasi</button> <button data-rename="'+esc(p.id)+'">Ganti nama</button> <button class="danger" data-id="'+esc(p.id)+'">Hapus</button></div>').join(''):'<div class="card"><p>Belum ada proyek. Buat denah atau simpan hasil hitungan dari tab Hitung.</p></div>';
+  l.innerHTML=plist.length?plist.map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p class="note">'+esc(p.kind)+', '+esc(p.date)+'</p><table>'+p.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+(p.total?'<div class="big">'+esc(rp(p.total))+'</div>':'')+(p.data&&p.data.plan?'<button class="main" data-open-plan="'+esc(p.id)+'">Buka denah</button> ':'')+'<button data-export-project="'+esc(p.id)+'">Ekspor JSON</button> <button data-duplicate="'+esc(p.id)+'">Duplikasi</button> <button data-rename="'+esc(p.id)+'">Ganti nama</button> <button class="danger" data-id="'+esc(p.id)+'">Hapus</button></div>').join(''):'<div class="card"><p>Belum ada proyek. Buat denah atau simpan hasil hitungan dari tab Hitung.</p></div>';
   l.querySelectorAll('[data-open-plan]').forEach(b=>b.onclick=()=>{
     const p=plist.find(x=>x.id===b.dataset.openPlan);if(!p||!p.data||!p.data.plan)return;
     currentPlanProjectId=p.id;const name=$('#planProjectName');if(name)name.value=p.name;
     if(window.TukangKitRestoreCloudPlan){const result=window.TukangKitRestoreCloudPlan(p.data);if(!result||!result.ok)$('#plimit').textContent='Denah belum dapat dibuka: '+(result&&result.error||'data tidak valid');}
+  });
+  l.querySelectorAll('[data-export-project]').forEach(b=>b.onclick=()=>{
+    const p=plist.find(x=>x.id===b.dataset.exportProject);if(!p)return;
+    try{
+      const backup={schema:'tukangkit-workspace-v1',version:1,name:p.name,kind:p.kind,rows:p.rows,total:p.total,data:p.data||{},exportedAt:new Date().toISOString()};
+      const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      const safe=(p.name||'proyek').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,60)||'proyek';
+      a.href=url;a.download='TukangKit-'+safe+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      const status=$('#projectTransferStatus');if(status)status.textContent='Cadangan "'+p.name+'" berhasil disiapkan untuk diunduh.';
+    }catch(e){$('#projectTransferStatus').textContent='Ekspor proyek gagal. Coba lagi.';}
   });
   l.querySelectorAll('[data-duplicate]').forEach(b=>b.onclick=async()=>{
     const p=plist.find(x=>x.id===b.dataset.duplicate);if(!p)return;
@@ -2245,6 +2255,40 @@ function restoreProjectFormState(saved){
   if(value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'checked')){el.checked=!!value.checked;}
   else if(typeof value==='string'||typeof value==='number')el.value=String(value);
   el.dispatchEvent(new Event((el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio')?'change':'input',{bubbles:true}));
+ });
+}
+function validateWorkspaceBackup(payload){
+ if(!payload||payload.schema!=='tukangkit-workspace-v1'||payload.version!==1)return {ok:false,error:'Versi atau format cadangan tidak dikenali.'};
+ if(typeof payload.name!=='string'||!payload.name.trim()||payload.name.length>120)return {ok:false,error:'Nama proyek pada cadangan tidak valid.'};
+ if(!payload.data||typeof payload.data!=='object'||Array.isArray(payload.data))return {ok:false,error:'Isi workspace tidak valid.'};
+ if(JSON.stringify(payload.data).length>5500000)return {ok:false,error:'Data proyek terlalu besar untuk diimpor.'};
+ if(payload.data.plan&&(!Array.isArray(payload.data.plan.marks)||payload.data.plan.marks.length>8000))return {ok:false,error:'Data denah pada cadangan tidak valid.'};
+ if(payload.data.sketch&&(payload.data.sketch.schema!=='tukangkit-sketch-v1'||!payload.data.sketch.plot||!Array.isArray(payload.data.sketch.rooms)))return {ok:false,error:'Data sketsa konstruksi pada cadangan tidak valid.'};
+ if(payload.rows!=null&&(!Array.isArray(payload.rows)||payload.rows.length>500||payload.rows.some(r=>!Array.isArray(r)||r.length>8)))return {ok:false,error:'Rincian hitungan pada cadangan tidak valid.'};
+ const total=Number(payload.total||0);if(!Number.isFinite(total)||total<0)return {ok:false,error:'Total proyek pada cadangan tidak valid.'};
+ return {ok:true,name:payload.name.trim(),kind:String(payload.kind||'Proyek impor').slice(0,80),rows:Array.isArray(payload.rows)?payload.rows:[],total:total,data:payload.data};
+}
+const importButton=document.getElementById('projectImportBtn'),importFile=document.getElementById('projectImportFile');
+if(importButton&&importFile){
+ importButton.addEventListener('click',function(){if(!session){gate(true);$('#projectTransferStatus').textContent='Masuk dahulu untuk mengimpor proyek ke akun.';return;}importFile.click();});
+ importFile.addEventListener('change',function(){
+  const file=importFile.files&&importFile.files[0];if(!file)return;
+  const status=$('#projectTransferStatus');
+  if(file.size>6000000){status.textContent='File lebih besar dari batas 6 MB.';importFile.value='';return;}
+  const reader=new FileReader();
+  reader.onerror=function(){status.textContent='File tidak dapat dibaca.';importFile.value='';};
+  reader.onload=async function(){
+   try{
+    const checked=validateWorkspaceBackup(JSON.parse(String(reader.result||'')));if(!checked.ok)throw checked.error;
+    if(plan.paket==='gratis'&&plist.length>=(plan.batas_proyek??FREE_LIMIT))throw'Batas proyek Gratis tercapai. Hapus proyek lama atau minta Owner mengaktifkan Pro.';
+    const token=await fresh();if(!token)throw'Sesi berakhir. Masuk kembali.';
+    status.textContent='Mengimpor proyek...';
+    await api('/rest/v1/projek',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({nama:checked.name,jenis:checked.kind,baris:checked.rows,total:checked.total,data:checked.data,diubah:new Date().toISOString()})},token);
+    await loadP();renderP();renderA();status.textContent='Proyek "'+checked.name+'" berhasil diimpor ke akun. Proyek asli tidak diubah.';
+   }catch(e){status.textContent=typeof e==='string'?e:'Impor proyek gagal. Periksa file JSON dan coba lagi.';}
+   finally{importFile.value='';}
+  };
+  reader.readAsText(file);
  });
 }
 async function savePlanWorkspaceToCloud(snapshot){
