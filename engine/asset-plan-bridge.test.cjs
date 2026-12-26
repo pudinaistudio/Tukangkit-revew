@@ -35,6 +35,7 @@ const objectPlan={rooms:[{name:'Ruang Uji',x:0,y:0,w:4,h:3}],objects:[
 ]};
 const linked=api.build(objectPlan,{wallHeight:3});
 assert.equal(linked.ok,true);
+assert.ok(linked.instances.every(item=>library.get(item.code)), 'every 3D bridge output must resolve to a real reusable asset definition');
 assert.equal(linked.openings.length,2,'2D door and window objects should cut matching wall openings.');
 const byCode=code=>linked.instances.filter(x=>x.code===code);
 assert.equal(byCode('PNT-STD-001').length,1,'Door leaf should be passed into the 3D scene.');
@@ -46,6 +47,8 @@ assert.equal(byCode('BD-PIL-001').length,1,'Pillow catalog items should project 
 assert.equal(byCode('BD-NSD-001').length,1,'Nightstands should project into 3D.');
 assert.equal(byCode('BD-MIR-001').length,1,'Mirrors should project into 3D.');
 assert.equal(byCode('BD-CRT-001').length,1,'Curtains should project into 3D.');
+assert.equal(byCode('BD-MAT-001')[0].dimensions.height,.12,'Mattress height should use its actual accessory profile.');
+assert.equal(byCode('BD-NSD-001')[0].dimensions.height,.5,'Nightstand height should use its actual accessory profile.');
 assert.equal(byCode('LMP-LED-001').length,1,'Lights should project into 3D.');
 assert.equal(byCode('KIP-PLF-001').length,1,'Ceiling fans should project into 3D.');
 assert.equal(byCode('SKR-LST-001').length,1,'Switches should project into 3D.');
