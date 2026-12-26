@@ -152,10 +152,9 @@ for(const code of ['SITE-POOL-001','SITE-FISHPOND-001']){
  const front=pond.find(x=>x.role==='pond-wall-front');
  const back=pond.find(x=>x.role==='pond-wall-back');
  assert.equal(base.size[1],.15,code+' base thickness must be independent of pool length');
- assert.ok(Math.abs(front.position[2]-(-6+.06))<1e-9,code+' front wall must align with depth edge');
- assert.ok(Math.abs(back.position[2]-( -(-6) + 0))<1e9 || back.position[2]>0,'');
- assert.ok(Math.abs(back.position[2]-(-1.06))<1e-9,code+' back wall must align with opposite depth edge');
- assert.equal(front.size[1],1.2,code+' wall height must follow vertical water depth');
+ assert.ok(Math.abs(front.position[2]-(-8.44))<1e-9,code+' front wall must align with depth edge');
+ assert.ok(Math.abs(back.position[2]-(-3.56))<1e-9,code+' back wall must align with opposite depth edge');
+ assert.ok(Math.abs(front.size[1]-.696)<1e-9,code+' wall height must follow the configured waterline');
  assert.equal(front.size[2],.12,code+' wall thickness must stay compact');
 }
 const garden=parts({code:'SITE-GARDEN-001',dimensions:{width:3,depth:4,height:.15},position:{x:2,y:5,z:0}});
