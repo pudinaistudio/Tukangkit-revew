@@ -27,6 +27,10 @@ jobs:
         run: node --check engine/scene-model.js && node --check engine/scene-adapter.js
       - name: Test unified scene model migration and history
         run: node engine/scene-model.test.cjs
+      - name: Check shared editor sync syntax
+        run: node --check engine/scene-sync.js && node --check engine/sketch-to-plan.js && node --check engine/asset-3d-viewer.js
+      - name: Test shared 2D and 3D editor synchronization
+        run: node engine/scene-sync.test.cjs
       - name: Test plot geometry
         run: node engine/plot-geometry.test.cjs
       - name: Test plan project persistence
