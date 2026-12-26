@@ -36,9 +36,11 @@ var DEFINITIONS={
  'GENTENG-BIDANG-001':{itemCode:"ATAP-GENTENG",label:"Penutup atap genteng",category:"Pekerjaan atap",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"luas bidang atap miring, bukan proyeksi datar",brandRequired:true,review:null},
  'PAGAR-PANEL-001':{itemCode:"TAP-PANEL-PAGAR",label:"Panel pagar",category:"Pekerjaan tapak",unit:"m2",quantity:function(d){return d.width*d.height;},formula:"panjang panel × tinggi panel",brandRequired:true,review:null}};
 function round(n){return Math.round(n*1000)/1000;}
+var VISUAL_ONLY_CODES=['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','FURN-SOFA-001','FURN-FRIDGE-001','FURN-STOVE-001','VEH-CAR-001','VEH-MOTO-001','TREE-001','LAND-GARDEN-001','POOL-001','FISHPOND-001','CARPORT-001','GATE-001','STAIR-001','WASHING-MACHINE-001','SHOWER-001'];
 function build(instances){
- var rows=[],unmapped=[],warnings=[];
+ var rows=[],unmapped=[],warnings=[],visualOnly=[];
  (Array.isArray(instances)?instances:[]).forEach(function(a){
+  if(VISUAL_ONLY_CODES.indexOf(String(a.code||''))>=0){visualOnly.push({assetId:a.id,code:a.code,name:a.name||a.code,reason:'Objek visual/tata ruang; tidak otomatis menjadi item pekerjaan RAB.'});return;}
   var def=DEFINITIONS[a.code];if(!def){unmapped.push({assetId:a.id,code:a.code,name:a.name||a.code});return;}
   var qty=Number(def.quantity(a.dimensions||{}));
   if(!Number.isFinite(qty)||qty<0){warnings.push(a.id+': kuantitas tidak dapat dihitung dari ukuran aset.');return;}
@@ -47,7 +49,7 @@ function build(instances){
  var grouped=Object.create(null);
  rows.forEach(function(r){var key=r.itemCode+'|'+r.unit;if(!grouped[key])grouped[key]=Object.assign({},r,{quantity:0,sourceAssetIds:[],sourceAssetCodes:[],sourceAssetCount:0});var g=grouped[key];g.quantity=round(g.quantity+r.quantity);g.sourceAssetIds=g.sourceAssetIds.concat(r.sourceAssetIds);g.sourceAssetCodes=g.sourceAssetCodes.concat(r.sourceAssetCodes);g.sourceAssetCount+=r.sourceAssetCount;});
  var result=Object.keys(grouped).map(function(k){return grouped[k];});
- return {ok:true,version:'0.4.0',rows:result,assetRows:rows,unmapped:unmapped,warnings:warnings,summary:{assetCount:(instances||[]).length,rabLineCount:result.length,unmappedAssetCount:unmapped.length,pricedLineCount:0,total:null,status:'needs-price-and-brand'}};
+ return {ok:true,version:'0.5.0',rows:result,assetRows:rows,unmapped:unmapped,visualOnly:visualOnly,warnings:warnings,summary:{assetCount:(instances||[]).length,rabLineCount:result.length,unmappedAssetCount:unmapped.length,visualOnlyAssetCount:visualOnly.length,pricedLineCount:0,total:null,status:'needs-price-and-brand'}};
 }
-window.TukangKitAssetRabBridge={version:'0.3.0',build:build};
+window.TukangKitAssetRabBridge={version:'0.5.0',build:build};
 })();
