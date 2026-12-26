@@ -39,6 +39,7 @@ const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 assert.match(sketch, /beginExternalEdit:function/);
 assert.match(sketch, /updateExternalObjectPosition:function/);
 assert.match(sketch, /endExternalEdit:function/);
+assert.match(sketch, /cancelExternalEdit:function/);
 assert.match(viewer, /onAssetMoveStart/);
 assert.match(viewer, /onAssetMoveEnd/);
 assert.match(html, /updateExternalObjectPosition\(sourceId/);
