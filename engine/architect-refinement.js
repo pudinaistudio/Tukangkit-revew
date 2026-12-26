@@ -65,8 +65,8 @@ function draw(model,pkg){
 
 function editableObjects(model,pkg){
  const out=[];
- (pkg.doors||[]).forEach((d,i)=>out.push({id:'ai-door-'+i,kind:'door',name:'Pintu '+(i+1),x:d.x-.45,y:d.y-.06,w:.9,h:.12,room:d.to||''}));
- (pkg.windows||[]).forEach((w,i)=>out.push({id:'ai-window-'+i,kind:'window',name:'Jendela '+(i+1),x:w.x-(w.side==='left'||w.side==='right'?.06:w.width/2),y:w.y-(w.side==='left'||w.side==='right'?w.width/2:.06),w:w.side==='left'||w.side==='right'?.12:w.width,h:w.side==='left'||w.side==='right'?w.width:.12,room:w.room||''}));
+ (pkg.doors||[]).forEach((d,i)=>out.push({id:'ai-door-'+i,kind:'door',name:'Pintu '+(i+1),x:d.x-.45,y:d.y-.06,w:.9,h:.12,room:d.to||'',from:d.from||'Luar',to:d.to||'',height:d.height}));
+ (pkg.windows||[]).forEach((w,i)=>out.push({id:'ai-window-'+i,kind:'window',name:'Jendela '+(i+1),x:w.x-(w.side==='left'||w.side==='right'?.06:w.width/2),y:w.y-(w.side==='left'||w.side==='right'?w.width/2:.06),w:w.side==='left'||w.side==='right'?.12:w.width,h:w.side==='left'||w.side==='right'?w.width:.12,room:w.room||'',sill:w.sill,head:w.head}));
  (model.rooms||[]).forEach((r,i)=>{const n=String(r.name||'').toLowerCase();
   if(/mandi|toilet|wc/.test(n)){out.push({id:'ai-toilet-'+i,kind:'toilet',name:'Kloset · '+r.name,x:r.x+r.w*.18,y:r.y+r.h*.58,w:Math.min(.55,r.w*.3),h:Math.min(.65,r.h*.3)});out.push({id:'ai-sink-'+i,kind:'sink',name:'Wastafel · '+r.name,x:r.x+r.w*.58,y:r.y+r.h*.58,w:Math.min(.55,r.w*.28),h:Math.min(.4,r.h*.2)});}
   else if(/kamar tidur|bedroom/.test(n))out.push({id:'ai-bed-'+i,kind:'bed',name:'Tempat tidur · '+r.name,x:r.x+r.w*.22,y:r.y+r.h*.25,w:r.w*.56,h:r.h*.42});
