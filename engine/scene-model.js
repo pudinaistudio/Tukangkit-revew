@@ -86,5 +86,6 @@ function createHistory(initial,options){
 }
 function importJSON(raw){if(typeof raw!=='string'||raw.length>MAX_JSON_CHARS)return {ok:false,error:'invalid-size'};try{var parsed=JSON.parse(raw);return {ok:true,scene:normalizeScene(parsed)};}catch(e){return {ok:false,error:e&&e.message||'invalid-json'};}}
 function load(storage,key){try{var raw=(storage||root.localStorage).getItem(key||STORAGE_KEY);if(!raw)return {ok:true,scene:null};return importJSON(raw);}catch(e){return {ok:false,error:'storage-unavailable'};}}
-root.TukangKitSceneModel={version:VERSION,schema:SCHEMA,storageKey:STORAGE_KEY,normalize:normalizeScene,fromSketch:fromSketch,toSketch:toSketch,validate:validate,createHistory:createHistory,importJSON:importJSON,load:load};\nif(typeof module!=='undefined'&&module.exports)module.exports=root.TukangKitSceneModel;
+root.TukangKitSceneModel={version:VERSION,schema:SCHEMA,storageKey:STORAGE_KEY,normalize:normalizeScene,fromSketch:fromSketch,toSketch:toSketch,validate:validate,createHistory:createHistory,importJSON:importJSON,load:load};
+if(typeof module!=='undefined'&&module.exports)module.exports=root.TukangKitSceneModel;
 })(typeof window!=='undefined'?window:globalThis);
