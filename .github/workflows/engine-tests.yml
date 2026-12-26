@@ -23,6 +23,10 @@ jobs:
           node-version: 22
       - name: Check room standards syntax
         run: node --check engine/room-standards.js
+      - name: Check unified scene model syntax
+        run: node --check engine/scene-model.js && node --check engine/scene-adapter.js
+      - name: Test unified scene model migration and history
+        run: node engine/scene-model.test.cjs
       - name: Test plot geometry
         run: node engine/plot-geometry.test.cjs
       - name: Test plan project persistence
