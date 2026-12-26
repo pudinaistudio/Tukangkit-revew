@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const objectPlan={rooms:[{name:'Ruang Uji',x:0,y:0,w:4,h:3}],objects:[
 {id:'door-manual',kind:'door',name:'Pintu depan',room:'Ruang Uji',from:'Luar',to:'Ruang Uji',x:1.55,y:-.06,w:.9,h:.12,height:2.1},
 {id:'window-manual',kind:'window',name:'Jendela belakang',room:'Ruang Uji',x:1.4,y:2.94,w:1.2,h:.12,sill:.9,head:2.1},
-{id:'bed-manual',kind:'bed',name:'Tempat tidur',x:1,y:.7,w:1.6,h:1.9},
+{id:'bed-manual',kind:'bed',name:'Tempat tidur',x:1,y:.7,w:1.6,h:1.9,height:1.85},
 {id:'toilet-manual',kind:'toilet',name:'Kloset',x:.3,y:1.8,w:.55,h:.65},
 {id:'sink-manual',kind:'sink',name:'Wastafel',x:2.8,y:1.8,w:.55,h:.4},
 {id:'table-manual',kind:'table',name:'Meja',x:1,y:2,w:1.2,h:.7},
@@ -23,6 +23,7 @@ const byCode=code=>linked.instances.filter(x=>x.code===code);
 assert.equal(byCode('PNT-STD-001').length,1,'Door leaf should be passed into the 3D scene.');
 assert.equal(byCode('JND-STD-001').length,1,'Window unit should be passed into the 3D scene.');
 assert.equal(byCode('BD-BED-001').length,1,'Bedroom furniture should be passed into the 3D scene.');
+assert.equal(byCode('BD-BED-001')[0].dimensions.height,1.85,'editable 2D object height must carry through to the 3D asset.');
 assert.equal(byCode('KLOSET-001').length,1,'Toilet asset should be passed into the 3D scene.');
 assert.equal(byCode('WASTAFEL-001').length,1,'Sink asset should be passed into the 3D scene.');
 assert.equal(byCode('BD-DSK-001').length,1,'Table should be passed into the 3D scene.');
