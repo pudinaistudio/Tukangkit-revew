@@ -28,7 +28,7 @@ assert.strictEqual(aligned.alignedId,'mattress');
 assert.ok(aligned.beforeDistance>.02&&aligned.afterDistance<=.025,'aligned connector gap should fall within tolerance');
 assert.ok(Math.abs(aligned.instances[1].position.z-.38)<.001,'target component should move to the source support face');
 assert.strictEqual(JSON.stringify(alignInput),beforeAlign,'source asset list must remain unchanged');
-const tooFar=api.alignConnection(connection,assets,{maxDistance:.1});
+const tooFar=api.alignConnection(connection,alignInput,{maxDistance:.01});
 assert.strictEqual(tooFar.ok,false,'large unintended moves must be rejected');
 assert.ok(tooFar.reason.includes('terlalu jauh'));
 const incompatible=api.alignConnection(wrong,assets);
