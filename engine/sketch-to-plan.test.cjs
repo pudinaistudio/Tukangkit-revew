@@ -39,3 +39,5 @@ assert.ok(source.includes('function loadProject(input)')&&source.includes('state
 
 assert.ok(html.includes('assets:assets')&&html.includes('forms:formState')&&html.includes('assetRab:rabState'),'cloud project must include 3D instances, calculator form values and editable asset RAB choices');
 assert.ok(html.includes('restoreProjectFormState(snapshot.forms)')&&html.includes('TukangKitAssetEditorBridge.setInstances(snapshot.assets)'),'cloud restore must repopulate calculator fields and 3D asset instances');
+
+assert.ok(html.includes("el.type==='checkbox'||el.type==='radio')?'change':'input"),'restored checkbox and radio controls must trigger their change handlers');
