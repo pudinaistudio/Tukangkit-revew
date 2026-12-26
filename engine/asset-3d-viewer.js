@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
+var COLORS={'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -45,13 +45,14 @@ function roomBounds(instances){
  var inset=th;
  return {minX:x-w/2+inset,maxX:x+w/2-inset,minY:y-h/2+inset,maxY:y+h/2-inset};
 }
+function isSiteAsset(asset){return !!asset&&['VEH-CAR-001','VEH-MOTO-001','PAGAR-PANEL-001'].indexOf(String(asset.code||''))>=0;}
 function canPlaceAsset(asset,instances,originalPosition){
  if(!asset)return false;
  // Ceiling/roof panels are independently movable; they do not use floor-level
  // furniture bounds or wall-penetration checks.
  if(isMovableCeiling(asset))return true;
  if(isFixedAsset(asset))return false;
- var candidate=footprint(asset),bounds=roomBounds(instances);
+ var candidate=footprint(asset),bounds=isSiteAsset(asset)?null:roomBounds(instances);
  if(!candidate)return true;
  var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before),tol=.0001;
  // Check each wall of the usable room independently. This also lets a misplaced
@@ -82,7 +83,7 @@ function canPlaceAsset(asset,instances,originalPosition){
 }
 function size(a){var d=a.dimensions||{};switch(a.code){
 case 'BD-BED-001':case 'BD-MAT-001':case 'BD-PIL-001':case 'BD-WRD-001':case 'BD-NSD-001':case 'BD-DSK-001':case 'BD-CHR-001':case 'BD-MIR-001':case 'BD-CRT-001':return [d.width,d.depth,d.height];
-case 'KLOSET-001':case 'WASTAFEL-001':case 'KOL-BET-001':return [d.width,d.depth,d.height];
+case 'KLOSET-001':case 'WASTAFEL-001':case 'KOL-BET-001':case 'FURN-SOFA-001':case 'FURN-FRIDGE-001':case 'FURN-STOVE-001':case 'VEH-CAR-001':case 'VEH-MOTO-001':case 'PAGAR-PANEL-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.width,d.depth];
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
@@ -120,7 +121,7 @@ function ringBeamAlignment(a,instances){
  return normalAxis==='x'?{x:shift,y:0}:{x:0,y:shift};
 }
 function metadataParts(a,instances){
- var d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
+ var code=a.code,d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
  function add(sx,sy,sz,px,py,pz,color,role,shape,rotation){if(sx>0&&sy>0&&sz>0)parts.push({size:[sx,sy,sz],position:[px,py,pz],color:color,role:role,shape:shape||'box',rotation:rotation||[0,0,0]});}
  if(a.code==='KUS-PNT-001'&&w>0&&h>0){
@@ -194,6 +195,47 @@ function metadataParts(a,instances){
   for(var bx=-slabW/2+slabCover;bx<=slabW/2-slabCover+.001;bx+=spacing)rebar(len-2*slabCover,barD,barD,x,barZ,y+bx,'slab-rebar-x');
   for(var by=-len/2+slabCover;by<=len/2-slabCover+.001;by+=spacing)rebar(barD,barD,slabW-2*slabCover,x+by,barZ,y,'slab-rebar-y');
  }
+ // Original multipart conceptual models for household/site objects. These are
+ // dimension-driven scene parts, not manufacturer-specific product geometry.
+ var dep=Number(d.depth)||.5;
+ if(code==='FURN-SOFA-001'&&w>0&&h>0){
+  var seatH=Math.min(.48,h*.56),arm=Math.max(.07,Math.min(.16,w*.1));
+  add(w,seatH,dep*.78,x,z+seatH/2,y,0x8b705c,'sofa-seat');
+  add(w,.12,dep*.18,x,z+seatH+.06,y+dep*.32,0x765c4b,'sofa-back');
+  add(arm,seatH+.12,dep*.82,x-w/2+arm/2,z+(seatH+.12)/2,y,0x765c4b,'sofa-arm-left');
+  add(arm,seatH+.12,dep*.82,x+w/2-arm/2,z+(seatH+.12)/2,y,0x765c4b,'sofa-arm-right');
+  add(w*.42,.07,dep*.55,x-w*.25,z+seatH+.035,y,0xb59a80,'sofa-cushion-left');
+  add(w*.42,.07,dep*.55,x+w*.25,z+seatH+.035,y,0xb59a80,'sofa-cushion-right');
+ }else if(code==='FURN-FRIDGE-001'&&w>0&&h>0){
+  add(w,h,dep,x,z+h/2,y,0xb8c2c8,'fridge-cabinet');
+  add(w*.94,h*.98,.035,x,z+h/2,y-dep/2-.018,0xd6dde0,'fridge-door');
+  add(.025,h*.24,.035,x+w*.34,z+h*.58,y-dep/2-.045,0x56636b,'fridge-handle');
+  add(w*.9,.025,dep*.92,x,z+h*.68,y,0x87949a,'fridge-freezer-divider');
+ }else if(code==='FURN-STOVE-001'&&w>0&&h>0){
+  add(w,h,dep,x,z+h/2,y,0x454b50,'stove-body');
+  add(w*.98,.025,dep*.98,x,z+h-.012,y,0x252b30,'stove-glass-top');
+  for(var burnerX of [-.27,.27])for(var burnerY of [-.25,.25])add(Math.max(.08,w*.24),.018,Math.max(.08,dep*.24),x+burnerX*w,z+h+.012,y+burnerY*dep,0x9ba4a9,'stove-burner','cylinder');
+ }else if(code==='VEH-CAR-001'&&w>0&&h>0){
+  var carDep=dep, wheelR=Math.min(.32,Math.max(.16,h*.13));
+  add(w*.94,h*.34,carDep*.94,x,z+wheelR*2,y,0x647f9a,'car-body');
+  add(w*.72,h*.30,carDep*.48,x,z+wheelR*2+h*.28,y,0x7895a9,'car-cabin');
+  add(w*.66,h*.22,carDep*.42,x,z+wheelR*2+h*.3,y,0x9bc3d1,'car-windows');
+  for(var wx of [-1,1])for(var wy of [-1,1])add(wheelR*2,wheelR*2,wheelR*2,x+wx*w*.47,z+wheelR,y+wy*carDep*.31,0x252a2e,'car-wheel','cylinder',[0,0,Math.PI/2]);
+ }else if(code==='VEH-MOTO-001'&&w>0&&h>0){
+  var mr=Math.min(.32,Math.max(.18,h*.18));
+  add(w*.22,h*.24,dep*.28,x,z+mr*2,y,0x9a4c35,'motor-frame');
+  add(w*.3,h*.2,dep*.18,x,z+mr*2+h*.18,y,0x4d5960,'motor-seat');
+  add(w*.24,h*.32,dep*.16,x,z+mr*2+h*.42,y,0x9a4c35,'motor-tank');
+  for(var my of [-1,1])add(mr*2,mr*2,mr*2,x,z+mr,y+my*dep*.34,0x252a2e,'motor-wheel','cylinder',[0,0,Math.PI/2]);
+ }else if(code==='PAGAR-PANEL-001'&&w>0&&h>0){
+  var post=Math.max(.06,Math.min(.12,w*.04));
+  add(w,.10,dep,x,z+h-.05,y,0x707a80,'fence-top-rail');
+  add(w,.10,dep,x,z+.05,y,0x707a80,'fence-bottom-rail');
+  add(post,h,dep,x-w/2+post/2,z+h/2,y,0x747e84,'fence-post-left');
+  add(post,h,dep,x+w/2-post/2,z+h/2,y,0x747e84,'fence-post-right');
+  var pickets=Math.max(3,Math.min(18,Math.floor(w/.18)));
+  for(var pi=1;pi<pickets;pi++)add(post*.65,h*.88,dep*.7,x-w/2+w*pi/pickets,z+h/2,y,0x929ba0,'fence-picket');
+ }
  // Apply each asset's plan rotation to every generated sub-part, including its internal steel cage.
  var turn=((Number(a.rotation)||0)%360+360)%360;
  if(turn===90||turn===180||turn===270){
@@ -210,7 +252,6 @@ function metadataParts(a,instances){
   });
  }
  // Bedroom furniture is modelled as independently selectable grouped sub-parts.
- var code=a.code;
  if(code.indexOf('BD-')===0&&w>0){
   var dep=Number(d.depth)||.5,hei=Number(d.height)||.5;
   function furniture(sx,sy,sz,px,py,pz,color,role){add(sx,sz,sy,px,pz,py,color,role||code+'-part');}

@@ -63,6 +63,18 @@ assert.ok(p.filter(x=>x.role==='structural-slab-rebar-x').every(x=>longAxis(x)==
 assert.ok(p.filter(x=>x.role==='structural-slab-rebar-y').every(x=>longAxis(x)===2),'slab Y bars must follow Z');
 assert.ok(p.every(x=>x.position[1]-x.size[1]/2>=2.8-.001&&x.position[1]+x.size[1]/2<=2.92+.001),'slab bars remain within concrete thickness');
 assert.equal(parts({code:'UNSUPPORTED',dimensions:{},position:{}}).length,0);
+for(const [code,dimensions,expected] of [
+ ['FURN-SOFA-001',{width:1.8,depth:.8,height:.85},'sofa-back'],
+ ['FURN-FRIDGE-001',{width:.7,depth:.7,height:1.7},'fridge-door'],
+ ['FURN-STOVE-001',{width:.6,depth:.6,height:.15},'stove-burner'],
+ ['VEH-CAR-001',{width:1.8,depth:4.5,height:1.5},'car-wheel'],
+ ['VEH-MOTO-001',{width:.8,depth:2,height:1.2},'motor-wheel'],
+ ['PAGAR-PANEL-001',{width:3,depth:.12,height:1.5},'fence-picket']
+]){
+ const modelParts=parts({code,dimensions,position:{x:1,y:1,z:0}});
+ assert.ok(modelParts.some(x=>x.role===expected),code+' must have identifiable multipart geometry');
+ assert.ok(modelParts.every(x=>x.size.every(n=>n>0)),code+' parts must have positive dimensions');
+}
 
 // Ceiling and roof panels can be moved independently, without floor bounds or wall collision checks.
 const movableCeiling={id:'room-ceiling-001',dimensions:{length:4,width:3,thickness:.05},position:{x:2,y:1.5,z:2.8}};
@@ -84,6 +96,12 @@ assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1})
 moving.position.x=.2;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'furniture must not cross the inside wall boundary');
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wall,roomAssets,{x:2,y:0}),false,'structural walls must never be movable');
+const car={id:'site-car',code:'VEH-CAR-001',dimensions:{width:1.8,depth:4.5,height:1.5},position:{x:6,y:1.5,z:0}};
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(car,[floor,wall,car],{x:5,y:1.5}),true,'site vehicles must be movable outside the room footprint');
+car.position.x=8;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(car,[floor,wall,car],{x:6,y:1.5}),true,'site vehicles must remain movable around the yard beyond room bounds');
+const fence={id:'site-fence',code:'PAGAR-PANEL-001',dimensions:{width:3,depth:.12,height:1.5},position:{x:2,y:-1,z:0}};
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(fence,[floor,wall,fence],{x:2,y:-1}),true,'fence panels must be movable around the plot outside the room floor bounds');
 const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.12)<1e-9&&Math.abs(bounds.maxX-3.88)<1e-9&&Math.abs(bounds.minY-.12)<1e-9&&Math.abs(bounds.maxY-2.88)<1e-9,'usable room bounds must follow the full 12 cm wall thickness on every edge and corner');
 // A real wall segment is an additional solid barrier, including its inner face.
 // This catches corner/segment penetrations that a rectangular room inset alone misses.
