@@ -973,7 +973,7 @@ function addAsset(code){
    var occupied=objects.some(function(o){return o.levelId===(plan.rooms[0].levelId||o.levelId)&&px<Number(o.x)+Number(o.w)-.001&&px+planWidth>Number(o.x)+.001&&py<Number(o.y)+Number(o.h)-.001&&py+planDepth>Number(o.y)+.001;});
    if(!occupied)placement={x:px,y:py};
   }
-  if(!placement)placement={x:bounds.x,y:bounds.y};
+  if(!placement){if(selectedLabel)selectedLabel.textContent='Tidak ada bidang kosong yang cukup untuk '+raw.name+'. Perbesar area atau pindahkan objek lain terlebih dahulu.';var fullStatus=document.getElementById('asset3DStatus');if(fullStatus)fullStatus.textContent='Penempatan dibatalkan agar objek tidak bertumpuk secara otomatis.';return false;}
   var sharedId='catalog-'+code.toLowerCase()+'-'+Date.now().toString(36),added=planEngine.addExternalObject({id:sharedId,kind:planKind,name:raw.name,x:placement.x,y:placement.y,w:planWidth,h:planDepth,height:Number(dimensions.height)||undefined,rotation:0,levelId:plan.rooms[0].levelId||'L1'});
   if(added&&added.ok){
    if(window.TukangKitSceneSync&&window.TukangKitSceneSync.selectSourceObject)window.TukangKitSceneSync.selectSourceObject(sharedId);
