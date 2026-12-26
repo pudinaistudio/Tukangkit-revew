@@ -19,3 +19,14 @@ New editor operations should update this canonical scene first. The 2D renderer 
 ## Initial automated coverage
 
 `tests/scene-model.test.cjs` verifies legacy import/export, object and room data preservation, undo/redo, mutation, geometry diagnostics, JSON round-trip, and isolated local storage.
+
+## Compatibility adapter
+
+`engine/scene-adapter.js` exposes a safe bridge for the existing editor:
+- `capture()` reads the current sketch as a canonical scene.
+- `createHistory()` starts a bounded edit history from the active project.
+- `apply(scene)` maps a canonical scene back through the existing editor's validated project loader.
+- `build3D(scene)` projects the same canonical data through the current 2D-to-3D asset bridge.
+- `importJSON()`, `exportJSON()`, `save()`, and `load()` use the canonical schema and separate storage key.
+
+The adapter is deliberately opt-in: merely loading it does not replace the active editor or silently overwrite the user's project.
