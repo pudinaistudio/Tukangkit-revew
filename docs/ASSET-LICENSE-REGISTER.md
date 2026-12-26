@@ -57,3 +57,7 @@ Referensi seperti openPlan3D atau Aedifex hanya dipakai untuk mempelajari konsep
 Gunakan definisi parametrik dan geometri yang dibuat khusus untuk TukangKit sebagai jalur utama. Aset eksternal hanya boleh menjadi pilihan tambahan setelah lolos pemeriksaan lisensi dan atribusi. Jangan mengubah lisensi pihak lain menjadi lisensi kepemilikan TukangKit.
 
 Dokumen ini adalah register teknis awal, bukan pendapat hukum atau bukti kepemilikan. Status akhir harus didukung catatan penciptaan, perjanjian kontributor, serta salinan lisensi/izin yang berlaku.
+
+## Aset parametrik tapak dan sanitasi tambahan
+
+Aset berikut dibuat sebagai definisi parametrik/geometri prosedural khusus TukangKit. Semuanya berstatus `ORIGINAL-PENDING-PROOF` sampai bukti penciptaan dan hak kontribusi dilengkapi: `SITE-TREE-001`, `SITE-POOL-001`, `SITE-FISHPOND-001`, `SITE-CARPORT-001`, `SITE-GATE-001`, `SITE-GARDEN-001`, `SITE-STAIR-001`, `BATH-WASHER-001`, `BATH-SHOWER-001`, dan `FURN-TV-001`. Tidak ada model pihak ketiga yang dimasukkan dalam perubahan ini.
