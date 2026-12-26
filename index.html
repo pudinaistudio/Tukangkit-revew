@@ -2204,7 +2204,7 @@ function renderP(){
   l.querySelectorAll('[data-open-plan]').forEach(b=>b.onclick=()=>{
     const p=plist.find(x=>x.id===b.dataset.openPlan);if(!p||!p.data||!p.data.plan)return;
     currentPlanProjectId=p.id;const name=$('#planProjectName');if(name)name.value=p.name;
-    if(window.TukangKitRestoreCloudPlan){const result=window.TukangKitRestoreCloudPlan(p.data.plan);if(!result||!result.ok)$('#plimit').textContent='Denah belum dapat dibuka: '+(result&&result.error||'data tidak valid');}
+    if(window.TukangKitRestoreCloudPlan){const result=window.TukangKitRestoreCloudPlan(p.data);if(!result||!result.ok)$('#plimit').textContent='Denah belum dapat dibuka: '+(result&&result.error||'data tidak valid');}
   });
   l.querySelectorAll('[data-duplicate]').forEach(b=>b.onclick=async()=>{
     const p=plist.find(x=>x.id===b.dataset.duplicate);if(!p)return;
@@ -2951,13 +2951,14 @@ function restorePlanProject(){
  $('planSavedHint').textContent='Proyek denah terakhir dipulihkan dari penyimpanan perangkat.';
 }
 window.TukangKitGetPlanSnapshot=function(){return JSON.parse(JSON.stringify({marks:marks,pxPerMeter:pxPerMeter,viewScale:viewScale,viewX:viewX,viewY:viewY,baseDataUrl:planBaseSnapshot()}));};
-window.TukangKitRestoreCloudPlan=function(snapshot){
- var store=window.TukangKitPlanProjectStore;if(!store||!snapshot||!Array.isArray(snapshot.marks))return {ok:false,error:'Format denah tidak valid.'};
+window.TukangKitRestoreCloudPlan=function(saved){
+ var data=saved&&saved.plan?saved:{plan:saved},snapshot=data.plan,store=window.TukangKitPlanProjectStore;
+ if(!store||!snapshot||!Array.isArray(snapshot.marks))return {ok:false,error:'Format denah tidak valid.'};
  var result=store.save(snapshot);if(!result.ok)return {ok:false,error:'Data denah terlalu besar atau tidak valid.'};
- if(snapshot.sketch&&window.TukangKitSketchEngine&&window.TukangKitSketchEngine.loadProject){var sketchResult=window.TukangKitSketchEngine.loadProject(snapshot.sketch);if(!sketchResult.ok)return {ok:false,error:sketchResult.error||'Data sketsa tidak dapat dipulihkan.'};}
- if(snapshot.forms)restoreProjectFormState(snapshot.forms);
- if(Array.isArray(snapshot.assets)&&window.TukangKitAssetEditorBridge){window.TukangKitAssetEditorBridge.setInstances(snapshot.assets);window.TukangKitAssetEditorBridge.refresh();}
- if(snapshot.assetRab&&typeof snapshot.assetRab==='object'){assetRabSelections=JSON.parse(JSON.stringify(snapshot.assetRab));var rabName=document.getElementById('assetRabProjectName');if(rabName)rabName.value=String(snapshot.assetRabProjectName||snapshot.projectName||'');assetRabLoadedProject=(rabName&&rabName.value.trim())||'';if(typeof persistAssetRabProject==='function')persistAssetRabProject();if(typeof renderAssetRab==='function'&&Array.isArray(activeInstances))renderAssetRab(activeInstances);}
+ if(data.sketch&&window.TukangKitSketchEngine&&window.TukangKitSketchEngine.loadProject){var sketchResult=window.TukangKitSketchEngine.loadProject(data.sketch);if(!sketchResult.ok)return {ok:false,error:sketchResult.error||'Data sketsa tidak dapat dipulihkan.'};}
+ if(data.forms)restoreProjectFormState(data.forms);
+ if(Array.isArray(data.assets)&&window.TukangKitAssetEditorBridge){window.TukangKitAssetEditorBridge.setInstances(data.assets);window.TukangKitAssetEditorBridge.refresh();}
+ if(data.assetRab&&typeof data.assetRab==='object'){assetRabSelections=JSON.parse(JSON.stringify(data.assetRab));var rabName=document.getElementById('assetRabProjectName');if(rabName)rabName.value=String(data.assetRabProjectName||(data.sketch&&data.sketch.projectName)||'');assetRabLoadedProject=(rabName&&rabName.value.trim())||'';if(typeof persistAssetRabProject==='function')persistAssetRabProject();if(typeof renderAssetRab==='function'&&Array.isArray(activeInstances))renderAssetRab(activeInstances);}
  base=null;restorePlanProject();paint();openPlanEditor();return {ok:true};
 };
 $('planSaveProject').addEventListener('click',async function(){
