@@ -46,3 +46,5 @@ assert.ok(html.includes("el.id==='tk-project-switch'"),'cloud restore must not t
 
 assert.ok(html.includes("schema:'tukangkit-workspace-v1'")&&html.includes('data-export-project=')&&html.includes('projectImportFile'),'project workspace must support complete JSON backup export and import');
 assert.ok(html.includes('function validateWorkspaceBackup(payload)')&&html.includes('payload.data.sketch.schema')&&html.includes('file.size>6000000'),'workspace import must validate schema, nested sketch and file size before upload');
+
+assert.ok(html.includes("order=diubah.desc,dibuat.desc")&&html.includes("plan.paket==='owner'?'Owner: '")&&html.includes("plan.paket==='pro'?'Paket Pro: '"),'project list must sort by recent updates and show the correct package-specific storage status');
