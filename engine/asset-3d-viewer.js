@@ -435,6 +435,7 @@ function Viewer(canvas,status){
    var distance=self.camera.position.distanceTo(self.controls.target);
    var scale=(2*distance*Math.tan(self.camera.fov*Math.PI/360))/Math.max(1,rect.height);
    self._drag={id:id,lastX:e.clientX,lastY:e.clientY,scale:scale,right:right,up:up,pointerId:e.pointerId,moved:false,origin:{x:Number(asset&&asset.position&&asset.position.x)||0,y:Number(asset&&asset.position&&asset.position.y)||0}};
+   if(typeof self.onAssetMoveStart==='function')self.onAssetMoveStart(id,asset);
    self.controls.enabled=false;
    if(self.canvas.setPointerCapture&&e.pointerId!==undefined){try{self.canvas.setPointerCapture(e.pointerId);}catch(ignore){}}
    if(self.status)self.status.textContent='Aset siap dipindahkan: '+(asset?asset.name:id)+'. Geser jari sekarang.';
@@ -492,8 +493,9 @@ function Viewer(canvas,status){
    // Every pointer-move step has already enforced wall collision. Do not validate
    // against the drag origin here: an asset may start trapped inside a wall and
    // must be allowed to remain at a safer intermediate position while being pulled out.
+   if(typeof self.onAssetMoveEnd==='function')self.onAssetMoveEnd(dragState.id,dragged,moved);
    self._drag=null;self.controls.enabled=true;
-   if(self.status&&moved)self.status.textContent='Posisi '+(dragged?dragged.name:'aset')+' berubah. Simpan perubahan untuk mempertahankan posisi.';
+   if(self.status&&moved)self.status.textContent='Posisi '+(dragged?dragged.name:'aset')+' berubah. Perubahan denah 2D ikut diperbarui.';
    if(self.canvas.releasePointerCapture&&pointerId!==undefined&&self.canvas.hasPointerCapture&&self.canvas.hasPointerCapture(pointerId)){try{self.canvas.releasePointerCapture(pointerId);}catch(ignore){}}
    e.preventDefault();e.stopImmediatePropagation();return;
   }
@@ -507,7 +509,7 @@ function Viewer(canvas,status){
  // when the finger crosses a canvas edge or another overlay.
  window.addEventListener('pointermove',this._pointerMove,true);
  window.addEventListener('pointerup',this._pointerUp,true);
- this._pointerCancel=function(e){if(self._drag&&e&&e.pointerId!==undefined&&self._drag.pointerId!==e.pointerId)return;self._tapStart=null;self._drag=null;self.controls.enabled=true;};
+ this._pointerCancel=function(e){if(self._drag&&e&&e.pointerId!==undefined&&self._drag.pointerId!==e.pointerId)return;if(self._drag&&typeof self.onAssetMoveEnd==='function'){var cancelled=self._drag,asset=self.instances.find(function(a){return a.id===cancelled.id;});self.onAssetMoveEnd(cancelled.id,asset,cancelled.moved);}self._tapStart=null;self._drag=null;self.controls.enabled=true;};
  window.addEventListener('pointercancel',this._pointerCancel,true);
  this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
