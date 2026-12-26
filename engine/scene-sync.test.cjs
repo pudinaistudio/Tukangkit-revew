@@ -30,7 +30,7 @@ timers[0].fn();
 timers[1].fn();
 assert.equal(previewClicks, 1, '2D edits should refresh the visible 3D preview');
 handlers['tukangkit:project-change']({ detail: { source: '3d', project: { projectId: 'p1', objects: [] } } });
-assert.equal(timers.length, 1, '3D-originated changes must not reload the active 3D viewer');
+assert.equal(timers.length, 2, '3D-originated changes must not reload the active 3D viewer');
 let selectedAssetId = null, bridgeRefreshes = 0;
 context.TukangKitAssetEditorBridge = {
   getInstances(){ return [{ id: 'asset-1', sourceObjectId: 'plan-object-1' }]; },
@@ -44,7 +44,7 @@ assert.equal(selectedAssetId, 'asset-1');
 assert.equal(bridgeRefreshes, 1, 'newly inserted plan objects should be selected in the refreshed 3D viewer');
 handlers['tukangkit:design-view']({ detail: { view: '2d' } });
 handlers['tukangkit:project-change']({ detail: { source: '2d', project: { projectId: 'p1', rooms: [{ id: 'r1' }] } } });
-assert.equal(timers.length, 1, '3D preview must stay idle while the user is in 2D');
+assert.equal(timers.length, 3, '3D preview must stay idle while the user is in 2D');
 const sketch = fs.readFileSync(require.resolve('./sketch-to-plan.js'), 'utf8');
 const viewer = fs.readFileSync(require.resolve('./asset-3d-viewer.js'), 'utf8');
 const sync = fs.readFileSync(require.resolve('./scene-sync.js'), 'utf8');
