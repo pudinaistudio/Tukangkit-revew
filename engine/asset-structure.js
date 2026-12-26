@@ -29,6 +29,27 @@ function inspect(asset){var d=descriptor(asset.code);if(!d)return null;return {c
 function suggestions(instances,tolerance){var out=[],eps=Number(tolerance)||.08;for(var i=0;i<instances.length;i++)for(var j=i+1;j<instances.length;j++){var a=instances[i],b=instances[j],da=descriptor(a.code),db=descriptor(b.code);if(!da||!db)continue;da.ports.forEach(function(pa){db.ports.forEach(function(pb){if(pa.accepts.indexOf(pb.kind)<0||pb.accepts.indexOf(pa.kind)<0)return;var ap=portPoint(a,pa),bp=portPoint(b,pb),distance=dist(ap,bp);if(distance<=eps)out.push({from:a.id,fromPort:pa.id,to:b.id,toPort:pb.id,distance:Number(distance.toFixed(4)),status:'candidate'});});});}return out;}
 function validateConnection(connection,instances,tolerance){var a=instances.find(function(x){return x.id===connection.from;}),b=instances.find(function(x){return x.id===connection.to;});if(!a||!b)return {ok:false,reason:'Aset asal atau tujuan tidak ditemukan.'};var da=descriptor(a.code),db=descriptor(b.code),pa=da&&da.ports.find(function(x){return x.id===connection.fromPort;}),pb=db&&db.ports.find(function(x){return x.id===connection.toPort;});if(!pa||!pb)return {ok:false,reason:'Port sambungan tidak dikenal.'};if(pa.accepts.indexOf(pb.kind)<0||pb.accepts.indexOf(pa.kind)<0)return {ok:false,reason:'Jenis konektor tidak kompatibel.'};var distance=dist(portPoint(a,pa),portPoint(b,pb)),limit=Number(tolerance)||.025;return {ok:distance<=limit,distance:Number(distance.toFixed(4)),tolerance:limit,reason:distance<=limit?'Titik sambungan bertemu.':'Titik sambungan belum bertemu; jarak perlu disetel.'};}
 function connect(connection,instances,tolerance){var result=validateConnection(connection,instances,tolerance);return Object.assign({connection:Object.assign({},connection)},result);}
+function alignConnection(connection,instances,options){
+ options=options||{};
+ if(!Array.isArray(instances))return {ok:false,reason:'Daftar aset harus berupa array.',instances:[]};
+ var from=instances.find(function(x){return x.id===connection.from;}),to=instances.find(function(x){return x.id===connection.to;});
+ if(!from||!to)return {ok:false,reason:'Aset asal atau tujuan tidak ditemukan.',instances:instances.slice()};
+ var fd=descriptor(from.code),td=descriptor(to.code),fp=fd&&fd.ports.find(function(x){return x.id===connection.fromPort;}),tp=td&&td.ports.find(function(x){return x.id===connection.toPort;});
+ if(!fp||!tp)return {ok:false,reason:'Port sambungan tidak dikenal.',instances:instances.slice()};
+ if(fp.accepts.indexOf(tp.kind)<0||tp.accepts.indexOf(fp.kind)<0)return {ok:false,reason:'Jenis konektor tidak kompatibel.',instances:instances.slice()};
+ var fromPoint=portPoint(from,fp),toPoint=portPoint(to,tp),distance=dist(fromPoint,toPoint),maxDistance=options.maxDistance==null?1.5:Number(options.maxDistance),tolerance=options.tolerance==null?.025:Number(options.tolerance);
+ if(!Number.isFinite(maxDistance)||maxDistance<0||!Number.isFinite(tolerance)||tolerance<=0)return {ok:false,reason:'Batas jarak atau toleransi penyelarasan tidak valid.',instances:instances.slice()};
+ if(distance>maxDistance)return {ok:false,reason:'Jarak terlalu jauh untuk penyelarasan otomatis; periksa posisi aset terlebih dahulu.',distance:Number(distance.toFixed(4)),maxDistance:maxDistance,instances:instances.slice()};
+ var dx=fromPoint[0]-toPoint[0],dy=fromPoint[1]-toPoint[1],dz=fromPoint[2]-toPoint[2];
+ var aligned=instances.map(function(item){
+  var copy=Object.assign({},item),p=item.position||{};
+  copy.position=item.id===to.id?{x:(Number(p.x)||0)+dx,y:(Number(p.y)||0)+dy,z:(Number(p.z)||0)+dz}:Object.assign({},p);
+  copy.dimensions=Object.assign({},item.dimensions||{});
+  return copy;
+ });
+ var result=validateConnection(connection,aligned,tolerance);
+ return {ok:result.ok,reason:result.reason,alignedId:to.id,beforeDistance:Number(distance.toFixed(4)),afterDistance:result.distance,translation:{x:Number(dx.toFixed(6)),y:Number(dy.toFixed(6)),z:Number(dz.toFixed(6))},instances:aligned};
+}
 var lib=window.TukangKitAssetLibrary;if(lib&&!lib._structuralWrapped){var oldGet=lib.get,oldList=lib.list;lib.get=function(code){var a=oldGet(code);if(a&&DATA[code])a.structural=descriptor(code);return a;};lib.list=function(filters){return oldList(filters).map(function(a){if(DATA[a.code])a.structural=descriptor(a.code);return a;});};lib._structuralWrapped=true;}
-window.TukangKitAssetStructure={version:'1.0.0',inspect:inspect,descriptor:descriptor,suggestConnections:suggestions,validateConnection:validateConnection,connect:connect,connectionTolerance:.025};
+window.TukangKitAssetStructure={version:'1.1.0',inspect:inspect,descriptor:descriptor,suggestConnections:suggestions,validateConnection:validateConnection,connect:connect,alignConnection:alignConnection,connectionTolerance:.025};
 })();
