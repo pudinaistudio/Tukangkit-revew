@@ -42,8 +42,10 @@ function build(instances){
  (Array.isArray(instances)?instances:[]).forEach(function(a){
   if(VISUAL_ONLY_CODES.indexOf(String(a.code||''))>=0){visualOnly.push({assetId:a.id,code:a.code,name:a.name||a.code,reason:'Objek visual/tata ruang; tidak otomatis menjadi item pekerjaan RAB.'});return;}
   var def=DEFINITIONS[a.code];if(!def){unmapped.push({assetId:a.id,code:a.code,name:a.name||a.code});return;}
-  var qty=Number(def.quantity(a.dimensions||{}));
-  if(!Number.isFinite(qty)||qty<0){warnings.push(a.id+': kuantitas tidak dapat dihitung dari ukuran aset.');return;}
+  var dimensions=a.dimensions&&typeof a.dimensions==='object'?a.dimensions:{};
+  var invalidDimension=Object.keys(dimensions).some(function(key){var value=dimensions[key];return typeof value==='number'&&(!Number.isFinite(value)||value<0);});
+  var qty=Number(def.quantity(dimensions));
+  if(invalidDimension||!Number.isFinite(qty)||qty<=0){warnings.push((a.id||a.code)+': kuantitas tidak dimasukkan ke RAB karena ukuran belum lengkap, nol, negatif, atau tidak valid.');return;}
   rows.push({itemCode:def.itemCode,label:def.label,category:def.category,unit:def.unit,quantity:round(qty),formula:def.formula,brand:null,productName:null,unitPrice:null,subtotal:null,brandRequired:def.brandRequired===true,specificationLabel:def.specificationLabel||'Spesifikasi',specificationOptions:(def.specificationOptions||[]).slice(),priceStatus:'belum-diisi',sourceAssetIds:[a.id],sourceAssetCodes:[a.code],sourceAssetCount:1,review:def.review||null});
  });
  var grouped=Object.create(null);
