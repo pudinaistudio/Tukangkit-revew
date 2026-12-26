@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
+var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -45,7 +45,7 @@ function roomBounds(instances){
  var inset=th;
  return {minX:x-w/2+inset,maxX:x+w/2-inset,minY:y-h/2+inset,maxY:y+h/2-inset};
 }
-function isSiteAsset(asset){return !!asset&&['VEH-CAR-001','VEH-MOTO-001','PAGAR-PANEL-001'].indexOf(String(asset.code||''))>=0;}
+function isSiteAsset(asset){return !!asset&&['VEH-CAR-001','VEH-MOTO-001','PAGAR-PANEL-001','SITE-TREE-001','SITE-POOL-001','SITE-FISHPOND-001','SITE-CARPORT-001','SITE-GATE-001','SITE-GARDEN-001'].indexOf(String(asset.code||''))>=0;}
 function canPlaceAsset(asset,instances,originalPosition){
  if(!asset)return false;
  // Ceiling/roof panels are independently movable; they do not use floor-level
@@ -83,7 +83,7 @@ function canPlaceAsset(asset,instances,originalPosition){
 }
 function size(a){var d=a.dimensions||{};switch(a.code){
 case 'BD-BED-001':case 'BD-MAT-001':case 'BD-PIL-001':case 'BD-WRD-001':case 'BD-NSD-001':case 'BD-DSK-001':case 'BD-CHR-001':case 'BD-MIR-001':case 'BD-CRT-001':return [d.width,d.depth,d.height];
-case 'KLOSET-001':case 'WASTAFEL-001':case 'KOL-BET-001':case 'FURN-SOFA-001':case 'FURN-FRIDGE-001':case 'FURN-STOVE-001':case 'VEH-CAR-001':case 'VEH-MOTO-001':case 'PAGAR-PANEL-001':return [d.width,d.depth,d.height];
+case 'SITE-TREE-001':case 'SITE-POOL-001':case 'SITE-FISHPOND-001':case 'SITE-CARPORT-001':case 'SITE-GATE-001':case 'SITE-GARDEN-001':case 'SITE-STAIR-001':case 'BATH-WASHER-001':case 'BATH-SHOWER-001':case 'FURN-TV-001':case 'KLOSET-001':case 'WASTAFEL-001':case 'KOL-BET-001':case 'FURN-SOFA-001':case 'FURN-FRIDGE-001':case 'FURN-STOVE-001':case 'VEH-CAR-001':case 'VEH-MOTO-001':case 'PAGAR-PANEL-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.width,d.depth];
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
@@ -235,6 +235,53 @@ function metadataParts(a,instances){
   add(post,h,dep,x+w/2-post/2,z+h/2,y,0x747e84,'fence-post-right');
   var pickets=Math.max(3,Math.min(18,Math.floor(w/.18)));
   for(var pi=1;pi<pickets;pi++)add(post*.65,h*.88,dep*.7,x-w/2+w*pi/pickets,z+h/2,y,0x929ba0,'fence-picket');
+ }else if(code==='SITE-TREE-001'&&w>0&&h>0){
+  var trunk=Math.max(.12,w*.12),canopy=Math.min(w,h)*.78;
+  add(trunk,h*.58,trunk,x,z+h*.29,y,0x795438,'tree-trunk','cylinder');
+  add(canopy,h*.48,canopy,x,z+h*.72,y,0x477b4b,'tree-canopy-lower','cylinder');
+  add(canopy*.72,h*.34,canopy*.72,x,z+h*.88,y,0x5c9259,'tree-canopy-upper','cylinder');
+ }else if((code==='SITE-POOL-001'||code==='SITE-FISHPOND-001')&&w>0&&h>0){
+  var wallT=Math.max(.10,dep*.10),baseT=Math.max(.08,dep*.08),waterZ=z+h*.58;
+  add(w,baseT,dep,x,z+baseT/2,y,0x8b999f,'pond-base');
+  add(w,waterZ,wallT,x,z+waterZ/2,y-h/2+wallT/2,0xb9c6ca,'pond-wall-front');
+  add(w,waterZ,wallT,x,z+waterZ/2,y+h/2-wallT/2,0xb9c6ca,'pond-wall-back');
+  add(wallT,waterZ,dep,x-w/2+wallT/2,z+waterZ/2,y,0xb9c6ca,'pond-wall-left');
+  add(wallT,waterZ,dep,x+w/2-wallT/2,z+waterZ/2,y,0xb9c6ca,'pond-wall-right');
+  add(w-wallT*2,.025,dep-wallT*2,x,z+waterZ*.72,y,0x5ba9c8,'pond-water');
+ }else if(code==='SITE-CARPORT-001'&&w>0&&h>0){
+  var cp=.10;
+  add(w,.10,dep,x,z+h-.08,y,0x87949c,'carport-roof');
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){add(cp,h-.1,cp,x+q[0]*(w/2-cp/2),z+(h-.1)/2,y+q[1]*(dep/2-cp/2),0x65737d,'carport-post');});
+ }else if(code==='SITE-GATE-001'&&w>0&&h>0){
+  var rail=Math.max(.05,h*.07);
+  add(w,rail,dep,x,z+rail/2,y,0x6c7880,'gate-bottom');
+  add(w,rail,dep,x,z+h-rail/2,y,0x6c7880,'gate-top');
+  add(rail,h,dep,x-w/2+rail/2,z+h/2,y,0x59666f,'gate-hinge-post');
+  add(rail,h,dep,x+w/2-rail/2,z+h/2,y,0x59666f,'gate-latch-post');
+  for(var gi=1;gi<10;gi++)add(Math.max(.025,rail*.45),h*.82,dep*.65,x-w/2+w*gi/10,z+h/2,y,0x87949c,'gate-slat');
+ }else if(code==='SITE-GARDEN-001'&&w>0&&h>0){
+  add(w,.08,dep,x,z+.04,y,0x62834b,'garden-bed');
+  for(var gx=1;gx<4;gx++)add(.025,.025,dep*.88,x-w/2+w*gx/4,z+.095,y,0x9aaa78,'garden-row');
+  for(var gy=1;gy<4;gy++)add(w*.88,.025,.025,x,z+.095,y-h/2+h*gy/4,0x9aaa78,'garden-row');
+ }else if(code==='SITE-STAIR-001'&&w>0&&h>0){
+  var steps=8,stepH=Math.max(.12,h/steps),stepD=dep/steps;
+  for(var si=0;si<steps;si++)add(w,stepH*(si+1),stepD,x,z+stepH*(si+1)/2,y+dep/2-stepD*(si+.5),0x9a9b96,'stair-step');
+ }else if(code==='BATH-WASHER-001'&&w>0&&h>0){
+  add(w,h,dep,x,z+h/2,y,0xc5cdd1,'washer-body');
+  add(w*.62,h*.52,.035,x,z+h*.48,y-dep/2-.02,0x71838d,'washer-door-frame','cylinder',[Math.PI/2,0,0]);
+  add(w*.45,h*.38,.04,x,z+h*.48,y-dep/2-.045,0x33434d,'washer-door-glass','cylinder',[Math.PI/2,0,0]);
+  add(w*.7,.045,.04,x,z+h*.88,y-dep/2-.03,0x87949c,'washer-control');
+ }else if(code==='BATH-SHOWER-001'&&w>0&&h>0){
+  var glass=.025;
+  add(w,.06,dep,x,z+.03,y,0xb9c9ce,'shower-base');
+  add(glass,h*.85,dep*.75,x-w/2+glass/2,z+h*.425,y,0x8bc8df,'shower-glass-side');
+  add(w*.72,h*.85,glass,x+w*.14,z+h*.425,y-dep/2+glass/2,0x8bc8df,'shower-glass-front');
+  add(.035,h*.55,.035,x+w*.32,z+h*.7,y-dep*.25,0x87949c,'shower-pipe');
+  add(.24,.035,.24,x+w*.32,z+h*.96,y-dep*.25,0x87949c,'shower-head','cylinder');
+ }else if(code==='FURN-TV-001'&&w>0&&h>0){
+  add(w,h,dep,x,z+h/2,y,0x313b43,'tv-body');
+  add(w*.94,h*.9,.018,x,z+h/2,y-dep/2-.012,0x18252d,'tv-screen');
+  add(w*.06,.12,.04,x,z+.06,y,0x87949c,'tv-stand');
  }
  // Apply each asset's plan rotation to every generated sub-part, including its internal steel cage.
  var turn=((Number(a.rotation)||0)%360+360)%360;
