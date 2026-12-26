@@ -6,7 +6,7 @@ function number(v,fallback){var n=Number(v);return Number.isFinite(n)?n:fallback
 function id(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
 function clone(v){return v==null?v:JSON.parse(JSON.stringify(v));}
 function cleanName(v,fallback){var s=String(v==null?'':v).trim();return s.slice(0,100)||fallback;}
-function normalizePoint(p){return {x:number(p&&p.x,0),y:number(p&&p.y,0)};}
+function normalizePoint(p){return Array.isArray(p)?{x:number(p[0],0),y:number(p[1],0)}:{x:number(p&&p.x,0),y:number(p&&p.y,0)};}
 function normalizeRect(o,prefix){
  o=isObject(o)?o:{};
  return Object.assign({},clone(o),{id:String(o.id||id(prefix)),x:number(o.x,0),y:number(o.y,0),w:Math.max(.01,number(o.w,1)),h:Math.max(.01,number(o.h,1)),rotation:((number(o.rotation,0)%360)+360)%360});
@@ -86,5 +86,5 @@ function createHistory(initial,options){
 }
 function importJSON(raw){if(typeof raw!=='string'||raw.length>MAX_JSON_CHARS)return {ok:false,error:'invalid-size'};try{var parsed=JSON.parse(raw);return {ok:true,scene:normalizeScene(parsed)};}catch(e){return {ok:false,error:e&&e.message||'invalid-json'};}}
 function load(storage,key){try{var raw=(storage||root.localStorage).getItem(key||STORAGE_KEY);if(!raw)return {ok:true,scene:null};return importJSON(raw);}catch(e){return {ok:false,error:'storage-unavailable'};}}
-root.TukangKitSceneModel={version:VERSION,schema:SCHEMA,storageKey:STORAGE_KEY,normalize:normalizeScene,fromSketch:fromSketch,toSketch:toSketch,validate:validate,createHistory:createHistory,importJSON:importJSON,load:load};
+root.TukangKitSceneModel={version:VERSION,schema:SCHEMA,storageKey:STORAGE_KEY,normalize:normalizeScene,fromSketch:fromSketch,toSketch:toSketch,validate:validate,createHistory:createHistory,importJSON:importJSON,load:load};\nif(typeof module!=='undefined'&&module.exports)module.exports=root.TukangKitSceneModel;
 })(typeof window!=='undefined'?window:globalThis);
