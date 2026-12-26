@@ -2129,8 +2129,8 @@ async function loadPlan(){
 async function loadP(){
   const t=await fresh();if(!t){plist=[];return}
   try{
-    const a=await api('/rest/v1/projek?select=*&order=dibuat.desc',{},t);
-    plist=a.map(p=>({id:p.id,name:p.nama,kind:p.jenis,date:new Date(p.dibuat).toLocaleDateString('id-ID'),rows:Array.isArray(p.baris)?p.baris:[],total:Number(p.total),data:p.data&&typeof p.data==='object'?p.data:{},updated:p.diubah||p.dibuat}));
+    const a=await api('/rest/v1/projek?select=*&order=diubah.desc,dibuat.desc',{},t);
+    plist=a.map(p=>({id:p.id,name:p.nama,kind:p.jenis,date:new Date(p.diubah||p.dibuat).toLocaleDateString('id-ID'),rows:Array.isArray(p.baris)?p.baris:[],total:Number(p.total),data:p.data&&typeof p.data==='object'?p.data:{},updated:p.diubah||p.dibuat}));
   }catch(e){$('#plimit').textContent=typeof e==='string'?e:'Proyek belum bisa dimuat.'}
 }
 function gate(on){$('#gate').hidden=!on;if(on){$('#gerr').textContent='';$('#ge').focus()}}
@@ -2237,7 +2237,7 @@ function renderP(){
     try{const t=await fresh();await api('/rest/v1/projek?id=eq.'+encodeURIComponent(b.dataset.id),{method:'DELETE'},t);if(currentPlanProjectId===b.dataset.id)currentPlanProjectId=null;await loadP()}catch(e){$('#plimit').textContent=typeof e==='string'?e:'Penghapusan proyek gagal.';}
     renderP();renderA();
   });
-  $('#plimit').textContent='Paket Gratis: '+plist.length+' dari '+FREE_LIMIT+' proyek tersimpan.';
+  $('#plimit').textContent=plan.paket==='owner'?'Owner: '+plist.length+' proyek tersimpan tanpa batas.':plan.paket==='pro'?'Paket Pro: '+plist.length+' proyek tersimpan.':'Paket Gratis: '+plist.length+' dari '+(plan.batas_proyek??FREE_LIMIT)+' proyek tersimpan.';
 }
 function captureProjectFormState(){
  const out={};
