@@ -329,7 +329,7 @@ function Viewer(canvas,status){
  this.group=new THREE.Group();this.group.name='TukangKitCompleteModel';this.scene.add(this.group);
  var grid=new THREE.GridHelper(30,60,0x788795,0x46535f);grid.position.y=-.012;this.scene.add(grid);
  this.resize();var self=this;this._resize=function(){self.resize();};window.addEventListener('resize',this._resize);this._resizeObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(function(){self.resize();}):null;if(this._resizeObserver)this._resizeObserver.observe(this.canvas.parentElement||this.canvas);
- this._tapStart=null;this.moveMode=false;this._drag=null;
+ this._tapStart=null;this.moveMode=false;this.snapEnabled=false;this.snapGrid=.05;this._drag=null;
  this._pointerDown=function(e){
   if(e.isPrimary===false)return;
   // Movement is gated by the explicit move-mode control. Outside that mode,
@@ -367,7 +367,19 @@ function Viewer(canvas,status){
   var asset=self.instances.find(function(a){return a.id===self._drag.id;});
   if(!asset)return;
   var previous={x:Number(asset.position&&asset.position.x)||0,y:Number(asset.position&&asset.position.y)||0};
-  asset.position=asset.position||{};asset.position.x=previous.x+dx;asset.position.y=previous.y-dz;
+  var rawTarget={x:previous.x+dx,y:previous.y-dz},target=rawTarget;
+  asset.position=asset.position||{};
+  // Optional 5 cm precision grid inspired by professional plan editors.
+  // It is OFF by default; when a snapped point would cross a wall, retain the
+  // unsnapped finger position if that position is valid.
+  if(self.snapEnabled&&window.TukangKitAssetSnap){
+   var snapped=window.TukangKitAssetSnap.snapPosition(rawTarget,self.snapGrid);
+   asset.position.x=snapped.x;asset.position.y=snapped.y;
+   if(canPlaceAsset(asset,self.instances,previous))target=snapped;
+   else target=rawTarget;
+  }
+  asset.position.x=target.x;asset.position.y=target.y;
+  var appliedDelta=new THREE.Vector3(target.x-previous.x,0,-(target.y-previous.y));
   // Apply the same physical wall-solid collision rule on EVERY drag step,
   // not only when the pointer is released. The previous position is supplied so
   // furniture can always be pulled out of an invalid overlap, but cannot move
@@ -380,7 +392,7 @@ function Viewer(canvas,status){
    if(self.status)self.status.textContent='Batas benturan dinding tercapai. Furnitur tidak boleh masuk ke ketebalan tembok.';
    e.preventDefault();e.stopImmediatePropagation();return;
   }
-  self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(delta);});
+  self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(appliedDelta);});
   self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;self._drag.moved=true;self.group.updateMatrixWorld(true);
   if(typeof self.onAssetMove==='function')self.onAssetMove(self._drag.id,asset);
   if(self.status)self.status.textContent='Geser aktif: '+(asset?asset.name:'aset')+' • posisi sedang diperbarui.';
@@ -412,6 +424,7 @@ function Viewer(canvas,status){
  this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
 Viewer.prototype.setMoveMode=function(enabled){this.moveMode=!!enabled;this._drag=null;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;this.renderer.render(this.scene,this.camera);};
+Viewer.prototype.setSnapMode=function(enabled,grid){this.snapEnabled=!!enabled;var value=Number(grid);this.snapGrid=Number.isFinite(value)&&value>=.01&&value<=1?value:.05;this.renderer.render(this.scene,this.camera);return {enabled:this.snapEnabled,grid:this.snapGrid};};
 Viewer.prototype.resize=function(){if(!this.canvas||!this.renderer||!this.camera)return;var rect=this.canvas.getBoundingClientRect(),parent=this.canvas.parentElement,parentRect=parent?parent.getBoundingClientRect():rect,w=Math.floor(rect.width||parentRect.width||0),h=Math.floor(rect.height||this.canvas.clientHeight||390);if(w<1)return;h=Math.max(260,h);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.ready)this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.load=function(instances){
  this.resize();
