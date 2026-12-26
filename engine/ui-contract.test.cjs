@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const html = fs.readFileSync('index.html', 'utf8');
 assert.ok(html.includes('./engine/plan-project-store.js?v=0.1.0'), 'Mesin penyimpanan denah harus dimuat.');
 assert.ok(html.includes('id="planSaveProject"'), 'Tombol simpan proyek denah harus tersedia.');
-assert.match(html, /function closePlanEditor\(\)\{savePlanProject\(true\);/, 'Menutup editor harus menyimpan proyek.');
+assert.match(html, /function closePlanEditor\(\)\{var saved=savePlanProject\(true\);/, 'Menutup editor harus menyimpan proyek.');
 assert.match(html, /restorePlanProject\(\);/, 'Proyek terakhir harus dipulihkan saat aplikasi dimuat.');
 const editor = html.match(/<div id="planEditor"[\s\S]*?<div class="plan-editor-controls"/);
 assert.ok(editor, 'Editor denah harus memiliki header dan panel kontrol.');
