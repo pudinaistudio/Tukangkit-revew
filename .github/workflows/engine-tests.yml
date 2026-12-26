@@ -25,6 +25,8 @@ jobs:
         run: node --check engine/room-standards.js
       - name: Test plot geometry
         run: node engine/plot-geometry.test.cjs
+      - name: Test plan project persistence
+        run: node engine/plan-project-store.test.cjs
       - name: Test AI plan generator
         run: node engine/ai-plan-generator.test.cjs
       - name: Test architectural engine
