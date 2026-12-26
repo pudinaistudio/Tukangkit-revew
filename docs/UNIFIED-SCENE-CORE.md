@@ -48,3 +48,10 @@ The adapter is deliberately opt-in: merely loading it does not replace the activ
 - Object height is preserved as explicit project data and overrides the 3D bridge's visual default.
 - Catalog items without a safe 2D representation (including structural elements that require engineering context) remain 3D-only instead of being forced into an inaccurate plan symbol.
 - Placement tries to find a free footprint inside the first room or parcel; if no free slot is found, the object is placed at the available area's origin and remains editable.
+
+## Property editor parity
+
+- Newly added shared catalog objects are selected immediately after the 3D preview rebuild, and both delete controls become available.
+- The 2D object inspector exposes quarter-turn rotation values (0°, 90°, 180°, 270°).
+- The 2D canvas draws and hit-tests the rotated footprint; dragging keeps the rotated footprint within the parcel bounds.
+- Rotation remains project data and is passed through the shared 2D-to-3D bridge.
