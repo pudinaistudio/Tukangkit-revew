@@ -14,6 +14,7 @@ function dimensionsFor(code,d){
   'PNT-STD-001':{x:'width',y:'thickness',z:'height'},
   'JND-STD-001':{x:'width',y:'thickness',z:'height'}
  };
+ if(code==='PIPA-PVC-001'){var pd=Number(d.depth);return {kind:'cylinder',length:Number(d.width),diameter:pd,radius:pd/2,x:Number(d.width),y:pd,z:pd,baseOffset:pd/2};}
  if(code==='TUL-BESI-001'){
   var dia=Number(d.diameter);return {kind:'cylinder',length:Number(d.length),diameter:dia,radius:dia/2,x:Number(d.length),y:dia,z:dia,baseOffset:dia/2};
  }
