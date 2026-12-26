@@ -2876,9 +2876,10 @@ function savePlanProject(silent){
  var baseData=planBaseSnapshot(),state={marks:marks,pxPerMeter:pxPerMeter,viewScale:viewScale,viewX:viewX,viewY:viewY,baseDataUrl:baseData};
  var result=store.save(state);
  if(!result.ok&&baseData){state.baseDataUrl=null;result=store.save(state);}
- if(!result.ok){if(!silent)$('planSavedHint').textContent='Penyimpanan gagal. Data denah masih ada di layar; ekspor PNG sebagai cadangan.';return false;}
- if(!silent)$('planSavedHint').textContent=base&& !state.baseDataUrl?'Objek, coretan, dan skala tersimpan. Gambar latar terlalu besar untuk disimpan; simpan gambar asli terpisah.':'Proyek denah tersimpan di perangkat ini dan akan dipulihkan saat TukangKit dibuka lagi.';
- return !(base&&!state.baseDataUrl);
+ if(!result.ok){$('planSavedHint').textContent='Penyimpanan gagal. Data denah masih ada di layar; ekspor PNG sebagai cadangan.';return false;}
+ if(base&&!state.baseDataUrl){$('planSavedHint').textContent='Objek, coretan, dan skala tersimpan. Gambar latar terlalu besar untuk disimpan; simpan gambar asli terpisah.';return false;}
+ if(!silent)$('planSavedHint').textContent='Proyek denah tersimpan di perangkat ini dan akan dipulihkan saat TukangKit dibuka lagi.';
+ return true;
 }
 function restorePlanProject(){
  var store=window.TukangKitPlanProjectStore;if(!store)return;
