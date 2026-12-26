@@ -145,6 +145,23 @@ steelFurniture.position.x=1.21;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1,y:1.5}),true,'furniture-to-steel collision is outside the wall-only rule');
 steelFurniture.position.x=1;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(steelFurniture,steelAssets,{x:1.21,y:1.5}),true,'an existing steel overlap may be reduced by moving furniture away');
+
+for(const code of ['SITE-POOL-001','SITE-FISHPOND-001']){
+ const pond=parts({code,dimensions:{width:3,depth:5,height:1.2},position:{x:4,y:6,z:0}});
+ const base=pond.find(x=>x.role==='pond-base');
+ const front=pond.find(x=>x.role==='pond-wall-front');
+ const back=pond.find(x=>x.role==='pond-wall-back');
+ assert.equal(base.size[1],.15,code+' base thickness must be independent of pool length');
+ assert.ok(Math.abs(front.position[2]-(-8.44))<1e-9,code+' front wall must align with depth edge');
+ assert.ok(Math.abs(back.position[2]-(-3.56))<1e-9,code+' back wall must align with opposite depth edge');
+ assert.ok(Math.abs(front.size[1]-.696)<1e-9,code+' wall height must follow the configured waterline');
+ assert.equal(front.size[2],.12,code+' wall thickness must stay compact');
+}
+const garden=parts({code:'SITE-GARDEN-001',dimensions:{width:3,depth:4,height:.15},position:{x:2,y:5,z:0}});
+const gardenCrossRows=garden.filter(x=>x.role==='garden-row'&&x.size[0]>2);
+assert.equal(gardenCrossRows.length,3);
+assert.ok(gardenCrossRows.every(x=>Math.abs(x.position[2])>0.4),'garden cross rows must distribute across footprint depth, not vertical thickness');
+
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
