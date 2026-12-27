@@ -1,4 +1,4 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.6.0');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.6.1');
 vm.runInNewContext(fs.readFileSync('engine/asset-library.js','utf8'),{window,Math,Number,String,Object,Array});
 const library=window.TukangKitAssetLibrary;
 for(const code of ['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','BD-MAT-001','BD-PIL-001','BD-NSD-001','BD-MIR-001','BD-CRT-001']){
@@ -157,3 +157,16 @@ assert.equal(mixedRuns.walls.filter(w=>w.axis==='h'&&w.coordinate===0).length,2,
 const tooTallOpening=api.build({rooms:[{id:'room-low',name:'Rendah',x:0,y:0,w:4,h:3,wallSides:{top:{height:2.4}}}],objects:[{id:'window-too-tall',kind:'window',room:'Rendah',x:1.5,y:-.06,w:1,h:.12,sill:1.2,head:2.8}]});
 assert.equal(tooTallOpening.openings.length,0,'opening above the host wall height must be rejected');
 console.log('PASS: per-segment wall height, thickness, finish metadata, and opening-height validation.');
+
+// Door and window fabrication/operation fields remain attached to the opening and 3D leaf/unit.
+const detailedOpening=api.build({rooms:[{id:'room-detail',name:'Ruang Detail',x:0,y:0,w:4,h:3}],objects:[
+{id:'door-detail',kind:'door',room:'Ruang Detail',from:'Luar',to:'Ruang Detail',x:1.55,y:-.06,w:.9,h:.12,height:2.1,hingeSide:'left',swingDirection:'inside',swingAngle:90,handleSide:'right',hingeCount:3,frameThickness:.05,leafThickness:.04,frameMaterial:'kayu'},
+{id:'window-detail',kind:'window',room:'Ruang Detail',x:1.4,y:2.94,w:1.2,h:.12,sill:.9,head:2.1,frameThickness:.06,frameMaterial:'aluminium',glazing:'kaca-tempered-5mm'}
+]},{wallHeight:3});
+const detailedDoor=detailedOpening.openings.find(x=>x.kind==='door');
+const detailedWindow=detailedOpening.openings.find(x=>x.kind==='window');
+assert.equal(detailedDoor.hingeSide,'left');assert.equal(detailedDoor.swingDirection,'inside');assert.equal(detailedDoor.swingAngle,90);assert.equal(detailedDoor.handleSide,'right');assert.equal(detailedDoor.hingeCount,3);assert.equal(detailedDoor.frameThickness,.05);assert.equal(detailedDoor.leafThickness,.04);assert.equal(detailedDoor.frameMaterial,'kayu');
+assert.equal(detailedWindow.frameMaterial,'aluminium');assert.equal(detailedWindow.glazing,'kaca-tempered-5mm');
+assert.equal(detailedOpening.instances.find(x=>x.code==='PNT-STD-001').openingMetadata.hingeSide,'left');
+assert.equal(detailedOpening.instances.find(x=>x.code==='JND-STD-001').openingMetadata.glazing,'kaca-tempered-5mm');
+console.log('PASS: detailed door operation and window fabrication metadata survive 2D-to-3D bridging.');
