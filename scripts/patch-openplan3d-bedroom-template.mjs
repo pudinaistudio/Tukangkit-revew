@@ -36,6 +36,40 @@ function createBedroomFiveByThree(): Project {
   writeFileSync(file, source);
 }
 
+
+/* TukangKit: place Full Mode beside Save inside the editor canvas toolbar. */
+const toolbarFile = 'src/lib/components/toolbar/TopBar.svelte';
+let toolbar = readFileSync(toolbarFile, 'utf8');
+if (!toolbar.includes('tk-fullscreen-toggle')) {
+  const saveFn = '  async function save() {\n    await manualSave();\n  }';
+  if (!toolbar.includes(saveFn)) throw new Error('TopBar save function anchor not found');
+  toolbar = toolbar.replace(saveFn, saveFn + `
+  
+  async function toggleTukangKitFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (error) {
+      console.warn('Fullscreen mode is unavailable in this browser', error);
+    }
+  }`);
+  const saveButton = '  <button onclick={save} title={$t(\'saveControls.saveHint\')}';
+  if (!toolbar.includes(saveButton)) throw new Error('TopBar Save button anchor not found');
+  toolbar = toolbar.replace(saveButton, `  <button
+    type="button"
+    data-tk-fullscreen-toggle
+    onclick={toggleTukangKitFullscreen}
+    title="Mode layar penuh"
+    aria-label="Mode layar penuh"
+    class="tk-fullscreen-toggle shrink-0 whitespace-nowrap px-2.5 py-1.5 text-sm rounded-lg border border-white/30 text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+  >
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    <span class="max-sm:sr-only">Full</span>
+  </button>
+` + saveButton);
+  writeFileSync(toolbarFile, toolbar);
+}
+
 const editorFile = 'src/routes/editor/+page.svelte';
 let editor = readFileSync(editorFile, 'utf8');
 const viewOnlyImport = "import { viewOnly, startEditorMode } from '$lib/stores/viewOnly';";
