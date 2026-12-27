@@ -518,7 +518,7 @@ Viewer.prototype.setSnapMode=function(enabled,grid){this.snapEnabled=!!enabled;v
 Viewer.prototype.resize=function(){if(!this.canvas||!this.renderer||!this.camera)return;var rect=this.canvas.getBoundingClientRect(),parent=this.canvas.parentElement,parentRect=parent?parent.getBoundingClientRect():rect,w=Math.floor(rect.width||parentRect.width||0),h=Math.floor(rect.height||this.canvas.clientHeight||390);if(w<1)return;h=Math.max(260,h);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.ready)this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.load=function(instances){
  this.resize();
- this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length)this.group.remove(this.group.children[0]);
+ this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length){var stale=this.group.children[0];this.group.remove(stale);if(stale.geometry)stale.geometry.dispose();if(stale.material){if(Array.isArray(stale.material))stale.material.forEach(function(m){m.dispose();});else stale.material.dispose();}}
  var bounds=new THREE.Box3(),self=this;
  this.instances.forEach(function(a){
   var p=a.position||{};
@@ -657,7 +657,7 @@ Viewer.prototype.setCutaway=function(enabled){
  this.renderer.render(this.scene,this.camera);
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
-Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);if(this._resizeObserver)this._resizeObserver.disconnect();this.canvas.removeEventListener('pointerdown',this._pointerDown,true);this.canvas.removeEventListener('pointermove',this._pointerMove,true);this.canvas.removeEventListener('pointerup',this._pointerUp,true);this.canvas.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
+Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);if(this._resizeObserver)this._resizeObserver.disconnect();this.canvas.removeEventListener('pointerdown',this._pointerDown,true);window.removeEventListener('pointermove',this._pointerMove,true);window.removeEventListener('pointerup',this._pointerUp,true);window.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
 Viewer.metadataParts=metadataParts;Viewer.sizeFor=size;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
 window.TukangKit3DViewer=Viewer;
 })();
