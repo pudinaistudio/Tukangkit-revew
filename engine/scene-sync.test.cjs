@@ -63,6 +63,8 @@ assert.match(sync, /selectSourceObject:function/);
 assert.match(sketch, /tukangkit:design-view',\{detail:\{view:'2d'\}\}/, 'switching back to 2D must notify scene sync and stop background 3D refreshes');
 assert.match(html, /planKindsByCode/);
 assert.match(html, /removeExternalObject/);
+assert.match(sketch,/selectExternalObject:function\(objectId\)/,'3D selection must be able to highlight its matching 2D plan object');
+assert.match(html,/selectExternalObject\(picked\.sourceObjectId\)/,'selecting a linked 3D object must select its source object in the 2D plan');
 assert.match(html, /updateExternalObject/);
 assert.match(html, /Tidak ada ruang yang cukup luas/);
 assert.match(html, /Penempatan dibatalkan/);
