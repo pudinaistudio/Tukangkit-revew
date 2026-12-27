@@ -119,7 +119,7 @@ const attachedDoor=attached.openings.find(x=>x.kind==='door');
 const attachedWindow=attached.openings.find(x=>x.kind==='window');
 assert.equal(attachedDoor.x,1.25,'door offset must determine its actual host-wall position');
 assert.equal(attachedDoor.y,0);
-assert.equal(attachedDoor.wallId,'h:0.000:0.000:5.000');
+assert.equal(attachedDoor.wallId,'wall:Ruang-Ikat:top');
 assert.equal(attachedWindow.x,3.1);
 assert.equal(attachedWindow.y,4);
 assert.equal(attachedWindow.offset,3.1);
