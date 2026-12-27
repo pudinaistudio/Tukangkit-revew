@@ -169,8 +169,8 @@ function metadataParts(a,instances){
   add(len,h,finish,x,z+h/2,y-t/2+finish/2,0xd7c8ad,'structural-wall-finish-outside');
   add(len,h,finish,x,z+h/2,y+t/2-finish/2,0xe8e3d8,'structural-wall-finish-inside');
   var caps=a.wallEndCaps||{},capThickness=Math.max(.012,Math.min(.025,finish*1.25));
-  if(caps.start){if(((Number(a.rotation)||0)%180)===0)add(capThickness,h,t,x-len/2+capThickness/2,z+h/2,y,0xd7c8ad,'structural-wall-endcap-start');else add(t,h,capThickness,x,z+h/2,y+len/2-capThickness/2,0xd7c8ad,'structural-wall-endcap-start');}
-  if(caps.end){if(((Number(a.rotation)||0)%180)===0)add(capThickness,h,t,x+len/2-capThickness/2,z+h/2,y,0xd7c8ad,'structural-wall-endcap-end');else add(t,h,capThickness,x,z+h/2,y-len/2+capThickness/2,0xd7c8ad,'structural-wall-endcap-end');}
+  if(caps.start)add(capThickness,h,t,x-len/2+capThickness/2,z+h/2,y,0xd7c8ad,'structural-wall-endcap-start');
+  if(caps.end)add(capThickness,h,t,x+len/2-capThickness/2,z+h/2,y,0xd7c8ad,'structural-wall-endcap-end');
  }
  // Internal structural representation: longitudinal reinforcement and stirrup cages.
  // These are inspection visuals only; bar sizes/spacing are placeholders until an engineer's schedule is supplied.
@@ -354,7 +354,7 @@ function metadataParts(a,instances){
  var quarterTurn=((Number(a.rotation)||0)%360+360)%360;
  if(['DIND-BATA-001','PNT-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','JND-STD-001','KUS-JND-001','KCA-JND-001'].indexOf(code)>=0&&(quarterTurn===90||quarterTurn===270)){
   var cx=Number(p.x)||0,cz=-(Number(p.y)||0),sign=quarterTurn===90?1:-1;
-  parts.forEach(function(part){var dx=part.position[0]-cx,dz=part.position[2]-cz;part.position[0]=cx+sign*dz;part.position[2]=cz-sign*dx;var swap=part.size[0];part.size[0]=part.size[2];part.size[2]=swap;if(part.rotation)part.rotation[1]+=sign*Math.PI/2;});
+  parts.forEach(function(part){var dx=part.position[0]-cx,dz=part.position[2]-cz;part.position[0]=cx+sign*dz;part.position[2]=cz-sign*dx;if(part.rotation)part.rotation[1]+=sign*Math.PI/2;});
  }
  return parts;
 }
