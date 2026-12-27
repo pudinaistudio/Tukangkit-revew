@@ -8,6 +8,7 @@ on:
       - '.gitmodules'
       - 'vendor/openplan3d-upstream'
       - 'vendor/openplan3d/**'
+      - 'index.html'
       - '.github/workflows/denah3d-port-check.yml'
   workflow_dispatch:
 
@@ -34,6 +35,15 @@ jobs:
       - name: Type and Svelte checks
         working-directory: vendor/openplan3d-upstream
         run: npm run check
-      - name: Production build check
+      - name: Verify upstream production build
         working-directory: vendor/openplan3d-upstream
         run: npm run build
+      - name: Build static editor for TukangKit Pages
+        working-directory: vendor/openplan3d-upstream
+        env:
+          OPENPLAN3D_BASE_PATH: /Tukangkit-revew/denah3d-engine
+          PUBLIC_ENABLE_ANALYTICS: 'false'
+        run: |
+          npm install --no-save @sveltejs/adapter-static@3
+          sed -i "s|@sveltejs/adapter-node|@sveltejs/adapter-static|g; s|adapter()|adapter({ pages: '../../denah3d-engine', assets: '../../denah3d-engine', fallback: '200.html' })|" vite.config.ts
+          npm run build
