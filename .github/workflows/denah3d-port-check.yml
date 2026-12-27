@@ -49,9 +49,10 @@ jobs:
           npm run build
       - name: Verify static preview output
         run: |
-          test -s denah3d-engine/index.html
+          # SvelteKit prerenders only routes opted into prerendering; the SPA fallback is the entry point.
           test -s denah3d-engine/200.html
           test -d denah3d-engine/_app/immutable
+          find denah3d-engine -maxdepth 4 -type f -name '*.html' -print -quit | grep -q .
       - name: Upload Android preview bundle
         uses: actions/upload-artifact@v4
         with:
