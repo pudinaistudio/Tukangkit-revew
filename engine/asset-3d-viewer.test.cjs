@@ -162,6 +162,7 @@ const gardenCrossRows=garden.filter(x=>x.role==='garden-row'&&x.size[0]>2);
 assert.equal(gardenCrossRows.length,3);
 assert.ok(gardenCrossRows.every(x=>Math.abs(x.position[2])>0.4),'garden cross rows must distribute across footprint depth, not vertical thickness');
 
+assert.match(fs.readFileSync('engine/asset-3d-viewer.js','utf8'),/var rotationDegrees=Number\(a\.rotation\)\|\|0;if\(Number\.isFinite\(rotationDegrees\)\)mesh\.rotation\.y=rotationDegrees\*Math\.PI\/180/,'3D plan objects must preserve exact 0, 90, 180 and 270 degree rotations');
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
