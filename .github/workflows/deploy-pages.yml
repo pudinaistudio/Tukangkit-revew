@@ -36,6 +36,9 @@ jobs:
       - name: Install Denah 3D dependencies
         working-directory: vendor/openplan3d-upstream
         run: npm ci
+      - name: Add TukangKit 5x3 bedroom demo
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-openplan3d-bedroom-template.mjs
       - name: Build isolated static Denah 3D app
         working-directory: vendor/openplan3d-upstream
         env:
