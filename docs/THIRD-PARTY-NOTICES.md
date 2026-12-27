@@ -61,6 +61,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+### Aedifex code integrated into TukangKit
+
+- `engine/reference/aedifex-plan-footprint.js` is a JavaScript adaptation of `packages/core/src/lib/plan-footprint.ts` from the Aedifex repository.
+- Its rotation-aware footprint corner and axis-aligned bounding-box calculations are used by `engine/asset-3d-viewer.js` for TukangKit 3D placement checks.
+- The adapter changes the coordinate convention from Aedifex X/Z plus radians to TukangKit X/Y plus degree rotations. The upstream copyright notices and MIT terms are retained in the source header and this file.
+
 ## Integration rule
 
 When substantial upstream code is copied, modified, or distributed, retain the relevant upstream copyright and license notice in this file and, where appropriate, in the copied source/package. Do not relabel upstream work as wholly original TukangKit work. Audit transitive dependency licenses and each asset's provenance independently before packaging or commercial release.
