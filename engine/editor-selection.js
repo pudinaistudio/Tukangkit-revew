@@ -9,7 +9,7 @@ function handleAt(o,p,tolerance){
  return null;
 }
 function resizeFromHandle(source,handle,start,current,minSize){
- if(!source||!/^n|ne|e|se|s|sw|w|nw$/.test(handle||''))return {ok:false,error:'Pegangan ukuran tidak valid.'};
+ if(!source||!/^(n|ne|e|se|s|sw|w|nw)$/.test(handle||''))return {ok:false,error:'Pegangan ukuran tidak valid.'};
  var original=JSON.parse(JSON.stringify(source)),w=finite(original.w,0),h=finite(original.h,0);if(w<=0||h<=0)return {ok:false,error:'Ukuran objek awal tidak valid.'};
  var a=finite(original.rotation,0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),cx=finite(original.x,0)+w/2,cy=finite(original.y,0)+h/2;
  function lp(p){var dx=p.x-cx,dy=p.y-cy;return {x:dx*c+dy*s,y:-dx*s+dy*c};}
