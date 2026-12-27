@@ -108,3 +108,151 @@ if (!editor.includes("tukangkit-bedroom-5x3")) {
 ` + editorInitAnchor);
 }
 writeFileSync(editorFile, editor);
+
+
+/* TukangKit workspace theme: patch the actual upstream source used by Pages.
+   The upstream engine is checked out as a submodule during deployment, so styling
+   vendor/openplan3d/src/app.css alone does not reach the published iframe. */
+const appCssFile = 'src/app.css';
+let appCss = readFileSync(appCssFile, 'utf8');
+const themeMarker = '/* TUKANGKIT_WORKSPACE_THEME_V2 */';
+if (!appCss.includes(themeMarker)) {
+  appCss += `
+
+${themeMarker}
+:root {
+  --tk-panel: #e7eaed;
+  --tk-card: #f5f6f7;
+  --tk-ink: #293640;
+  --tk-muted: #65727d;
+  --tk-line: #bdc6cc;
+  --tk-blue: #49677f;
+  --tk-blue-deep: #293946;
+  --tk-orange: #d28a43;
+}
+
+/* Light theme: neutral slate workspace, restrained blue controls, orange AI/action accent. */
+html:not(.dark) .bg-white { background-color: var(--tk-card) !important; }
+html:not(.dark) .bg-gray-50,
+html:not(.dark) .bg-slate-50 { background-color: var(--tk-panel) !important; }
+html:not(.dark) .bg-gray-100,
+html:not(.dark) .bg-slate-100 { background-color: #dce2e6 !important; }
+html:not(.dark) .bg-gray-200,
+html:not(.dark) .bg-slate-200 { background-color: #cbd3d9 !important; }
+html:not(.dark) .text-gray-900,
+html:not(.dark) .text-gray-800,
+html:not(.dark) .text-slate-900,
+html:not(.dark) .text-slate-800 { color: var(--tk-ink) !important; }
+html:not(.dark) .text-gray-700,
+html:not(.dark) .text-gray-600,
+html:not(.dark) .text-slate-700,
+html:not(.dark) .text-slate-600 { color: #46545f !important; }
+html:not(.dark) .text-gray-500,
+html:not(.dark) .text-slate-500 { color: var(--tk-muted) !important; }
+html:not(.dark) .border-gray-100,
+html:not(.dark) .border-gray-200,
+html:not(.dark) .border-slate-100,
+html:not(.dark) .border-slate-200 { border-color: var(--tk-line) !important; }
+
+/* Primary buttons, selected tools, focus rings and hover states. */
+html:not(.dark) .bg-blue-500,
+html:not(.dark) .bg-blue-600,
+html:not(.dark) .bg-blue-700,
+html:not(.dark) .bg-indigo-500,
+html:not(.dark) .bg-indigo-600,
+html:not(.dark) .bg-indigo-700 { background-color: var(--tk-blue) !important; }
+html:not(.dark) [class~="hover:bg-blue-700"]:hover,
+html:not(.dark) [class~="hover:bg-blue-600"]:hover,
+html:not(.dark) [class~="hover:bg-indigo-700"]:hover,
+html:not(.dark) [class~="hover:bg-indigo-600"]:hover { background-color: var(--tk-blue-deep) !important; }
+html:not(.dark) .text-blue-500,
+html:not(.dark) .text-blue-600,
+html:not(.dark) .text-blue-700,
+html:not(.dark) .text-indigo-500,
+html:not(.dark) .text-indigo-600,
+html:not(.dark) .text-indigo-700 { color: var(--tk-blue) !important; }
+html:not(.dark) .border-blue-300,
+html:not(.dark) .border-blue-400,
+html:not(.dark) .border-blue-500,
+html:not(.dark) .border-indigo-300,
+html:not(.dark) .border-indigo-400,
+html:not(.dark) .border-indigo-500 { border-color: var(--tk-blue) !important; }
+html:not(.dark) .ring-blue-400,
+html:not(.dark) .ring-blue-500,
+html:not(.dark) .ring-indigo-400,
+html:not(.dark) .ring-indigo-500 { --tw-ring-color: var(--tk-blue) !important; }
+html:not(.dark) [class~="hover:bg-gray-50"]:hover,
+html:not(.dark) [class~="hover:bg-gray-100"]:hover,
+html:not(.dark) [class~="hover:bg-slate-100"]:hover { background-color: #dce2e6 !important; }
+
+/* Orange reserved for AI and prominent creation actions; red/green/amber remain semantic. */
+html:not(.dark) .bg-orange-500,
+html:not(.dark) .bg-orange-600 { background-color: var(--tk-orange) !important; }
+html:not(.dark) .text-orange-500,
+html:not(.dark) .text-orange-600,
+html:not(.dark) .text-orange-700 { color: #a96522 !important; }
+html:not(.dark) .border-orange-300,
+html:not(.dark) .border-orange-400 { border-color: var(--tk-orange) !important; }
+
+/* Dark theme uses the same identity without flattening status colors. */
+html.dark .bg-gray-50,
+html.dark .bg-slate-50 { background-color: #202a32 !important; }
+html.dark .bg-white,
+html.dark .bg-gray-100,
+html.dark .bg-slate-100 { background-color: #293640 !important; }
+html.dark .bg-gray-200,
+html.dark .bg-slate-200 { background-color: #35434e !important; }
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-slate-900,
+html.dark .text-slate-800 { color: #edf1f4 !important; }
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-slate-700,
+html.dark .text-slate-600 { color: #c5cfd6 !important; }
+html.dark .text-gray-500,
+html.dark .text-slate-500 { color: #9eabb5 !important; }
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-slate-100,
+html.dark .border-slate-200 { border-color: #46545f !important; }
+html.dark .bg-blue-500,
+html.dark .bg-blue-600,
+html.dark .bg-blue-700,
+html.dark .bg-indigo-500,
+html.dark .bg-indigo-600,
+html.dark .bg-indigo-700 { background-color: #49677f !important; }
+html.dark [class~="hover:bg-blue-700"]:hover,
+html.dark [class~="hover:bg-blue-600"]:hover,
+html.dark [class~="hover:bg-indigo-700"]:hover,
+html.dark [class~="hover:bg-indigo-600"]:hover { background-color: #293946 !important; }
+html.dark .text-blue-500,
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-indigo-500,
+html.dark .text-indigo-600,
+html.dark .text-indigo-700 { color: #a9c0d1 !important; }
+html.dark .border-blue-300,
+html.dark .border-blue-400,
+html.dark .border-blue-500,
+html.dark .border-indigo-300,
+html.dark .border-indigo-400,
+html.dark .border-indigo-500 { border-color: #66869f !important; }
+html.dark .bg-orange-500,
+html.dark .bg-orange-600 { background-color: #c47b35 !important; }
+html.dark .text-orange-500,
+html.dark .text-orange-600,
+html.dark .text-orange-700 { color: #e5a45f !important; }
+html.dark .border-orange-300,
+html.dark .border-orange-400 { border-color: #c47b35 !important; }
+
+/* Inputs and dropdowns follow the workspace surfaces; 3D canvas/model is not recolored. */
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) textarea,
+html:not(.dark) select { background-color: #fff !important; color: var(--tk-ink) !important; border-color: var(--tk-line) !important; }
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select { background-color: #202a32 !important; color: #edf1f4 !important; border-color: #46545f !important; }
+`;
+  writeFileSync(appCssFile, appCss);
+}
