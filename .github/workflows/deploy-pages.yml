@@ -49,6 +49,11 @@ jobs:
           npm install --no-save @sveltejs/adapter-static@4.0.2
           sed -i "s|@sveltejs/adapter-node|@sveltejs/adapter-static|g; s|adapter()|adapter({ pages: '../../denah3d-engine', assets: '../../denah3d-engine', fallback: '404.html' })|" vite.config.ts
           npm run build
+      - name: Create GitHub Pages editor entry point
+        run: |
+          test -s denah3d-engine/404.html
+          cp denah3d-engine/404.html denah3d-engine/index.html
+          test -s denah3d-engine/index.html
       - name: Upload complete TukangKit site
         uses: actions/upload-pages-artifact@v3
         with:
