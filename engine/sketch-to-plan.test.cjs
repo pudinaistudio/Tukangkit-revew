@@ -40,7 +40,7 @@ assert.ok(source.includes('projectPayload()')&&source.includes('persistProject()
 assert.ok(source.includes('tukangkit_sketch_project_'),'each project must have a separate local storage record');
 assert.ok(source.includes('constructionWorkflow:state.constructionWorkflow'),'undo snapshots must preserve construction progress');
 assert.ok(source.includes('pkg.workflow=state.constructionWorkflow'),'final package must use the live project workflow state');
-assert.ok(source.includes("notifyPlanObjectSelection(null);render();}), '2D object deletion must clear the paired 3D selection');
+assert.ok(source.includes("notifyPlanObjectSelection(null);render();});"), '2D object deletion must clear the paired 3D selection');
 assert.ok(source.includes('function schedulePersistProject()')&&source.includes('persistTimer=setTimeout(function(){persistTimer=null;try{persistProject(source);}catch(e){}},180)')&&source.includes('schedulePersistProject();'),'committed sketch edits must be saved automatically after a short debounce');assert.ok(source.includes("window.addEventListener('pagehide',flushProjectSave)")&&source.includes("document.visibilityState==='hidden'") ,'pending autosave must flush when the page is hidden or closed');
 assert.ok(source.includes('function snapshotData()')&&source.includes('state.redo.push(JSON.stringify(snapshotData()))')&&source.includes('state.undo.push(JSON.stringify(snapshotData()))'),'undo and redo must preserve utilities, parcel geometry, and workflow state');
 assert.ok(source.includes('pkg.workflow'),'final package must render the workflow stored in the construction package');
