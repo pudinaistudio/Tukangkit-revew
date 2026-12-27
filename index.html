@@ -252,12 +252,12 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 #assetWorkshop #assetCatalogList button{min-height:38px}
 #assetWorkshop button:focus-visible,#assetWorkshop input:focus-visible,#assetWorkshop select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 @media(min-width:900px){
- #assetWorkshop{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.85fr);column-gap:20px;align-items:start}
- #assetWorkshop>h3,#assetWorkshop>p,#assetWorkshop>h4,#assetWorkshop>#assetCatalogSearch,#assetWorkshop>label[for="assetCatalogSearch"],#assetWorkshop>#assetCatalogCount,#assetWorkshop>#assetCatalogList{grid-column:1/-1}
- #assetWorkshop>#assetWorkshopCanvas,#assetWorkshop>.asset-view-toolbar{grid-column:1}
- #assetWorkshop>#asset3DStage,#assetWorkshop>#asset3DRoomSummary,#assetWorkshop>#asset3DComponents,#assetWorkshop>.asset-component-actions,#assetWorkshop>#asset3DDetail,#assetWorkshop>#asset3DSizeEditor,#assetWorkshop>#asset3DRabSummary{grid-column:2}
- #assetWorkshop>#asset3DStage{grid-row:span 2}
- #assetWorkshop .grid,#assetWorkshop>.row{grid-column:1}
+ #assetWorkshop{padding:22px}
+ #assetWorkshop>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #assetWorkshop #assetWorkshopCanvas{max-height:500px}
+ #asset3DStage{min-height:560px}
+ #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:540px}
+ #assetWorkshop .asset-view-toolbar button{flex:1 1 100px}
 }
 @media(max-width:520px){
  #assetWorkshop{padding:11px;border-radius:12px}
