@@ -543,7 +543,7 @@ Viewer.prototype.load=function(instances){
   var mesh=new THREE.Mesh(geometry,material),p=a.position||{};
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
-  if(a.rotation===90||a.rotation===270)mesh.rotation.y=Math.PI/2;
+  if([90,180,270].indexOf(Number(a.rotation))>=0)mesh.rotation.y=Number(a.rotation)*Math.PI/180;
   mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','DIND-BATA-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
   if(isRoomFloor){
    var tileMap=tileTexture().clone();tileMap.needsUpdate=true;tileMap.repeat.set(Math.max(1,Number(s[0])/1.2),Math.max(1,Number(s[1])/1.2));
