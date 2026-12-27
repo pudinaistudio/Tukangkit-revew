@@ -1136,7 +1136,7 @@ let areaM2=0;var lastRows=[],lastTileRabRows=[],lastTileRabTotal=0;
 /* Tab */
 function show(t){
   const target=document.getElementById(t);
-  const tabSections=document.querySelectorAll('main > section, body > section#denah3d-baru{max-width:720px;margin:0 auto;padding:14px 16px 88px}');
+  const tabSections=document.querySelectorAll('main > section, body > section#denah3d-baru');
   if(!target||!Array.from(tabSections).includes(target))return;
   tabSections.forEach(s=>{
     const active=s===target;
