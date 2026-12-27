@@ -168,6 +168,9 @@ function metadataParts(a,instances){
   add(len,h,core,x,z+h/2,y,0xc58d68,'structural-wall-masonry-core');
   add(len,h,finish,x,z+h/2,y-t/2+finish/2,0xd7c8ad,'structural-wall-finish-outside');
   add(len,h,finish,x,z+h/2,y+t/2-finish/2,0xe8e3d8,'structural-wall-finish-inside');
+  var caps=a.wallEndCaps||{},capThickness=Math.max(.012,Math.min(.025,finish*1.25));
+  if(caps.start){if(((Number(a.rotation)||0)%180)===0)add(capThickness,h,t,x-len/2+capThickness/2,z+h/2,y,0xd7c8ad,'structural-wall-endcap-start');else add(t,h,capThickness,x,z+h/2,y+len/2-capThickness/2,0xd7c8ad,'structural-wall-endcap-start');}
+  if(caps.end){if(((Number(a.rotation)||0)%180)===0)add(capThickness,h,t,x+len/2-capThickness/2,z+h/2,y,0xd7c8ad,'structural-wall-endcap-end');else add(t,h,capThickness,x,z+h/2,y-len/2+capThickness/2,0xd7c8ad,'structural-wall-endcap-end');}
  }
  // Internal structural representation: longitudinal reinforcement and stirrup cages.
  // These are inspection visuals only; bar sizes/spacing are placeholders until an engineer's schedule is supplied.
