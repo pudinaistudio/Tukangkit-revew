@@ -35,3 +35,30 @@ function createBedroomFiveByThree(): Project {
   },`);
   writeFileSync(file, source);
 }
+
+const editorFile = 'src/routes/editor/+page.svelte';
+let editor = readFileSync(editorFile, 'utf8');
+const viewOnlyImport = "import { viewOnly, startEditorMode } from '$lib/stores/viewOnly';";
+if (!editor.includes("import { houseTemplates }")) {
+  if (!editor.includes(viewOnlyImport)) throw new Error('Editor import insertion point not found');
+  editor = editor.replace(viewOnlyImport, viewOnlyImport + "\n  import { houseTemplates } from '$lib/utils/houseTemplates';");
+}
+const editorInitAnchor = "      const id = url.searchParams.get('id');";
+if (!editor.includes("tukangkit-bedroom-5x3")) {
+  if (!editor.includes(editorInitAnchor)) throw new Error('Editor initialization insertion point not found');
+  editor = editor.replace(editorInitAnchor, `      // TukangKit's explicit demo URL creates one 5 × 3 m bedroom on first open only.
+      // The resulting project URL contains its saved ID, so refreshes never reset user edits.
+      if (!url.searchParams.get('id') && url.searchParams.get('template') === 'tukangkit-bedroom-5x3') {
+        const demoTemplate = houseTemplates.find((item) => item.tags.includes('tukangkit') && item.tags.includes('demo'));
+        if (!demoTemplate) throw new Error('TukangKit 5 × 3 m demo template is missing');
+        const demoProject = demoTemplate.create();
+        loadProject(demoProject);
+        await autoSave();
+        replaceState(resolve(`/editor?id=${demoProject.id}`), page.state);
+        ready = true;
+        return;
+      }
+
+` + editorInitAnchor);
+}
+writeFileSync(editorFile, editor);
