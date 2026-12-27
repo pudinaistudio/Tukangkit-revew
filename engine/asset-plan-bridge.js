@@ -40,7 +40,7 @@ function build(plan,options){
   var lo=n(edge.axis==='h'?x:y)-n(width)/2,hi=n(edge.axis==='h'?x:y)+n(width)/2;
   var wall=wallList.find(function(w){return w.axis===edge.axis&&Math.abs(w.coordinate-edge.coordinate)<.025&&lo>=w.start-.001&&hi<=w.end+.001;});
   if(!wall||width<=0||bottom<0||top<=bottom||top>wallHeight+.001){warnings.push(id+': ukuran/posisi bukaan belum valid; dinding dipertahankan utuh.');return;}
-  if(!wall.cuts.some(function(c){return c.id===id;})){wall.cuts.push({lo:lo,hi:hi,bottom:bottom,top:top,kind:kind,id:id});openings.push({id:id,kind:kind,room:roomName,wall:wall.key,wallId:wall.key,offset:Number((((edge.axis==='h'?x:y)-wall.start)).toFixed(3)),width:width,sill:bottom,head:top,height:top-bottom});}
+  if(!wall.cuts.some(function(c){return c.id===id;})){wall.cuts.push({lo:lo,hi:hi,bottom:bottom,top:top,kind:kind,id:id});openings.push({id:id,kind:kind,room:roomName,wall:wall.key,wallId:wall.key,axis:edge.axis,x:n(x),y:n(y),offset:Number((((edge.axis==='h'?x:y)-wall.start)).toFixed(3)),width:width,sill:bottom,head:top,height:top-bottom});}
  }
 var planObjects=Array.isArray(plan.objects)?plan.objects:[];
  var planDoorObjects=planObjects.filter(function(o){return o&&o.kind==='door';});
@@ -63,7 +63,7 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   if(doorInputs.length)warnings.push('Pintu yang dibuat otomatis adalah kandidat visual dari hubungan ruang; lebar/tinggi, posisi, arah ayun, kusen, dan akses wajib diperiksa. Tinggi default '+(n(options.defaultDoorHeight)||2.1).toFixed(2)+' m hanya asumsi pratinjau, bukan ukuran final.');
  }
  doorInputs.forEach(function(d,i){
-  var id='door-'+i,roomsToTry=[d.to,d.from].filter(function(x){return x&&!/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(x));});
+  var id='door-'+i,attachedDoorWall=d.wallId?wallList.find(function(w){return w.key===d.wallId||w.id===d.wallId;}):null,roomsToTry=[d.to,d.from].concat(attachedDoorWall?attachedDoorWall.rooms:[]).filter(function(x){return x&&!/^(luar|eksterior|exterior|outside|outdoor)$/i.test(String(x));});
   var h=d.height==null||d.height===''?wallHeight:n(d.height);
   if(d.height==null||d.height==='')warnings.push(id+': tinggi pintu belum diisi; pratinjau memakai bukaan penuh setinggi dinding agar pintu tidak digambar dengan ukuran asumsi.');
   roomsToTry.forEach(function(name){addOpening(name,d.x,d.y,d.width,0,h,'door',id,d);});
@@ -91,12 +91,12 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   var opening=openings.find(function(o){return o.id==='door-'+i;});if(!opening)return;
   var room=rooms.find(function(r){return r.name===d.to||r.name===d.from;});
   var edge=room?edgeFor(room,n(d.x),n(d.y)):null;
-  instances.push({id:'door-leaf-'+i,code:'PNT-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.04},position:{x:n(d.x),y:n(d.y),z:0},rotation:edge&&edge.axis==='v'?90:0,sourceObjectId:d.sourceObjectId||null});
+  instances.push({id:'door-leaf-'+i,code:'PNT-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.04},position:{x:opening.x,y:opening.y,z:0},rotation:opening.axis==='v'?90:0,sourceObjectId:d.sourceObjectId||null});
  });
  windowInputs.forEach(function(w,i){
   var opening=openings.find(function(o){return o.id==='window-'+i;});if(!opening)return;
   var room=rooms.find(function(r){return r.name===w.room;}),edge=room?edgeFor(room,n(w.x),n(w.y)):null;
-  instances.push({id:'window-unit-'+i,code:'JND-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.06},position:{x:n(w.x),y:n(w.y),z:opening.sill},rotation:edge&&edge.axis==='v'?90:0,sourceObjectId:w.sourceObjectId||null});
+  instances.push({id:'window-unit-'+i,code:'JND-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.06},position:{x:opening.x,y:opening.y,z:opening.sill},rotation:opening.axis==='v'?90:0,sourceObjectId:w.sourceObjectId||null});
  });
  var objectCode={bed:'BD-BED-001',mattress:'BD-MAT-001',pillow:'BD-PIL-001',table:'BD-DSK-001',chair:'BD-CHR-001',closet:'BD-WRD-001',nightstand:'BD-NSD-001',mirror:'BD-MIR-001',curtain:'BD-CRT-001',toilet:'KLOSET-001',sink:'WASTAFEL-001',sofa:'FURN-SOFA-001',fridge:'FURN-FRIDGE-001',stove:'FURN-STOVE-001',car:'VEH-CAR-001',motorcycle:'VEH-MOTO-001',fence:'PAGAR-PANEL-001',tree:'SITE-TREE-001',pool:'SITE-POOL-001',fishpond:'SITE-FISHPOND-001',carport:'SITE-CARPORT-001',gate:'SITE-GATE-001',garden:'SITE-GARDEN-001',stairs:'SITE-STAIR-001',washingmachine:'BATH-WASHER-001',shower:'BATH-SHOWER-001',tv:'FURN-TV-001',lamp:'LMP-LED-001',ceilingfan:'KIP-PLF-001',switch:'SKR-LST-001',socket:'STP-LST-001',vent:'GRL-VNT-001'};
  planObjects.forEach(function(o,i){
