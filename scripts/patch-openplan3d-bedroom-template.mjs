@@ -54,7 +54,7 @@ if (!editor.includes("tukangkit-bedroom-5x3")) {
         const demoProject = demoTemplate.create();
         loadProject(demoProject);
         await autoSave();
-        replaceState(resolve(`/editor?id=${demoProject.id}`), page.state);
+        replaceState(resolve('/editor?id=' + demoProject.id), page.state);
         ready = true;
         return;
       }
