@@ -128,4 +128,18 @@ assert.equal(attached.instances.find(x=>x.code==='JND-STD-001').position.x,3.1,'
 const badAttachment=api.build({rooms:attachmentPlan.rooms,objects:[{id:'bad-window',kind:'window',wallId:'wall-does-not-exist',wallOffset:2,w:1,h:.1,sill:.9,head:2.1}]},{wallHeight:3});
 assert.equal(badAttachment.openings.length,0,'unknown wall references must not cut arbitrary walls');
 
+
+const stableWallId='wall:room-stable:top';
+const wallBeforeResize=api.build({rooms:[{id:'room-stable',name:'Ruang Stabil',x:0,y:0,w:5,h:4}]});
+assert.ok(wallBeforeResize.walls.some(w=>w.id===stableWallId),'wall segment must expose a stable semantic identity');
+const wallAfterResize=api.build({rooms:[{id:'room-stable',name:'Ruang Stabil',x:0,y:1,w:6,h:4}],objects:[
+{id:'stable-window',kind:'window',name:'Jendela tetap',room:'Ruang Stabil',wallId:stableWallId,wallOffset:2.5,x:.2,y:.2,w:1.2,h:.12,sill:.9,head:2.1}
+]},{wallHeight:3});
+const stableOpening=wallAfterResize.openings.find(x=>x.kind==='window');
+assert.ok(stableOpening,'opening should resolve against the same semantic wall after its geometry changes');
+assert.equal(stableOpening.wallId,stableWallId);
+assert.equal(stableOpening.x,2.5);
+assert.equal(stableOpening.y,1);
+assert.ok(wallAfterResize.walls.some(w=>w.id===stableWallId),'resized wall must retain its semantic identity');
+
 console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
