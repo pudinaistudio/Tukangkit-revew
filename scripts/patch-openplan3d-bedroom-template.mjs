@@ -57,6 +57,18 @@ if (!toolbar.includes('tk-fullscreen-toggle')) {
   if (!toolbar.includes(saveButton)) throw new Error('TopBar Save button anchor not found');
   toolbar = toolbar.replace(saveButton, `  <button
     type="button"
+    data-tk-ai-architect
+    onclick={() => window.parent.postMessage({ type: 'tukangkit-open-ai-architect' }, window.location.origin)}
+    title="Buat denah dengan AI"
+    aria-label="Buat denah dengan AI"
+    class="tk-fullscreen-toggle shrink-0 whitespace-nowrap px-2.5 py-1.5 text-sm rounded-lg border border-white/30 text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+  >
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></svg>
+    <span>AI</span>
+  </button>
+` + saveButton);
+  toolbar = toolbar.replace(saveButton, `  <button
+    type="button"
     data-tk-fullscreen-toggle
     onclick={toggleTukangKitFullscreen}
     title="Mode layar penuh"
