@@ -72,7 +72,7 @@ assert.match(sync, /tukangkit:plan-object-select/);
 assert.match(sketch, /notifyPlanObjectSelection\(state\.selectedObject\)/, 'selecting one or more plan objects must publish the primary source ID to the 3D viewer');
 assert.match(sketch, /tk-ai-object-delete'\)\.addEventListener\('click',deleteSelectedObject\)/, 'the delete control must route through the multi-selection-aware delete handler');
 assert.match(sketch, /function deleteSelectedObject\(\)\{var ids=state\.selectedObjects/, 'deleting a plan selection must remove every selected object');
-assert.match(sketch, /if\(state\.selectedObject===removed\.id\)\{state\.selectedObject=null;notifyPlanObjectSelection\(null\);\}/, 'deleting a linked object from 3D must clear the 2D/3D selection');
+assert.match(sketch, /state\.selectedObjects=\(state\.selectedObjects\|\|\[\]\)\.filter\(function\(id\)\{return id!==removed\.id;\}\);if\(state\.selectedObject===removed\.id\)\{state\.selectedObject=state\.selectedObjects\.length\?state\.selectedObjects\[state\.selectedObjects\.length-1\]:null;notifyPlanObjectSelection\(state\.selectedObject\);\}/, 'deleting a linked object from 3D must remove it from multi-selection and preserve any remaining selection');
 assert.match(sketch, /tukangkit:design-view',\{detail:\{view:'2d'\}\}/, 'switching back to 2D must notify scene sync and stop background 3D refreshes');
 assert.match(html, /planKindsByCode/);
 assert.match(html, /removeExternalObject/);
