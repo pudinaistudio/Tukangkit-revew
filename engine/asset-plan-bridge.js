@@ -90,7 +90,7 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
    var cut=w.cuts.some(function(c){return cx>c.lo-.001&&cx<c.hi+.001&&cz>c.bottom-.001&&cz<c.top+.001;});
    if(cut||x1-x0<.2||z1-z0<.2)continue;
    var id='wall-'+(wi+1)+'-'+(i+1)+'-'+(j+1),pos=w.axis==='h'?{x:cx,y:w.coordinate,z:z0}:{x:w.coordinate,y:cx,z:z0};
-   instances.push({id:id,code:'DIND-BATA-001',dimensions:{length:Number((x1-x0).toFixed(3)),height:Number((z1-z0).toFixed(3)),thickness:w.thickness},position:pos,rotation:w.axis==='v'?90:0,wallId:w.id,wallFinish:w.finish||''});
+   var hasStartJoint=connections.some(function(j){return j.wallIds.indexOf(w.id)>=0&&Math.abs((w.axis==='h'?j.x:j.y)-x0)<.001&&Math.abs((w.axis==='h'?j.y:j.x)-w.coordinate)<.001;});var hasEndJoint=connections.some(function(j){return j.wallIds.indexOf(w.id)>=0&&Math.abs((w.axis==='h'?j.x:j.y)-x1)<.001&&Math.abs((w.axis==='h'?j.y:j.x)-w.coordinate)<.001;});instances.push({id:id,code:'DIND-BATA-001',dimensions:{length:Number((x1-x0).toFixed(3)),height:Number((z1-z0).toFixed(3)),thickness:w.thickness},position:pos,rotation:w.axis==='v'?90:0,wallId:w.id,wallFinish:w.finish||'',wallEndCaps:{start:!hasStartJoint,end:!hasEndJoint}});
   }
  });
  doorInputs.forEach(function(d,i){
