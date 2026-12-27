@@ -30,7 +30,7 @@ jobs:
       - name: Set up Node for Denah 3D
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: vendor/openplan3d-upstream/package-lock.json
       - name: Install Denah 3D dependencies
@@ -57,6 +57,57 @@ jobs:
           cp denah3d-engine/404.html denah3d-engine/editor/index.html
           test -s denah3d-engine/index.html
           test -s denah3d-engine/editor/index.html
+      - name: Browser smoke test for the new Denah 3D editor
+        working-directory: vendor/openplan3d-upstream
+        run: |
+          npx playwright install chromium
+          node --input-type=module <<'NODE'
+          import { createServer } from 'node:http';
+          import { readFile, stat } from 'node:fs/promises';
+          import path from 'node:path';
+          import { chromium } from '@playwright/test';
+
+          const root = path.resolve('../../denah3d-engine');
+          const prefix = '/Tukangkit-revew/denah3d-engine';
+          const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2' };
+          const server = createServer(async (req, res) => {
+            try {
+              const url = new URL(req.url, 'http://127.0.0.1');
+              if (!url.pathname.startsWith(prefix)) { res.writeHead(404).end(); return; }
+              let rel = decodeURIComponent(url.pathname.slice(prefix.length)).replace(/^\\/+/, '');
+              if (!rel || rel.endsWith('/')) rel += 'index.html';
+              let file = path.resolve(root, rel);
+              if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) { res.writeHead(403).end(); return; }
+              try { if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html'); }
+              catch {}
+              const body = await readFile(file);
+              res.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+              res.end(body);
+            } catch { res.writeHead(404).end(); }
+          });
+          await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
+          const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+          const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+          const failures = [];
+          page.on('pageerror', error => failures.push('pageerror: ' + error.message));
+          page.on('requestfailed', request => failures.push('request failed: ' + request.url() + ' ' + (request.failure()?.errorText ?? '')));
+          page.on('response', response => { if (response.status() >= 400) failures.push('HTTP ' + response.status() + ': ' + response.url()); });
+          try {
+            await page.goto('http://127.0.0.1:4173' + prefix + '/editor/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+            await page.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
+            await page.waitForTimeout(1500);
+            if (failures.length) throw new Error(failures.join('\\n'));
+            console.log('PASS: Mesin Baru route loaded, canvas visible, and no browser/network errors.');
+          } catch (error) {
+            console.error('FAIL: ' + error.message);
+            console.error('Page title: ' + await page.title().catch(() => 'unavailable'));
+            console.error('Visible text: ' + (await page.locator('body').innerText().catch(() => 'unavailable')).slice(0, 1500));
+            throw error;
+          } finally {
+            await browser.close();
+            await new Promise(resolve => server.close(resolve));
+          }
+          NODE
       - name: Upload complete TukangKit site
         uses: actions/upload-pages-artifact@v3
         with:
