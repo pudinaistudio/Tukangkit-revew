@@ -1010,12 +1010,12 @@ var bedroomIcons={'BD-BED-001':'🛏️','BD-MAT-001':'🧺','BD-PIL-001':'🧸'
 var pickerOpen=false;
 function pickerTile(icon,label,sub,handler){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile tk-picker-icon-only';b.setAttribute('aria-label',label);b.title=label;var i=document.createElement('span');i.className='tk-picker-icon';i.setAttribute('aria-hidden','true');i.textContent=icon;b.appendChild(i);b.addEventListener('click',handler);pickerGrid.appendChild(b);}
 function showBedroomPicker(){
- pickerTitle.textContent='Aset kamar tidur';
+ pickerTitle.textContent='Pilih aset dari katalog';
  pickerGrid.replaceChildren();
- var groups=window.TukangKitBedroomAssetGroups,allowedGroups={furniture:true,interior:true,electrical:true,ventilation:true},assets=groups?groups.list().filter(function(a){return allowedGroups[a.assetGroup]===true;}):[];
+ var catalog=window.TukangKitAssetCatalog,assets=catalog&&typeof catalog.list==='function'?catalog.list():[];
  var seen=Object.create(null);
- assets.forEach(function(a){if(seen[a.code])return;seen[a.code]=true;var icon=bedroomIcons[a.code]||'◻️';pickerTile(icon,a.name,'Pilih untuk menambahkan',function(){addAsset(a.code);});});
- if(!assets.length){var empty=document.createElement('p');empty.className='note';empty.textContent='Data aset kamar tidur belum tersedia.';pickerGrid.appendChild(empty);}
+ assets.forEach(function(a){if(!a||!a.code||seen[a.code])return;seen[a.code]=true;var icon=bedroomIcons[a.code]||'◻️';pickerTile(icon,a.name||a.code,'Pilih untuk menambahkan '+(a.name||a.code),function(){addAsset(a.code);});});
+ if(!assets.length){var empty=document.createElement('p');empty.className='note';empty.textContent='Katalog aset belum tersedia. Muat ulang aplikasi setelah koneksi stabil.';pickerGrid.appendChild(empty);}
 }
 function openAssetPicker(){
  if(!pickerOpen){showBedroomPicker();picker.classList.add('open');picker.setAttribute('aria-hidden','false');pickerOpen=true;}
