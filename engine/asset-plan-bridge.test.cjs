@@ -92,4 +92,24 @@ const taller=buildPlanRab(3.2),tallerWall=taller.rab.rows.find(x=>x.itemCode==='
 assert.equal(tallerWall.quantity,41.47,'changing generated wall height must recalculate RAB quantity');
 assert.notEqual(tallerWall.quantity,measuredWall.quantity);
 
-console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
+const dimensionAssetFrom=(scene,id)=>scene.instances.find(x=>x.sourceObjectId===id);\n
+const centerParity=api.build({rooms:[{name:'Ruang Uji',x:0,y:0,w:6,h:5}],objects:[
+{id:'center-0',kind:'bed',x:1.25,y:2.1,w:1.6,h:2,rotation:0},
+{id:'center-90',kind:'bed',x:2.2,y:1.4,w:1.6,h:2,rotation:90},
+{id:'center-180',kind:'bed',x:3.1,y:2.2,w:1.6,h:2,rotation:180},
+{id:'center-270',kind:'bed',x:4.1,y:1.1,w:1.6,h:2,rotation:270}
+]},{wallHeight:3});
+for(const [id,x,y,rotation] of [
+ ['center-0',2.05,3.1,0],
+ ['center-90',3,2.4,90],
+ ['center-180',3.9,3.2,180],
+ ['center-270',4.9,2.1,270]
+]){
+ const asset=dimensionAssetFrom(centerParity,id);
+ assert.ok(asset,'every 2D object must remain linked to its 3D asset: '+id);
+ assert.equal(asset.position.x,x,'3D asset must use the exact 2D object centre on X: '+id);
+ assert.equal(asset.position.y,y,'3D asset must use the exact 2D object centre on Y: '+id);
+ assert.equal(asset.rotation,rotation,'2D rotation must carry through without changing the centre: '+id);
+ assert.deepEqual(JSON.parse(JSON.stringify(asset.dimensions)),{width:1.6,depth:2,height:.38},'rotation must not silently swap stored footprint dimensions: '+id);
+}
+\nconsole.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
