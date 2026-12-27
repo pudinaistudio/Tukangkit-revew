@@ -5,10 +5,12 @@ on:
     branches: [main, feature/catalog-shared-objects-validation, integration/reference-engine-rebuild]
     paths:
       - "engine/**"
+      - "index.html"
       - ".github/workflows/engine-tests.yml"
   pull_request:
     paths:
       - "engine/**"
+      - "index.html"
       - ".github/workflows/engine-tests.yml"
 
 jobs:
