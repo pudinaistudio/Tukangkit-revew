@@ -103,6 +103,13 @@ assert.equal(window.TukangKit3DViewer.canPlaceAsset(car,[floor,wall,car],{x:6,y:
 const fence={id:'site-fence',code:'PAGAR-PANEL-001',dimensions:{width:3,depth:.12,height:1.5},position:{x:2,y:-1,z:0}};
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(fence,[floor,wall,fence],{x:2,y:-1}),true,'fence panels must be movable around the plot outside the room floor bounds');
 const bounds=window.TukangKit3DViewer.roomBounds(roomAssets);assert.ok(Math.abs(bounds.minX-.12)<1e-9&&Math.abs(bounds.maxX-3.88)<1e-9&&Math.abs(bounds.minY-.12)<1e-9&&Math.abs(bounds.maxY-2.88)<1e-9,'usable room bounds must follow the full 12 cm wall thickness on every edge and corner');
+const diagonalFurniture={id:'diagonal-desk',code:'BD-DSK-001',dimensions:{width:1,depth:2,height:.75},position:{x:2,y:1.5,z:0},rotation:45};
+const diagonalRoom=[floor,wall,diagonalFurniture];
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(diagonalFurniture,diagonalRoom,{x:2,y:1.5}),true,'rotated furniture must be valid at the room center');
+diagonalFurniture.position.x=.65;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(diagonalFurniture,diagonalRoom,{x:2,y:1.5}),false,'45-degree furniture footprint must include its full rotated width near a wall');
+diagonalFurniture.rotation=135;diagonalFurniture.position.x=2;
+assert.equal(window.TukangKit3DViewer.canPlaceAsset(diagonalFurniture,diagonalRoom,{x:2,y:1.5}),true,'135-degree furniture footprint must remain valid at room center');
 // A real wall segment is an additional solid barrier, including its inner face.
 // This catches corner/segment penetrations that a rectangular room inset alone misses.
 const wallTestFloor={id:'room-floor-001',dimensions:{length:4,width:3,thickness:.1},position:{x:2,y:1.5,z:-.1}};
