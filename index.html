@@ -129,6 +129,15 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
 #asset3DStage:fullscreen .asset-3d-hint,#asset3DStage.tk-fullscreen .asset-3d-hint{position:absolute;left:7px;right:50px;bottom:5px;z-index:10;margin:0;padding:4px 7px;border-radius:7px;background:#101820c9;color:#f2f6f8;font-size:10px}
 
 .asset-catalog-actions{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.asset-catalog-actions .row{display:flex;gap:8px;flex-wrap:wrap}.asset-catalog-actions button{min-height:40px;padding:8px 12px}.asset-catalog-actions button:disabled{opacity:.45;cursor:not-allowed}.asset-catalog-actions #assetSelectedDelete{border-color:#b94b40;color:#a52f28}#assetCatalogList button[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+
+/* Laci alat ringkas pada tab Alat */
+#alat .tool-drawer{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:0 2px 8px #0000000a}
+#alat .tool-drawer>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;font-size:17px;font-weight:800;color:var(--blue);cursor:pointer;list-style:none}
+#alat .tool-drawer>summary::-webkit-details-marker{display:none}
+#alat .tool-drawer>summary:after{content:'＋';font-size:22px;color:var(--org)}
+#alat .tool-drawer[open]>summary:after{content:'−'}
+#alat .tool-drawer[open]>summary{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--blue) 6%,var(--surface))}
+#alat .tool-drawer>.card{margin:10px;border-radius:9px}
 </style>
 
 <style>
@@ -560,6 +569,9 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 </section>
 <section id="alat">
   <h2>Alat kerja</h2>
+  <details class="tool-drawer">
+    <summary>Alat</summary>
+
   <div class="card">
     <h3>Waterpass</h3>
     <div class="lvl"><div class="ring"></div><div class="bub" id="bub"></div></div>
@@ -603,6 +615,8 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
     </div>
     <table id="cvout"></table>
   </div>
+
+  </details>
 </section>
 
 <section id="proyek"><h2>Proyek</h2><div class="row"><button type="button" id="projectImportBtn">＋ Impor proyek JSON</button><input type="file" id="projectImportFile" accept=".json,application/json" hidden></div><p class="note" id="projectTransferStatus" aria-live="polite">Cadangkan proyek sebagai JSON untuk memindahkan pekerjaan antarperangkat.</p><div id="plist"></div><p class="note" id="plimit"></p></section>
@@ -780,13 +794,10 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 </section>
 
 <nav aria-label="Navigasi utama">
-  <button class="on" data-t="arsitek">✦ Arsitek</button>
   <button data-t="denah3d-baru">Mesin Baru</button>
-  <button data-t="denah3d">Mesin Lama</button>
-  <button data-t="ukur">Ukur</button>
+  <button class="on" data-t="arsitek">Arsitek</button>
   <button data-t="rab">RAB</button>
-  <button data-t="alat">Alat</button>
-  <button data-t="lainnya">Lainnya</button>
+  <button data-t="alat">☰ Alat</button>
 </nav>
 
 <!-- Mesin dimuat sebelum pengikat tombol agar fungsi tersedia saat UI diinisialisasi. -->
