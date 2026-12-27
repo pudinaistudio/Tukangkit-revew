@@ -106,4 +106,26 @@ const taller=buildPlanRab(3.2),tallerWall=taller.rab.rows.find(x=>x.itemCode==='
 assert.equal(tallerWall.quantity,41.47,'changing generated wall height must recalculate RAB quantity');
 assert.notEqual(tallerWall.quantity,measuredWall.quantity);
 
+
+// Explicit semantic wall attachment: offsets are measured from the wall start,
+// so openings remain on their host segment even when their legacy x/y are stale.
+const attachmentPlan={rooms:[{name:'Ruang Ikat',x:0,y:0,w:5,h:4}],objects:[
+{id:'attached-door',kind:'door',name:'Pintu terikat',room:'Ruang Ikat',wallId:'h:0.000:0.000:5.000',wallOffset:1.25,x:3.8,y:3.8,w:.9,h:.12,height:2.1},
+{id:'attached-window',kind:'window',name:'Jendela terikat',room:'Ruang Ikat',wallId:'h:4.000:0.000:5.000',wallOffset:3.1,x:.1,y:.1,w:1.2,h:.12,sill:.9,head:2.1}
+]};
+const attached=api.build(attachmentPlan,{wallHeight:3});
+assert.equal(attached.openings.length,2,'wall-attached openings should resolve by stable wall key');
+const attachedDoor=attached.openings.find(x=>x.kind==='door');
+const attachedWindow=attached.openings.find(x=>x.kind==='window');
+assert.equal(attachedDoor.x,1.25,'door offset must determine its actual host-wall position');
+assert.equal(attachedDoor.y,0);
+assert.equal(attachedDoor.wallId,'h:0.000:0.000:5.000');
+assert.equal(attachedWindow.x,3.1);
+assert.equal(attachedWindow.y,4);
+assert.equal(attachedWindow.offset,3.1);
+assert.equal(attached.instances.find(x=>x.code==='PNT-STD-001').position.x,1.25,'3D door leaf must use resolved attachment coordinates');
+assert.equal(attached.instances.find(x=>x.code==='JND-STD-001').position.x,3.1,'3D window unit must use resolved attachment coordinates');
+const badAttachment=api.build({rooms:attachmentPlan.rooms,objects:[{id:'bad-window',kind:'window',wallId:'wall-does-not-exist',wallOffset:2,w:1,h:.1,sill:.9,head:2.1}]},{wallHeight:3});
+assert.equal(badAttachment.openings.length,0,'unknown wall references must not cut arbitrary walls');
+
 console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
