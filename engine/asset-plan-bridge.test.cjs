@@ -92,7 +92,8 @@ const taller=buildPlanRab(3.2),tallerWall=taller.rab.rows.find(x=>x.itemCode==='
 assert.equal(tallerWall.quantity,41.47,'changing generated wall height must recalculate RAB quantity');
 assert.notEqual(tallerWall.quantity,measuredWall.quantity);
 
-const dimensionAssetFrom=(scene,id)=>scene.instances.find(x=>x.sourceObjectId===id);\n
+const dimensionAssetFrom=(scene,id)=>scene.instances.find(x=>x.sourceObjectId===id);
+
 const centerParity=api.build({rooms:[{name:'Ruang Uji',x:0,y:0,w:6,h:5}],objects:[
 {id:'center-0',kind:'bed',x:1.25,y:2.1,w:1.6,h:2,rotation:0},
 {id:'center-90',kind:'bed',x:2.2,y:1.4,w:1.6,h:2,rotation:90},
