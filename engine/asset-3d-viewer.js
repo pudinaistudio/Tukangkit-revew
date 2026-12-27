@@ -482,7 +482,7 @@ function Viewer(canvas,status){
   }
   self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(appliedDelta);});
   self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;self._drag.moved=true;self.group.updateMatrixWorld(true);
-  if(typeof self.onAssetMove==='function')self.onAssetMove(self._drag.id,asset);
+  if(typeof self.onAssetMove==='function'&&self.onAssetMove(self._drag.id,asset)===false){asset.position.x=previous.x;asset.position.y=previous.y;var rollbackDelta=new THREE.Vector3(-appliedDelta.x,0,-appliedDelta.z);self.group.traverse(function(o){if(o!==self.group&&o.userData&&o.userData.assetId===self._drag.id)o.position.add(rollbackDelta);});self._drag.lastX=e.clientX;self._drag.lastY=e.clientY;self.group.updateMatrixWorld(true);if(self.status)self.status.textContent='Batas lahan denah tercapai. Aset dikembalikan ke posisi terakhir yang sah.';e.preventDefault();e.stopImmediatePropagation();return;}
   if(self.status)self.status.textContent='Geser aktif: '+(asset?asset.name:'aset')+' • posisi sedang diperbarui.';
   e.preventDefault();e.stopImmediatePropagation();
  };
