@@ -44,6 +44,6 @@ jobs:
           OPENPLAN3D_BASE_PATH: /Tukangkit-revew/denah3d-engine
           PUBLIC_ENABLE_ANALYTICS: 'false'
         run: |
-          npm install --no-save @sveltejs/adapter-static@3
+          npm install --no-save @sveltejs/adapter-static@4.0.2
           sed -i "s|@sveltejs/adapter-node|@sveltejs/adapter-static|g; s|adapter()|adapter({ pages: '../../denah3d-engine', assets: '../../denah3d-engine', fallback: '200.html' })|" vite.config.ts
           npm run build
