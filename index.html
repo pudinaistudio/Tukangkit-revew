@@ -836,6 +836,7 @@ function renderView(view){
  if(!activeInstances.length){status.textContent='Buat ruangan uji atau tampilkan aset terlebih dahulu.';return;}
  activeView=view;
  var result=window.TukangKitAssetWorkshop.draw(canvas,activeInstances,view);
+ if(viewer&&viewer.ready&&typeof viewer.setView==='function')viewer.setView(view);
  document.querySelectorAll('[data-asset-view]').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-asset-view')===view);});
  status.textContent=result.ok?activeLabel+' • '+viewNames[view]+'. '+(activeWarnings.length?'Catatan: '+activeWarnings.join(' '):''):'Pratinjau belum tersedia.';
 }
