@@ -224,7 +224,29 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 .tk-picker-inline .tk-picker-name{font-size:10px}
 .tk-picker-inline .tk-picker-sub{display:none}
 @media(min-width:620px){.tk-picker-inline{width:420px}.tk-picker-inline .tk-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style></head>
+</style>
+<style id="tk-denah3d-reference-layout">
+/* Reference-inspired 3D workspace: viewport first, controls grouped below. */
+#denah3d{max-width:1180px;margin:0 auto;padding:10px 12px 90px}
+#denah3d>h2{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:24px}
+#denah3d>.hint{margin:0 0 10px;padding:0 3px;font-size:12px}
+#denah3d #assetWorkshop{margin:0;padding:10px;border:1px solid #65736a;border-radius:12px;background:var(--surface);box-shadow:0 3px 12px #00000012}
+#denah3d #assetWorkshop>h3{font-size:18px;margin:0 0 5px}
+#denah3d #assetWorkshop>.hint:first-of-type{font-size:11px;margin:0 0 9px}
+#denah3d .tk-3d-primary-actions{display:flex;justify-content:flex-end;margin:0 0 7px}
+#denah3d #assetWorkshopPreview{width:auto;min-height:36px;padding:6px 11px;font-size:12px;border-radius:7px;background:#263b31;color:#fff;border-color:#17271f}
+#denah3d #asset3DStage{min-height:clamp(340px,62vh,680px);margin:0 0 12px;border:1px solid #52616b;border-radius:10px;overflow:hidden;background:#202830}
+#denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:clamp(330px,60vh,660px);margin:0;border:0;border-radius:0}
+#denah3d #asset3DStage .asset-3d-wrap canvas{width:100%;height:100%;min-height:0;touch-action:none}
+#denah3d #asset3DStage .asset-3d-hint{font-size:11px}
+#denah3d #assetWorkshop>h4{margin:16px 0 7px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:16px}
+#denah3d #assetWorkshop .asset-component-detail,#denah3d #assetWorkshop .table-wrap{border-radius:8px}
+#denah3d #assetWorkshop .asset-view-toolbar{margin:8px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#denah3d #assetWorkshop .asset-view-toolbar button{min-height:38px;font-size:11px}
+@media(min-width:760px){#denah3d #assetWorkshop{padding:14px}#denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:600px}}
+@media(max-width:420px){#denah3d{padding:6px 7px 86px}#denah3d #assetWorkshop{padding:8px}#denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:360px}}
+</style>
+</head>
 <body>
 <header>
   <div class="brand-kicker">PERENCANAAN • PENGUKURAN • PEMBANGUNAN</div>
@@ -271,16 +293,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
   <div class="card" id="assetWorkshop">
     <h3>🧱 Bengkel Aset Orisinal TukangKit</h3>
     <p class="hint">Ubah dinding dari denah aktif menjadi panel aset parametrik. Jika belum ada denah, sistem menampilkan contoh rakitan. Bentuk dibuat dari kode dan ukuran.</p>
-    <h4>Uji pembentukan satu ruangan</h4>
-    <div class="grid">
-      <div><label for="assetRoomWidth">Lebar ruang (m)</label><input id="assetRoomWidth" type="number" min="1.5" max="20" step="0.1" value="4"></div>
-      <div><label for="assetRoomDepth">Panjang ruang (m)</label><input id="assetRoomDepth" type="number" min="1.5" max="20" step="0.1" value="3"></div>
-      <div><label for="assetRoomHeight">Tinggi dinding (m)</label><input id="assetRoomHeight" type="number" min="2" max="6" step="0.1" value="2.8"></div>
-      <div><label for="assetRoomWallThickness">Tebal dinding (m)</label><input id="assetRoomWallThickness" type="number" min="0.06" max="0.3" step="0.01" value="0.12"></div>
-    </div>
-    <div class="row"><button type="button" class="main" id="assetRoomBuild" style="width:100%">Buat ruangan uji dari aset</button></div>
-    <canvas id="assetWorkshopCanvas" width="900" height="520" role="img" aria-label="Pratinjau isometrik aset bangunan konseptual"></canvas>
-    <div class="row asset-view-toolbar" role="group" aria-label="Sudut pandang ruangan"><button type="button" class="sel" data-asset-view="iso">3D isometrik</button><button type="button" data-asset-view="top">Atas</button><button type="button" data-asset-view="front">Depan</button><button type="button" data-asset-view="side">Samping</button><button type="button" data-asset-view="inside">Dalam</button></div>
+    <div class="tk-3d-primary-actions">    <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div></div>
     <h4>Model 3D interaktif</h4>
     <p class="hint">Gunakan satu jari untuk memutar, dua jari untuk memperbesar atau memperkecil, dan geser dua jari untuk menggeser pandangan.</p>
     <p class="hint">Simulasi udara menampilkan jalur konseptual dari pintu menuju jendela pada ruang uji 4 × 3 m. Potongan dinding dibuka agar jalur terlihat; bukan analisis CFD atau jaminan kecukupan ventilasi.</p>
@@ -291,6 +304,18 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <div class="asset-3d-reset-row"><button type="button" id="asset3DReset" title="Atur ulang tampilan/model 3D" aria-label="Atur ulang tampilan/model 3D">⟳ Atur ulang</button></div>
     </div>
     
+
+
+    <h4>Uji pembentukan satu ruangan</h4>
+    <div class="grid">
+      <div><label for="assetRoomWidth">Lebar ruang (m)</label><input id="assetRoomWidth" type="number" min="1.5" max="20" step="0.1" value="4"></div>
+      <div><label for="assetRoomDepth">Panjang ruang (m)</label><input id="assetRoomDepth" type="number" min="1.5" max="20" step="0.1" value="3"></div>
+      <div><label for="assetRoomHeight">Tinggi dinding (m)</label><input id="assetRoomHeight" type="number" min="2" max="6" step="0.1" value="2.8"></div>
+      <div><label for="assetRoomWallThickness">Tebal dinding (m)</label><input id="assetRoomWallThickness" type="number" min="0.06" max="0.3" step="0.01" value="0.12"></div>
+    </div>
+    <div class="row"><button type="button" class="main" id="assetRoomBuild" style="width:100%">Buat ruangan uji dari aset</button></div>
+    <canvas id="assetWorkshopCanvas" width="900" height="520" role="img" aria-label="Pratinjau isometrik aset bangunan konseptual"></canvas>
+    <div class="row asset-view-toolbar" role="group" aria-label="Sudut pandang ruangan"><button type="button" class="sel" data-asset-view="iso">3D isometrik</button><button type="button" data-asset-view="top">Atas</button><button type="button" data-asset-view="front">Depan</button><button type="button" data-asset-view="side">Samping</button><button type="button" data-asset-view="inside">Dalam</button></div>
     <h4>Ringkasan ruang uji</h4>
     <div id="asset3DRoomSummary" class="asset-component-detail">Ringkasan akan muncul setelah ruang dibentuk.</div>
     <h4>Komponen yang terpasang</h4>
@@ -303,7 +328,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <div id="asset3DRabSummary" class="asset-component-detail">Kebutuhan RAB muncul setelah aset dimuat.</div>
     <div class="asset-rab-project"><label for="assetRabProjectName">Nama proyek untuk menyimpan spesifikasi RAB</label><input id="assetRabProjectName" type="text" maxlength="80" placeholder="Contoh: Renovasi rumah lantai 1"><p class="note" id="assetRabSaveStatus">Isian spesifikasi dan harga disimpan otomatis pada perangkat ini untuk nama proyek tersebut.</p></div>
     <div id="asset3DRabList" class="table-wrap">Belum ada rincian RAB.</div>
-    <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
+
     <p class="note" id="assetWorkshopStatus" aria-live="polite">Contoh memuat pondasi, kolom, balok, dan dinding. Ini pratinjau bentuk, bukan pemeriksaan keamanan struktur.</p>
     <h4>Daftar aset resmi dan spesifikasi</h4>
     <p class="hint">Setiap aset memiliki kode tetap, fungsi, bahan, ukuran parameter, komponen, dan catatan pemeriksaan. Semua ukuran dasar memakai meter (m).</p>
