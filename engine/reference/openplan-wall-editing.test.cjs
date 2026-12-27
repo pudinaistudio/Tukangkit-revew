@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const window={};vm.runInNewContext(fs.readFileSync('engine/reference/openplan-wall-editing.js','utf8'),{window,globalThis:window,Math,Number});
 const api=window.TukangKitReferenceWallEditing;
 assert.ok(api,'reference wall editing adapter must load');
-assert.equal(api.MIN_WALL_LENGTH,1);
+assert.equal(api.MIN_WALL_LENGTH,.5);
 assert.equal(api.wallLength({start:{x:0,y:0},end:{x:3,y:4}}),5);
 assert.equal(api.finitePoint({x:1,y:2}),true);
 assert.equal(api.finitePoint({x:1,y:Infinity}),false);
