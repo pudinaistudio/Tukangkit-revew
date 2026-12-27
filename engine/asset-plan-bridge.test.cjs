@@ -192,6 +192,6 @@ assert.equal(asset('door-hinge-0-0').position.x,2.45);assert.ok(Math.abs(asset('
 assert.equal(asset('door-handle-0').position.x,2.45);
 assert.ok(asset('window-frame-0'));assert.ok(asset('window-glass-0'));
 assert.equal(asset('window-glass-0').dimensions.thickness,.008);
-assert.equal(asset('window-glass-0').dimensions.width,1.1);
-assert.equal(asset('window-glass-0').position.z,.95);
+assert.ok(Math.abs(asset('window-glass-0').dimensions.width-1.1)<1e-9);
+assert.ok(Math.abs(asset('window-glass-0').position.z-.95)<1e-9);
 console.log('PASS: generated selectable door/window subassemblies, hinge placement, handle and glazing dimensions.');
