@@ -26,7 +26,7 @@ jobs:
           python - <<'PY'
           import pathlib, re
           html = pathlib.Path('index.html').read_text(encoding='utf-8')
-          scripts = re.findall(r'<script(?![^>]*\\bsrc=)[^>]*>(.*?)</script\\s*>', html, re.I | re.S)
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script\s*>', html, re.I | re.S)
           if not scripts:
               raise SystemExit('No inline application scripts found')
           for index, script in enumerate(scripts):
