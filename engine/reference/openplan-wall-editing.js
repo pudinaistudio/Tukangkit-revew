@@ -9,7 +9,7 @@
  */
 (function(root){
 'use strict';
-var MIN_WALL_LENGTH=1, WALL_JOIN_TOLERANCE=.02;
+var MIN_WALL_LENGTH=.5, WALL_JOIN_TOLERANCE=.02;
 function wallLength(w){return Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y);}
 function finitePoint(p){return !!p&&Number.isFinite(p.x)&&Number.isFinite(p.y);}
 function connectedWallEndpoints(walls,point,excludeId){
@@ -25,7 +25,7 @@ function resizeRoomEdge(room,edge,point,limits,contains){
  if(edge==='top'){var bottom=y+h,ny=Math.max(limits.minY,Math.min(bottom-min,point.y));y=ny;h=bottom-ny;}
  if(edge==='bottom'){var nb=Math.min(limits.maxY,Math.max(y+min,point.y));h=nb-y;}
  var candidate={x:x,y:y,w:w,h:h};
- if(![x,y,w,h].every(Number.isFinite)||w<min||h<min)return {ok:false,error:'Ukuran sisi minimal 1 meter.'};
+ if(![x,y,w,h].every(Number.isFinite)||w<min||h<min)return {ok:false,error:'Ukuran sisi minimal 0,5 meter.'};
  if(typeof contains==='function'&&!contains(candidate))return {ok:false,error:'Perubahan ditolak karena melewati batas lahan atau menabrak ruang lain.'};
  return {ok:true,room:candidate};
 }
