@@ -12,7 +12,7 @@ assert.equal(api.duplicate(null,'obj-3').ok,false);
 assert.equal(api.duplicate(source,'',.2).ok,false);
 assert.equal(api.duplicate(source,'obj-4',-1).object.x,1.25);
 const center={x:2,y:2.5};
-const east={x:3,y:2.5};
+const east={x:2+Math.cos(Math.PI/6),y:2.5+Math.sin(Math.PI/6)};
 assert.equal(api.handleAt(source,east,.1),'e');
 const resized=api.resizeFromHandle({x:1,y:2,w:2,h:1,rotation:0},'e',{x:3,y:2.5},{x:3.5,y:2.5});
 assert.equal(resized.ok,true);
