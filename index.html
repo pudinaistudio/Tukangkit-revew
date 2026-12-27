@@ -334,38 +334,6 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 </header>
 <main>
 
-<section id="arsitek" class="on">
-  <h2>AI Arsitek</h2>
-  <p class="hint">Masukkan ukuran lahan dan kebutuhan rumah. Mesin penyusun denah otomatis membuat konsep awal; editor dipakai untuk meninjau dan menyempurnakan hasilnya.</p>
-  <div class="card">
-    <h3>✦ Konsultasi dan konsep hunian</h3>
-    <p class="hint">Sampaikan ukuran lahan, jumlah ruang, dan prioritas penghuni. TukangKit menyusun konsep denah otomatis; referensi proyek nyata membantu memberi konteks desain.</p>
-    <button type="button" class="main" id="arsitekOpen" style="width:100%">Mulai konsultasi AI Arsitek</button>
-    <p class="note">Fitur dasar gratis. Tidak mengaktifkan API atau layanan berbayar.</p>
-  </div>
-  <div class="card">
-    <h3>Ruang kerja desain</h3>
-    <p class="hint">Buka kanvas untuk meninjau, mengatur, dan mengedit denah serta elemen halaman yang dihasilkan mesin.</p>
-    <button type="button" id="arsitekEditorOpen" style="width:100%">✎ Buka Editor Denah</button>
-  </div>
-  <div class="card">
-    <h3>Alur perencanaan</h3>
-    <ol class="hint" style="padding-left:20px">
-      <li>Masukkan ukuran dan kondisi lahan.</li>
-      <li>Tentukan ruang, jumlah penghuni, dan prioritas.</li>
-      <li>Mesin menyusun denah konsep otomatis.</li>
-      <li>Tinjau dan koreksi hasil pada editor.</li>
-      <li>Periksa gambar tiap tahap sebelum menghitung RAB.</li>
-    </ol>
-    <p class="note">Konsep dan estimasi bukan gambar kerja konstruksi. Struktur, utilitas, perizinan, dan keselamatan harus diperiksa tenaga profesional.</p>
-  </div>
-  <div class="card">
-    <h3>Mesin gambar 3D dipisahkan</h3>
-    <p class="hint">Bengkel 3D sekarang berada di tab tersendiri. Editor dan mesin lama tetap dipertahankan.</p>
-    <button type="button" class="main" style="width:100%" data-go="denah3d-baru">Buka tab Mesin Baru</button>
-  </div>
-</section>
-
 <section id="denah3d">
   <h2>Denah 3D</h2>
   <p class="hint">Mesin 3D terpisah untuk membentuk, melihat, dan memeriksa aset dari denah. Mesin lama tidak dihapus atau ditimpa.</p>
@@ -784,7 +752,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
   <p class="note plan-editor-note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
 </div>
 
-<section id="denah3d-baru">
+<section id="denah3d-baru" class="on">
   <h2>Mesin Denah 3D Baru</h2>
   <p class="hint">Editor 2D/3D generasi baru dalam ruang terpisah. Proyek disimpan lokal di perangkat. Mesin lama tetap tersedia untuk pembanding selama tahap uji.</p>
   <div class="card" style="padding:8px">
@@ -794,8 +762,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 </section>
 
 <nav aria-label="Navigasi utama">
-  <button data-t="denah3d-baru">Mesin Baru</button>
-  <button class="on" data-t="arsitek">Arsitek</button>
+  <button class="on" data-t="denah3d-baru">Mesin Baru</button>
   <button data-t="rab">RAB</button>
   <button data-t="alat">☰ Alat</button>
 </nav>
@@ -2723,7 +2690,7 @@ $('#psave').onclick=async()=>{
 var $=function(id){return document.getElementById(id);};
 var planOpenButton=$('planOpen');if(planOpenButton)planOpenButton.addEventListener('click',openPlanEditor);
 var arsitekEditorButton=$('arsitekEditorOpen');if(arsitekEditorButton)arsitekEditorButton.addEventListener('click',function(){show('arsitek');var workspace=document.getElementById('tk-sketch-engine');if(workspace){workspace.scrollIntoView({behavior:'smooth',block:'start'});var sketchCanvas=document.getElementById('tk-sketch-canvas');if(sketchCanvas)setTimeout(function(){sketchCanvas.focus&&sketchCanvas.focus();},250);}else openPlanEditor();});
-var arsitekAiButton=$('arsitekOpen');if(arsitekAiButton)arsitekAiButton.addEventListener('click',function(){openPlanEditor();$('planAiPanel').hidden=false;$('planAiFab').setAttribute('aria-expanded','true');});
+window.addEventListener('message',function(event){var frame=document.querySelector('#denah3d-baru iframe');if(!frame||event.source!==frame.contentWindow||!event.data||event.data.type!=='tukangkit-open-ai-architect')return;openPlanEditor();$('planAiPanel').hidden=false;$('planAiFab').setAttribute('aria-expanded','true');});
 var fmt=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');};
 var materials=[
  ['Semen Portland 50 kg','zak',110451],['Pasir pasang','m³',301230],['Pasir beton','m³',301230],['Pasir urug (perkiraan)','m³',195000],['Bata merah lokal','buah',602],['Bata ringan AAC','m³',706384],['Besi beton polos (estimasi/kg)','kg',15062],['Kawat bendrat','kg',25103],['Cat tembok interior','kg',45687],['Paku campur','kg',25103],['Mortar perekat hebel 40 kg','zak',85951],['Batu split','m³',421722],['Batu belah pondasi','m³',381558],['Multiplek 9 mm','lembar',135554],['Multiplek 12 mm','lembar',175718],['Beton ready mix K-250','m³',1154715]
