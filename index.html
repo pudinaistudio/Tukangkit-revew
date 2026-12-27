@@ -2815,20 +2815,20 @@ $('planExport').addEventListener('click',function(){try{var a=document.createEle
    Sengaja tidak menargetkan #denah3d (Mesin Lama) atau isi iframe Mesin Baru. */
 :root{
   --tk-bg:#202830;
-  --tk-panel:#e9e8df;
-  --tk-card:#f4f4ec;
-  --tk-ink:#283a30;
-  --tk-muted:#59645b;
-  --tk-line:#b7bdb3;
-  --tk-green:#345a45;
-  --tk-green-deep:#263b31;
-  --tk-gold:#c99b45;
+  --tk-panel:#e7eaed;
+  --tk-card:#f5f6f7;
+  --tk-ink:#293640;
+  --tk-muted:#65727d;
+  --tk-line:#bdc6cc;
+  --tk-accent:#49677f;
+  --tk-accent-deep:#293946;
+  --tk-gold:#d28a43;
   --tk-danger:#a63c32;
 }
 body{background:var(--tk-panel);color:var(--tk-ink)}
 body>header{max-width:1480px;padding:16px 16px 10px}
-body>header .brand-kicker{color:var(--tk-green);font-weight:700;letter-spacing:.08em}
-body>header h1{color:var(--tk-green-deep)}
+body>header .brand-kicker{color:var(--tk-accent);font-weight:700;letter-spacing:.08em}
+body>header h1{color:var(--tk-accent-deep)}
 body>header .brand-mark{color:var(--tk-gold)}
 body>header p{color:var(--tk-muted)}
 main{color:var(--tk-ink)}
@@ -2838,34 +2838,34 @@ main>section:not(#denah3d) .rab-drawer,
 main>section:not(#denah3d) .rab-person,
 main>section:not(#denah3d) .plan-ai-consult{
   background:var(--tk-card);color:var(--tk-ink);border:1px solid var(--tk-line);border-radius:10px;
-  box-shadow:0 3px 12px #18241b12;
+  box-shadow:0 3px 12px #17232e12;
 }
 main>section:not(#denah3d)>h2{
   padding:10px 13px;border:1px solid #59675f;border-radius:9px;
-  background:linear-gradient(110deg,#202b32,#35443d);color:#f4f4eb;
+  background:linear-gradient(110deg,#202b32,#354b5b);color:#f4f4eb;
   font:700 21px/1.2 Barlow,sans-serif;letter-spacing:.2px;
 }
 main>section:not(#denah3d) h3,
-main>section:not(#denah3d) h4{color:var(--tk-green-deep)}
+main>section:not(#denah3d) h4{color:var(--tk-accent-deep)}
 main>section:not(#denah3d) .hint,
 main>section:not(#denah3d) .note,
 main>section:not(#denah3d) small{color:var(--tk-muted)}
 main>section:not(#denah3d) button,
 body>header button{
-  min-height:42px;border:1px solid #78857b;border-radius:7px;
-  background:#dfe4da;color:var(--tk-green-deep);font-weight:700;
-  box-shadow:0 1px 2px #18241b12;transition:background-color .14s,border-color .14s,transform .14s;
+  min-height:42px;border:1px solid #81909b;border-radius:7px;
+  background:#dce3e8;color:var(--tk-accent-deep);font-weight:700;
+  box-shadow:0 1px 2px #17232e12;transition:background-color .14s,border-color .14s,transform .14s;
 }
 main>section:not(#denah3d) button:hover,
-body>header button:hover{background:#d4ddcf;border-color:var(--tk-green)}
+body>header button:hover{background:#d0dce4;border-color:var(--tk-accent)}
 main>section:not(#denah3d) button:active,
-body>header button:active{transform:translateY(1px);background:#cbd8c8}
+body>header button:active{transform:translateY(1px);background:#c4d3de}
 main>section:not(#denah3d) button.main,
 main>section:not(#denah3d) button.primary,
 main>section:not(#denah3d) button.selected,
 main>section:not(#denah3d) button.sel,
 main>section:not(#denah3d) button[aria-pressed="true"]{
-  background:var(--tk-green);border-color:var(--tk-green-deep);color:#fff;
+  background:var(--tk-accent);border-color:var(--tk-accent-deep);color:#fff;
 }
 main>section:not(#denah3d) button:focus-visible,
 main>section:not(#denah3d) input:focus-visible,
@@ -2876,45 +2876,45 @@ main>section:not(#denah3d) textarea:focus-visible{
 main>section:not(#denah3d) input,
 main>section:not(#denah3d) select,
 main>section:not(#denah3d) textarea{
-  background:#fbfbf6;color:var(--tk-ink);border:1px solid #aeb8aa;border-radius:7px;
+  background:#fbfcfd;color:var(--tk-ink);border:1px solid #b4c0c8;border-radius:7px;
 }
 main>section:not(#denah3d) .tool-drawer>summary,
 main>section:not(#denah3d) .rab-drawer>summary,
 main>section:not(#denah3d) .plan-drawer>summary{
-  background:#dfe4da;color:var(--tk-green-deep);border-color:var(--tk-line);
+  background:#dce3e8;color:var(--tk-accent-deep);border-color:var(--tk-line);
 }
 main>section:not(#denah3d) .rab-total strong,
 main>section:not(#denah3d) .rab-person strong,
-main>section:not(#denah3d) .rab-person h4{color:var(--tk-green)}
-main>section:not(#denah3d) .rab-summary .grand{background:#dfe4da;color:var(--tk-green-deep)}
-main>section:not(#denah3d) .rab-summary .grand strong{color:var(--tk-green)}
+main>section:not(#denah3d) .rab-person h4{color:var(--tk-accent)}
+main>section:not(#denah3d) .rab-summary .grand{background:#dce3e8;color:var(--tk-accent-deep)}
+main>section:not(#denah3d) .rab-summary .grand strong{color:var(--tk-accent)}
 main>section:not(#denah3d) .plan-board{border-color:var(--tk-line)}
-nav{background:#202b32;border-top:1px solid #59675f;box-shadow:0 -4px 14px #18241b18}
+nav{background:#202b32;border-top:1px solid #59675f;box-shadow:0 -4px 14px #17232e18}
 nav button{background:transparent!important;color:#cbd4ce!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-nav button.on{color:#fff!important;box-shadow:inset 0 3px 0 #c99b45!important;background:#35443d!important}
-nav button:active{background:#405449!important}
+nav button.on{color:#fff!important;box-shadow:inset 0 3px 0 #d28a43!important;background:#354b5b!important}
+nav button:active{background:#405d72!important}
 #planEditor{
   background:var(--tk-panel);color:var(--tk-ink);
 }
-#planEditor .plan-editor-top h2{color:var(--tk-green-deep)}
+#planEditor .plan-editor-top h2{color:var(--tk-accent-deep)}
 #planEditor .plan-editor .card,
 #planEditor .plan-editor-controls .card{background:var(--tk-card);border-color:var(--tk-line)}
 #planEditor button{
-  color:var(--tk-green-deep)!important;background:#dfe4da!important;border:1px solid #78857b!important;
-  border-radius:8px!important;box-shadow:0 1px 3px #18241b18!important;font-weight:700!important;
+  color:var(--tk-accent-deep)!important;background:#dce3e8!important;border:1px solid #81909b!important;
+  border-radius:8px!important;box-shadow:0 1px 3px #17232e18!important;font-weight:700!important;
 }
 #planEditor .plan-editor-top-actions>button,
 #planEditor .plan-editor-title>button,
 #planEditor .plan-fullscreen .plan-editor-top button{
-  color:#f4f4eb!important;background:#263b31!important;border:1px solid #17271f!important;
+  color:#f4f4eb!important;background:#293946!important;border:1px solid #202a32!important;
 }
-#planEditor .plan-tool-icon{color:var(--tk-green-deep)!important;background:#f4f4ec!important;border:1px solid #aeb8aa!important;box-shadow:none!important}
+#planEditor .plan-tool-icon{color:var(--tk-accent-deep)!important;background:#f5f6f7!important;border:1px solid #b4c0c8!important;box-shadow:none!important}
 #planEditor .plan-tool-icon.active,
-#planEditor .plan-toolbox button.selected{color:#fff!important;background:var(--tk-green)!important;border:2px solid var(--tk-green-deep)!important;outline:0!important}
+#planEditor .plan-toolbox button.selected{color:#fff!important;background:var(--tk-accent)!important;border:2px solid var(--tk-accent-deep)!important;outline:0!important}
 #planEditor .plan-floating-tools{background:#202b32!important;border:1px solid #59675f!important}
-#planEditor .plan-floating-tools button{color:var(--tk-green-deep)!important;background:#f4f4ec!important;border:1px solid #78857b!important}
+#planEditor .plan-floating-tools button{color:var(--tk-accent-deep)!important;background:#f5f6f7!important;border:1px solid #81909b!important}
 #planEditor .plan-floating-tools .plan-float-delete{color:#8f2822!important;background:#fff0ed!important;border-color:#a63c32!important}
-#planEditor input,#planEditor select,#planEditor textarea{background:#fbfbf6!important;color:var(--tk-ink)!important;border:1px solid #aeb8aa!important}
+#planEditor input,#planEditor select,#planEditor textarea{background:#fbfcfd!important;color:var(--tk-ink)!important;border:1px solid #b4c0c8!important}
 #planEditor button:focus-visible,#planEditor input:focus-visible,#planEditor select:focus-visible{outline:3px solid var(--tk-gold)!important;outline-offset:2px!important}
 @media(prefers-reduced-motion:reduce){main>section:not(#denah3d) button{transition:none}}
 </style>
