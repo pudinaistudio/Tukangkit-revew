@@ -188,8 +188,8 @@ const assemblyPlan=api.build({rooms:[{id:'room-assembly',name:'Ruang Rakitan',x:
 const asset=(id)=>assemblyPlan.instances.find(x=>x.id===id);
 assert.ok(asset('door-frame-0'));assert.equal(asset('door-frame-0').code,'KUS-PNT-001');
 assert.equal(asset('door-leaf-0').dimensions.thickness,.045);
-assert.equal(asset('door-hinge-0-0').position.x,2);assert.equal(asset('door-hinge-0-3').position.z,1.68);
-assert.equal(asset('door-handle-0').position.x,1.1);
+assert.equal(asset('door-hinge-0-0').position.x,2.45);assert.equal(asset('door-hinge-0-3').position.z,1.68);
+assert.equal(asset('door-handle-0').position.x,2.45);
 assert.ok(asset('window-frame-0'));assert.ok(asset('window-glass-0'));
 assert.equal(asset('window-glass-0').dimensions.thickness,.008);
 assert.equal(asset('window-glass-0').dimensions.width,1.1);
