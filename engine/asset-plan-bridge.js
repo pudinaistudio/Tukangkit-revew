@@ -163,7 +163,7 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
    dimensions={width:width,depth:depth,height:.18};
   }
   if(Number.isFinite(Number(o.height))&&Number(o.height)>0)dimensions.height=Number(o.height);
-  var center=objectCenter(o),rotation=[0,90,180,270].indexOf(Number(o.rotation))>=0?Number(o.rotation):0;
+  var center=objectCenter(o),rawRotation=Number(o.rotation),rotation=Number.isFinite(rawRotation)?((rawRotation%360)+360)%360:0;
   instances.push({id:'plan-object-'+i,code:code,dimensions:dimensions,position:{x:center.x,y:center.y,z:0},rotation:rotation,sourceObjectId:o.id||null});
  });
  if(!openings.length)warnings.push('Belum ada bukaan pintu/jendela yang lolos posisi; seluruh dinding ditampilkan utuh.');
