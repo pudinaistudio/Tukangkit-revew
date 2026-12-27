@@ -1,4 +1,4 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.5.0');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.6.0');
 vm.runInNewContext(fs.readFileSync('engine/asset-library.js','utf8'),{window,Math,Number,String,Object,Array});
 const library=window.TukangKitAssetLibrary;
 for(const code of ['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','BD-MAT-001','BD-PIL-001','BD-NSD-001','BD-MIR-001','BD-CRT-001']){
@@ -143,3 +143,17 @@ assert.equal(stableOpening.y,1);
 assert.ok(wallAfterResize.walls.some(w=>w.id===stableWallId),'resized wall must retain its semantic identity');
 
 console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
+// Per-segment wall properties: dimensions and finishes remain attached to their semantic wall.
+const customWalls=api.build({rooms:[{id:'room-custom',name:'Ruang Kustom',x:0,y:0,w:4,h:3,wallHeight:3.4,wallThickness:.18,wallMaterial:'DIND-BATA-001',wallSides:{top:{height:3.8,thickness:.2,finish:'aci-putih'},right:{height:2.6,thickness:.1,finish:'keramik'}}}]});
+assert.equal(customWalls.ok,true);
+const topWall=customWalls.walls.find(w=>w.id==='wall:room-custom:top');
+const rightWall=customWalls.walls.find(w=>w.id==='wall:room-custom:right');
+assert.equal(topWall.height,3.8);assert.equal(topWall.thickness,.2);assert.equal(topWall.finish,'aci-putih');
+assert.equal(rightWall.height,2.6);assert.equal(rightWall.thickness,.1);assert.equal(rightWall.finish,'keramik');
+assert.ok(customWalls.instances.filter(x=>x.wallId===topWall.id).every(x=>x.dimensions.thickness===.2&&x.dimensions.height<=3.8));
+assert.ok(customWalls.instances.filter(x=>x.wallId===rightWall.id).every(x=>x.dimensions.thickness===.1&&x.dimensions.height<=2.6));
+const mixedRuns=api.build({rooms:[{id:'room-a',name:'A',x:0,y:0,w:2,h:2,wallSides:{top:{height:3}}},{id:'room-b',name:'B',x:2,y:0,w:2,h:2,wallSides:{top:{height:3.5}}}]});
+assert.equal(mixedRuns.walls.filter(w=>w.axis==='h'&&w.coordinate===0).length,2,'collinear wall runs with different heights must not merge');
+const tooTallOpening=api.build({rooms:[{id:'room-low',name:'Rendah',x:0,y:0,w:4,h:3,wallSides:{top:{height:2.4}}}],objects:[{id:'window-too-tall',kind:'window',room:'Rendah',x:1.5,y:-.06,w:1,h:.12,sill:1.2,head:2.8}]});
+assert.equal(tooTallOpening.openings.length,0,'opening above the host wall height must be rejected');
+console.log('PASS: per-segment wall height, thickness, finish metadata, and opening-height validation.');
