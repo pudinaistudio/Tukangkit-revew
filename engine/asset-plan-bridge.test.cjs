@@ -82,6 +82,10 @@ const dimensionParity=api.build({rooms:[{name:'Ruang Uji',x:0,y:0,w:5,h:5}],obje
 const dimensionAsset=id=>dimensionParity.instances.find(x=>x.sourceObjectId===id);
 assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('bed-wide').dimensions)),{width:2.4,depth:1.5,height:.38},'3D bed dimensions must preserve the exact 2D footprint rather than silently clamp it');
 assert.equal(dimensionAsset('bed-wide').rotation,90,'3D object rotation must preserve the plan rotation');
+const freeRotation=api.build({rooms:[{name:'Ruang Uji',x:0,y:0,w:5,h:5}],objects:[{id:'desk-45',kind:'table',x:1,y:1,w:1.2,h:.7,rotation:45},{id:'chair-315',kind:'chair',x:2,y:2,w:.45,h:.45,rotation:-45}]},{wallHeight:3});
+const rotatedAsset=id=>freeRotation.instances.find(x=>x.sourceObjectId===id);
+assert.equal(rotatedAsset('desk-45').rotation,45,'2D-to-3D bridge must preserve free-angle rotation');
+assert.equal(rotatedAsset('chair-315').rotation,315,'negative rotation must normalize to an equivalent positive angle');
 assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('toilet-wide').dimensions)),{width:.95,depth:1.1,height:.42},'3D toilet dimensions must preserve the exact 2D footprint');
 assert.deepEqual(JSON.parse(JSON.stringify(dimensionAsset('sink-custom').dimensions)),{width:.72,depth:.46,height:.18},'3D fixture dimensions must preserve the exact 2D footprint');
 assert.ok(dimensionParity.warnings.some(x=>x.includes('Ukuran tempat tidur di luar rentang katalog umum')),'out-of-range furniture must be disclosed without changing its footprint');
