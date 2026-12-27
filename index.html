@@ -275,6 +275,52 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 }
 </style>
 
+<style id="tk-reference-editor-parity">
+/* TukangKit editor parity layer: consistent CAD workspace hierarchy on mobile and desktop. */
+.plan-editor{--tk-editor-panel:var(--surface);--tk-editor-border:var(--line);--tk-editor-accent:var(--blue);background:var(--bg);gap:0}
+.plan-editor-top{min-height:48px;padding:5px 8px 8px;border-bottom:1px solid var(--tk-editor-border);background:var(--tk-editor-panel)}
+.plan-editor-title{min-width:0}
+.plan-editor-title h2{font-size:20px;letter-spacing:.2px;white-space:nowrap}
+.plan-editor-title>button,.plan-editor-top-actions>button{min-width:40px;min-height:40px;border:1px solid var(--tk-editor-border);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:800}
+.plan-editor-top-actions>button#planClose{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.plan-editor-controls{padding:10px 10px 12px;background:var(--tk-editor-panel);border-bottom:1px solid var(--tk-editor-border)}
+.plan-editor-controls>.hint:first-child{margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--tk-editor-accent);border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--tk-editor-accent) 7%,var(--tk-editor-panel))}
+.plan-editor .grid{gap:10px}
+.plan-editor label{font-size:12px;font-weight:700;letter-spacing:.2px}
+.plan-editor input,.plan-editor select{min-height:42px;border-radius:7px}
+.plan-editor .row{align-items:center;gap:7px}
+.plan-editor .row>button{min-height:40px}
+.plan-editor .plan-drawer{margin:10px 0;padding:8px;border:1px solid var(--tk-editor-border);border-radius:9px;background:var(--bg)}
+.plan-editor .plan-drawer summary{display:flex;align-items:center;min-height:38px;padding:5px 8px;color:var(--ink);font-size:13px}
+.plan-editor .plan-toolbar{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:8px 0}
+.plan-editor .plan-tool-icon{display:flex;align-items:center;justify-content:center;min-width:0;min-height:46px;padding:5px;border:1px solid var(--tk-editor-border)!important;border-radius:8px;background:var(--tk-editor-panel)!important;color:var(--ink)!important;box-shadow:none!important;font-size:21px;transition:border-color .15s,background .15s,transform .15s}
+.plan-editor .plan-tool-icon.active{outline:2px solid var(--tk-editor-accent);outline-offset:1px;background:color-mix(in srgb,var(--tk-editor-accent) 12%,var(--tk-editor-panel))!important}
+.plan-editor .plan-tool-icon:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.plan-editor .plan-toolbox{gap:7px;padding:9px;border-radius:8px;background:var(--tk-editor-panel)}
+.plan-editor .plan-toolbox button{min-height:38px;border-radius:7px}
+.plan-editor .plan-board{min-height:180px;border:1px solid var(--tk-editor-border);border-radius:8px;background:#e8e7e0}
+.plan-editor .plan-dimension-entry{border:1px solid #65736a;border-radius:8px}
+.plan-editor .plan-editor-note{padding:5px 8px;color:var(--mute)}
+.plan-editor .plan-action{border-radius:8px}
+.plan-editor.plan-fullscreen{background:#17212a}
+.plan-editor.plan-fullscreen .plan-board{background:#e9e8e1}
+.plan-editor.plan-fullscreen .plan-editor-top button{min-width:38px;min-height:38px;border:1px solid #66727b;border-radius:9px}
+.plan-editor.plan-fullscreen .plan-editor-controls{background:var(--tk-editor-panel);border:1px solid var(--tk-editor-border)}
+.plan-editor.plan-fullscreen .plan-editor-controls .card{background:transparent}
+@media(min-width:760px){
+ .plan-editor:not(.plan-fullscreen){padding:12px 16px}
+ .plan-editor:not(.plan-fullscreen) .plan-editor-controls{max-height:38vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-content:start}
+ .plan-editor:not(.plan-fullscreen) .plan-editor-controls>.hint:first-child,.plan-editor:not(.plan-fullscreen) .plan-drawer,.plan-editor:not(.plan-fullscreen) #planToolHint,.plan-editor:not(.plan-fullscreen) #planScaleStatus{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .plan-editor{padding-left:6px;padding-right:6px}
+ .plan-editor-controls{padding:7px 6px 10px}
+ .plan-editor .plan-toolbar{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .plan-editor .plan-tool-icon{min-height:42px;font-size:19px}
+ .plan-editor .row{gap:5px}
+ .plan-editor .row>button{padding:8px 9px;font-size:12px}
+}
+</style>
 </head>
 <body>
 <header>
