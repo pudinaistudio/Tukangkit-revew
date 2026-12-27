@@ -56,6 +56,8 @@ const viewer = fs.readFileSync(require.resolve('./asset-3d-viewer.js'), 'utf8');
 const sync = fs.readFileSync(require.resolve('./scene-sync.js'), 'utf8');
 const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 assert.match(sketch, /beginExternalEdit:function/);
+assert.match(viewer,/onAssetMove\(self\._drag\.id,asset\)===false/,'3D viewer must roll back movement rejected by the 2D parcel validator');
+assert.match(html,/!engine\.updateExternalObjectPosition\(sourceId/,'linked 3D movement must reject positions outside the 2D parcel');
 assert.match(sketch, /updateExternalObjectPosition:function/);
 assert.match(sketch, /endExternalEdit:function/);
 assert.match(sketch, /cancelExternalEdit:function/);
