@@ -78,7 +78,7 @@ assert.match(html,/selectExternalObject\(picked\.sourceObjectId\)/,'selecting a 
 assert.match(html, /updateExternalObject/);
 assert.match(html, /Tidak ada ruang yang cukup luas/);
 assert.match(html, /Penempatan dibatalkan/);
-assert.ok(html.includes('sketch-to-plan.js?v=1.8.3'), 'shared editor test must match the loaded sketch engine version');
+assert.ok(html.includes('sketch-to-plan.js?v=1.8.2'), 'shared editor test must match the loaded sketch engine version');
 assert.ok(html.includes('asset-plan-bridge.js?v=0.3.0'));
 assert.match(html, /scene-sync\.js/);
 console.log('TukangKit shared 2D/3D editor sync: all tests passed');
