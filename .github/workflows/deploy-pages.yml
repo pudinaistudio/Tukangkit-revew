@@ -46,7 +46,7 @@ jobs:
           PUBLIC_ENABLE_ANALYTICS: 'false'
         run: |
           npm install --no-save @sveltejs/adapter-static@4.0.2
-          sed -i "s|@sveltejs/adapter-node|@sveltejs/adapter-static|g; s|adapter()|adapter({ pages: '../../denah3d-engine', assets: '../../denah3d-engine', fallback: '200.html' })|" vite.config.ts
+          sed -i "s|@sveltejs/adapter-node|@sveltejs/adapter-static|g; s|adapter()|adapter({ pages: '../../denah3d-engine', assets: '../../denah3d-engine', fallback: '404.html' })|" vite.config.ts
           npm run build
       - name: Upload complete TukangKit site
         uses: actions/upload-pages-artifact@v3
