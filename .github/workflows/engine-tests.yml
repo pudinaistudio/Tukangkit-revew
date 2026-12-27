@@ -2,7 +2,7 @@ name: Engine regression tests
 
 on:
   push:
-    branches: [main, feature/catalog-shared-objects-validation]
+    branches: [main, feature/catalog-shared-objects-validation, integration/reference-engine-rebuild]
     paths:
       - "engine/**"
       - ".github/workflows/engine-tests.yml"
@@ -53,6 +53,10 @@ jobs:
         run: node engine/construction-package.test.cjs
       - name: Check asset modules syntax
         run: node --check engine/asset-library.js && node --check engine/asset-structure.js && node --check engine/asset-catalog.js && node --check engine/asset-geometry.js && node --check engine/asset-workshop.js && node --check engine/asset-3d-viewer.js && node --check engine/asset-plan-bridge.js && node --check engine/asset-room-builder.js && node --check engine/asset-room-completion.js && node --check engine/asset-rab-bridge.js && node --check engine/assets/bedroom/furniture.js && node --check engine/assets/bedroom/interior.js && node --check engine/assets/bedroom/electrical.js && node --check engine/assets/bedroom/ventilation.js && node --check engine/assets/bedroom/validation.js && node --check engine/assets/bedroom/index.js && node --check engine/asset-structure.js
+      - name: Check Aedifex reference geometry adapter syntax
+        run: node --check engine/reference/aedifex-plan-footprint.js
+      - name: Test Aedifex reference geometry integration
+        run: node engine/reference/aedifex-plan-footprint.test.cjs
       - name: Check precision snap engine syntax
         run: node --check engine/asset-snap.js
       - name: Test precision snap engine
