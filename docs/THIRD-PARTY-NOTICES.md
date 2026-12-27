@@ -64,7 +64,7 @@ SOFTWARE.
 ### openPlan3D room editing code integrated into TukangKit
 
 - `engine/reference/openplan-wall-editing.js` adapts the fixed-endpoint wall-resize geometry from `src/lib/utils/wallEditing.ts`.
-- The adapter adds four touch-friendly resize handles to the selected rectangular room in TukangKit's 2D editor. Dragging an edge keeps its opposite edge fixed, enforces a 1 m minimum room dimension, and rejects parcel-boundary or room-overlap violations.
+- The adapter adds four touch-friendly resize handles to the selected rectangular room in TukangKit's 2D editor. Dragging an edge keeps its opposite edge fixed, enforces TukangKit's 0.5 m minimum room dimension, and rejects parcel-boundary or room-overlap violations.
 - The upstream copyright notice and MIT terms are retained in the source header and this file.
 
 ### Aedifex code integrated into TukangKit
