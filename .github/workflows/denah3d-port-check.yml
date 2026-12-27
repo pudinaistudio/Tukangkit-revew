@@ -1,0 +1,39 @@
+name: Denah 3D OpenPlan3D Port Check
+
+on:
+  push:
+    branches:
+      - feature/denah3d-openplan3d-port
+    paths:
+      - '.gitmodules'
+      - 'vendor/openplan3d-upstream'
+      - 'vendor/openplan3d/**'
+      - '.github/workflows/denah3d-port-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-upstream-editor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout TukangKit and pinned upstream source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vendor/openplan3d-upstream/package-lock.json
+      - name: Install upstream dependencies
+        working-directory: vendor/openplan3d-upstream
+        run: npm ci
+      - name: Type and Svelte checks
+        working-directory: vendor/openplan3d-upstream
+        run: npm run check
+      - name: Production build check
+        working-directory: vendor/openplan3d-upstream
+        run: npm run build
