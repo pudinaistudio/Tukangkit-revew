@@ -13,6 +13,12 @@ document.addEventListener('tukangkit:design-view',function(event){
  var next=event.detail&&event.detail.view;
  if(next==='2d'||next==='3d')view=next;if(next==='3d')setTimeout(consumePendingSelection,0);
 });
+document.addEventListener('tukangkit:plan-object-select',function(event){
+ if(view!=='3d')return;
+ var bridge=root.TukangKitAssetEditorBridge;if(!bridge||!bridge.getInstances||!bridge.setSelectedId)return;
+ var id=event.detail&&event.detail.objectId,instance=id==null?null:(bridge.getInstances()||[]).find(function(item){return String(item.sourceObjectId)===String(id);});
+ bridge.setSelectedId(instance?instance.id:null);if(bridge.refresh)bridge.refresh();
+});
 document.addEventListener('tukangkit:project-change',function(event){
  var detail=event.detail||{};
  if(view!=='3d'||detail.source==='3d')return;
@@ -26,7 +32,7 @@ document.addEventListener('tukangkit:project-change',function(event){
  },240);
 });
 root.TukangKitSceneSync={
- version:'1.1.0',
+ version:'1.2.0',
  getView:function(){return view;},
  refresh:refreshFromPlan,
  selectSourceObject:function(id){pendingSourceObjectId=String(id||'');if(view==='3d')setTimeout(consumePendingSelection,300);return !!pendingSourceObjectId;},
