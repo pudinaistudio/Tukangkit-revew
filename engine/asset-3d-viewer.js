@@ -528,7 +528,12 @@ Viewer.prototype.load=function(instances){
     var g;if(part.shape==='fan-blade'){var bladeShape=new THREE.Shape(),root=part.size[0]*.075,tip=part.size[0]*.49;bladeShape.moveTo(root,-part.size[0]*.045);bladeShape.quadraticCurveTo(part.size[0]*.22,-part.size[0]*.085,tip,-part.size[0]*.025);bladeShape.quadraticCurveTo(part.size[0]*.535,0,tip,part.size[0]*.035);bladeShape.quadraticCurveTo(part.size[0]*.34,part.size[0]*.075,root,part.size[0]*.045);bladeShape.closePath();g=new THREE.ExtrudeGeometry(bladeShape,{depth:part.size[1],bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:part.size[1]*.18,bevelThickness:part.size[1]*.18,curveSegments:8});g.translate(0,0,-part.size[1]/2);g.rotateX(-Math.PI/2);}else if(part.shape==='rod'){var axis=part.size.indexOf(Math.max.apply(Math,part.size)),cross=part.size.filter(function(v,i){return i!==axis;}),radius=Math.max(.002,Math.min(cross[0],cross[1])/2),length=part.size[axis];g=new THREE.CylinderGeometry(radius,radius,length,12);if(axis===0)g.rotateZ(Math.PI/2);else if(axis===2)g.rotateX(Math.PI/2);}else if(part.shape==='cylinder'){g=new THREE.CylinderGeometry(Math.max(part.size[0],part.size[2])/2,Math.max(part.size[0],part.size[2])/2,part.size[1],16);}else g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=finishedMaterial(part);
-    var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
+    var piece=new THREE.Mesh(g,m);
+    var assetTurn=((Number(a.rotation)||0)%360+360)%360,assetYaw=assetTurn*Math.PI/180;
+    var assetCenterX=Number(p.x)||0,assetCenterZ=-(Number(p.y)||0);
+    var partX=part.position[0]-assetCenterX,partZ=part.position[2]-assetCenterZ;
+    if(assetTurn){var rotatedX=partX*Math.cos(assetYaw)+partZ*Math.sin(assetYaw),rotatedZ=-partX*Math.sin(assetYaw)+partZ*Math.cos(assetYaw);partX=rotatedX;partZ=rotatedZ;piece.rotation.y=assetYaw;}
+    piece.position.set(assetCenterX+partX,part.position[1],assetCenterZ+partZ);
     piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';piece.userData.structuralInternal=/^structural-(longitudinal-bar|stirrup-|column-main-bar|column-tie|slab-rebar-)/.test(String(part.role||''));piece.userData.structuralSolid=part.role==='structural-concrete-body';if(piece.userData.structuralSolid)piece.userData.solidMaterial=m;if(piece.userData.structuralInternal)piece.visible=false;
     self.group.add(piece);bounds.expandByObject(piece);
    });
