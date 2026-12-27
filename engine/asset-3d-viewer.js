@@ -349,6 +349,13 @@ function metadataParts(a,instances){
  }
  var alignment=ringBeamAlignment(a,instances);
  if(alignment.x||alignment.y)parts.forEach(function(part){part.position[0]+=alignment.x;part.position[2]-=alignment.y;});
+ // The plan's 90/270-degree wall and opening axis is Y, while the 3D scene's
+ // horizontal plan axes are X/Z. Rotate every sub-part around the assembly center.
+ var quarterTurn=((Number(a.rotation)||0)%360+360)%360;
+ if(['DIND-BATA-001','PNT-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','JND-STD-001','KUS-JND-001','KCA-JND-001'].indexOf(code)>=0&&(quarterTurn===90||quarterTurn===270)){
+  var cx=Number(p.x)||0,cz=-(Number(p.y)||0),sign=quarterTurn===90?1:-1;
+  parts.forEach(function(part){var dx=part.position[0]-cx,dz=part.position[2]-cz;part.position[0]=cx+sign*dz;part.position[2]=cz-sign*dx;var swap=part.size[0];part.size[0]=part.size[2];part.size[2]=swap;if(part.rotation)part.rotation[1]+=sign*Math.PI/2;});
+ }
  return parts;
 }
 var FINISH_TEXTURES=Object.create(null);
