@@ -1,0 +1,1494 @@
+<script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
+  import { t, locale, translate } from '$lib/i18n';
+  import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
+  import { dimensionAnchor, lineToolbarAnchor, type LineEnd } from '$lib/utils/dimensionEditing';
+  import { onMount, onDestroy } from 'svelte';
+  import { get } from 'svelte/store';
+  import { selectionContentBounds } from '$lib/utils/selectionContentBounds';
+  import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
+  import { createDrawScheduler } from '$lib/utils/drawScheduler';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, updateDoor, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, updateStair, placingColumn, placingColumnShape, updateColumn, calibrationMode, calibrationPoints, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, updateAnnotation, removeTextAnnotation, updateTextAnnotation, placingEntourageId, currentProject, elevationWallId, elevationPickMode, doorJoinMode } from '$lib/stores/project';
+  import { northArrowSelected } from '$lib/stores/northArrow';
+  import { northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
+  import type { Point, Wall, Door, Window as Win, FurnitureItem, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
+  import type { Floor, Room } from '$lib/models/types';
+  import { resolveRoomGeometry } from '$lib/utils/roomDetection';
+  import { statedRoomAreas } from '$lib/utils/statedRoomArea';
+  import { openingOutlines, planVoids, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
+  import type { StairGrip } from '$lib/utils/stairHandles';
+  import type { SnapFace } from '$lib/utils/stairSnap';
+  import { roomHoles } from '$lib/utils/roomNesting';
+  import { getFloorBelow } from '$lib/utils/floors';
+  import { otherBuildingsUnderlay, fitWithOtherBuildings, type OtherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
+  import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
+  import { detectOuterWalls } from '$lib/utils/outerWalls';
+  import { getMaterial } from '$lib/utils/materials';
+  import { viewOnly, beforeLook } from '$lib/stores/viewOnly';
+  import type { NudgeKey } from '$lib/utils/nudge';
+  import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
+  import type { WallSpot } from '$lib/utils/keyboardCursor';
+  import ContextMenu from './ContextMenu.svelte';
+  import { stairHasHandedness } from '$lib/utils/stairPlanGeometry';
+  import { flipStair } from '$lib/utils/stairFlip';
+  import ClipboardNotice from './ClipboardNotice.svelte';
+  import PlanNotice from './PlanNotice.svelte';
+  import { planClipboard } from '$lib/stores/planClipboard';
+  import MoveToFloorMenu from './MoveToFloorMenu.svelte';
+  import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
+  import { projectSettings, formatArea } from '$lib/stores/settings';
+  import { keepsPlanView } from '$lib/utils/floorViewKeeping';
+  import type { ProjectSettings } from '$lib/stores/settings';
+  import { snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
+  import { canvasPalette, LIGHT_CANVAS, provideLightFrame } from '$lib/utils/canvasPalette';
+  import { resolvedTheme } from '$lib/stores/theme';
+  import { entourageAspect } from '$lib/utils/canvasRenderer';
+  import type { WallGeometry } from '$lib/utils/wallTranslation';
+  import { isTracingImageType } from '$lib/utils/tracingImage';
+  import BackgroundFitBar from './BackgroundFitBar.svelte';
+  import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
+  import * as contextMenu from '$lib/utils/editor2d/contextMenu';
+  import * as dragDrop from '$lib/utils/editor2d/dragDrop';
+  import * as drawPlan from '$lib/utils/editor2d/drawPlan';
+  import * as keyboard from '$lib/utils/editor2d/keyboard';
+  import * as pointer from '$lib/utils/editor2d/pointer';
+  import * as pointerDown from '$lib/utils/editor2d/pointerDown';
+  import * as pointerMove from '$lib/utils/editor2d/pointerMove';
+  import { clearAuxiliarySelection } from '$lib/utils/editor2d/selection';
+  import * as touch from '$lib/utils/editor2d/touch';
+
+  let canvas: HTMLCanvasElement;
+  let ctx: CanvasRenderingContext2D;
+  let splitBlocked = $state(false);
+  function trySplitWall(id: string, t: number): string | null {
+    splitBlocked = wallSplitIntersectsOpening(id, t);
+    return splitWall(id, t);
+  }
+
+  let width = $state(800);
+  let height = $state(600);
+  let zoomControlsBottom = $state(12);
+
+  // Camera
+  let camX = $state(0);
+  let camY = $state(0);
+  let zoom = $state(1);
+  let minimumZoom = $state(0.1);
+
+  // Events and subscriptions coalesce into one frame; no idle polling.
+  let drawing: ReturnType<typeof createDrawScheduler> | undefined;
+  function markDirty() { drawing?.invalidate(); }
+  onDestroy(locale.subscribe(() => markDirty()));
+  // The screen follows the theme; exports build their own CanvasState and stay light.
+  let palette = LIGHT_CANVAS;
+  onDestroy(resolvedTheme.subscribe((theme) => { palette = canvasPalette(theme); markDirty(); }));
+  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette, handles: !$viewOnly }; }
+  $effect(() => { $viewOnly; markDirty(); });
+  // North arrow (utils/northArrow.ts): a project-wide symbol on the Text notes layer, moved by its body and turned by its handle.
+  let northSelected = false;
+  onDestroy(northArrowSelected.subscribe(v => { northSelected = v; markDirty(); }));
+  let northDrag = $state<{ kind: 'rotate' | 'body'; origin: Point; started: boolean } | null>(null);
+  function northPlacement() {
+    return layerVis.textAnnotations ? northArrowPlacement(get(currentProject)?.north, currentFloor) : null;
+  }
+  // Sync zoom with shared store
+  onDestroy(canvasZoom.subscribe(v => { zoom = v; }));
+  $effect(() => { canvasZoom.set(zoom); });
+  $effect(() => { canvasMinimumZoom.set(minimumZoom); });
+  $effect(() => { canvasCamX.set(camX); });
+  $effect(() => { canvasCamY.set(camY); });
+
+  // Wall drawing state
+  let wallStart: Point | null = $state(null);
+  // Digits typed while drawing a wall — Enter places the wall at exactly this length (issue #6)
+  let typedWallLength = $state('');
+  let wallSequenceFirst: Point | null = $state(null);
+  // The second press of a double-click or double-tap finishes the chain instead of adding a segment.
+  // Synthesised touch presses carry no click count, so they use the double-tap window instead.
+  let lastWallPress: { time: number; x: number; y: number } | null = null;
+  // Whether the active floor's view is settled (fitted once, restored, or chosen by drawing).
+  let initialFitDone = false;
+  let mousePos: Point = $state({ x: 0, y: 0 });
+
+  // Inline room name editing
+  let editingRoomId: string | null = $state(null);
+  let editingRoomPos: { x: number; y: number } = $state({ x: 0, y: 0 });
+  let editingRoomName: string = $state('');
+
+  // Pan state
+  let isPanning = $state(false);
+  let panStartX = 0;
+  let panStartY = 0;
+  let spaceDown = $state(false);
+  let shiftDown = $state(false);
+
+  // Furniture drag state
+  let draggingFurnitureId: string | null = $state(null);
+  let draggingEntourageId: string | null = $state(null);
+  let resizingEntourageId: string | null = $state(null);
+  let currentEntourageDefId: string | null = $state(null);
+  let customEntourageDefs: CustomEntourageDef[] | undefined = $state(undefined);
+  let dragOffset: Point = { x: 0, y: 0 };
+  let dragStartRotation: number = 0;
+  let dragWasWallSnapped: boolean = false;
+  let draggingDoorId: string | null = $state(null);
+  let draggingWindowId: string | null = $state(null);
+
+  // Guide lines
+  let selectedGuideId: string | null = $state(null);
+  let draggingGuideId: string | null = $state(null);
+
+  let currentTool: string = $state('select');
+
+  // Measurement tool
+  let measureStart: Point | null = $state(null);
+  let measureEnd: Point | null = $state(null);
+  let measuring = $derived(currentTool === 'measure');
+  let selectedMeasurementId: string | null = $state(null);
+
+  // Annotation tool (dimension annotations)
+  let annotating = $derived(currentTool === 'annotate');
+  let annotationStart: Point | null = $state(null);
+  let selectedAnnotationId: string | null = $state(null);
+  let editingDimensionId: string | null = $state(null);
+  let dimensionLabel = $state('');
+  /**
+   * A press on a measurement or dimension. An end handle moves that point; the line itself moves
+   * a measurement, or sets how far a dimension's line sits from the points it measures.
+   */
+  let draggingDimension: { kind: 'measurement' | 'annotation'; id: string; part: LineEnd | 'line'; from: Point; line: DimensionLine; offset: number } | null = $state(null);
+
+  function editDimensionLabel(id: string) {
+    dimensionLabel = currentFloor?.annotations?.find(item => item.id === id)?.label ?? '';
+    editingDimensionId = id;
+  }
+
+  function finishDimensionLabel() {
+    const dimension = currentFloor?.annotations?.find(item => item.id === editingDimensionId);
+    const label = dimensionLabel.trim();
+    // An emptied label goes back to showing the measured distance.
+    if (dimension && label !== (dimension.label ?? '')) updateAnnotation(dimension.id, { label: label || undefined });
+    editingDimensionId = null;
+  }
+
+  /** The one measurement or dimension that is selected on its own, if its layer is shown. */
+  function selectedDimension(): { kind: 'measurement'; item: Measurement } | { kind: 'annotation'; item: Annotation } | null {
+    if (!currentFloor || currentSelectedIds.size > 0) return null;
+    const measurement = layerVis.measurements ? currentFloor.measurements?.find(item => item.id === selectedMeasurementId) : undefined;
+    if (measurement) return { kind: 'measurement', item: measurement };
+    const annotation = layerVis.annotations ? currentFloor.annotations?.find(item => item.id === selectedAnnotationId) : undefined;
+    return annotation ? { kind: 'annotation', item: annotation } : null;
+  }
+
+  function deleteDimension(id: string) {
+    removeElement(id);
+    clearAuxiliarySelection(ed);
+    markDirty();
+  }
+
+  // Text annotation tool
+  let textAnnotationMode = $state(false);
+  let editingTextAnnotationId: string | null = $state(null);
+  let editingTextAnnotationPos: { x: number; y: number } = $state({ x: 0, y: 0 });
+  let editingTextAnnotationValue: string = $state('');
+  let selectedTextAnnotationId: string | null = $state(null);
+  let draggingTextAnnotationId: string | null = $state(null);
+  let textAnnotationDragOffset: Point = { x: 0, y: 0 };
+
+  // Grid toggle
+  let showGrid = $state(true);
+
+  // Ruler toggle
+  let showRulers = $state(true);
+
+  // Layer visibility toggles
+  let layerVis = $state({ walls: true, doors: true, windows: true, furniture: true, stairs: true, columns: true, guides: true, measurements: true, annotations: true, textAnnotations: true, entourage: true, floorBelow: true, roomLabels: true, plotBoundary: true });
+  // Sync showFurnitureStore ↔ layerVisibility.furniture
+  let showFurniture = $derived(layerVis.furniture);
+  $effect(() => { showFurnitureStore.set(layerVis.furniture); });
+  let showDoors = $derived(layerVis.doors);
+  let showWindows = $derived(layerVis.windows);
+  // Shared with the plan exports: Room Labels is a layer switch, Automatic dimensions is Settings → Dimensions → Dimensions.
+  let showRoomLabels = $derived(layerVis.roomLabels);
+  let showDimensions = $state(true);
+  let dimSettings: ProjectSettings = $state({
+    units: 'metric', showDimensions: true, showExternalDimensions: true,
+    showInternalDimensions: false, showExtensionLines: true,
+    showObjectDistance: true, dimensionLineColor: '#1e293b',
+    wallMeasureMode: 'centerline', snapToGrid: true, snapToWalls: true, gridSize: 25,
+  });
+  onDestroy(projectSettings.subscribe((s) => {
+    dimSettings = s;
+    showDimensions = s.showDimensions;
+  }));
+  let showStairs = $derived(layerVis.stairs);
+  let showMinimap = $state(true);
+  let minimapCanvas = $state<HTMLCanvasElement>();
+
+  // These local display controls also change outside canvas pointer handlers.
+  $effect(() => {
+    camX; camY; zoom;
+    showGrid; showRulers; showRoomLabels; showDimensions;
+    showMinimap; minimapCanvas;
+    bgImage; shiftDown; dragPreview;
+    markDirty();
+  });
+
+  // Detected rooms
+  let detectedRooms: Room[] = $state([]);
+  let roomPolygons = new Map<string, Point[]>();
+  let roomHolePolygons = new Map<string, Point[][]>();
+  let lastWallHash = '';
+  let lastRoomFloorId = '';
+  // Storey directly beneath the active one, drawn as a dim reference underlay.
+  let floorBelow: Floor | null = $state(null);
+  // Its envelope walls. Cached because detection runs room detection, which is
+  // far too costly for the per-frame redraws that dragging triggers.
+  let floorBelowOuterIds = new Set<string>();
+  let lastFloorBelowHash = '';
+  // Other buildings on this level (utils/buildings.ts): a grey underlay that cannot be selected or edited.
+  let otherBuildings: OtherBuildingsUnderlay = $state.raw(otherBuildingsUnderlay(null));
+
+  // Store subscriptions
+  let currentFloor: Floor | null = $state(null);
+  let currentSelectedId: string | null = $state(null);
+  let currentSelectedRoomId: string | null = $state(null);
+  let currentPlacingId: string | null = $state(null);
+  let currentPlacingRotation: number = $state(0);
+  let currentDoorType: Door['type'] = $state('single');
+  let currentWindowType: Win['type'] = $state('standard');
+  let currentSnapEnabled: boolean = $state(true);
+  let currentSnapToGrid: boolean = $state(true);
+  let currentSnapToWalls: boolean = $state(true);
+  let currentGridSize: number = $state(25);
+  let isPlacingStair: boolean = $state(false);
+  let draggingStairId: string | null = $state(null);
+  let stairGrip = $state<StairGrip | null>(null); // a handle of the selected stair being dragged
+  let stairSnapFaces: SnapFace[] = []; // what the dragged stair sits flush against
+  let stairDragOffset: Point = { x: 0, y: 0 };
+  let isPlacingColumn: boolean = $state(false);
+  let placingColShape: 'round' | 'square' = $state('round');
+  let draggingColumnId: string | null = $state(null);
+  let columnDragOffset: Point = { x: 0, y: 0 };
+  let isCalibrating: boolean = $state(false);
+  // Dragging the unlocked background image: press point and the image position at that moment.
+  let draggingBackground: { from: Point; origin: Point } | null = $state(null);
+  let calPoints: Point[] = $state([]);
+  let bgImage: HTMLImageElement | null = $state(null);
+  let backgroundLoading = $state(false);
+
+  // Room label drag state
+  let draggingRoomLabelId: string | null = $state(null);
+  let roomLabelDragStart: Point = { x: 0, y: 0 };
+  let roomLabelOrigOffset: Point = { x: 0, y: 0 };
+  let roomLabelDragZoom = 1;
+  let roomLabelDragOffset: Point | null = null;
+
+  // Room drag state
+  let draggingRoomId: string | null = $state(null);
+  /** A press on something a wall lock holds in place; dragging it only says why nothing moves. */
+  let lockedPress: 'wallLock.blocked' | 'wallLock.blockedRoom' | 'wallLock.blockedSelection' | null = null;
+  let roomDragStartMouse: Point = { x: 0, y: 0 };
+  let roomDragStartPositions: Map<string, WallGeometry> = new Map();
+
+  // Wall endpoint drag state (includes all connected walls at the corner)
+  let draggingWallEndpoint: { wallId: string; endpoint: 'start' | 'end' } | null = $state(null);
+  let draggingConnectedEndpoints: { wallId: string; endpoint: 'start' | 'end' }[] = $state([]);
+  let dragPreview: { x: number; y: number; type: string; width: number; depth: number } | null = $state(null);
+
+  // Resize/rotate handle drag state
+  let draggingHandle = $state<HandleType | null>(null);
+  let handleOrigScale: { x: number; y: number } = { x: 1, y: 1 };
+  let handleOrigRotation: number = 0;
+  let handleOrigPosition: Point = { x: 0, y: 0 };
+  let handleOrigBaseSize: { width: number; depth: number } = { width: 50, depth: 50 };
+
+  // Wall parallel drag state (drag midpoint to move wall parallel)
+  let draggingWallParallel: { wallId: string; startMousePos: Point; origStart: Point; origEnd: Point; origCurve?: Point; connectedStart: { wallId: string; endpoint: 'start' | 'end' }[]; connectedEnd: { wallId: string; endpoint: 'start' | 'end' }[] } | null = $state(null);
+
+  // Curve handle drag state
+  let draggingCurveHandle: string | null = $state(null); // wallId being curved
+
+  // Wall snap state for visual feedback
+  let wallSnapInfo: { wallId: string; side: 'normal' | 'anti'; wallAngle: number } | null = $state(null);
+
+  // Door/window placement preview state
+  let placementPreview: { wallId: string; position: number; type: 'door' | 'window' } | null = $state(null);
+
+  // Marquee (drag-to-select) state
+  let marqueeStart: Point | null = $state(null);
+  let marqueeEnd: Point | null = $state(null);
+  let currentSelectedIds: Set<string> = $state(new Set());
+
+  // Multi-select drag state
+  let draggingMultiSelect: { startMousePos: Point; origPositions: Map<string, { start?: Point; end?: Point; curvePoint?: Point; position?: Point; opening?: { wallId: string; position: number; kind: 'door' | 'window' } }> } | null = $state(null);
+
+  // Context menu state
+  let ctxMenuVisible = $state(false);
+  let ctxMenuX = $state(0);
+  let ctxMenuY = $state(0);
+  let ctxMenuTargetType: 'furniture' | 'wall' | 'door' | 'window' | 'room' | 'measurement' | 'dimension' | 'note' | 'canvas' | null = $state(null);
+  let ctxMenuTargetId: string | null = $state(null);
+  let ctxMenuWall: Wall | null = $state(null);
+  let ctxMenuFurniture: FurnitureItem | null = $state(null);
+  let ctxMenuRoom: Room | null = $state(null);
+  /** Plan position of the right-click that opened the menu; null when the keyboard opened it. */
+  let ctxMenuPoint: Point | null = null;
+
+  function snap(v: number): number {
+    // A place reached with the keyboard cursor's fine step is taken as it is (no grid, magnet or angle snap).
+    if (keyCursorOn && keyCursorExact) return v;
+    return _snap(v, currentSnapEnabled, currentSnapToGrid, currentGridSize);
+  }
+
+  function screenToWorld(sx: number, sy: number): Point {
+    return { x: (sx - width / 2) / zoom + camX, y: (sy - height / 2) / zoom + camY };
+  }
+
+  function worldToScreen(wx: number, wy: number): { x: number; y: number } {
+    return { x: (wx - camX) * zoom + width / 2, y: (wy - camY) * zoom + height / 2 };
+  }
+
+  function resize() {
+    const parent = canvas?.parentElement;
+    if (!parent) return;
+    width = parent.clientWidth;
+    height = parent.clientHeight;
+    if (canvas) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    markDirty();
+  }
+
+  // Track wall snap during placement preview
+  let placementWallSnap: { position: Point; rotation: number; wallId: string } | null = $state(null);
+
+  /** Envelope wall ids for the ghost underlay, recomputed only when its geometry changes. */
+  function getFloorBelowOuterIds(floor: Floor): Set<string> {
+    const hash = floor.id + JSON.stringify(floor.walls.map(w => [w.id, w.start, w.end]));
+    if (hash !== lastFloorBelowHash) {
+      lastFloorBelowHash = hash;
+      floorBelowOuterIds = detectOuterWalls(floor.walls);
+    }
+    return floorBelowOuterIds;
+  }
+
+  function updateDetectedRooms() {
+    if (!currentFloor) {
+      detectedRooms = [];
+      roomPolygons = new Map(); roomPolygonsStore.set(roomPolygons);
+      roomHolePolygons = new Map();
+      lastWallHash = '';
+      lastRoomFloorId = '';
+      detectedRoomsStore.set([]);
+      return;
+    }
+    // The language is part of it: a room nobody named is "Room 1" in the interface language.
+    const hash = currentFloor.id + get(locale) + JSON.stringify([currentFloor.walls, currentFloor.rooms]);
+    if (hash === lastWallHash) return;
+    lastWallHash = hash;
+    const previous = lastRoomFloorId === currentFloor.id ? detectedRooms : [];
+    const geometry = resolveRoomGeometry(currentFloor, previous);
+    const newRooms = geometry.map(item => item.room);
+    roomPolygons = new Map(geometry.map(({ room, polygon }) => [room.id, polygon])); roomPolygonsStore.set(roomPolygons);
+    const holes = roomHoles(geometry.map(g => g.polygon));
+    roomHolePolygons = new Map(geometry.map((g,i) => [g.room.id,holes[i]]));
+    lastRoomFloorId = currentFloor.id;
+    detectedRooms = newRooms;
+    detectedRoomsStore.set(newRooms);
+  }
+
+  // Rooms as labelled: the area between wall faces when walls are measured edge to edge (issue #166).
+  // A stair opening in this floor is not floor either (issue #183).
+  let shownRoomsFor: { rooms: Room[]; mode: string; open: string; shown: Room[] } | null = null;
+  function shownRooms(): Room[] {
+    const mode = dimSettings.wallMeasureMode;
+    if (!currentFloor) return detectedRooms;
+    const openings = openingOutlines(stairFloors(get(currentProject), currentFloor.id), currentFloor.id);
+    if (mode !== 'edge' && !openings.length) return detectedRooms;
+    const open = JSON.stringify(openings);
+    if (shownRoomsFor?.rooms !== detectedRooms || shownRoomsFor.mode !== mode || shownRoomsFor.open !== open) {
+      shownRoomsFor = { rooms: detectedRooms, mode, open, shown: statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor.walls, mode, openings) };
+    }
+    return shownRoomsFor.shown;
+  }
+  /** The status line's total: the rooms as labelled, from the one computation the plan's labels use. The
+   *  arguments are what it depends on, so the line follows them. */
+  function statedTotal(..._dependsOn: unknown[]): number {
+    return shownRooms().reduce((sum, room) => sum + room.area, 0);
+  }
+  /** What stairs of other floors show on this one: openings they cut here, and Down stairs landing here. */
+  function stairsOfOtherFloors() {
+    const id = currentFloor?.id ?? '', floors = stairFloors(get(currentProject), id);
+    // A void is drawn where there is floor to open: over a room that has one (see openingsOverFloor).
+    const rooms = detectedRooms.filter(room => !room.floorOpening).map(room => ({ polygon: roomPolygons.get(room.id) ?? [], holes: roomHolePolygons.get(room.id) ?? [] })).filter(room => room.polygon.length >= 3);
+    return { voids: planVoids(floors, id, rooms), arriving: stairsArrivingFromAbove(floors, id).map(entry => entry.stair) };
+  }
+
+
+  /** True while the integrated elevation view covers the canvas area */
+  let elevationOpen = $state(false);
+  /** Armed via the Elevation segment with no wall selected: next wall click opens its elevation */
+  let pickingElevation = $state(false);
+  /** Scan door join (issue #103): the door picked first, while the second click is awaited. */
+  let joinMode: { firstDoorId: string } | null = $state(null);
+  let joinHint: 'doorJoin.hint' | 'doorJoin.sameRoom' = $state('doorJoin.hint');
+
+  onMount(() => {
+    ctx = canvas.getContext('2d')!;
+    drawing = createDrawScheduler(draw);
+    // The library thumbnail is copied from this canvas and must look the same in either theme.
+    provideLightFrame(canvas, (use) => {
+      const shown = palette;
+      if (!shown.dark) return use();
+      palette = LIGHT_CANVAS; draw();
+      try { use(); } finally { palette = shown; draw(); }
+    });
+    resize();
+    const stopTextures = setTextureLoadCallback(markDirty);
+    let mounted = true;
+    const resizeObs = new ResizeObserver(resize);
+    resizeObs.observe(canvas.parentElement!);
+
+    const floorViews = new Map<string, { x: number; y: number; zoom: number; minimumZoom: number; fitted: boolean }>();
+    let activeViewKey: string | null = null;
+    initialFitDone = false;
+    let initialFitPending = false;
+    function queueInitialFit() {
+      if (initialFitDone || initialFitPending) return;
+      initialFitPending = true;
+      requestAnimationFrame(() => {
+        initialFitPending = false;
+        if (!mounted || initialFitDone) return;
+        // An image-only active floor takes priority over the floor below once loaded.
+        if (backgroundLoading && currentFloor && !boundsForFloor(currentFloor)) return;
+        if (!getFitBounds()) return;
+        initialFitDone = true;
+        zoomToFit();
+      });
+    }
+    const unsub1 = activeFloor.subscribe((f) => {
+      const viewKey = f ? JSON.stringify([get(currentProject)?.id, f.id]) : null;
+      if (viewKey !== activeViewKey) {
+        if (activeViewKey) floorViews.set(activeViewKey, { x: camX, y: camY, zoom, minimumZoom, fitted: initialFitDone });
+        // With "Keep the view when changing floors" (#161), another floor leaves pan and zoom where they are.
+        const keepView = keepsPlanView(get(projectSettings).keepViewOnFloorChange, activeViewKey, viewKey);
+        activeViewKey = viewKey;
+        const saved = viewKey && !keepView ? floorViews.get(viewKey) : undefined;
+        if (!keepView) {
+          camX = saved?.x ?? 0; camY = saved?.y ?? 0; zoom = saved?.zoom ?? 1;
+          minimumZoom = saved?.minimumZoom ?? 0.1;
+          initialFitDone = saved?.fitted ?? false;
+        }
+        measureStart = null;
+        measureEnd = null;
+        annotationStart = null;
+        editingDimensionId = null;
+        wallStart = null;
+        wallSequenceFirst = null;
+        typedWallLength = '';
+      }
+      currentFloor = f;
+      updateDetectedRooms();
+      markDirty();
+      queueInitialFit();
+    });
+    const unsub2 = selectedElementId.subscribe((id) => {
+      currentSelectedId = id;
+      if (id) {
+        clearAuxiliarySelection(ed);
+        if (currentFloor?.guides?.some(item => item.id === id)) selectedGuideId = id;
+        if (currentFloor?.measurements?.some(item => item.id === id)) selectedMeasurementId = id;
+        if (currentFloor?.annotations?.some(item => item.id === id)) selectedAnnotationId = id;
+        if (currentFloor?.textAnnotations?.some(item => item.id === id)) selectedTextAnnotationId = id;
+      }
+      markDirty();
+    });
+    const unsub3 = selectedRoomId.subscribe((id) => { currentSelectedRoomId = id; markDirty(); });
+    const unsub4 = placingFurnitureId.subscribe((id) => { currentPlacingId = id; markDirty(); });
+    const unsub5 = placingRotation.subscribe((r) => { currentPlacingRotation = r; markDirty(); });
+    const unsub6 = selectedTool.subscribe((t) => {
+      if (t !== currentTool) {
+        pointerMove.finishCanvasGesture(ed);
+        if (joinMode) doorJoinMode.set(null);
+        // Stair/column arming belongs to the select tool; another tool's click must not place one.
+        placingStair.set(false);
+        placingColumn.set(false);
+        measureStart = null;
+        measureEnd = null;
+        annotationStart = null;
+        editingDimensionId = null;
+        wallStart = null;
+        wallSequenceFirst = null;
+        typedWallLength = '';
+      }
+      if (t !== currentTool) keyCursorOn = false;
+      currentTool = t;
+      textAnnotationMode = t === 'text';
+      if (t !== 'text') { editingTextAnnotationId = null; }
+      markDirty();
+    });
+    const unsub7 = detectedRoomsStore.subscribe((rooms) => { if (rooms.length > 0) detectedRooms = rooms; markDirty(); });
+    const unsub8 = placingDoorType.subscribe((t) => { currentDoorType = t; markDirty(); });
+    const unsub9 = placingWindowType.subscribe((t) => { currentWindowType = t; markDirty(); });
+    const unsub10 = snapEnabled.subscribe((v) => { currentSnapEnabled = v; markDirty(); });
+    const unsub_snapgrid = projectSettings.subscribe((s) => { currentSnapToGrid = s.snapToGrid; currentSnapToWalls = s.snapToWalls; currentGridSize = s.gridSize; markDirty(); });
+    const unsub11 = placingStair.subscribe((v) => { isPlacingStair = v; markDirty(); });
+    const unsubEnt1 = placingEntourageId.subscribe((id) => { currentEntourageDefId = id; if (id) { placingStair.set(false); placingColumn.set(false); } markDirty(); });
+    const unsubEnt2 = currentProject.subscribe((pr) => {
+      customEntourageDefs = pr?.customEntourage;
+      floorBelow = getFloorBelow(pr);
+      otherBuildings = otherBuildingsUnderlay(pr);
+      queueInitialFit();
+      markDirty();
+    });
+    const unsub_layers = layerVisibility.subscribe((v) => {
+      layerVis = v;
+      if (!v.textAnnotations) northArrowSelected.set(false);
+      const hiddenIds = new Set([
+        ...(!v.textAnnotations ? currentFloor?.textAnnotations ?? [] : []),
+        ...(!v.measurements ? currentFloor?.measurements ?? [] : []),
+        ...(!v.annotations ? currentFloor?.annotations ?? [] : []),
+      ].map(item => item.id));
+      if (hiddenIds.size) {
+        if (hiddenIds.has(selectedTextAnnotationId ?? '')) selectedTextAnnotationId = null;
+        if (hiddenIds.has(selectedMeasurementId ?? '')) selectedMeasurementId = null;
+        if (hiddenIds.has(selectedAnnotationId ?? '')) selectedAnnotationId = null;
+        if (hiddenIds.has(currentSelectedId ?? '')) selectedElementId.set(null);
+        if ([...currentSelectedIds].some(id => hiddenIds.has(id))) selectedElementIds.set(new Set([...currentSelectedIds].filter(id => !hiddenIds.has(id))));
+      }
+      markDirty();
+    });
+    const unsub_col = placingColumn.subscribe((v) => { isPlacingColumn = v; markDirty(); });
+    const unsub_cols = placingColumnShape.subscribe((v) => { placingColShape = v; markDirty(); });
+    const unsub12 = calibrationMode.subscribe((v) => { isCalibrating = v; markDirty(); });
+    const unsub13 = calibrationPoints.subscribe((pts) => { calPoints = pts; markDirty(); });
+    const unsub_multi = selectedElementIds.subscribe((ids) => { currentSelectedIds = ids; markDirty(); });
+    const unsub_elevopen = elevationWallId.subscribe((id) => { elevationOpen = !!id; markDirty(); });
+    const unsub_elevpick = elevationPickMode.subscribe((v) => { pickingElevation = v; markDirty(); });
+    const unsub_join = doorJoinMode.subscribe((v) => { joinMode = v; joinHint = 'doorJoin.hint'; markDirty(); });
+    let backgroundSource: string | undefined;
+    const unsub14 = activeFloor.subscribe((f) => {
+      const source = f?.backgroundImage?.dataUrl;
+      if (source === backgroundSource) return;
+      backgroundSource = source;
+      bgImage = null;
+      backgroundLoading = !!source;
+      if (source) {
+        const img = new Image();
+        img.onload = () => {
+          if (mounted && backgroundSource === source) {
+            bgImage = img;
+            backgroundLoading = false;
+            queueInitialFit();
+          }
+        };
+        img.onerror = () => {
+          if (mounted && backgroundSource === source) {
+            backgroundLoading = false;
+            queueInitialFit();
+          }
+        };
+        img.src = source;
+      }
+    });
+
+    // Clipboard image paste handler — only if no internal plan clipboard
+    function handlePaste(e: ClipboardEvent) {
+      if (!e.clipboardData) return;
+      if (get(planClipboard)?.ids.length) return; // internal clipboard takes priority
+      const files = e.clipboardData.files;
+      for (let i = 0; i < files.length; i++) {
+        if (isTracingImageType(files[i].type)) {
+          e.preventDefault();
+          const reader = new FileReader();
+          reader.onload = () => {
+            setBackgroundImage({
+              dataUrl: reader.result as string,
+              position: { x: camX, y: camY },
+              scale: 1,
+              opacity: 0.5,
+              rotation: 0,
+              locked: false
+            });
+          };
+          reader.readAsDataURL(files[i]);
+          return;
+        }
+      }
+    }
+    document.addEventListener('paste', handlePaste);
+
+    // Touch input — registered manually so the handlers are non-passive
+    // (Svelte attaches touch listeners passively, which blocks preventDefault)
+    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+    canvas.addEventListener('touchend', onTouchEnd, { passive: false });
+    canvas.addEventListener('touchcancel', onTouchEnd, { passive: false });
+
+    const stopLook = beforeLook(endCanvasEditing);
+    return () => { mounted = false; stopLook(); roomPolygonsStore.set(new Map()); drawing?.stop(); stopTextures(); resizeObs.disconnect(); unsub1(); unsub2(); unsub3(); unsub4(); unsub5(); unsub6(); unsub7(); unsub8(); unsub9(); unsub10(); unsub11(); unsub12(); unsub13(); unsub_multi(); unsub_elevopen(); unsub_elevpick(); unsub_join(); unsub14(); unsub_col(); unsub_cols(); unsub_layers(); unsub_snapgrid(); unsubEnt1(); unsubEnt2(); document.removeEventListener('paste', handlePaste); canvas.removeEventListener('touchstart', onTouchStart); canvas.removeEventListener('touchmove', onTouchMove); canvas.removeEventListener('touchend', onTouchEnd); canvas.removeEventListener('touchcancel', onTouchEnd); };
+  });
+
+  /** Compute world bounding box of all elements */
+  function getWorldBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null {
+    if (!currentFloor) return null;
+    const bounds = boundsForFloor(currentFloor);
+    if (!bounds) return null;
+    const pad = 50;
+    return { minX: bounds.minX - pad, minY: bounds.minY - pad,
+      maxX: bounds.maxX + pad, maxY: bounds.maxY + pad };
+  }
+
+  function onMinimapClick(e: MouseEvent) {
+    if (!minimapCanvas || !currentFloor) return;
+    const rect = minimapCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const mw = minimapCanvas.width;
+    const mh = minimapCanvas.height;
+
+    const bbox = getWorldBBox();
+    if (!bbox) return;
+    const bw = bbox.maxX - bbox.minX;
+    const bh = bbox.maxY - bbox.minY;
+    if (bw < 1 || bh < 1) return;
+    const scale = Math.min((mw - 8) / bw, (mh - 8) / bh);
+    const ox = (mw - bw * scale) / 2;
+    const oy = (mh - bh * scale) / 2;
+
+    // Convert mini-map coords to world coords
+    camX = bbox.minX + (mx - ox) / scale;
+    camY = bbox.minY + (my - oy) / scale;
+  }
+
+  function boundsForFloor(floor: Floor, fittedZoom = 1, ids?: ReadonlySet<string>) {
+      const options: Parameters<typeof planContentBounds>[1] = {
+        context: ctx,
+        automaticDimensions: {
+          external: floor === currentFloor && layerVis.walls && showDimensions && dimSettings.showExternalDimensions,
+          internal: floor === currentFloor && showDimensions && dimSettings.showInternalDimensions,
+          edge: dimSettings.wallMeasureMode === 'edge',
+        },
+        dimensionRooms: floor === currentFloor && showDimensions && dimSettings.showInternalDimensions
+          ? detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })) : undefined,
+        measurementsVisible: floor === currentFloor && layerVis.measurements,
+        dimensionsVisible: floor === currentFloor && layerVis.annotations,
+        textAnnotationsVisible: floor === currentFloor && layerVis.textAnnotations,
+        roomLabels: floor === currentFloor && showRoomLabels
+          ? shownRooms().map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })) : undefined,
+        units: dimSettings.units,
+        zoom: fittedZoom,
+        entourageAspect: id => entourageAspect(id, customEntourageDefs) || 1,
+        backgroundSize: floor === currentFloor && bgImage ? bgImage : undefined,
+      };
+      return ids ? selectionContentBounds(floor,ids,options,detectedRooms) : planContentBounds(floor,options);
+  }
+
+  function getOwnFitBounds(fittedZoom = 1) {
+    const content = currentFloor && boundsForFloor(currentFloor, fittedZoom), north = content && northPlacement();
+    if (content && north) {
+      // Fit shows the north arrow with the plan.
+      const b = northArrowBounds(north);
+      return { minX: Math.min(content.minX, b.minX), minY: Math.min(content.minY, b.minY), maxX: Math.max(content.maxX, b.maxX), maxY: Math.max(content.maxY, b.maxY) };
+    }
+    return content
+      || (layerVis.floorBelow && floorBelow && boundsForFloor({
+        ...floorBelow, furniture: [], doors: [], windows: [], columns: [], entourage: [],
+        measurements: [], annotations: [], textAnnotations: [], backgroundImage: undefined,
+      }, fittedZoom));
+  }
+
+  /** The plan with the other buildings on its level: what "Show whole plan" and the first view fit. */
+  function getFitBounds(fittedZoom = 1) {
+    return fitWithOtherBuildings(getOwnFitBounds(fittedZoom), otherBuildings, floor => boundsForFloor(floor, fittedZoom));
+  }
+
+  function visibleCanvasHeight() {
+    const canvasRect = canvas.getBoundingClientRect();
+    const sheet = document.querySelector<HTMLElement>('[data-plan-properties]');
+    const sheetRect = sheet?.getBoundingClientRect();
+    const coversBottom = sheetRect && sheetRect.width > 0 && sheetRect.height > 0
+      && sheetRect.left < canvasRect.right && sheetRect.right > canvasRect.left
+      && sheetRect.top < canvasRect.bottom && sheetRect.bottom >= canvasRect.bottom;
+    const visibleHeight = coversBottom
+      ? Math.max(1, Math.min(height, (sheetRect.top - canvasRect.top) * height / canvasRect.height))
+      : height;
+    return visibleHeight;
+  }
+
+  function updateZoomControlsPosition() {
+    const visibleHeight = visibleCanvasHeight();
+    zoomControlsBottom = 12 + (height-visibleHeight) * canvas.getBoundingClientRect().height / Math.max(1,height);
+  }
+
+  function fitSelectionIds() {
+    const ids = new Set(currentSelectedIds);
+    for (const id of [currentSelectedId,selectedMeasurementId,selectedAnnotationId,selectedTextAnnotationId,currentSelectedRoomId]) if (id) ids.add(id);
+    return ids;
+  }
+
+  function zoomToFit(selectionOnly = false) {
+    const ids = fitSelectionIds();
+    const boundsAt = (scale = 1) => selectionOnly
+      ? (currentFloor ? boundsForFloor(currentFloor,scale,ids) : null) : getFitBounds(scale);
+    const bounds = boundsAt();
+    if (!bounds && selectionOnly) return;
+    if (!bounds) { camX = 0; camY = 0; zoom = 1; minimumZoom = 0.1; markDirty(); return; }
+    let { minX, minY, maxX, maxY } = bounds;
+    const padding = 80;
+    // On phones the properties sheet overlays the lower canvas. Fit into the
+    // visible area, then compensate for the renderer's full-canvas origin.
+    const visibleHeight = visibleCanvasHeight();
+    const availableWidth = Math.max(1, width - 80), availableHeight = Math.max(1, visibleHeight - 80);
+    const initialZoom = Math.min(availableWidth / (maxX - minX + padding * 2),
+      availableHeight / (maxY - minY + padding * 2), 3);
+    // Minimum screen fonts make text bounds scale-dependent. Find the largest
+    // feasible scale; if a label alone exceeds the viewport, retain the initial fit.
+    let lower = 0, upper = initialZoom, fittedBounds = bounds;
+    for (let pass = 0; pass < 33; pass++) {
+      const candidate = pass === 0 ? initialZoom : (lower + upper) / 2;
+      const refined = boundsAt(candidate);
+      if (!refined) break;
+      const fits = (refined.maxX - refined.minX + padding * 2) * candidate <= availableWidth + 1e-6
+        && (refined.maxY - refined.minY + padding * 2) * candidate <= availableHeight + 1e-6;
+      if (fits) {
+        lower = candidate; fittedBounds = refined;
+        if (pass === 0) break;
+      } else upper = candidate;
+    }
+    zoom = lower || initialZoom;
+    ({ minX, minY, maxX, maxY } = fittedBounds);
+    minimumZoom = Math.min(0.1, zoom / 4);
+    camX = (minX + maxX) / 2;
+    camY = (minY + maxY) / 2 + (height - visibleHeight) / (2 * zoom);
+    markDirty();
+  }
+
+  /** True while a press that began on the canvas is still in progress. */
+  let canvasGestureActive = false;
+  let canvasPressPosition: Point = { x: 0, y: 0 };
+  let furnitureGestureStarted = false;
+  let geometryGestureStarted = false;
+  let selectionPress: { floorId: string; x: number; y: number; world: Point } | null = null;
+
+  // Look (stores/viewOnly.ts): a drag moves the view and a tap selects, so details can be read and nothing moves.
+  let lookPress = false;
+
+  // ── Touch input: its state (the code is in src/lib/utils/editor2d/touch.ts) ─────────────
+  let pinchState: { dist: number; cx: number; cy: number } | null = null;
+  let singleTouchActive = false;
+  let singleTouchOrigin: { clientX: number; clientY: number } | null = null;
+  let singleTouchMoved = false;
+  let lastTapTime = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
+
+  // ── Keyboard cursor: its state (the code is in src/lib/utils/editor2d/keyCursor.ts) ─────────────
+  /** Where the cursor stands, before the tool's snapping; null until it is first used. */
+  let keyCursorAt: Point | null = null;
+  /** Showing: the last thing that pointed at the plan was the keyboard. A pointer move or press hides it. */
+  let keyCursorOn = false;
+  /** The last step was a fine one: what is placed there is not snapped. */
+  let keyCursorExact = false;
+  /** With the door and window tools the cursor rides the walls. */
+  let keyCursorSpot: WallSpot | null = null;
+  let keyCursorHeading: NudgeKey = 'ArrowRight';
+  let keyCursorSpeech: ReturnType<typeof setTimeout> | undefined;
+  /** Set while a key press runs the pointer handlers: the plan position they read instead of the event's. */
+  let keyPoint: Point | null = null;
+  let lastPointer = { x: NaN, y: NaN };
+
+  let nudgeBurst = 0;
+
+  // The handlers the markup, the window and onMount listen with: the moved functions, given the context.
+  // Each is one function for the life of the component, so a listener added with it can be removed with it.
+  const draw = () => drawPlan.draw(ed);
+  const onMouseDown = (e: MouseEvent) => pointerDown.onMouseDown(ed, e);
+  const onMouseMove = (e: MouseEvent) => pointerMove.onMouseMove(ed, e);
+  const onMouseUp = (e: MouseEvent) => pointerMove.onMouseUp(ed, e);
+  const onDblClick = (e: MouseEvent) => pointer.onDblClick(ed, e);
+  const onWheel = (e: WheelEvent) => pointer.onWheel(ed, e);
+  const onWindowMouseMove = (e: MouseEvent) => pointer.onWindowMouseMove(ed, e);
+  const onWindowMouseUp = (e: MouseEvent) => pointer.onWindowMouseUp(ed, e);
+  const onWindowBlur = () => pointer.onWindowBlur(ed);
+  const endCanvasEditing = () => pointer.endCanvasEditing(ed);
+  const onTouchStart = (e: TouchEvent) => touch.onTouchStart(ed, e);
+  const onTouchMove = (e: TouchEvent) => touch.onTouchMove(ed, e);
+  const onTouchEnd = (e: TouchEvent) => touch.onTouchEnd(ed, e);
+  const onKeyDown = (e: KeyboardEvent) => keyboard.onKeyDown(ed, e);
+  const onKeyUp = (e: KeyboardEvent) => keyboard.onKeyUp(ed, e);
+  const onDragOver = (e: DragEvent) => dragDrop.onDragOver(ed, e);
+  const onDragLeave = () => dragDrop.onDragLeave(ed);
+  const onDrop = (e: DragEvent) => dragDrop.onDrop(ed, e);
+  const onContextMenu = (e: MouseEvent) => contextMenu.onContextMenu(ed, e);
+  const handleContextMenuAction = (action: string, data?: any) => contextMenu.handleContextMenuAction(ed, action, data);
+
+  // What the modules in src/lib/utils/editor2d/ see of this component (Editor2D in editor2d/context.ts).
+  // Each property reads or writes the variable of the same name at the moment it is used, never a copy:
+  // the modules always see the current state, and an effect that runs them still tracks what they read.
+  const ed: Editor2D = {
+    // ── Canvas and view ──
+    get canvas() { return canvas; },
+    get ctx() { return ctx; },
+    get width() { return width; },
+    get height() { return height; },
+    get camX() { return camX; }, set camX(v) { camX = v; },
+    get camY() { return camY; }, set camY(v) { camY = v; },
+    get zoom() { return zoom; }, set zoom(v) { zoom = v; },
+    get minimumZoom() { return minimumZoom; },
+    get palette() { return palette; },
+    get showGrid() { return showGrid; }, set showGrid(v) { showGrid = v; },
+    get showRulers() { return showRulers; },
+    get showMinimap() { return showMinimap; },
+    get minimapCanvas() { return minimapCanvas; },
+    get initialFitDone() { return initialFitDone; }, set initialFitDone(v) { initialFitDone = v; },
+    // ── The plan as shown ──
+    get currentFloor() { return currentFloor; },
+    get detectedRooms() { return detectedRooms; },
+    get roomPolygons() { return roomPolygons; },
+    get roomHolePolygons() { return roomHolePolygons; },
+    get floorBelow() { return floorBelow; },
+    get otherBuildings() { return otherBuildings; },
+    get customEntourageDefs() { return customEntourageDefs; },
+    get bgImage() { return bgImage; },
+    get layerVis() { return layerVis; },
+    get showFurniture() { return showFurniture; },
+    get showDoors() { return showDoors; },
+    get showWindows() { return showWindows; },
+    get showRoomLabels() { return showRoomLabels; },
+    get showStairs() { return showStairs; },
+    get showDimensions() { return showDimensions; },
+    get dimSettings() { return dimSettings; },
+    get currentSnapEnabled() { return currentSnapEnabled; },
+    get currentSnapToGrid() { return currentSnapToGrid; },
+    get currentSnapToWalls() { return currentSnapToWalls; },
+    get currentGridSize() { return currentGridSize; },
+    // ── Selection ──
+    get currentSelectedId() { return currentSelectedId; },
+    get currentSelectedIds() { return currentSelectedIds; },
+    get currentSelectedRoomId() { return currentSelectedRoomId; },
+    get selectedGuideId() { return selectedGuideId; }, set selectedGuideId(v) { selectedGuideId = v; },
+    get selectedMeasurementId() { return selectedMeasurementId; }, set selectedMeasurementId(v) { selectedMeasurementId = v; },
+    get selectedAnnotationId() { return selectedAnnotationId; }, set selectedAnnotationId(v) { selectedAnnotationId = v; },
+    get selectedTextAnnotationId() { return selectedTextAnnotationId; }, set selectedTextAnnotationId(v) { selectedTextAnnotationId = v; },
+    get northSelected() { return northSelected; },
+    // ── The active tool and what it is in the middle of ──
+    get currentTool() { return currentTool; },
+    get measuring() { return measuring; },
+    get annotating() { return annotating; },
+    get textAnnotationMode() { return textAnnotationMode; }, set textAnnotationMode(v) { textAnnotationMode = v; },
+    get currentPlacingId() { return currentPlacingId; },
+    get currentPlacingRotation() { return currentPlacingRotation; },
+    get currentDoorType() { return currentDoorType; },
+    get currentWindowType() { return currentWindowType; },
+    get isPlacingStair() { return isPlacingStair; },
+    get isPlacingColumn() { return isPlacingColumn; },
+    get placingColShape() { return placingColShape; },
+    get currentEntourageDefId() { return currentEntourageDefId; },
+    get isCalibrating() { return isCalibrating; },
+    get calPoints() { return calPoints; },
+    get elevationOpen() { return elevationOpen; },
+    get pickingElevation() { return pickingElevation; },
+    get joinMode() { return joinMode; },
+    get joinHint() { return joinHint; }, set joinHint(v) { joinHint = v; },
+    get wallStart() { return wallStart; }, set wallStart(v) { wallStart = v; },
+    get wallSequenceFirst() { return wallSequenceFirst; }, set wallSequenceFirst(v) { wallSequenceFirst = v; },
+    get typedWallLength() { return typedWallLength; }, set typedWallLength(v) { typedWallLength = v; },
+    get lastWallPress() { return lastWallPress; }, set lastWallPress(v) { lastWallPress = v; },
+    get measureStart() { return measureStart; }, set measureStart(v) { measureStart = v; },
+    get measureEnd() { return measureEnd; }, set measureEnd(v) { measureEnd = v; },
+    get annotationStart() { return annotationStart; }, set annotationStart(v) { annotationStart = v; },
+    get mousePos() { return mousePos; }, set mousePos(v) { mousePos = v; },
+    get spaceDown() { return spaceDown; }, set spaceDown(v) { spaceDown = v; },
+    get shiftDown() { return shiftDown; }, set shiftDown(v) { shiftDown = v; },
+    get placementPreview() { return placementPreview; }, set placementPreview(v) { placementPreview = v; },
+    get placementWallSnap() { return placementWallSnap; }, set placementWallSnap(v) { placementWallSnap = v; },
+    get wallSnapInfo() { return wallSnapInfo; }, set wallSnapInfo(v) { wallSnapInfo = v; },
+    get dragPreview() { return dragPreview; }, set dragPreview(v) { dragPreview = v; },
+    get splitBlocked() { return splitBlocked; }, set splitBlocked(v) { splitBlocked = v; },
+    // ── Inline editors ──
+    get editingRoomId() { return editingRoomId; }, set editingRoomId(v) { editingRoomId = v; },
+    get editingRoomPos() { return editingRoomPos; }, set editingRoomPos(v) { editingRoomPos = v; },
+    get editingRoomName() { return editingRoomName; }, set editingRoomName(v) { editingRoomName = v; },
+    get editingDimensionId() { return editingDimensionId; }, set editingDimensionId(v) { editingDimensionId = v; },
+    get dimensionLabel() { return dimensionLabel; }, set dimensionLabel(v) { dimensionLabel = v; },
+    get editingTextAnnotationId() { return editingTextAnnotationId; }, set editingTextAnnotationId(v) { editingTextAnnotationId = v; },
+    get editingTextAnnotationPos() { return editingTextAnnotationPos; }, set editingTextAnnotationPos(v) { editingTextAnnotationPos = v; },
+    get editingTextAnnotationValue() { return editingTextAnnotationValue; }, set editingTextAnnotationValue(v) { editingTextAnnotationValue = v; },
+    // ── A press or drag in progress ──
+    get canvasGestureActive() { return canvasGestureActive; }, set canvasGestureActive(v) { canvasGestureActive = v; },
+    get canvasPressPosition() { return canvasPressPosition; }, set canvasPressPosition(v) { canvasPressPosition = v; },
+    get furnitureGestureStarted() { return furnitureGestureStarted; }, set furnitureGestureStarted(v) { furnitureGestureStarted = v; },
+    get geometryGestureStarted() { return geometryGestureStarted; }, set geometryGestureStarted(v) { geometryGestureStarted = v; },
+    get selectionPress() { return selectionPress; }, set selectionPress(v) { selectionPress = v; },
+    get lookPress() { return lookPress; }, set lookPress(v) { lookPress = v; },
+    get lockedPress() { return lockedPress; }, set lockedPress(v) { lockedPress = v; },
+    get isPanning() { return isPanning; }, set isPanning(v) { isPanning = v; },
+    get panStartX() { return panStartX; }, set panStartX(v) { panStartX = v; },
+    get panStartY() { return panStartY; }, set panStartY(v) { panStartY = v; },
+    get marqueeStart() { return marqueeStart; }, set marqueeStart(v) { marqueeStart = v; },
+    get marqueeEnd() { return marqueeEnd; }, set marqueeEnd(v) { marqueeEnd = v; },
+    get northDrag() { return northDrag; }, set northDrag(v) { northDrag = v; },
+    get draggingFurnitureId() { return draggingFurnitureId; }, set draggingFurnitureId(v) { draggingFurnitureId = v; },
+    get dragOffset() { return dragOffset; }, set dragOffset(v) { dragOffset = v; },
+    get dragStartRotation() { return dragStartRotation; }, set dragStartRotation(v) { dragStartRotation = v; },
+    get dragWasWallSnapped() { return dragWasWallSnapped; }, set dragWasWallSnapped(v) { dragWasWallSnapped = v; },
+    get draggingHandle() { return draggingHandle; }, set draggingHandle(v) { draggingHandle = v; },
+    get handleOrigScale() { return handleOrigScale; }, set handleOrigScale(v) { handleOrigScale = v; },
+    get handleOrigRotation() { return handleOrigRotation; }, set handleOrigRotation(v) { handleOrigRotation = v; },
+    get handleOrigPosition() { return handleOrigPosition; }, set handleOrigPosition(v) { handleOrigPosition = v; },
+    get handleOrigBaseSize() { return handleOrigBaseSize; }, set handleOrigBaseSize(v) { handleOrigBaseSize = v; },
+    get draggingEntourageId() { return draggingEntourageId; }, set draggingEntourageId(v) { draggingEntourageId = v; },
+    get resizingEntourageId() { return resizingEntourageId; }, set resizingEntourageId(v) { resizingEntourageId = v; },
+    get draggingDoorId() { return draggingDoorId; }, set draggingDoorId(v) { draggingDoorId = v; },
+    get draggingWindowId() { return draggingWindowId; }, set draggingWindowId(v) { draggingWindowId = v; },
+    get draggingGuideId() { return draggingGuideId; }, set draggingGuideId(v) { draggingGuideId = v; },
+    get draggingStairId() { return draggingStairId; }, set draggingStairId(v) { draggingStairId = v; },
+    get stairGrip() { return stairGrip; }, set stairGrip(v) { stairGrip = v; },
+    get stairSnapFaces() { return stairSnapFaces; }, set stairSnapFaces(v) { stairSnapFaces = v; },
+    get stairDragOffset() { return stairDragOffset; }, set stairDragOffset(v) { stairDragOffset = v; },
+    get draggingColumnId() { return draggingColumnId; }, set draggingColumnId(v) { draggingColumnId = v; },
+    get columnDragOffset() { return columnDragOffset; }, set columnDragOffset(v) { columnDragOffset = v; },
+    get draggingTextAnnotationId() { return draggingTextAnnotationId; }, set draggingTextAnnotationId(v) { draggingTextAnnotationId = v; },
+    get textAnnotationDragOffset() { return textAnnotationDragOffset; }, set textAnnotationDragOffset(v) { textAnnotationDragOffset = v; },
+    get draggingDimension() { return draggingDimension; }, set draggingDimension(v) { draggingDimension = v; },
+    get draggingBackground() { return draggingBackground; }, set draggingBackground(v) { draggingBackground = v; },
+    get draggingRoomLabelId() { return draggingRoomLabelId; }, set draggingRoomLabelId(v) { draggingRoomLabelId = v; },
+    get roomLabelDragStart() { return roomLabelDragStart; }, set roomLabelDragStart(v) { roomLabelDragStart = v; },
+    get roomLabelOrigOffset() { return roomLabelOrigOffset; }, set roomLabelOrigOffset(v) { roomLabelOrigOffset = v; },
+    get roomLabelDragZoom() { return roomLabelDragZoom; }, set roomLabelDragZoom(v) { roomLabelDragZoom = v; },
+    get roomLabelDragOffset() { return roomLabelDragOffset; }, set roomLabelDragOffset(v) { roomLabelDragOffset = v; },
+    get draggingRoomId() { return draggingRoomId; }, set draggingRoomId(v) { draggingRoomId = v; },
+    get roomDragStartMouse() { return roomDragStartMouse; }, set roomDragStartMouse(v) { roomDragStartMouse = v; },
+    get roomDragStartPositions() { return roomDragStartPositions; },
+    get draggingWallEndpoint() { return draggingWallEndpoint; }, set draggingWallEndpoint(v) { draggingWallEndpoint = v; },
+    get draggingConnectedEndpoints() { return draggingConnectedEndpoints; }, set draggingConnectedEndpoints(v) { draggingConnectedEndpoints = v; },
+    get draggingWallParallel() { return draggingWallParallel; }, set draggingWallParallel(v) { draggingWallParallel = v; },
+    get draggingCurveHandle() { return draggingCurveHandle; }, set draggingCurveHandle(v) { draggingCurveHandle = v; },
+    get draggingMultiSelect() { return draggingMultiSelect; }, set draggingMultiSelect(v) { draggingMultiSelect = v; },
+    // ── Touch ──
+    get pinchState() { return pinchState; }, set pinchState(v) { pinchState = v; },
+    get singleTouchActive() { return singleTouchActive; }, set singleTouchActive(v) { singleTouchActive = v; },
+    get singleTouchOrigin() { return singleTouchOrigin; }, set singleTouchOrigin(v) { singleTouchOrigin = v; },
+    get singleTouchMoved() { return singleTouchMoved; }, set singleTouchMoved(v) { singleTouchMoved = v; },
+    get lastTapTime() { return lastTapTime; }, set lastTapTime(v) { lastTapTime = v; },
+    get lastTapX() { return lastTapX; }, set lastTapX(v) { lastTapX = v; },
+    get lastTapY() { return lastTapY; }, set lastTapY(v) { lastTapY = v; },
+    // ── Keyboard cursor and nudging ──
+    get keyCursorAt() { return keyCursorAt; }, set keyCursorAt(v) { keyCursorAt = v; },
+    get keyCursorOn() { return keyCursorOn; }, set keyCursorOn(v) { keyCursorOn = v; },
+    get keyCursorExact() { return keyCursorExact; }, set keyCursorExact(v) { keyCursorExact = v; },
+    get keyCursorSpot() { return keyCursorSpot; }, set keyCursorSpot(v) { keyCursorSpot = v; },
+    get keyCursorHeading() { return keyCursorHeading; }, set keyCursorHeading(v) { keyCursorHeading = v; },
+    get keyCursorSpeech() { return keyCursorSpeech; }, set keyCursorSpeech(v) { keyCursorSpeech = v; },
+    get keyPoint() { return keyPoint; }, set keyPoint(v) { keyPoint = v; },
+    get lastPointer() { return lastPointer; }, set lastPointer(v) { lastPointer = v; },
+    get nudgeBurst() { return nudgeBurst; }, set nudgeBurst(v) { nudgeBurst = v; },
+    // ── Context menu ──
+    get ctxMenuVisible() { return ctxMenuVisible; }, set ctxMenuVisible(v) { ctxMenuVisible = v; },
+    get ctxMenuX() { return ctxMenuX; }, set ctxMenuX(v) { ctxMenuX = v; },
+    get ctxMenuY() { return ctxMenuY; }, set ctxMenuY(v) { ctxMenuY = v; },
+    get ctxMenuTargetType() { return ctxMenuTargetType; }, set ctxMenuTargetType(v) { ctxMenuTargetType = v; },
+    get ctxMenuTargetId() { return ctxMenuTargetId; }, set ctxMenuTargetId(v) { ctxMenuTargetId = v; },
+    get ctxMenuWall() { return ctxMenuWall; }, set ctxMenuWall(v) { ctxMenuWall = v; },
+    get ctxMenuFurniture() { return ctxMenuFurniture; }, set ctxMenuFurniture(v) { ctxMenuFurniture = v; },
+    get ctxMenuRoom() { return ctxMenuRoom; }, set ctxMenuRoom(v) { ctxMenuRoom = v; },
+    get ctxMenuPoint() { return ctxMenuPoint; }, set ctxMenuPoint(v) { ctxMenuPoint = v; },
+    // ── Stores the component subscribes to: their current values ──
+    get viewOnly() { return $viewOnly; },
+    get panMode() { return $panMode; },
+    get t() { return $t; },
+    // ── What the component still does itself ──
+    markDirty, getCS, snap, screenToWorld, worldToScreen, visibleCanvasHeight,
+    updateZoomControlsPosition, zoomToFit, getWorldBBox, northPlacement, updateDetectedRooms,
+    shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, fitSelectionIds, selectedDimension,
+    editDimensionLabel, trySplitWall,
+  };
+
+  let cursorStyle = $derived(
+    spaceDown || isPanning || $panMode || ($viewOnly && !pickingElevation) || (shiftDown && currentTool === 'select') ? 'grab' :
+    pickingElevation ? 'crosshair' :
+    draggingFurnitureId ? 'move' :
+    draggingRoomId ? 'move' :
+    draggingMultiSelect ? 'move' :
+    draggingDoorId ? 'move' :
+    draggingWindowId ? 'move' :
+    draggingStairId ? 'move' :
+    draggingColumnId ? 'move' :
+    draggingBackground ? 'move' :
+    isCalibrating ? 'crosshair' :
+    draggingTextAnnotationId ? 'move' :
+    northDrag ? (northDrag.kind === 'rotate' ? 'grabbing' : 'move') :
+    draggingDimension ? 'move' :
+    draggingWallParallel ? 'move' :
+    draggingCurveHandle ? 'crosshair' :
+    draggingWallEndpoint ? 'crosshair' :
+    draggingHandle === 'rotate' || stairGrip?.handle === 'rotate' ? 'grabbing' :
+    (draggingHandle === 'resize-t' || draggingHandle === 'resize-b') ? 'ns-resize' :
+    (draggingHandle === 'resize-l' || draggingHandle === 'resize-r') ? 'ew-resize' :
+    draggingHandle?.startsWith('resize') ? 'nwse-resize' :
+    currentTool === 'text' ? 'text' :
+    currentTool === 'select' ? 'default' :
+    currentTool === 'furniture' ? 'copy' :
+    (currentTool === 'door' || currentTool === 'window') ? (placementPreview ? 'crosshair' : 'not-allowed') :
+    'crosshair'
+  );
+</script>
+
+<svelte:window on:keydown={onKeyDown} on:keyup={onKeyUp} onmousemove={onWindowMouseMove} onmouseup={onWindowMouseUp} onblur={onWindowBlur} />
+
+<div class="w-full h-full relative overflow-hidden" role="application">
+  <canvas
+    bind:this={canvas}
+    class="block w-full h-full touch-none"
+    tabindex="0"
+    aria-label={$t('canvas.editorLabel')}
+    aria-describedby="plan-keyboard-help"
+    style="cursor: {cursorStyle}"
+    onmousedown={onMouseDown}
+    onmousemove={onMouseMove}
+    onmouseup={onMouseUp}
+    ondblclick={onDblClick}
+    onwheel={onWheel}
+    oncontextmenu={onContextMenu}
+    ondragover={onDragOver}
+    ondragleave={onDragLeave}
+    ondrop={onDrop}
+  ></canvas>
+  <p id="plan-keyboard-help" class="sr-only">{$t('canvas.keyboardHelp')}</p>
+  {#if isCalibrating}<BackgroundFitBar />{/if}
+  <!-- Elevation pick mode hint chip -->
+  {#if pickingElevation}
+    <div class="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-800/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg pointer-events-none flex items-center gap-1.5">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><rect x="10" y="14" width="4" height="6"/><rect x="5.5" y="13" width="3" height="3"/></svg>
+      <span class="max-md:hidden">{$t('canvasHints.pick')}</span>
+      <span class="md:hidden">{$t('canvasHints.pickTouch')}</span>
+    </div>
+  {/if}
+  <!-- Scan door-join hint chip: shows while the second door is awaited -->
+  {#if joinMode && !pickingElevation}
+    <div role="status" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-800/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg pointer-events-none flex items-center gap-1.5">
+      <span aria-hidden="true">🚪</span>
+      <span>{$t(joinHint)}</span>
+    </div>
+  {/if}
+  <!-- Inline room name editor -->
+  {#if editingRoomId}
+    <input
+      type="text"
+      class="absolute bg-white border-2 border-blue-500 rounded px-2 py-1 text-sm text-center shadow-lg outline-none"
+      style="left: {editingRoomPos.x}px; top: {editingRoomPos.y}px; transform: translate(-50%, -50%); z-index: 20; min-width: 100px;"
+      aria-label={$t('canvasHints.room')}
+      value={editingRoomName}
+      oninput={(e) => { editingRoomName = (e.target as HTMLInputElement).value; }}
+      onkeydown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          updateRoom(editingRoomId!, { name: editingRoomName });
+          detectedRoomsStore.update(rooms => rooms.map(r => r.id === editingRoomId ? { ...r, name: editingRoomName } : r));
+          editingRoomId = null;
+          canvas.focus();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          editingRoomId = null;
+          canvas.focus();
+        }
+      }}
+      onblur={() => {
+        if (editingRoomId) {
+          updateRoom(editingRoomId, { name: editingRoomName });
+          detectedRoomsStore.update(rooms => rooms.map(r => r.id === editingRoomId ? { ...r, name: editingRoomName } : r));
+          editingRoomId = null;
+        }
+      }}
+      use:focusInlineEditor
+    />
+  {/if}
+  {#if editingDimensionId}
+    <div class="absolute top-14 left-1/2 -translate-x-1/2 z-20 rounded-lg border border-blue-300 bg-white p-3 shadow-lg">
+      <label class="block text-xs text-gray-600" for="dimension-label">{$t('canvasHints.dimension')}</label>
+      <input
+        id="dimension-label"
+        class="mt-1 w-60 max-w-[70vw] rounded border border-gray-300 px-2 py-1 text-sm outline-blue-500"
+        placeholder={$t('canvasHints.distance')}
+        bind:value={dimensionLabel}
+        use:focusInlineEditor
+        onkeydown={(event) => {
+          if (event.key === 'Enter') { event.preventDefault(); finishDimensionLabel(); }
+          if (event.key === 'Escape') { event.preventDefault(); editingDimensionId = null; }
+        }}
+        onblur={finishDimensionLabel}
+      />
+    </div>
+  {/if}
+  <!-- Inline text annotation editor -->
+  {#if editingTextAnnotationId}
+    <input
+      type="text"
+      class="absolute bg-white border-2 border-blue-500 rounded px-2 py-1 text-sm text-center shadow-lg outline-none"
+      style="left: {editingTextAnnotationPos.x}px; top: {editingTextAnnotationPos.y}px; transform: translate(-50%, -50%); z-index: 20; min-width: 120px;"
+      aria-label={$t('canvasHints.annotation')}
+      value={editingTextAnnotationValue}
+      oninput={(e) => { editingTextAnnotationValue = (e.target as HTMLInputElement).value; }}
+      onkeydown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          if (editingTextAnnotationValue.trim()) {
+            updateTextAnnotation(editingTextAnnotationId!, { text: editingTextAnnotationValue });
+          } else {
+            removeTextAnnotation(editingTextAnnotationId!);
+            selectedTextAnnotationId = null;
+            selectedElementId.set(null);
+          }
+          editingTextAnnotationId = null;
+        } else if (e.key === 'Escape') {
+          // If it was a new annotation with default text and user cancels, remove it
+          if (currentFloor?.textAnnotations) {
+            const ta = currentFloor.textAnnotations.find(t => t.id === editingTextAnnotationId);
+            if (ta && isDefaultNoteText(ta.text) && !editingTextAnnotationValue.trim()) {
+              removeTextAnnotation(editingTextAnnotationId!);
+              selectedTextAnnotationId = null;
+              selectedElementId.set(null);
+            }
+          }
+          editingTextAnnotationId = null;
+        }
+      }}
+      onblur={() => {
+        if (editingTextAnnotationId) {
+          if (editingTextAnnotationValue.trim()) {
+            updateTextAnnotation(editingTextAnnotationId, { text: editingTextAnnotationValue });
+          } else {
+            removeTextAnnotation(editingTextAnnotationId);
+            selectedTextAnnotationId = null;
+            selectedElementId.set(null);
+          }
+          editingTextAnnotationId = null;
+        }
+      }}
+      use:focusInlineEditor
+    />
+  {/if}
+  <!-- Empty state hint -->
+  {#if currentFloor && !hasPlanContent(currentFloor) && !(layerVis.floorBelow && floorBelow && hasPlanContent(floorBelow)) && !otherBuildings.floors.length}
+    {@const [beforeKey, afterKey = ''] = $t('canvasHints.draw').split('{key}')}
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div class="text-center opacity-60">
+        <div class="text-5xl mb-3">🏠</div>
+        <div class="text-sm font-medium text-gray-500">{$t('canvasHints.start')}</div>
+        <div class="text-xs text-gray-400 mt-1">{beforeKey}<span class="font-mono bg-gray-100 px-1 rounded">W</span>{afterKey}</div>
+      </div>
+    </div>
+  {/if}
+  <!-- Mini-map -->
+  {#if showMinimap && currentFloor && hasPlanContent(currentFloor)}
+    <canvas
+      bind:this={minimapCanvas}
+      aria-label={$t('canvasHints.minimap')}
+      width="180"
+      height="120"
+      class="absolute bottom-10 right-2 rounded-lg shadow-lg border border-gray-300 cursor-crosshair bg-white max-md:hidden"
+      style="z-index: 15;"
+      onclick={onMinimapClick}
+    ></canvas>
+  {/if}
+  <!-- Keep controls above classic horizontal scrollbars, which consume height on Linux. -->
+  <!-- Two boxes: what the plan contains, and what the canvas shows. Zoom is in the zoom control only,
+       snapping in the top bar only, and showing or hiding kinds of elements in the Element List (L) only. -->
+  <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center whitespace-nowrap [&>*]:shrink-0 md:max-w-[calc(100%-14.5rem)] xl:max-w-[calc(100%-26rem)] md:justify-end md:overflow-hidden text-xs text-gray-500 flex gap-2">
+   <div data-testid="plan-facts" class="flex gap-x-3 gap-y-2 bg-white/80 rounded px-2 py-1 md:flex-wrap md:max-h-6 md:overflow-hidden md:shrink! md:min-w-0">
+    {#if detectedRooms.length > 0}
+      <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
+      <span>{formatArea(statedTotal(detectedRooms, $currentProject, $projectSettings.wallMeasureMode), $projectSettings.units)}</span>
+      <span class="text-gray-300">|</span>
+    {/if}
+    {#if currentFloor}
+      {@const elements = floorElementCount(currentFloor)}
+      <span data-testid="element-count" class="font-medium">{$t(elements === 1 ? 'canvasStatus.elementsOne' : 'canvasStatus.elementsMany', { count: elements })}</span>
+      {#if currentSelectedIds.size > 1}
+        <span class="text-gray-300">|</span>
+        <span class="text-blue-600 font-medium">{$t('canvasStatus.selected', { count: currentSelectedIds.size })}</span>
+      {/if}
+     <!-- The kinds follow where there is room (what does not fit wraps out of sight); a phone shows the total only. -->
+     <span class="contents max-md:hidden">
+      <span>{$t(currentFloor.walls.length === 1 ? 'canvasStatus.wallsOne' : 'canvasStatus.wallsMany', { count: currentFloor.walls.length })}</span>
+      {#if currentFloor.doors.length > 0}
+        <span>{$t(currentFloor.doors.length === 1 ? 'canvasStatus.doorsOne' : 'canvasStatus.doorsMany', { count: currentFloor.doors.length })}</span>
+      {/if}
+      {#if currentFloor.windows.length > 0}
+        <span>{$t(currentFloor.windows.length === 1 ? 'canvasStatus.windowsOne' : 'canvasStatus.windowsMany', { count: currentFloor.windows.length })}</span>
+      {/if}
+      {#if currentFloor.furniture.length > 0}
+        <span>{$t(currentFloor.furniture.length === 1 ? 'canvasStatus.objectsOne' : 'canvasStatus.objectsMany', { count: currentFloor.furniture.length })}</span>
+      {/if}
+     </span>
+    {/if}
+   </div>
+   <div data-testid="view-switches" class="flex gap-3 bg-white/80 rounded px-2 py-1">
+    <button class="hover:text-gray-700" onclick={() => showGrid = !showGrid} title={$t('canvasDisplay.gridHint')} aria-pressed={showGrid}>
+      {showGrid ? '▦' : '▢'} {$t('canvasDisplay.grid')}
+    </button>
+    <button class="hover:text-gray-700" onclick={() => showRulers = !showRulers} title={$t('canvasDisplay.rulersHint')} aria-pressed={showRulers}>
+      {showRulers ? '📏' : '📐'} {$t('canvasDisplay.rulers')}
+    </button>
+    <button class="hover:text-gray-700" onclick={() => showMinimap = !showMinimap} title={$t('canvasDisplay.mapHint')} aria-pressed={showMinimap}>
+      {showMinimap ? '🗺' : '🗺'} {$t('canvasDisplay.map')}
+    </button>
+   </div>
+  </div>
+  <!-- Measurements and dimensions have no Properties panel, so their actions live on this toolbar. -->
+  {#if currentTool === 'select' && !elevationOpen && !draggingDimension && !editingDimensionId && !$viewOnly}
+    {@const selected = selectedDimension()}
+    {#if selected}
+      {@const anchor = selected.kind === 'annotation' ? dimensionAnchor(selected.item) : lineToolbarAnchor(selected.item)}
+      {@const pos = worldToScreen(anchor.x, anchor.y)}
+      <div
+        class="absolute z-40 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-gray-200 px-1 py-0.5"
+        style="left: {pos.x}px; top: {pos.y < 90 ? pos.y + 18 : pos.y - 58}px; transform: translateX(-50%);"
+        role="toolbar"
+        aria-label={$t(selected.kind === 'annotation' ? 'dimensionActions.dimension' : 'dimensionActions.measurement')}
+      >
+        {#if selected.kind === 'annotation'}
+          <button
+            class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+            title={$t('dimensionActions.editLabel')}
+            aria-label={$t('dimensionActions.editLabel')}
+            onclick={() => editDimensionLabel(selected.item.id)}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+          <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+        {/if}
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-red-50 text-gray-400 hover:text-red-600"
+          title={$t('contextMenu.delete')}
+          aria-label={$t('contextMenu.delete')}
+          onclick={() => deleteDimension(selected.item.id)}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14"/></svg>
+        </button>
+      </div>
+    {/if}
+  {/if}
+
+  <!-- Contextual Toolbar (hidden while the integrated elevation view covers the canvas) -->
+  {#if (currentSelectedId || currentSelectedIds.size > 0) && currentFloor && currentTool === 'select' && !elevationOpen && !$viewOnly}
+    {@const el = (() => {
+      const f = currentFloor;
+      const wall = f.walls.find(w => w.id === currentSelectedId);
+      if (wall) {
+        const s = worldToScreen((wall.start.x + wall.end.x) / 2, (wall.start.y + wall.end.y) / 2);
+        return { type: 'wall', pos: s };
+      }
+      const door = f.doors.find(d => d.id === currentSelectedId);
+      if (door) {
+        const w = f.walls.find(w => w.id === door.wallId);
+        if (w) {
+          const s = worldToScreen(w.start.x + (w.end.x - w.start.x) * door.position, w.start.y + (w.end.y - w.start.y) * door.position);
+          return { type: 'door', pos: s, door };
+        }
+      }
+      const win = f.windows.find(w => w.id === currentSelectedId);
+      if (win) {
+        const w = f.walls.find(w => w.id === win.wallId);
+        if (w) {
+          const s = worldToScreen(w.start.x + (w.end.x - w.start.x) * win.position, w.start.y + (w.end.y - w.start.y) * win.position);
+          return { type: 'window', pos: s };
+        }
+      }
+      const furn = f.furniture.find(fi => fi.id === currentSelectedId);
+      if (furn) {
+        const s = worldToScreen(furn.position.x, furn.position.y);
+        return { type: 'furniture', pos: s };
+      }
+      const positioned = [...f.stairs ?? [], ...f.columns ?? [], ...f.entourage ?? []].find(item => item.id === currentSelectedId);
+      if (positioned) return { type: 'object', pos: worldToScreen(positioned.position.x, positioned.position.y) };
+      return null;
+    })()}
+    {#if el}
+      <div
+        class="absolute z-40 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-gray-200 px-1 py-0.5"
+        style="left: {el.pos.x}px; top: {el.pos.y - 44}px; transform: translateX(-50%);"
+      >
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+          title={$t('contextMenu.duplicate')}
+          aria-label={$t('contextMenu.duplicate')}
+          onclick={() => {
+            if (!currentSelectedId || !currentFloor) return;
+            const ids = currentSelectedIds.size ? currentSelectedIds : new Set([currentSelectedId]);
+            const newIds = duplicateSelection(ids);
+            if (newIds.length) {
+              selectedElementIds.set(new Set(newIds));
+              selectedElementId.set(newIds[0]);
+            }
+          }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+        {#if el.type === 'door' && el.door}
+          <button
+            class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+            title={$t('canvasActions.flipSwing')}
+            aria-label={$t('canvasActions.flipSwing')}
+            onclick={() => { if (el.door) updateDoor(el.door.id, { swingDirection: el.door.swingDirection === 'left' ? 'right' : 'left' }); }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </button>
+        {/if}
+        {#if el.type === 'object' && currentSelectedIds.size === 0}
+          {@const stair = currentFloor.stairs?.find(s => s.id === currentSelectedId)}
+          {#if stair && stairHasHandedness(stair)}
+            <button
+              class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+              title={$t('stairProperties.flip')}
+              aria-label={$t('stairProperties.flip')}
+              aria-pressed={stair.flipped === true}
+              onclick={() => flipStair(stair)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>
+            </button>
+          {/if}
+        {/if}
+        {#if el.type === 'wall' && currentSelectedId && currentSelectedIds.size === 0}
+          <button
+            class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+            title={$t('canvasActions.splitMidpoint')}
+            aria-label={$t('canvasActions.splitMidpoint')}
+            onclick={() => {
+              if (currentSelectedId) {
+                const newId = trySplitWall(currentSelectedId, 0.5);
+                if (newId) selectedElementId.set(null);
+              }
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M4 12h4M16 12h4"/></svg>
+          </button>
+        {/if}
+        {#if currentSelectedId && currentSelectedIds.size === 0}
+          <MoveToFloorMenu ids={new Set([currentSelectedId])} />
+        {/if}
+        <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-red-50 text-gray-400 hover:text-red-600"
+          title={$t('contextMenu.delete')}
+          aria-label={$t('contextMenu.delete')}
+          onclick={() => {
+            if (currentSelectedIds.size > 0) {
+              beginUndoGroup();
+              for (const id of currentSelectedIds) removeElement(id);
+              endUndoGroup();
+              selectedElementIds.set(new Set());
+              selectedElementId.set(null);
+            } else if (currentSelectedId) {
+              removeElement(currentSelectedId);
+              selectedElementId.set(null);
+            }
+          }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14"/></svg>
+        </button>
+      </div>
+    {/if}
+  {/if}
+  {#if currentTool === 'wall' && wallStart}
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-3 py-1 rounded-full text-xs shadow">
+      {$t('canvasHints.wall')}
+    </div>
+  {/if}
+  {#if currentPlacingId && currentTool === 'furniture'}
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-purple-600 text-white px-3 py-1 rounded-full text-xs shadow">
+      {$t('canvasHints.furniture', { angle: currentPlacingRotation })}
+    </div>
+  {/if}
+  {#if measuring}
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-red-600 text-white px-3 py-1 rounded-full text-xs shadow">
+      {$t('canvasHints.measure')}
+    </div>
+  {/if}
+  {#if textAnnotationMode}
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-3 py-1 rounded-full text-xs shadow">
+      {$t('canvasHints.text')}
+    </div>
+  {/if}
+  {#if annotating}
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-3 py-1 rounded-full text-xs shadow">
+      {$t(annotationStart ? 'canvasHints.annotateEnd' : 'canvasHints.annotateStart')}
+    </div>
+  {/if}
+
+  <!-- Zoom Controls (bottom-left) -->
+  <div style:bottom={`${zoomControlsBottom}px`} class="absolute left-3 max-md:left-20 z-20 flex items-center gap-1 bg-white rounded-lg shadow-lg border border-gray-200 px-1 py-0.5">
+    <button
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 font-bold text-lg"
+      title={$t('canvasZoom.outHint')}
+      aria-label={$t('canvasZoom.out')}
+      onclick={() => {
+        const newZoom = Math.max(minimumZoom, zoom * 0.8);
+        // Zoom towards canvas center
+        const worldCX = (width / 2 - width / 2) / zoom + camX;
+        const worldCY = (height / 2 - height / 2) / zoom + camY;
+        camX = worldCX - (width / 2 - width / 2) / newZoom;
+        camY = worldCY - (height / 2 - height / 2) / newZoom;
+        zoom = newZoom;
+      }}
+    >−</button>
+    <button
+      class="min-w-[3.5rem] h-7 flex items-center justify-center rounded hover:bg-gray-100 text-xs font-medium text-gray-600 hover:text-gray-800 tabular-nums"
+      title={$t('canvasZoom.resetHint')}
+      aria-label={$t('canvasZoom.reset')}
+      onclick={() => { zoom = 1; }}
+    >{zoom < 0.01 ? (zoom * 100).toPrecision(2) : Math.round(zoom * 100)}%</button>
+    <button
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 font-bold text-lg"
+      title={$t('canvasZoom.inHint')}
+      aria-label={$t('canvasZoom.in')}
+      onclick={() => {
+        const newZoom = Math.min(10, zoom * 1.25);
+        zoom = newZoom;
+      }}
+    >+</button>
+    <div class="w-px h-5 bg-gray-200"></div>
+    <!-- Words from 1280 px; below that the icons, with the same names for tooltips and screen readers. -->
+    <button
+      class="h-7 px-1.5 flex items-center gap-1 justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 text-xs whitespace-nowrap"
+      title={$t('canvasZoom.fitHint')}
+      aria-label={$t('canvasZoom.fit')}
+      onclick={() => zoomToFit()}
+    ><span aria-hidden="true" class="xl:hidden text-sm">⊞</span><span class="max-xl:hidden">{$t('canvasZoom.fit')}</span></button>
+    {#if fitSelectionIds().size > 0}
+      <button
+        class="h-7 px-1.5 flex items-center gap-1 justify-center rounded hover:bg-gray-100 text-blue-700 hover:text-blue-800 text-xs whitespace-nowrap"
+        title={$t('canvasZoom.selectionHint')}
+        aria-label={$t('canvasZoom.selection')}
+        onclick={() => zoomToFit(true)}
+      ><span aria-hidden="true" class="xl:hidden text-sm">⊡</span><span class="max-xl:hidden">{$t('canvasZoom.selection')}</span></button>
+    {/if}
+  </div>
+
+  {#if splitBlocked}
+    <div role="status" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-md max-w-[90%]">
+      <span>{$t('canvasActions.splitBlocked')}</span>
+      <button class="shrink-0 underline" onclick={() => { splitBlocked = false; }}>{$t('editorRecovery.dismiss')}</button>
+    </div>
+  {/if}
+
+  <ClipboardNotice />
+  <PlanNotice />
+
+  <!-- Context Menu -->
+  <ContextMenu
+    x={ctxMenuX}
+    y={ctxMenuY}
+    visible={ctxMenuVisible}
+    targetType={ctxMenuTargetType}
+    targetId={ctxMenuTargetId}
+    targetWall={ctxMenuWall}
+    targetFurniture={ctxMenuFurniture}
+    targetRoom={ctxMenuRoom}
+    onclose={() => { ctxMenuVisible = false; }}
+    onaction={handleContextMenuAction}
+  />
+</div>
