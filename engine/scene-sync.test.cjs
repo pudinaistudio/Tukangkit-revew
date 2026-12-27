@@ -55,6 +55,8 @@ assert.match(sketch, /endExternalEdit:function/);
 assert.match(sketch, /cancelExternalEdit:function/);
 assert.match(viewer, /onAssetMoveStart/);
 assert.match(viewer, /onAssetMoveEnd/);
+assert.match(viewer, /onAssetMoveEnd\(cancelled\.id,asset,false\)/, 'Android pointer cancellation must roll back a partially moved shared object');
+assert.match(sketch, /cancelExternalEdit:function\(\)\{if\(!externalEditOpen\)return false;externalEditOpen=false;if\(state\.undo\.length\)restore\(state\.undo\.pop\(\)\);return true;\}/, 'cancelled 3D edits must restore the pre-drag plan snapshot');
 assert.match(html, /updateExternalObjectPosition\(sourceId/);
 assert.match(html, /cancelExternalEdit/);
 assert.match(sync, /selectSourceObject:function/);
