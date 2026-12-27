@@ -1,4 +1,4 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.7.0');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.8.0');
 vm.runInNewContext(fs.readFileSync('engine/asset-library.js','utf8'),{window,Math,Number,String,Object,Array});
 const library=window.TukangKitAssetLibrary;
 for(const code of ['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','BD-MAT-001','BD-PIL-001','BD-NSD-001','BD-MIR-001','BD-CRT-001']){
@@ -179,3 +179,19 @@ assert.equal(cornerGraph.summary.wallJointCount,4);
 const teeGraph=api.build({rooms:[{id:'room-main',name:'Utama',x:0,y:0,w:4,h:3},{id:'room-side',name:'Samping',x:4,y:1,w:2,h:2}]});
 assert.ok(teeGraph.connections.some(j=>j.type==='tee'),'perpendicular wall endpoint meeting a wall run must be identified as a T-junction');
 console.log('PASS: semantic wall corner, T-junction and cross-junction graph.');
+
+// Opening assemblies create separate selectable frame, leaf, hardware and glazing assets.
+const assemblyPlan=api.build({rooms:[{id:'room-assembly',name:'Ruang Rakitan',x:0,y:0,w:4,h:3}],objects:[
+{id:'door-assembly',kind:'door',room:'Ruang Rakitan',from:'Luar',to:'Ruang Rakitan',x:1.55,y:-.06,w:.9,h:.12,height:2.1,hingeSide:'right',swingDirection:'inside',hingeCount:4,frameThickness:.06,leafThickness:.045,frameMaterial:'kayu'},
+{id:'window-assembly',kind:'window',room:'Ruang Rakitan',x:1.4,y:2.94,w:1.2,h:.12,sill:.9,head:2.1,frameThickness:.05,glazingThickness:.008,frameMaterial:'aluminium',glazing:'laminated'}
+]},{wallHeight:3});
+const asset=(id)=>assemblyPlan.instances.find(x=>x.id===id);
+assert.ok(asset('door-frame-0'));assert.equal(asset('door-frame-0').code,'KUS-PNT-001');
+assert.equal(asset('door-leaf-0').dimensions.thickness,.045);
+assert.equal(asset('door-hinge-0-0').position.x,2);assert.equal(asset('door-hinge-0-3').position.z,1.68);
+assert.equal(asset('door-handle-0').position.x,1.1);
+assert.ok(asset('window-frame-0'));assert.ok(asset('window-glass-0'));
+assert.equal(asset('window-glass-0').dimensions.thickness,.008);
+assert.equal(asset('window-glass-0').dimensions.width,1.1);
+assert.equal(asset('window-glass-0').position.z,.95);
+console.log('PASS: generated selectable door/window subassemblies, hinge placement, handle and glazing dimensions.');
