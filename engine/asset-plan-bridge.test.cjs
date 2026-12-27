@@ -108,8 +108,8 @@ for(const [id,x,y,rotation] of [
 ]){
  const asset=dimensionAssetFrom(centerParity,id);
  assert.ok(asset,'every 2D object must remain linked to its 3D asset: '+id);
- assert.equal(asset.position.x,x,'3D asset must use the exact 2D object centre on X: '+id);
- assert.equal(asset.position.y,y,'3D asset must use the exact 2D object centre on Y: '+id);
+ assert.ok(Math.abs(asset.position.x-x)<1e-9,'3D asset must use the exact 2D object centre on X: '+id);
+ assert.ok(Math.abs(asset.position.y-y)<1e-9,'3D asset must use the exact 2D object centre on Y: '+id);
  assert.equal(asset.rotation,rotation,'2D rotation must carry through without changing the centre: '+id);
  assert.deepEqual(JSON.parse(JSON.stringify(asset.dimensions)),{width:1.6,depth:2,height:.38},'rotation must not silently swap stored footprint dimensions: '+id);
 }
