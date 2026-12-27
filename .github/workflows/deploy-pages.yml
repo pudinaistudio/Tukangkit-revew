@@ -53,7 +53,10 @@ jobs:
         run: |
           test -s denah3d-engine/404.html
           cp denah3d-engine/404.html denah3d-engine/index.html
+          mkdir -p denah3d-engine/editor
+          cp denah3d-engine/404.html denah3d-engine/editor/index.html
           test -s denah3d-engine/index.html
+          test -s denah3d-engine/editor/index.html
       - name: Upload complete TukangKit site
         uses: actions/upload-pages-artifact@v3
         with:
