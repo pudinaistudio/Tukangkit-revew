@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+global.window=global;
+require('./editor-selection.js');
+const api=global.TukangKitEditorSelection;
+const source={id:'obj-1',kind:'bed',name:'Tempat tidur',x:1,y:2,w:2,h:1,rotation:30,meta:{material:'kayu'}};
+const result=api.duplicate(source,'obj-2',.3);
+assert.equal(result.ok,true);
+assert.deepEqual(result.object,{...source,id:'obj-2',x:1.3,y:2.3});
+assert.deepEqual(source,{id:'obj-1',kind:'bed',name:'Tempat tidur',x:1,y:2,w:2,h:1,rotation:30,meta:{material:'kayu'}});
+assert.equal(api.duplicate(null,'obj-3').ok,false);
+assert.equal(api.duplicate(source,'',.2).ok,false);
+assert.equal(api.duplicate(source,'obj-4',-1).object.x,1.25);
+console.log('Editor selection duplication tests passed.');
