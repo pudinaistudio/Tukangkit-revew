@@ -82,7 +82,7 @@ assert.match(html, /updateExternalObject/);
 assert.match(html, /Tidak ada ruang yang cukup luas/);
 assert.match(html, /Penempatan dibatalkan/);
 assert.ok(html.includes('sketch-to-plan.js?v=1.9.1'), 'shared editor test must match the loaded sketch engine version');
-assert.ok(html.includes('asset-plan-bridge.js?v=0.5.0'));
+assert.ok(html.includes('asset-plan-bridge.js?v=0.6.0'));
 assert.ok(html.includes('id="tk-workspace-visual-parity"'), '3D workspace should have its dedicated visual system');
 assert.ok(html.includes('#assetWorkshop>.grid{grid-template-columns:repeat(4,minmax(0,1fr))'), 'wide screens should give the dimension controls a compact multi-column layout');
 assert.ok(html.includes('#asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:clamp'), '3D stage should keep a responsive usable viewport');
