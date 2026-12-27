@@ -83,7 +83,7 @@ assert.match(html, /Penempatan dibatalkan/);
 assert.ok(html.includes('sketch-to-plan.js?v=1.8.2'), 'shared editor test must match the loaded sketch engine version');
 assert.ok(html.includes('asset-plan-bridge.js?v=0.3.0'));
 assert.ok(html.includes('id="tk-workspace-visual-parity"'), '3D workspace should have its dedicated visual system');
-assert.ok(html.includes('#assetWorkshop{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.85fr)'), 'wide screens should arrange the modelling workspace into coordinated columns');
+assert.ok(html.includes('#assetWorkshop>.grid{grid-template-columns:repeat(4,minmax(0,1fr))'), 'wide screens should give the dimension controls a compact multi-column layout');
 assert.ok(html.includes('#asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:clamp'), '3D stage should keep a responsive usable viewport');
 assert.ok(html.includes('@media(max-width:520px)'), 'workspace controls should adapt to phone screens');
 assert.match(html, /scene-sync\.js/);
