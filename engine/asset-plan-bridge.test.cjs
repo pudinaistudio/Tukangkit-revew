@@ -113,4 +113,4 @@ for(const [id,x,y,rotation] of [
  assert.equal(asset.rotation,rotation,'2D rotation must carry through without changing the centre: '+id);
  assert.deepEqual(JSON.parse(JSON.stringify(asset.dimensions)),{width:1.6,depth:2,height:.38},'rotation must not silently swap stored footprint dimensions: '+id);
 }
-\nconsole.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
+console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
