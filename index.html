@@ -246,6 +246,73 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 @media(min-width:760px){#denah3d #assetWorkshop{padding:14px}#denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:600px}}
 @media(max-width:420px){#denah3d{padding:6px 7px 86px}#denah3d #assetWorkshop{padding:8px}#denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:360px}}
 </style>
+
+<style id="tk-denah3d-editor-parity-v2">
+/* Dedicated editor shell: reference-inspired hierarchy, without replacing the legacy editor. */
+main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
+#denah3d{width:100%;max-width:1480px;margin:0 auto;padding:4px 0 90px}
+#denah3d>h2{min-height:48px;margin:0 0 7px;padding:8px 13px;background:linear-gradient(110deg,#202b32,#35443d);border:1px solid #59675f;border-radius:9px;color:#f4f4eb;font:700 21px/1.2 Barlow,sans-serif;letter-spacing:.3px}
+#denah3d>.hint{margin:0 0 8px;padding:0 4px;font-size:11px}
+#denah3d #assetWorkshop{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);grid-auto-flow:row;align-items:start;gap:0 14px;margin:0;padding:12px;background:#e9e8df;border:1px solid #78857b;border-radius:10px;box-shadow:0 5px 18px #18241b18}
+#denah3d #assetWorkshop>h3,#denah3d #assetWorkshop>.hint:first-of-type,#denah3d #assetWorkshop>.tk-3d-primary-actions{grid-column:1/-1}
+#denah3d #assetWorkshop>h3{padding:0 0 7px;margin:0 0 4px;border-bottom:1px solid #b7bdb3;color:#283a30;font-size:18px}
+#denah3d #assetWorkshop>.hint:first-of-type{margin:0 0 8px;color:#59645b}
+#denah3d .tk-3d-primary-actions{justify-content:flex-end;margin:0 0 8px}
+#denah3d #assetWorkshopPreview{min-height:38px;padding:7px 14px;background:#345a45;border:1px solid #254432;border-radius:6px;color:#fff;font-size:12px;font-weight:700}
+#denah3d #asset3DStage{grid-column:1;grid-row:4 / span 24;position:sticky;top:8px;min-height:clamp(390px,72vh,760px);margin:0;border:1px solid #465650;border-radius:8px;overflow:hidden;background:#202830;box-shadow:inset 0 0 0 1px #ffffff12}
+#denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:clamp(390px,72vh,760px);margin:0;border:0;border-radius:0;background-color:#202830}
+#denah3d #asset3DStage .asset-3d-wrap canvas{width:100%;height:100%;min-height:0;touch-action:none}
+#denah3d #asset3DStage .asset-3d-toolbar{top:50%;right:9px;width:42px;padding:5px;gap:6px;border-radius:9px;background:#111b22ed;border-color:#64736d}
+#denah3d #asset3DStage .asset-3d-toolbar button{width:32px;height:32px;min-width:32px;min-height:32px;flex-basis:32px;border-radius:6px;font-size:17px}
+#denah3d #asset3DStage .asset-3d-hint{left:8px;right:58px;bottom:8px;margin:0;padding:6px 8px;border:1px solid #73807866;border-radius:6px;background:#111b22d9;color:#edf2ed;font-size:10px}
+#denah3d #asset3DStage .asset-3d-reset-row{position:absolute;top:8px;left:8px;z-index:35;margin:0;padding:0}
+#denah3d #asset3DStage .asset-3d-reset-row button{min-height:30px;padding:4px 8px;background:#111b22d9;border:1px solid #738078;color:#edf2ed;font-size:11px}
+#denah3d #asset3DStage ~ *{grid-column:2;min-width:0}
+#denah3d #assetWorkshop>h4{margin:0 0 7px;padding:9px 10px 7px;border:1px solid #c5c9bf;border-bottom:2px solid #718676;border-radius:6px 6px 0 0;background:#dfe4da;color:#2e4938;font-size:14px;font-weight:700}
+#denah3d #assetWorkshop>h4:not(:first-of-type){margin-top:13px}
+#denah3d #assetWorkshop .hint{font-size:11px;line-height:1.45}
+#denah3d #assetWorkshop .grid{gap:7px;margin:0 0 7px}
+#denah3d #assetWorkshop .grid label{margin:3px 0;font-size:11px}
+#denah3d #assetWorkshop input,#denah3d #assetWorkshop select{min-height:36px;padding:7px 8px;font-size:12px}
+#denah3d #assetWorkshop .row{gap:6px;margin:6px 0}
+#denah3d #assetWorkshop .row button{min-height:36px;padding:6px 9px;font-size:12px}
+#denah3d #assetWorkshop #assetWorkshopCanvas{width:100%;height:auto;max-height:260px;object-fit:contain;background:#f7f7f2;border:1px solid #c2c9c1}
+#denah3d #assetWorkshop .asset-view-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 10px}
+#denah3d #assetWorkshop .asset-view-toolbar button{min-width:0;min-height:34px;padding:5px 2px;font-size:10px}
+#denah3d #assetWorkshop .asset-component-detail{margin:6px 0;padding:10px;border:1px solid #c5cbc3;border-radius:6px;background:#f6f6f0;font-size:12px}
+#denah3d #assetWorkshop .asset-component-list{gap:5px;margin:6px 0}
+#denah3d #assetWorkshop .asset-component-item{padding:8px;border-radius:6px;background:#f7f7f2;font-size:12px}
+#denah3d #assetWorkshop .asset-component-item strong{font-size:12px}
+#denah3d #assetWorkshop .asset-component-item small{font-size:10px}
+#denah3d #assetWorkshop .asset-catalog-actions{padding:8px;border-radius:6px}
+#denah3d #assetWorkshop .table-wrap{max-width:100%;overflow-x:auto}
+#denah3d #assetWorkshop .note{font-size:11px;line-height:1.45}
+@media(max-width:760px){
+ main:has(#denah3d.on){padding:5px 7px 88px}
+ #denah3d{padding:2px 0 86px}
+ #denah3d #assetWorkshop{display:flex;flex-direction:column;gap:0;padding:8px}
+ #denah3d #assetWorkshop>h3,#denah3d #assetWorkshop>.hint:first-of-type,#denah3d .tk-3d-primary-actions{width:100%}
+ #denah3d .tk-3d-primary-actions{justify-content:stretch}
+ #denah3d #assetWorkshopPreview{width:100%;min-height:40px}
+ #denah3d #asset3DStage{position:relative;top:auto;width:100%;min-height:clamp(340px,61vh,560px);order:0}
+ #denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:clamp(340px,61vh,560px)}
+ #denah3d #asset3DStage ~ *{width:100%}
+ #denah3d #asset3DStage .asset-3d-toolbar{right:6px;width:38px;gap:4px}
+ #denah3d #asset3DStage .asset-3d-toolbar button{width:29px;height:29px;min-width:29px;min-height:29px;flex-basis:29px;font-size:16px}
+ #denah3d #assetWorkshop>h4{margin-top:12px}
+}
+@media(max-width:390px){
+ #denah3d #asset3DStage{min-height:330px}
+ #denah3d #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:330px}
+ #denah3d #assetWorkshop{padding:6px}
+ #denah3d #assetWorkshop .asset-view-toolbar button{font-size:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #denah3d #assetWorkshop button{transition:background-color .14s ease,border-color .14s ease,transform .14s ease}
+ #denah3d #assetWorkshop button:active{transform:translateY(1px)}
+}
+</style>
+
 </head>
 <body>
 <header>
