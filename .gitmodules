@@ -1,0 +1,3 @@
+[submodule "vendor/openplan3d-upstream"]
+	path = vendor/openplan3d-upstream
+	url = https://github.com/laanlabs/openPlan3D.git

@@ -1,0 +1,62 @@
+name: Denah 3D OpenPlan3D Port Check
+
+on:
+  push:
+    branches:
+      - feature/denah3d-openplan3d-port
+    paths:
+      - '.gitmodules'
+      - 'vendor/openplan3d-upstream'
+      - 'vendor/openplan3d/**'
+      - 'index.html'
+      - '.github/workflows/denah3d-port-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-upstream-editor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout TukangKit and pinned upstream source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vendor/openplan3d-upstream/package-lock.json
+      - name: Install upstream dependencies
+        working-directory: vendor/openplan3d-upstream
+        run: npm ci
+      - name: Type and Svelte checks
+        working-directory: vendor/openplan3d-upstream
+        run: npm run check
+      - name: Verify upstream production build
+        working-directory: vendor/openplan3d-upstream
+        run: npm run build
+      - name: Build static editor for TukangKit Pages
+        working-directory: vendor/openplan3d-upstream
+        env:
+          OPENPLAN3D_BASE_PATH: /Tukangkit-revew/denah3d-engine
+          PUBLIC_ENABLE_ANALYTICS: 'false'
+        run: |
+          npm install --no-save @sveltejs/adapter-static@4.0.2
+          sed -i "s|@sveltejs/adapter-node|@sveltejs/adapter-static|g; s|adapter()|adapter({ pages: '../../denah3d-engine', assets: '../../denah3d-engine', fallback: '200.html' })|" vite.config.ts
+          npm run build
+      - name: Verify static preview output
+        run: |
+          # SvelteKit prerenders only routes opted into prerendering; the SPA fallback is the entry point.
+          test -s denah3d-engine/200.html
+          test -d denah3d-engine/_app/immutable
+          find denah3d-engine -maxdepth 4 -type f -name '*.html' -print -quit | grep -q .
+      - name: Upload Android preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: tukangkit-denah3d-preview
+          path: denah3d-engine/
+          if-no-files-found: error
+          retention-days: 14
