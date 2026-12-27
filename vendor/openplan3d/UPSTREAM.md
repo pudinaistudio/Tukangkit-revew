@@ -1,0 +1,29 @@
+# Upstream source and integration notes
+
+TukangKit's isolated Denah 3D port is based on the public source project **openPlan3D**.
+
+- Upstream: https://github.com/laanlabs/openPlan3D
+- Upstream revision reviewed: `41ae263129194f33668f86ef9a559d85881321c6`
+- Upstream license: MIT
+- Upstream copyright: theLodgeStudio, 2026
+- Upstream stack: SvelteKit, Svelte 5, TypeScript, Three.js, Vite.
+- Upstream package name/version: `open3dfloorplan@0.9.0`.
+
+## Porting boundary
+
+This branch is an isolated integration workspace. Do not replace TukangKit's existing `index.html`, existing 2D editor, current 3D viewer, project store, or RAB workflow while porting. The new editor must be mounted separately under the **Denah 3D** tab and must not overwrite legacy project data.
+
+The upstream application is not a single drop-in JavaScript file: it contains Svelte components, editor interaction modules, geometry/model utilities, asset catalogs, 3D rendering, import/export and persistence services. Port the complete dependency closure for the selected editor modules, not just a visual shell.
+
+## Integration constraints
+
+- Keep the editor client-side and usable without Firebase or paid AI/API services.
+- Keep optional cloud/AI integrations disabled unless separately approved.
+- Preserve required MIT copyright and license notices for copied upstream portions.
+- Track every copied upstream path and any local modifications in this directory.
+- Keep the existing TukangKit machine available until the new editor passes build, regression, deployment and Android verification.
+- Do not claim parity for features that have not been integrated and tested.
+
+## Current state
+
+This branch contains the upstream license and porting boundary only. It is not yet the imported editor and must not be merged or deployed as a completed feature.
