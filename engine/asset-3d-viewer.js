@@ -518,7 +518,7 @@ Viewer.prototype.setSnapMode=function(enabled,grid){this.snapEnabled=!!enabled;v
 Viewer.prototype.resize=function(){if(!this.canvas||!this.renderer||!this.camera)return;var rect=this.canvas.getBoundingClientRect(),parent=this.canvas.parentElement,parentRect=parent?parent.getBoundingClientRect():rect,w=Math.floor(rect.width||parentRect.width||0),h=Math.floor(rect.height||this.canvas.clientHeight||390);if(w<1)return;h=Math.max(260,h);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.ready)this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.load=function(instances){
  this.resize();
- this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length){var stale=this.group.children[0];this.group.remove(stale);if(stale.geometry)stale.geometry.dispose();if(stale.material){if(Array.isArray(stale.material))stale.material.forEach(function(m){m.dispose();});else stale.material.dispose();}}
+ this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length){var stale=this.group.children[0];this.group.remove(stale);if(stale.geometry)stale.geometry.dispose();var materials=[];['material','solidMaterial','wireMaterial','cutawayMaterial','wallOriginalMaterial','cutawayWallMaterial'].forEach(function(key){var value=stale.userData&&stale.userData[key]||stale[key];if(value)(Array.isArray(value)?value:[value]).forEach(function(m){if(m&&materials.indexOf(m)<0)materials.push(m);});});materials.forEach(function(m){m.dispose();});}
  var bounds=new THREE.Box3(),self=this;
  this.instances.forEach(function(a){
   var p=a.position||{};
@@ -559,6 +559,21 @@ Viewer.prototype.load=function(instances){
  var maxDim=Math.max(size3.x,size3.y,size3.z,2),dist=maxDim*2.35;
  this.camera.position.set(dist*.95,dist*.72,dist*1.15);this.camera.near=Math.max(.01,maxDim/1000);this.camera.far=maxDim*30;this.camera.updateProjectionMatrix();
  this.controls.target.set(0,size3.y*.5,0);this.controls.minDistance=maxDim*.55;this.controls.maxDistance=maxDim*12;this.controls.update();this._outsideCamera={position:this.camera.position.clone(),target:this.controls.target.clone()};this.renderer.render(this.scene,this.camera);return {ok:true,count:this.group.children.length,instanceCount:this.instances.length};
+};
+Viewer.prototype.setView=function(view){
+ if(!this.ready||!this.group||!this.camera)return {ok:false,message:'Model 3D belum siap.'};
+ if(view==='inside'){this.setCutaway(true);return {ok:true,view:view};}
+ if(this.cutaway)this.setCutaway(false);
+ var bounds=new THREE.Box3().setFromObject(this.group),size=bounds.getSize(new THREE.Vector3());
+ var center=bounds.getCenter(new THREE.Vector3()),maxDim=Math.max(size.x,size.y,size.z,2),dist=maxDim*2.35;
+ this.controls.target.copy(center);
+ if(view==='top')this.camera.position.set(center.x,center.y+dist,center.z+.001);
+ else if(view==='front')this.camera.position.set(center.x,center.y+dist*.18,center.z+dist);
+ else if(view==='side')this.camera.position.set(center.x+dist,center.y+dist*.18,center.z);
+ else this.camera.position.set(center.x+dist*.95,center.y+dist*.72,center.z+dist*1.15);
+ this.camera.near=Math.max(.01,maxDim/1000);this.camera.far=maxDim*30;this.camera.updateProjectionMatrix();this.controls.update();this.renderer.render(this.scene,this.camera);
+ this._outsideCamera={position:this.camera.position.clone(),target:this.controls.target.clone()};
+ return {ok:true,view:view};
 };
 Viewer.prototype.setAirflow=function(enabled){
  this.airflowEnabled=!!enabled;
