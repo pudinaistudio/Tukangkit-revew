@@ -26,4 +26,10 @@ const rotated=api.resizeFromHandle(source,'e',{x:2+Math.cos(Math.PI/6),y:2.5+Mat
 assert.equal(rotated.ok,true);
 assert.ok(Math.abs(rotated.object.w-2.5)<1e-8);
 assert.equal(api.resizeFromHandle(source,'bad',center,east).ok,false);
-console.log('Editor selection, duplication and resize tests passed.');
+
+assert.deepEqual(api.uniqueIds(['a','b','a','','c']),['a','b','c']);
+const group=api.translateGroup([{id:'a',x:1,y:1},{id:'b',x:3,y:2}],.5,-.2);
+assert.equal(group.ok,true);
+assert.deepEqual(group.objects.map(o=>[o.id,o.x,o.y]),[['a',1.5,.8],['b',3.5,1.8]]);
+assert.equal(api.translateGroup([{id:'a',x:1,y:1}],2,0,()=>false).ok,false);
+console.log('Editor selection, duplication, resize and multi-select tests passed.');
