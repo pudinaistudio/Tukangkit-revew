@@ -509,7 +509,7 @@ function Viewer(canvas,status){
  // when the finger crosses a canvas edge or another overlay.
  window.addEventListener('pointermove',this._pointerMove,true);
  window.addEventListener('pointerup',this._pointerUp,true);
- this._pointerCancel=function(e){if(self._drag&&e&&e.pointerId!==undefined&&self._drag.pointerId!==e.pointerId)return;if(self._drag&&typeof self.onAssetMoveEnd==='function'){var cancelled=self._drag,asset=self.instances.find(function(a){return a.id===cancelled.id;});self.onAssetMoveEnd(cancelled.id,asset,cancelled.moved);}self._tapStart=null;self._drag=null;self.controls.enabled=true;};
+ this._pointerCancel=function(e){if(self._drag&&e&&e.pointerId!==undefined&&self._drag.pointerId!==e.pointerId)return;if(self._drag&&typeof self.onAssetMoveEnd==='function'){var cancelled=self._drag,asset=self.instances.find(function(a){return a.id===cancelled.id;});self.onAssetMoveEnd(cancelled.id,asset,false);}self._tapStart=null;self._drag=null;self.controls.enabled=true;};
  window.addEventListener('pointercancel',this._pointerCancel,true);
  this._animate=function(now){if(!self.ready)return;self._raf=requestAnimationFrame(self._animate);self.controls.update();self.updateAirflow(now||0);self.renderer.render(self.scene,self.camera);};this.ready=true;this._animate();
 }
