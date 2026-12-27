@@ -4,6 +4,8 @@ var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
+ var math=window.TukangKitAedifexPlanFootprint;
+ if(math&&typeof math.tukangKitAABB==='function')return math.tukangKitAABB(p.x,p.y,z,w,dep,height,a.rotation);
  var turn=((Number(a.rotation)||0)%360)*Math.PI/180,cos=Math.abs(Math.cos(turn)),sin=Math.abs(Math.sin(turn)),rotatedW=w*cos+dep*sin,rotatedDepth=w*sin+dep*cos;
  return {minX:(Number(p.x)||0)-rotatedW/2,maxX:(Number(p.x)||0)+rotatedW/2,minY:(Number(p.y)||0)-rotatedDepth/2,maxY:(Number(p.y)||0)+rotatedDepth/2,minZ:z,maxZ:z+height};
 }
