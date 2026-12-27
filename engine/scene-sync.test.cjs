@@ -68,6 +68,8 @@ assert.match(html, /cancelExternalEdit/);
 assert.match(sync, /selectSourceObject:function/);
 assert.match(sync, /tukangkit:plan-object-select/);
 assert.match(sketch, /notifyPlanObjectSelection\(obj\.id\)/, 'selecting a plan object must publish its source ID to the 3D viewer');
+assert.match(sketch, /tk-ai-object-delete'\)\.addEventListener\('click',function\(\)\{if\(!state\.selectedObject\)return;snapshot\(\);state\.objects=state\.objects\.filter\(function\(o\)\{return o\.id!==state\.selectedObject;\}\);state\.selectedObject=null;notifyPlanObjectSelection\(null\);render\(\);\}\)/, 'deleting a plan object must clear its linked 3D selection');
+assert.match(sketch, /if\(state\.selectedObject===removed\.id\)\{state\.selectedObject=null;notifyPlanObjectSelection\(null\);\}/, 'deleting a linked object from 3D must clear the 2D/3D selection');
 assert.match(sketch, /tukangkit:design-view',\{detail:\{view:'2d'\}\}/, 'switching back to 2D must notify scene sync and stop background 3D refreshes');
 assert.match(html, /planKindsByCode/);
 assert.match(html, /removeExternalObject/);
