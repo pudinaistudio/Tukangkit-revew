@@ -195,3 +195,19 @@ assert.equal(asset('window-glass-0').dimensions.thickness,.008);
 assert.ok(Math.abs(asset('window-glass-0').dimensions.width-1.1)<1e-9);
 assert.ok(Math.abs(asset('window-glass-0').position.z-.95)<1e-9);
 console.log('PASS: generated selectable door/window subassemblies, hinge placement, handle and glazing dimensions.');
+// The exact opening assemblies produced for 3D must also become measurable RAB rows.
+const rabWindow={};
+vm.runInNewContext(fs.readFileSync('engine/asset-rab-bridge.js','utf8'),{window:rabWindow,Math,Number,String,Object,Array});
+const rab= rabWindow.TukangKitAssetRabBridge.build(assemblyPlan.instances);
+assert.equal(rab.unmapped.length,0,'all door/window assembly assets must map to construction work items');
+assert.equal(rab.warnings.length,0,'generated assembly dimensions must be valid for RAB');
+const rabLine=code=>rab.rows.find(row=>row.itemCode===code);
+assert.equal(rabLine('ARS-KUSEN-PINTU').quantity,4.2);
+assert.equal(rabLine('ARS-ENGSEL-PINTU').quantity,4);
+assert.equal(rabLine('ARS-HANDLE-PINTU').quantity,1);
+assert.equal(rabLine('ARS-KUSEN-JENDELA').quantity,4.4);
+assert.ok(Math.abs(rabLine('ARS-KACA-JENDELA').quantity-1.21)<1e-9);
+assert.equal(rabLine('ARS-UNIT-PINTU').quantity,1);
+assert.equal(rabLine('ARS-UNIT-JENDELA').quantity,1);
+console.log('PASS: shared 2D-to-3D opening assemblies feed measurable, grouped construction RAB rows.');
+
