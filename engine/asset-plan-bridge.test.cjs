@@ -156,6 +156,17 @@ const mixedRuns=api.build({rooms:[{id:'room-a',name:'A',x:0,y:0,w:2,h:2,wallSide
 assert.equal(mixedRuns.walls.filter(w=>w.axis==='h'&&w.coordinate===0).length,2,'collinear wall runs with different heights must not merge');
 const tooTallOpening=api.build({rooms:[{id:'room-low',name:'Rendah',x:0,y:0,w:4,h:3,wallSides:{top:{height:2.4}}}],objects:[{id:'window-too-tall',kind:'window',room:'Rendah',x:1.5,y:-.06,w:1,h:.12,sill:1.2,head:2.8}]});
 assert.equal(tooTallOpening.openings.length,0,'opening above the host wall height must be rejected');
+const overlappingOpenings=api.build({rooms:[{id:'room-overlap',name:'Ruang Tumpang',x:0,y:0,w:4,h:3}],objects:[
+{id:'door-overlap',kind:'door',room:'Ruang Tumpang',from:'Luar',to:'Ruang Tumpang',x:1.55,y:-.06,w:.9,h:.12,height:2.1},
+{id:'window-overlap',kind:'window',room:'Ruang Tumpang',x:1.8,y:-.06,w:1.2,h:.12,sill:.9,head:2.1}
+]},{wallHeight:3});
+assert.equal(overlappingOpenings.openings.length,1,'a door and window overlapping on the same wall must not both cut the same panel');
+assert.ok(overlappingOpenings.warnings.some(x=>x.includes('bukaan bertumpuk')),'overlapping openings must produce a clear warning instead of silently double-counting');
+const verticallySeparatedOpenings=api.build({rooms:[{id:'room-separated',name:'Ruang Terpisah',x:0,y:0,w:4,h:3}],objects:[
+{id:'door-low',kind:'door',room:'Ruang Terpisah',from:'Luar',to:'Ruang Terpisah',x:1.55,y:-.06,w:.9,h:.12,height:2.1},
+{id:'clerestory',kind:'window',room:'Ruang Terpisah',x:1.55,y:-.06,w:.9,h:.12,sill:2.2,head:2.8}
+]},{wallHeight:3});
+assert.equal(verticallySeparatedOpenings.openings.length,2,'openings may share a horizontal span when their vertical ranges do not overlap');
 console.log('PASS: per-segment wall height, thickness, finish metadata, and opening-height validation.');
 
 // Door and window fabrication/operation fields remain attached to the opening and 3D leaf/unit.
