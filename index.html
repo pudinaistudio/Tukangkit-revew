@@ -2809,7 +2809,116 @@ canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('poin
 $('planAddNote').addEventListener('click',function(){var text=$('planNote').value.trim();if(!text)return;savePlanHistory();marks.push({type:'text',text:text,x:28,y:40+marks.filter(function(m){return m.type==='text';}).length*30,color:$('planColor').value});paint();savePlanProject(true);});
 $('planUndo').addEventListener('click',function(){if(!undoStack.length)return;redoStack.push(JSON.stringify(marks));marks=JSON.parse(undoStack.pop());selectedSymbol=-1;paint();savePlanProject(true);});$('planRedo').addEventListener('click',function(){if(!redoStack.length)return;undoStack.push(JSON.stringify(marks));marks=JSON.parse(redoStack.pop());selectedSymbol=-1;paint();savePlanProject(true);});$('planDeleteSelected').addEventListener('click',function(){if(selectedSymbol<0||!marks[selectedSymbol]){$('planToolHint').textContent='Pilih garis ukuran atau objek terlebih dahulu.';return;}savePlanHistory();marks.splice(selectedSymbol,1);selectedSymbol=-1;paint();savePlanProject(true);$('planToolHint').textContent='Objek terpilih dihapus.';});document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#tk-project-new')){currentPlanProjectId=null;var projectName=document.getElementById('planProjectName');if(projectName)projectName.value='';}});document.addEventListener('keydown',function(e){var tag=(e.target&&e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target&&e.target.isContentEditable)return;if(e.key==='Escape'){selectedSymbol=-1;gesture=null;paint();}else if((e.key==='Delete'||e.key==='Backspace')&&selectedSymbol>=0&&marks[selectedSymbol]){savePlanHistory();marks.splice(selectedSymbol,1);selectedSymbol=-1;gesture=null;paint();savePlanProject(true);e.preventDefault();}});
 $('planClear').addEventListener('click',function(){base=null;marks=[];$('planUpload').value='';paint();savePlanProject(true);});
-$('planExport').addEventListener('click',function(){try{var a=document.createElement('a');a.download='TukangKit-Gambar-Kerja.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();$('planToolHint').textContent='Gambar PNG diunduh. Buka folder Download/Galeri pada HP untuk melihatnya.';}catch(e){$('planToolHint').textContent='Gambar belum dapat disimpan. Periksa izin browser lalu coba lagi.';}});$('planPrint').addEventListener('click',function(){try{var data=canvas.toDataURL('image/png'),win=window.open('','_blank');if(!win){$('planToolHint').textContent='Popup cetak diblokir. Izinkan pop-up untuk TukangKit lalu coba lagi.';return;}win.document.open();win.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cetak Denah TukangKit</title><style>html,body{margin:0;padding:12px;background:#fff}img{display:block;max-width:100%;height:auto;margin:auto}@media print{body{padding:0}}\n/* Kontrol viewer 3D: ringkas pada mode biasa, panel samping saat layar penuh */\n.asset-3d-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 2px}\n.asset-3d-toolbar button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:5px;font:700 25px/1 system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #0002}\n.asset-3d-toolbar button:active{background:var(--blue);color:var(--onblue)}\n.asset-3d-toolbar button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}\n.asset-3d-stage:fullscreen .asset-3d-toolbar,.asset-3d-stage.tk-fullscreen .asset-3d-toolbar{position:absolute;z-index:12;right:max(7px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:44px;display:flex;flex-direction:column;gap:7px;margin:0;padding:7px 4px;border:1px solid #82909b88;border-radius:14px;background:rgba(12,20,27,.78);backdrop-filter:blur(8px)}\n.asset-3d-stage:fullscreen .asset-3d-toolbar button,.asset-3d-stage.tk-fullscreen .asset-3d-toolbar button{width:36px;min-width:36px;height:40px;min-height:40px;flex:0 0 40px;padding:3px;font-size:23px;color:#f4f7fa;background:#263541;border:1px solid #71808d;border-radius:9px;touch-action:manipulation}\n.asset-3d-stage:fullscreen .asset-3d-toolbar button[aria-pressed="true"],.asset-3d-stage.tk-fullscreen .asset-3d-toolbar button[aria-pressed="true"]{background:#d9e8dd;color:#17251c;border-color:#d9e8dd}\n.asset-3d-stage:fullscreen #asset3DFullscreen::before,.asset-3d-stage.tk-fullscreen #asset3DFullscreen::before{content:"×";font-size:29px}\n.asset-3d-stage:fullscreen #asset3DFullscreen,.asset-3d-stage.tk-fullscreen #asset3DFullscreen{font-size:0}\n.asset-3d-stage:fullscreen .asset-3d-hint,.asset-3d-stage.tk-fullscreen .asset-3d-hint{position:absolute;left:8px;right:58px;bottom:5px;z-index:5;padding:5px 8px;border-radius:8px;background:#101820b8;color:#f4f7fa;font-size:11px}\n.asset-3d-stage:fullscreen .asset-3d-wrap,.asset-3d-stage.tk-fullscreen .asset-3d-wrap{position:absolute;inset:0}\n.asset-3d-stage:fullscreen .asset-3d-wrap canvas,.asset-3d-stage.tk-fullscreen .asset-3d-wrap canvas{width:100%;height:100%;touch-action:none}\n@media(max-width:390px){.asset-3d-toolbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.asset-3d-toolbar button{min-height:42px;font-size:23px}}\n\n\n/* Area kerja gambar lebih teduh; grid tipis agar mata tidak silau */\n.asset-3d-stage{color-scheme:dark}\n.asset-3d-stage:fullscreen,.asset-3d-stage.tk-fullscreen{background:#171e25}\n.asset-3d-hint{color:#b8c3cd}\n.asset-3d-stage:fullscreen .asset-3d-wrap,.asset-3d-stage.tk-fullscreen .asset-3d-wrap{background-color:#202830;background-image:linear-gradient(rgba(160,174,187,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(160,174,187,.10) 1px,transparent 1px),linear-gradient(rgba(160,174,187,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(160,174,187,.04) 1px,transparent 1px);background-size:40px 40px,40px 40px,8px 8px,8px 8px}\n\n</style></head><body><img src="'+data+'"></body></html>');win.document.close();setTimeout(function(){win.focus();win.print();},400);$('planToolHint').textContent='Dialog cetak dibuka. Pilih printer Bluetooth/USB atau simpan sebagai PDF jika tersedia.';}catch(e){$('planToolHint').textContent='Cetak belum dapat dibuka di browser ini.';}});
+$('planExport').addEventListener('click',function(){try{var a=document.createElement('a');a.download='TukangKit-Gambar-Kerja.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();$('planToolHint').textContent='Gambar PNG diunduh. Buka folder Download/Galeri pada HP untuk melihatnya.';}catch(e){$('planToolHint').textContent='Gambar belum dapat disimpan. Periksa izin browser lalu coba lagi.';}});$('planPrint').addEventListener('click',function(){try{var data=canvas.toDataURL('image/png'),win=window.open('','_blank');if(!win){$('planToolHint').textContent='Popup cetak diblokir. Izinkan pop-up untuk TukangKit lalu coba lagi.';return;}win.document.open();win.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cetak Denah TukangKit</title><style>html,body{margin:0;padding:12px;background:#fff}img{display:block;max-width:100%;height:auto;margin:auto}@media print{body{padding:0}}\n/* Kontrol viewer 3D: ringkas pada mode biasa, panel samping saat layar penuh */\n.asset-3d-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 2px}\n.asset-3d-toolbar button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:5px;font:700 25px/1 system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #0002}\n.asset-3d-toolbar button:active{background:var(--blue);color:var(--onblue)}\n.asset-3d-toolbar button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}\n.asset-3d-stage:fullscreen .asset-3d-toolbar,.asset-3d-stage.tk-fullscreen .asset-3d-toolbar{position:absolute;z-index:12;right:max(7px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:44px;display:flex;flex-direction:column;gap:7px;margin:0;padding:7px 4px;border:1px solid #82909b88;border-radius:14px;background:rgba(12,20,27,.78);backdrop-filter:blur(8px)}\n.asset-3d-stage:fullscreen .asset-3d-toolbar button,.asset-3d-stage.tk-fullscreen .asset-3d-toolbar button{width:36px;min-width:36px;height:40px;min-height:40px;flex:0 0 40px;padding:3px;font-size:23px;color:#f4f7fa;background:#263541;border:1px solid #71808d;border-radius:9px;touch-action:manipulation}\n.asset-3d-stage:fullscreen .asset-3d-toolbar button[aria-pressed="true"],.asset-3d-stage.tk-fullscreen .asset-3d-toolbar button[aria-pressed="true"]{background:#d9e8dd;color:#17251c;border-color:#d9e8dd}\n.asset-3d-stage:fullscreen #asset3DFullscreen::before,.asset-3d-stage.tk-fullscreen #asset3DFullscreen::before{content:"×";font-size:29px}\n.asset-3d-stage:fullscreen #asset3DFullscreen,.asset-3d-stage.tk-fullscreen #asset3DFullscreen{font-size:0}\n.asset-3d-stage:fullscreen .asset-3d-hint,.asset-3d-stage.tk-fullscreen .asset-3d-hint{position:absolute;left:8px;right:58px;bottom:5px;z-index:5;padding:5px 8px;border-radius:8px;background:#101820b8;color:#f4f7fa;font-size:11px}\n.asset-3d-stage:fullscreen .asset-3d-wrap,.asset-3d-stage.tk-fullscreen .asset-3d-wrap{position:absolute;inset:0}\n.asset-3d-stage:fullscreen .asset-3d-wrap canvas,.asset-3d-stage.tk-fullscreen .asset-3d-wrap canvas{width:100%;height:100%;touch-action:none}\n@media(max-width:390px){.asset-3d-toolbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.asset-3d-toolbar button{min-height:42px;font-size:23px}}\n\n\n/* Area kerja gambar lebih teduh; grid tipis agar mata tidak silau */\n.asset-3d-stage{color-scheme:dark}\n.asset-3d-stage:fullscreen,.asset-3d-stage.tk-fullscreen{background:#171e25}\n.asset-3d-hint{color:#b8c3cd}\n.asset-3d-stage:fullscreen .asset-3d-wrap,.asset-3d-stage.tk-fullscreen .asset-3d-wrap{background-color:#202830;background-image:linear-gradient(rgba(160,174,187,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(160,174,187,.10) 1px,transparent 1px),linear-gradient(rgba(160,174,187,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(160,174,187,.04) 1px,transparent 1px);background-size:40px 40px,40px 40px,8px 8px,8px 8px}\n\n</style>
+<style id="tukangkit-unified-theme">
+/* Tema TukangKit diselaraskan dengan workspace Mesin Baru.
+   Sengaja tidak menargetkan #denah3d (Mesin Lama) atau isi iframe Mesin Baru. */
+:root{
+  --tk-bg:#202830;
+  --tk-panel:#e9e8df;
+  --tk-card:#f4f4ec;
+  --tk-ink:#283a30;
+  --tk-muted:#59645b;
+  --tk-line:#b7bdb3;
+  --tk-green:#345a45;
+  --tk-green-deep:#263b31;
+  --tk-gold:#c99b45;
+  --tk-danger:#a63c32;
+}
+body{background:var(--tk-panel);color:var(--tk-ink)}
+body>header{max-width:1480px;padding:16px 16px 10px}
+body>header .brand-kicker{color:var(--tk-green);font-weight:700;letter-spacing:.08em}
+body>header h1{color:var(--tk-green-deep)}
+body>header .brand-mark{color:var(--tk-gold)}
+body>header p{color:var(--tk-muted)}
+main{color:var(--tk-ink)}
+main>section:not(#denah3d) .card,
+main>section:not(#denah3d) .tool-drawer,
+main>section:not(#denah3d) .rab-drawer,
+main>section:not(#denah3d) .rab-person,
+main>section:not(#denah3d) .plan-ai-consult{
+  background:var(--tk-card);color:var(--tk-ink);border:1px solid var(--tk-line);border-radius:10px;
+  box-shadow:0 3px 12px #18241b12;
+}
+main>section:not(#denah3d)>h2{
+  padding:10px 13px;border:1px solid #59675f;border-radius:9px;
+  background:linear-gradient(110deg,#202b32,#35443d);color:#f4f4eb;
+  font:700 21px/1.2 Barlow,sans-serif;letter-spacing:.2px;
+}
+main>section:not(#denah3d) h3,
+main>section:not(#denah3d) h4{color:var(--tk-green-deep)}
+main>section:not(#denah3d) .hint,
+main>section:not(#denah3d) .note,
+main>section:not(#denah3d) small{color:var(--tk-muted)}
+main>section:not(#denah3d) button,
+body>header button{
+  min-height:42px;border:1px solid #78857b;border-radius:7px;
+  background:#dfe4da;color:var(--tk-green-deep);font-weight:700;
+  box-shadow:0 1px 2px #18241b12;transition:background-color .14s,border-color .14s,transform .14s;
+}
+main>section:not(#denah3d) button:hover,
+body>header button:hover{background:#d4ddcf;border-color:var(--tk-green)}
+main>section:not(#denah3d) button:active,
+body>header button:active{transform:translateY(1px);background:#cbd8c8}
+main>section:not(#denah3d) button.main,
+main>section:not(#denah3d) button.primary,
+main>section:not(#denah3d) button.selected,
+main>section:not(#denah3d) button.sel,
+main>section:not(#denah3d) button[aria-pressed="true"]{
+  background:var(--tk-green);border-color:var(--tk-green-deep);color:#fff;
+}
+main>section:not(#denah3d) button:focus-visible,
+main>section:not(#denah3d) input:focus-visible,
+main>section:not(#denah3d) select:focus-visible,
+main>section:not(#denah3d) textarea:focus-visible{
+  outline:3px solid var(--tk-gold);outline-offset:2px;
+}
+main>section:not(#denah3d) input,
+main>section:not(#denah3d) select,
+main>section:not(#denah3d) textarea{
+  background:#fbfbf6;color:var(--tk-ink);border:1px solid #aeb8aa;border-radius:7px;
+}
+main>section:not(#denah3d) .tool-drawer>summary,
+main>section:not(#denah3d) .rab-drawer>summary,
+main>section:not(#denah3d) .plan-drawer>summary{
+  background:#dfe4da;color:var(--tk-green-deep);border-color:var(--tk-line);
+}
+main>section:not(#denah3d) .rab-total strong,
+main>section:not(#denah3d) .rab-person strong,
+main>section:not(#denah3d) .rab-person h4{color:var(--tk-green)}
+main>section:not(#denah3d) .rab-summary .grand{background:#dfe4da;color:var(--tk-green-deep)}
+main>section:not(#denah3d) .rab-summary .grand strong{color:var(--tk-green)}
+main>section:not(#denah3d) .plan-board{border-color:var(--tk-line)}
+nav{background:#202b32;border-top:1px solid #59675f;box-shadow:0 -4px 14px #18241b18}
+nav button{background:transparent!important;color:#cbd4ce!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+nav button.on{color:#fff!important;box-shadow:inset 0 3px 0 #c99b45!important;background:#35443d!important}
+nav button:active{background:#405449!important}
+#planEditor{
+  background:var(--tk-panel);color:var(--tk-ink);
+}
+#planEditor .plan-editor-top h2{color:var(--tk-green-deep)}
+#planEditor .plan-editor .card,
+#planEditor .plan-editor-controls .card{background:var(--tk-card);border-color:var(--tk-line)}
+#planEditor button{
+  color:var(--tk-green-deep)!important;background:#dfe4da!important;border:1px solid #78857b!important;
+  border-radius:8px!important;box-shadow:0 1px 3px #18241b18!important;font-weight:700!important;
+}
+#planEditor .plan-editor-top-actions>button,
+#planEditor .plan-editor-title>button,
+#planEditor .plan-fullscreen .plan-editor-top button{
+  color:#f4f4eb!important;background:#263b31!important;border:1px solid #17271f!important;
+}
+#planEditor .plan-tool-icon{color:var(--tk-green-deep)!important;background:#f4f4ec!important;border:1px solid #aeb8aa!important;box-shadow:none!important}
+#planEditor .plan-tool-icon.active,
+#planEditor .plan-toolbox button.selected{color:#fff!important;background:var(--tk-green)!important;border:2px solid var(--tk-green-deep)!important;outline:0!important}
+#planEditor .plan-floating-tools{background:#202b32!important;border:1px solid #59675f!important}
+#planEditor .plan-floating-tools button{color:var(--tk-green-deep)!important;background:#f4f4ec!important;border:1px solid #78857b!important}
+#planEditor .plan-floating-tools .plan-float-delete{color:#8f2822!important;background:#fff0ed!important;border-color:#a63c32!important}
+#planEditor input,#planEditor select,#planEditor textarea{background:#fbfbf6!important;color:var(--tk-ink)!important;border:1px solid #aeb8aa!important}
+#planEditor button:focus-visible,#planEditor input:focus-visible,#planEditor select:focus-visible{outline:3px solid var(--tk-gold)!important;outline-offset:2px!important}
+@media(prefers-reduced-motion:reduce){main>section:not(#denah3d) button{transition:none}}
+</style>
+</head><body><img src="'+data+'"></body></html>');win.document.close();setTimeout(function(){win.focus();win.print();},400);$('planToolHint').textContent='Dialog cetak dibuka. Pilih printer Bluetooth/USB atau simpan sebagai PDF jika tersedia.';}catch(e){$('planToolHint').textContent='Cetak belum dapat dibuka di browser ini.';}});
 var pendingSymbol=null;
 var symbolPresets={
  door:[['Pintu 0,8 m',0.8,0.8],['Pintu 0,9 m',0.9,0.9],['Pintu 1 m',1,1]],
