@@ -31,5 +31,8 @@ assert.deepEqual(api.uniqueIds(['a','b','a','','c']),['a','b','c']);
 const group=api.translateGroup([{id:'a',x:1,y:1},{id:'b',x:3,y:2}],.5,-.2);
 assert.equal(group.ok,true);
 assert.deepEqual(group.objects.map(o=>[o.id,o.x,o.y]),[['a',1.5,.8],['b',3.5,1.8]]);
+const groupSource=[{id:'a',x:1,y:1},{id:'b',x:3,y:2}];
+const immutableGroup=api.translateGroup(groupSource,.1,.1);
+assert.deepEqual(groupSource,[{id:'a',x:1,y:1},{id:'b',x:3,y:2}]);
 assert.equal(api.translateGroup([{id:'a',x:1,y:1}],2,0,()=>false).ok,false);
 console.log('Editor selection, duplication, resize and multi-select tests passed.');
