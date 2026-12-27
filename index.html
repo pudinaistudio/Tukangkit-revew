@@ -224,7 +224,58 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 .tk-picker-inline .tk-picker-name{font-size:10px}
 .tk-picker-inline .tk-picker-sub{display:none}
 @media(min-width:620px){.tk-picker-inline{width:420px}.tk-picker-inline .tk-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style></head>
+</style>
+<style id="tk-workspace-visual-parity">
+/* Workspace hierarchy: distinct, compact tool groups and a clear modelling stage. */
+#assetWorkshop{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:clamp(12px,2.5vw,22px);box-shadow:0 5px 18px #14202b12}
+#assetWorkshop>h3{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-size:clamp(18px,2.2vw,23px);letter-spacing:.01em}
+#assetWorkshop>h4{display:flex;align-items:center;gap:8px;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+#assetWorkshop>p.hint{max-width:78ch;color:var(--mute)}
+#assetWorkshop>.grid{gap:10px}
+#assetWorkshop>.grid>div{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#assetWorkshop input,#assetWorkshop select{min-height:42px}
+#assetWorkshop #assetWorkshopCanvas{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#f5f6f2,#dce3e4);touch-action:pan-y}
+#assetWorkshop .asset-view-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#assetWorkshop .asset-view-toolbar button{flex:1 1 76px;min-height:40px;margin:0;padding:8px;font-size:12px}
+#assetWorkshop .asset-view-toolbar button.sel{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+#asset3DStage{min-height:clamp(340px,58vw,620px);overflow:hidden;border:1px solid #53616d;border-radius:14px;background:#202830}
+#asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:clamp(330px,56vw,580px);min-height:0}
+#asset3DStage .asset-3d-wrap canvas{display:block;width:100%;height:100%;min-height:0;touch-action:none}
+#asset3DStage .asset-3d-reset-row{position:absolute;left:8px;top:8px;z-index:31}
+#asset3DStage .asset-3d-reset-row button{min-height:34px;padding:6px 10px;font-size:11px;color:#f2f6f8;background:#293946;border:1px solid #71808d;border-radius:8px}
+#assetWorkshop .asset-component-list,#assetWorkshop .asset-component-detail,#assetWorkshop #asset3DRabSummary{padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow-wrap:anywhere}
+#assetWorkshop .asset-component-list button{min-height:42px;text-align:left}
+#assetWorkshop #assetCatalogList{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+#assetWorkshop #assetCatalogList table{width:100%;border-collapse:collapse;font-size:12px}
+#assetWorkshop #assetCatalogList th{position:sticky;top:0;background:var(--surface);text-align:left}
+#assetWorkshop #assetCatalogList th,#assetWorkshop #assetCatalogList td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+#assetWorkshop #assetCatalogList button{min-height:38px}
+#assetWorkshop button:focus-visible,#assetWorkshop input:focus-visible,#assetWorkshop select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media(min-width:900px){
+ #assetWorkshop{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.85fr);column-gap:20px;align-items:start}
+ #assetWorkshop>h3,#assetWorkshop>p,#assetWorkshop>h4,#assetWorkshop>#assetCatalogSearch,#assetWorkshop>label[for="assetCatalogSearch"],#assetWorkshop>#assetCatalogCount,#assetWorkshop>#assetCatalogList{grid-column:1/-1}
+ #assetWorkshop>#assetWorkshopCanvas,#assetWorkshop>.asset-view-toolbar{grid-column:1}
+ #assetWorkshop>#asset3DStage,#assetWorkshop>#asset3DRoomSummary,#assetWorkshop>#asset3DComponents,#assetWorkshop>.asset-component-actions,#assetWorkshop>#asset3DDetail,#assetWorkshop>#asset3DSizeEditor,#assetWorkshop>#asset3DRabSummary{grid-column:2}
+ #assetWorkshop>#asset3DStage{grid-row:span 2}
+ #assetWorkshop .grid,#assetWorkshop>.row{grid-column:1}
+}
+@media(max-width:520px){
+ #assetWorkshop{padding:11px;border-radius:12px}
+ #assetWorkshop>h4{margin-top:17px}
+ #assetWorkshop .asset-view-toolbar button{flex:1 1 28%;font-size:11px}
+ #asset3DStage{min-height:350px}
+ #asset3DStage:not(:fullscreen):not(.tk-fullscreen) .asset-3d-wrap{height:350px;margin-right:42px}
+ #asset3DStage .asset-3d-toolbar{top:50%;right:4px;width:34px;gap:4px;padding:3px}
+ #asset3DStage .asset-3d-toolbar button{width:27px;min-width:27px;height:29px;min-height:29px;flex-basis:29px;font-size:16px}
+ #assetWorkshop #assetCatalogList table{min-width:560px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #assetWorkshop .asset-view-toolbar button,#assetWorkshop button{transition:background-color .15s ease,border-color .15s ease,transform .15s ease}
+ #assetWorkshop .asset-view-toolbar button:active,#assetWorkshop button:active{transform:translateY(1px)}
+}
+</style>
+
+</head>
 <body>
 <header>
   <div class="brand-kicker">PERENCANAAN • PENGUKURAN • PEMBANGUNAN</div>
