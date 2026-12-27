@@ -24,6 +24,14 @@ p=parts({code:'GRL-VNT-001',dimensions:{width:.25,height:.25,depth:.06},position
 p=parts({code:'BD-BED-001',dimensions:{width:1.5,depth:1.9,height:.38},position:{x:1.25,y:1.5,z:0}});
 assert.ok(p.some(x=>x.role==='bed-support-platform'));
 assert.ok(p.some(x=>x.role==='bed-headboard'));
+
+const bedUnturned=parts({code:'BD-BED-001',dimensions:{width:1.5,depth:1.9,height:.38},position:{x:1.25,y:1.5,z:0},rotation:0});
+const bedTurned=parts({code:'BD-BED-001',dimensions:{width:1.5,depth:1.9,height:.38},position:{x:1.25,y:1.5,z:0},rotation:90});
+const headboardUnturned=bedUnturned.find(x=>x.role==='bed-headboard');
+const headboardTurned=bedTurned.find(x=>x.role==='bed-headboard');
+assert.ok(Math.abs(headboardUnturned.position[2]-headboardTurned.position[2])>.5,'rotating a bedroom asset must rotate its generated headboard around the asset centre');
+assert.ok(Math.abs(headboardUnturned.position[0]-headboardTurned.position[0])>.5,'rotating a bedroom asset must move multipart furniture along the perpendicular plan axis');
+
 const support=p.find(x=>x.role==='bed-support-platform');assert.equal(support.position[1]+support.size[1]/2,.38,'bed support platform must meet frame top');
 const rails=p.filter(x=>x.role==='bed-side-rail'||x.role==='bed-end-rail'||x.role==='bed-head-rail');assert.ok(rails.every(x=>Math.abs(x.position[1]+x.size[1]/2-.38)<1e-9),'bed rails must reach mattress support height');
 p=parts({code:'DIND-BATA-001',dimensions:{length:3,height:2.8,thickness:.12},position:{x:1.5,y:1,z:0}});assert.equal(p.length,3,'wall should expose masonry core and two finish faces');assert.ok(p.some(x=>x.role==='structural-wall-masonry-core'));assert.equal(p.find(x=>x.role==='structural-wall-masonry-core').size[1],2.8,'wall core must be vertical on Z');assert.ok(p.some(x=>x.role==='structural-wall-finish-inside'));assert.ok(p.some(x=>x.role==='structural-wall-finish-outside'));
