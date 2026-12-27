@@ -129,8 +129,6 @@ details summary{font-weight:700;color:var(--blue);cursor:pointer}
 #asset3DStage:fullscreen .asset-3d-hint,#asset3DStage.tk-fullscreen .asset-3d-hint{position:absolute;left:7px;right:50px;bottom:5px;z-index:10;margin:0;padding:4px 7px;border-radius:7px;background:#101820c9;color:#f2f6f8;font-size:10px}
 
 .asset-catalog-actions{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.asset-catalog-actions .row{display:flex;gap:8px;flex-wrap:wrap}.asset-catalog-actions button{min-height:40px;padding:8px 12px}.asset-catalog-actions button:disabled{opacity:.45;cursor:not-allowed}.asset-catalog-actions #assetSelectedDelete{border-color:#b94b40;color:#a52f28}#assetCatalogList button[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
-/* Mode layar penuh khusus Mesin 3D Baru */
-.tk-engine-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.tk-engine-controls button{min-height:44px}.tk-engine-card.tk-fullscreen{position:fixed!important;inset:0!important;z-index:10000!important;margin:0!important;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:0!important;background:var(--bg)!important;display:flex!important;flex-direction:column!important;gap:8px;max-width:none!important;width:100vw!important;height:100dvh!important;overflow:hidden!important}.tk-engine-card.tk-fullscreen .tk-engine-controls{flex:0 0 auto;margin:0}.tk-engine-card.tk-fullscreen #tkEngineFrame{flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;border:0!important;border-radius:4px!important}.tk-engine-card.tk-fullscreen #tkEngineFullscreen{margin-left:auto}
 </style>
 
 <style>
@@ -775,9 +773,8 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 <section id="denah3d-baru">
   <h2>Mesin Denah 3D Baru</h2>
   <p class="hint">Editor 2D/3D generasi baru dalam ruang terpisah. Proyek disimpan lokal di perangkat. Mesin lama tetap tersedia untuk pembanding selama tahap uji.</p>
-  <div class="card tk-engine-card" id="tkEngineCard" style="padding:8px">
-    <div class="tk-engine-controls"><button type="button" class="main" id="tkEngineFullscreen" aria-pressed="false">⛶ Mode layar penuh</button><span class="note">Layar penuh memudahkan mengedit denah di HP.</span></div>
-    <iframe id="tkEngineFrame" title="Editor Denah 3D generasi baru" src="./denah3d-engine/editor/?template=tukangkit-bedroom-5x3&v=demo-bedroom-first-open-1" loading="eager" allow="fullscreen" style="display:block;width:100%;height:min(78vh,900px);min-height:620px;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
+  <div class="card" style="padding:8px">
+    <iframe title="Editor Denah 3D generasi baru" src="./denah3d-engine/editor/?template=tukangkit-bedroom-5x3&v=demo-bedroom-first-open-1" loading="eager" allow="fullscreen" style="display:block;width:100%;height:min(78vh,900px);min-height:620px;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
   </div>
   <p class="note">Catatan uji: pastikan editor dapat dibuka, membuat denah, memilih/menggeser objek, berpindah tampilan 2D/3D, menyimpan dan membuka kembali proyek di HP.</p>
 </section>
@@ -1166,23 +1163,7 @@ document.querySelectorAll('nav button[data-t]').forEach(b=>{
   b.addEventListener('click',()=>show(b.dataset.t));
 });
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-/* Kontrol mode layar penuh Mesin Baru */
-(()=>{
- const card=document.getElementById('tkEngineCard');
- const toggle=document.getElementById('tkEngineFullscreen');
- const frame=document.getElementById('tkEngineFrame');
- if(!card||!toggle||!frame)return;
- const setFull=(on)=>{
-  card.classList.toggle('tk-fullscreen',on);
-  toggle.setAttribute('aria-pressed',String(on));
-  toggle.textContent=on?'✕ Keluar layar penuh':'⛶ Mode layar penuh';
-  document.body.style.overflow=on?'hidden':'';
-  requestAnimationFrame(()=>{try{frame.contentWindow.dispatchEvent(new Event('resize'));}catch(e){}});
- };
- toggle.addEventListener('click',()=>setFull(!card.classList.contains('tk-fullscreen')));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&card.classList.contains('tk-fullscreen'))setFull(false)});
- window.addEventListener('orientationchange',()=>{if(card.classList.contains('tk-fullscreen'))setTimeout(()=>{try{frame.contentWindow.dispatchEvent(new Event('resize'));}catch(e){}},250)});
-})();
+
 
 document.querySelectorAll('main > section').forEach(s=>s.setAttribute('aria-hidden',String(!s.classList.contains('on'))));
 
