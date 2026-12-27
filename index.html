@@ -257,6 +257,17 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
       <li>Periksa gambar tiap tahap sebelum menghitung RAB.</li>
     </ol>
     <p class="note">Konsep dan estimasi bukan gambar kerja konstruksi. Struktur, utilitas, perizinan, dan keselamatan harus diperiksa tenaga profesional.</p>
+  </div>
+  <div class="card">
+    <h3>Mesin gambar 3D dipisahkan</h3>
+    <p class="hint">Bengkel 3D sekarang berada di tab tersendiri. Editor dan mesin lama tetap dipertahankan.</p>
+    <button type="button" class="main" style="width:100%" data-go="denah3d">Buka tab Denah 3D</button>
+  </div>
+</section>
+
+<section id="denah3d">
+  <h2>Denah 3D</h2>
+  <p class="hint">Mesin 3D terpisah untuk membentuk, melihat, dan memeriksa aset dari denah. Mesin lama tidak dihapus atau ditimpa.</p>
   <div class="card" id="assetWorkshop">
     <h3>🧱 Bengkel Aset Orisinal TukangKit</h3>
     <p class="hint">Ubah dinding dari denah aktif menjadi panel aset parametrik. Jika belum ada denah, sistem menampilkan contoh rakitan. Bentuk dibuat dari kode dan ukuran.</p>
@@ -302,7 +313,6 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
     <div id="assetCatalogCount" class="note" aria-live="polite">Memuat katalog aset…</div>
     <div id="assetCatalogList" class="table-wrap"></div>
     <p class="note">Kode tidak boleh dipakai ulang untuk jenis berbeda. Perubahan spesifikasi harus menaikkan versi katalog dan tetap menyimpan riwayat. Status engineer-required berarti belum layak dijadikan acuan konstruksi.</p>
-  </div>
   </div>
 </section>
 
@@ -667,6 +677,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 
 <nav aria-label="Navigasi utama">
   <button class="on" data-t="arsitek">✦ Arsitek</button>
+  <button data-t="denah3d">Denah 3D</button>
   <button data-t="ukur">Ukur</button>
   <button data-t="rab">RAB</button>
   <button data-t="alat">Alat</button>
