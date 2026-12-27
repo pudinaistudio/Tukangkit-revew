@@ -28,5 +28,12 @@ function duplicate(source,id,offset){
  var copy=JSON.parse(JSON.stringify(source));copy.id=String(id);copy.x=Number(copy.x||0)+step;copy.y=Number(copy.y||0)+step;
  return {ok:true,object:copy};
 }
-root.TukangKitEditorSelection={duplicate:duplicate,handleAt:handleAt,resizeFromHandle:resizeFromHandle};
+function uniqueIds(ids){var seen=Object.create(null),out=[];(Array.isArray(ids)?ids:[]).forEach(function(id){id=String(id||'');if(id&&!seen[id]){seen[id]=true;out.push(id);}});return out;}
+function translateGroup(objects,dx,dy,validator){
+ if(!Array.isArray(objects)||!objects.length||!Number.isFinite(Number(dx))||!Number.isFinite(Number(dy)))return {ok:false,error:'Pilihan objek atau perpindahan tidak valid.'};
+ var moved=objects.map(function(o){var copy=JSON.parse(JSON.stringify(o));copy.x=finite(copy.x,0)+Number(dx);copy.y=finite(copy.y,0)+Number(dy);return copy;});
+ if(typeof validator==='function'&&!moved.every(function(o){return validator(o);}))return {ok:false,error:'Perpindahan dibatalkan karena satu atau lebih objek keluar dari batas lahan.'};
+ return {ok:true,objects:moved};
+}
+root.TukangKitEditorSelection={duplicate:duplicate,handleAt:handleAt,resizeFromHandle:resizeFromHandle,uniqueIds:uniqueIds,translateGroup:translateGroup};
 })(typeof window!=='undefined'?window:globalThis);
