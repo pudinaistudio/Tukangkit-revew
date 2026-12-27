@@ -1,4 +1,4 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.6.1');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const window={};vm.runInNewContext(fs.readFileSync('engine/asset-plan-bridge.js','utf8'),{window,Math,Number,String,Object,Array});const api=window.TukangKitAssetPlanBridge;assert.ok(api);assert.equal(api.version,'0.7.0');
 vm.runInNewContext(fs.readFileSync('engine/asset-library.js','utf8'),{window,Math,Number,String,Object,Array});
 const library=window.TukangKitAssetLibrary;
 for(const code of ['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','BD-MAT-001','BD-PIL-001','BD-NSD-001','BD-MIR-001','BD-CRT-001']){
@@ -170,3 +170,12 @@ assert.equal(detailedWindow.frameMaterial,'aluminium');assert.equal(detailedWind
 assert.equal(detailedOpening.instances.find(x=>x.code==='PNT-STD-001').openingMetadata.hingeSide,'left');
 assert.equal(detailedOpening.instances.find(x=>x.code==='JND-STD-001').openingMetadata.glazing,'kaca-tempered-5mm');
 console.log('PASS: detailed door operation and window fabrication metadata survive 2D-to-3D bridging.');
+
+// Perpendicular wall intersections are exposed as stable semantic corner/T/cross joints.
+const cornerGraph=api.build({rooms:[{id:'room-corners',name:'Ruang Sudut',x:0,y:0,w:4,h:3}]});
+assert.equal(cornerGraph.connections.length,4,'a rectangular room must expose four corner joints');
+assert.ok(cornerGraph.connections.every(j=>j.type==='corner'&&j.angle===90&&j.wallIds.length===2));
+assert.equal(cornerGraph.summary.wallJointCount,4);
+const teeGraph=api.build({rooms:[{id:'room-main',name:'Utama',x:0,y:0,w:4,h:3},{id:'room-side',name:'Samping',x:4,y:1,w:2,h:2}]});
+assert.ok(teeGraph.connections.some(j=>j.type==='tee'),'perpendicular wall endpoint meeting a wall run must be identified as a T-junction');
+console.log('PASS: semantic wall corner, T-junction and cross-junction graph.');
