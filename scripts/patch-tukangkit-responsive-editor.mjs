@@ -176,6 +176,25 @@ patch('src/app.html', (source) => {
   return source.replace(anchor, bootstrap + '\n' + anchor);
 });
 
+// Keep host navigation inside the editor's own top bar; Settings remains in the native More menu.
+patch('src/lib/components/toolbar/TopBar.svelte', (source) => {
+  if (!source.includes('data-tk-host-back')) {
+    const anchor = '  </a>\n\n  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>{/if}';
+    if (!source.includes(anchor)) throw new Error('TopBar embedded navigation anchor not found');
+    const replacement = [
+      '  </a>',
+      '{:else}',
+      '  <button type="button" data-tk-host-back aria-label="Kembali ke Alat" title="Kembali ke Alat" onclick={() => window.parent.document.querySelector("nav button[data-t=\\'alat\\']")?.click()} class="flex shrink-0 items-center gap-1 text-white/80 hover:text-white text-sm transition-colors px-1.5 py-1 rounded hover:bg-white/10">',
+      '    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+      '    <span class="hidden sm:inline">Kembali</span>',
+      '  </button>',
+      '  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>{/if}'
+    ].join('\\n');
+    source = source.replace(anchor, replacement);
+  }
+  return source;
+});
+
 // Add a compact, reversible properties-panel toggle. Selection stays active while the controls are collapsed.
 patch('src/lib/components/sidebar/PropertiesPanel.svelte', (source) => {
   if (!source.includes('let tkPropertiesOpen = $state(true);')) {
@@ -247,13 +266,13 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer][data-open="true"] { transform: translateY(0) !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div { border-radius: 18px 18px 0 0 !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-backdrop] { inset: 3rem 0 0 !important; }',
-    '  html[data-tk-layout-effective="android"] [data-plan-properties] { position: fixed !important; left: 8px !important; right: 8px !important; top: max(56px, calc(env(safe-area-inset-top) + 48px)) !important; bottom: auto !important; width: auto !important; max-width: none !important; max-height: min(27dvh, 220px) !important; overflow-y: auto !important; z-index: 70 !important; padding: 8px 10px !important; border: 1px solid rgba(100,116,139,.45) !important; border-radius: 12px !important; box-shadow: 0 6px 22px rgba(0,0,0,.18) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-plan-properties] { position: fixed !important; left: 8px !important; right: 8px !important; top: auto !important; bottom: 8px !important; width: auto !important; max-width: none !important; max-height: min(38dvh, 300px) !important; overflow-y: auto !important; z-index: 70 !important; padding: 8px 10px !important; border: 1px solid rgba(100,116,139,.45) !important; border-radius: 12px !important; box-shadow: 0 6px 22px rgba(0,0,0,.18) !important; }',
     '  html[data-tk-layout-effective="android"] [data-plan-properties] h3 { margin-bottom: 6px !important; }',
     '  html[data-tk-layout-effective="android"] [data-plan-properties] .space-y-3 { gap: 6px !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { top: auto !important; right: 50% !important; bottom: max(10px, env(safe-area-inset-bottom)) !important; transform: translateX(50%) !important; align-items: center !important; width: calc(100vw - 20px) !important; max-width: 520px !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { top: max(8px, env(safe-area-inset-top)) !important; right: max(8px, env(safe-area-inset-right)) !important; bottom: auto !important; transform: none !important; align-items: flex-end !important; width: auto !important; max-width: calc(100vw - 16px) !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { min-height: 42px !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: 100% !important; max-height: min(48dvh, 360px) !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: min(15rem, calc(100vw - 16px)) !important; max-height: min(58dvh, 420px) !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: max(10px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; }',
     '}',
     '/* Laptop layout intentionally remains the original desktop arrangement. */',
