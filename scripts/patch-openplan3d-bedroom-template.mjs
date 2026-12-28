@@ -304,7 +304,7 @@ if (!libraryPage.includes(historyButtonMarker)) {
         <button
           type="button"
           data-tk-project-history
-          onclick={() => document.getElementById('tk-project-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onclick={() => showHistoryDrawer = true}
           class="px-4 py-2.5 bg-white/10 text-white rounded-lg hover:bg-white/20 font-medium text-sm transition-all flex items-center gap-2 border border-white/20"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
@@ -353,4 +353,63 @@ if (!libraryPage.includes(historyTargetMarker)) {
       <p class="mt-1 text-sm text-gray-500">Daftar proyek yang tersimpan di perangkat ini. Pilih proyek untuk melanjutkan, atau gunakan menu pada kartu untuk menggandakan, mengganti nama, dan menghapus.</p>
     </section>`);
 }
+
+/* TukangKit: History opens as a touch-friendly side drawer, not a page scroll target. */
+if (!libraryPage.includes('data-tk-history-drawer')) {
+  const stateAnchor = '  let showTemplateModal = $state(false);';
+  if (!libraryPage.includes(stateAnchor)) throw new Error('History drawer state insertion point not found');
+  libraryPage = libraryPage.replace(stateAnchor, stateAnchor + "\\n  let showHistoryDrawer = $state(false);");
+  const drawerAnchor = '  {#if actionDialog}';
+  if (!libraryPage.includes(drawerAnchor)) throw new Error('History drawer insertion point not found');
+  libraryPage = libraryPage.replace(drawerAnchor, `  {#if showHistoryDrawer}
+    <div class="fixed inset-0 z-[90] flex justify-end bg-black/50" data-tk-history-drawer role="presentation" onclick={(event) => { if (event.target === event.currentTarget) showHistoryDrawer = false; }}>
+      <aside role="dialog" aria-modal="true" aria-labelledby="tk-history-drawer-title" class="h-full w-full max-w-xl overflow-y-auto bg-gray-50 shadow-2xl">
+        <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-gray-200 bg-white px-5 py-4">
+          <div class="min-w-0">
+            <h2 id="tk-history-drawer-title" class="text-lg font-bold text-gray-800">History Project</h2>
+            <p class="text-xs text-gray-500">{projects.length} proyek tersimpan di perangkat</p>
+          </div>
+          <button type="button" onclick={() => showHistoryDrawer = false} aria-label="Tutup History Project" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-200 text-xl text-gray-600">×</button>
+        </div>
+        <div class="space-y-3 p-4">
+          {#if loading}
+            <p role="status" class="py-8 text-center text-sm text-gray-500">Memuat proyek...</p>
+          {:else if projects.length === 0}
+            <p class="py-8 text-center text-sm text-gray-500">Belum ada proyek tersimpan.</p>
+          {:else}
+            {#each projects as project (project.id)}
+              <article class="flex gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+                <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} aria-label={`Buka ${project.name || $t('library.untitled')}`} class="h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                  {#if Object.hasOwn(thumbnails, project.id) && thumbnails[project.id]}
+                    <img src={thumbnails[project.id]} alt="" class="h-full w-full object-contain" />
+                  {:else}
+                    <div class="flex h-full items-center justify-center text-gray-300">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                    </div>
+                  {/if}
+                </a>
+                <div class="flex min-w-0 flex-1 flex-col justify-between">
+                  <div class="min-w-0">
+                    <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} class="block truncate text-sm font-semibold text-gray-800">{project.name || $t('library.untitled')}</a>
+                    <p class="mt-1 text-xs text-gray-500">{formatDate(project.updatedAt, $locale)}</p>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} class="inline-flex min-h-10 items-center rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white">Buka</a>
+                    <button type="button" data-tk-drawer-delete={project.id} onclick={() => openAction('delete', project)} class="inline-flex min-h-10 items-center gap-1 rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-600">
+                      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 5v5m4-5v5"/></svg>
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              </article>
+            {/each}
+          {/if}
+        </div>
+      </aside>
+    </div>
+  {/if}
+
+` + drawerAnchor);
+}
+
 writeFileSync(libraryPageFile, libraryPage);
