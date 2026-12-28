@@ -535,7 +535,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
   <div class="card plan-launch-card"><h3>3. Gambar denah / rancangan</h3><p class="hint">Buka ruang kerja khusus agar layar tidak bergeser saat menggambar. Alat dan simbol tersedia di dalam laci terpisah.</p><button type="button" class="main" id="planOpen" style="width:100%">✎ Buat / edit gambar denah</button><p class="hint" id="planSavedHint">Gambar denah dikerjakan di halaman editor terpisah.</p></div>
 
 </section>
-<section id="alat">
+<section id="alat" class="on">
   <h2>Alat kerja</h2>
   <div class="card" id="accountToolCard"><h3>Akun TukangKit</h3><div id="ainfo"></div></div>
   <details class="tool-drawer">
@@ -753,7 +753,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
   <p class="note plan-editor-note">Versi awal ini untuk anotasi gambar dan sketsa 2D. Pengeditan objek denah seperti CAD—memindah dinding, pintu, jendela dengan ukuran presisi—akan menjadi tahap lanjutan. Jangan jadikan gambar tanpa skala sebagai ukuran pasti.</p>
 </div>
 
-<section id="denah3d-baru" class="on">
+<section id="denah3d-baru">
   <h2>Mesin Denah 3D Baru</h2>
   <p class="hint">Editor 2D/3D generasi baru dalam ruang terpisah. Proyek disimpan lokal di perangkat. Mesin lama tetap tersedia untuk pembanding selama tahap uji.</p>
   <div class="card" style="padding:8px">
@@ -763,9 +763,9 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 </section>
 
 <nav aria-label="Navigasi utama">
-  <button class="on" data-t="denah3d-baru">Mesin Baru</button>
+  <button data-t="denah3d-baru">Mesin Baru</button>
   <button data-t="rab">RAB</button>
-  <button data-t="alat">☰ Alat</button>
+  <button class="on" data-t="alat" aria-current="page">☰ Alat</button>
 </nav>
 
 <!-- Mesin dimuat sebelum pengikat tombol agar fungsi tersedia saat UI diinisialisasi. -->
