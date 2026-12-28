@@ -291,3 +291,34 @@ if (!threeViewer.includes('tk-walkthrough-toolbar')) {
   );
 }
 writeFileSync(threeViewerFile, threeViewer);
+
+
+// TukangKit: expose the device-local project history as a third action beside Templates and New Project.
+const libraryPageFile = 'src/routes/+page.svelte';
+let libraryPage = readFileSync(libraryPageFile, 'utf8');
+const historyButtonMarker = 'data-tk-project-history';
+if (!libraryPage.includes(historyButtonMarker)) {
+  const newButtonEnd = '          {$t('library.new')}\n        </button>';
+  if (!libraryPage.includes(newButtonEnd)) throw new Error('Project library New Project button anchor not found');
+  libraryPage = libraryPage.replace(newButtonEnd, newButtonEnd + `
+        <button
+          type="button"
+          data-tk-project-history
+          onclick={() => document.getElementById('tk-project-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          class="px-4 py-2.5 bg-white/10 text-white rounded-lg hover:bg-white/20 font-medium text-sm transition-all flex items-center gap-2 border border-white/20"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+          History Project
+        </button>`);
+}
+const historyTargetMarker = 'id="tk-project-history"';
+if (!libraryPage.includes(historyTargetMarker)) {
+  const contentAnchor = '  <div class="max-w-5xl mx-auto px-6 py-8">';
+  if (!libraryPage.includes(contentAnchor)) throw new Error('Project history content anchor not found');
+  libraryPage = libraryPage.replace(contentAnchor, contentAnchor + `
+    <section id="tk-project-history" aria-labelledby="tk-project-history-title" class="scroll-mt-6 mb-5">
+      <h2 id="tk-project-history-title" class="text-xl font-bold text-gray-800">History Project</h2>
+      <p class="mt-1 text-sm text-gray-500">Daftar proyek yang tersimpan di perangkat ini. Pilih proyek untuk melanjutkan, atau gunakan menu pada kartu untuk menggandakan, mengganti nama, dan menghapus.</p>
+    </section>`);
+}
+writeFileSync(libraryPageFile, libraryPage);
