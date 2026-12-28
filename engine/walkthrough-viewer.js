@@ -1,30 +1,31 @@
 (function(){
 'use strict';
-var Viewer=window.TukangKit3DViewer,Motion=window.TukangKitWalkthroughMotion,THREE=window.THREE;
-if(!Viewer||!Motion||!THREE)return;
+var Viewer=window.TukangKit3DViewer,Motion=window.TukangKitWalkthroughMotion,Stairs=window.TukangKitWalkthroughStairs,THREE=window.THREE;
+if(!Viewer||!Motion||!Stairs||!THREE)return;
 function num(v,f){var n=Number(v);return Number.isFinite(n)?n:f;}
 function makeWalkSpace(viewer){
  var floor=viewer.instances.find(function(a){return a.id==='room-floor-001';})||viewer.instances.filter(function(a){return a.code==='PEL-BET-001'&&a.dimensions&&num(a.dimensions.length,0)>1&&num(a.dimensions.width,0)>1;}).sort(function(a,b){return num(b.dimensions.length,0)*num(b.dimensions.width,0)-num(a.dimensions.length,0)*num(a.dimensions.width,0);})[0];
  if(!floor)return {ok:false,message:'Walkthrough membutuhkan lantai ruangan yang sudah terbentuk.'};
  var d=floor.dimensions||{},p=floor.position||{},length=num(d.length,0),depth=num(d.width,0);
  if(length<1||depth<1)return {ok:false,message:'Ukuran lantai belum cukup untuk memulai Walkthrough.'};
- var radius=.18,offset=viewer.group.position,floorY=num(floor.position&&floor.position.z,0)+num(d.thickness,.1);
- // Join all floor slabs on the same level. Actual wall segments define partitions;
- // doorway openings remain traversable because no wall collider is generated inside them.
+ var radius=.18,offset=viewer.group.position,floorY=num(floor.position&&floor.position.z,0)+num(d.thickness,.1)+num(offset.y,0);
+ // Keep all walkable floor elevations, but the motion engine only accepts the floor
+ // matching the camera's current elevation. Stair footprints are the sole vertical links.
  var floorRegions=viewer.instances.filter(function(a){
   if(a.code!=='PEL-BET-001'||!a.dimensions)return false;
-  var ad=a.dimensions,area=num(ad.length,0)*num(ad.width,0),top=num(a.position&&a.position.z,0)+num(ad.thickness,.1);
-  return num(ad.length,0)>1&&num(ad.width,0)>1&&area>1.5&&Math.abs(top-floorY)<.16;
+  var ad=a.dimensions,area=num(ad.length,0)*num(ad.width,0);
+  return num(ad.length,0)>1&&num(ad.width,0)>1&&area>1.5;
  }).map(function(a){
   var ap=a.position||{},ad=a.dimensions||{},cx=num(ap.x,0)+offset.x,cz=-num(ap.y,0)+offset.z,l=num(ad.length,0),w=num(ad.width,0);
-  return {minX:cx-l/2,maxX:cx+l/2,minZ:cz-w/2,maxZ:cz+w/2};
+  return {minX:cx-l/2,maxX:cx+l/2,minZ:cz-w/2,maxZ:cz+w/2,floorY:num(ap.z,0)+num(ad.thickness,.1)+num(offset.y,0)};
  });
- if(!floorRegions.length)return {ok:false,message:'Bidang lantai Walkthrough tidak ditemukan.'};
+ if(!floorRegions.some(function(r){return Math.abs(r.floorY-floorY)<.22;}))return {ok:false,message:'Bidang lantai awal Walkthrough tidak ditemukan.'};
+ var stairLinks=viewer.instances.filter(function(a){return a.code==='SITE-STAIR-001';}).map(function(a){return Stairs.fromAsset(a,{x:offset.x,y:offset.y,z:offset.z});}).filter(function(s){return s.ok;});
  var bounds={minX:Math.min.apply(null,floorRegions.map(function(r){return r.minX;})),maxX:Math.max.apply(null,floorRegions.map(function(r){return r.maxX;})),minZ:Math.min.apply(null,floorRegions.map(function(r){return r.minZ;})),maxZ:Math.max.apply(null,floorRegions.map(function(r){return r.maxZ;}))},obstacles=[];
- var bodyBottom=floorY+.08,bodyTop=floorY+1.78;
+ var bodyBottom=.08,bodyTop=1.78;
  function blocksWalk(a){
   var code=String(a.code||'');
-  if(code==='DIND-BATA-001'||['KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001'].indexOf(code)>=0)return true;
+  if(code==='SITE-STAIR-001')return false;\n  if(code==='DIND-BATA-001'||['KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001'].indexOf(code)>=0)return true;
   // Furniture and room equipment are solid at walking height; door/window fittings and floor/ceiling finishes are not.
   return /^(BD-|FURN-|BATH-|KLOSET-|WASTAFEL-|SITE-)/.test(code);
  }
@@ -40,16 +41,16 @@ function makeWalkSpace(viewer){
   var cx=(candidate.minX+candidate.maxX)/2,cz=(candidate.minZ+candidate.maxZ)/2;
   if(cx>=bounds.minX-.25&&cx<=bounds.maxX+.25&&cz>=bounds.minZ-.25&&cz<=bounds.maxZ+.25)obstacles.push(candidate);
  });
- var motion=Motion.create({regions:floorRegions,obstacles:obstacles,radius:radius,speed:1.65,turnSpeed:2.15});
+ var motion=Motion.create({regions:floorRegions,stairs:stairLinks,obstacles:obstacles,radius:radius,speed:1.35,turnSpeed:2.15,defaultY:floorY,bodyBottom:bodyBottom,bodyTop:bodyTop,elevationAt:function(x,z,currentY){for(var i=0;i<stairLinks.length;i++){var s=stairLinks[i];if(Stairs.contains(s,x,z,radius*.25))return Stairs.heightAt(s,z);}return currentY;}});
  var floorCenterX=num(p.x,0)+offset.x,floorCenterZ=-num(p.y,0)+offset.z;
- var start={x:floorCenterX,z:floorCenterZ},found=!motion.isBlocked(start.x,start.z);
+ var start={x:floorCenterX,z:floorCenterZ},found=!motion.isBlocked(start.x,start.z,floorY);
  if(!found){
   for(var ring=.25;ring<Math.min(length,depth)/2&&!found;ring+=.25){
-   for(var angle=0;angle<Math.PI*2;angle+=Math.PI/8){var x=floorCenterX+Math.cos(angle)*ring,z=floorCenterZ+Math.sin(angle)*ring;if(!motion.isBlocked(x,z)){start={x:x,z:z};found=true;break;}}
+   for(var angle=0;angle<Math.PI*2;angle+=Math.PI/8){var x=floorCenterX+Math.cos(angle)*ring,z=floorCenterZ+Math.sin(angle)*ring;if(!motion.isBlocked(x,z,floorY)){start={x:x,z:z};found=true;break;}}
   }
  }
  if(!found)return {ok:false,message:'Tidak ditemukan posisi awal yang aman di dalam ruangan.'};
- return {ok:true,motion:motion,start:start,eyeHeight:clampEye(num(d.thickness,.1)),floorY:floorY,bounds:bounds,regionCount:floorRegions.length};
+ return {ok:true,motion:motion,start:start,eyeHeight:clampEye(num(d.thickness,.1)),floorY:floorY,bounds:bounds,regionCount:floorRegions.length,stairCount:stairLinks.length};
 }
 function clampEye(floorThickness){return Math.max(1.35,Math.min(1.72,1.62-floorThickness*.15));}
 Viewer.prototype.startWalkthrough=function(){
@@ -59,7 +60,7 @@ Viewer.prototype.startWalkthrough=function(){
  if(this._walkActive)this.stopWalkthrough();
  this._walkSaved={position:this.camera.position.clone(),quaternion:this.camera.quaternion.clone(),target:this.controls.target.clone(),cutaway:this.cutaway,wireframe:this.wireframe,near:this.camera.near,far:this.camera.far};
  this.setCutaway(true);this.controls.enabled=false;this.controls.enableRotate=false;this.controls.enablePan=false;this.controls.enableZoom=false;
- this._walkSpace=space;this._walkPosition={x:space.start.x,z:space.start.z,yaw:0,pitch:0};this._walkInput={forward:0,strafe:0,turn:0};this._walkActive=true;
+ this._walkSpace=space;this._walkPosition={x:space.start.x,z:space.start.z,y:space.floorY,yaw:0,pitch:0};this._walkInput={forward:0,strafe:0,turn:0};this._walkActive=true;
  var floorY=space.floorY;
  var eyeY=floorY+space.eyeHeight+this.group.position.y;
  this.camera.position.set(space.start.x,eyeY,space.start.z);this._applyWalkLook();
