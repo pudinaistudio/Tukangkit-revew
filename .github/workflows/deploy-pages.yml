@@ -132,6 +132,9 @@ jobs:
             // Android-width regression: the Walkthrough entry must be visible and operable.
             await page.setViewportSize({ width: 390, height: 844 });
             await page.getByRole('button', { name: '3D', exact: true }).click();
+            const threeToolsToggleForWalkthrough = page.locator('[data-tk-3d-tools-toggle]');
+            await threeToolsToggleForWalkthrough.waitFor({ state: 'visible', timeout: 10000 });
+            await threeToolsToggleForWalkthrough.click();
             const walkButton = page.locator('[data-tk-walkthrough-toggle]');
             await walkButton.waitFor({ state: 'visible', timeout: 15000 });
             const walkBox = await walkButton.boundingBox();
@@ -163,7 +166,7 @@ jobs:
             await settingsDialog.locator('button').first().click();
             const threeToolsToggle = page.locator('[data-tk-3d-tools-toggle]');
             await threeToolsToggle.waitFor({ state: 'visible', timeout: 10000 });
-            await threeToolsToggle.click();
+            if (await threeToolsToggle.getAttribute('aria-expanded') !== 'true') await threeToolsToggle.click();
             await expect(threeToolsToggle).toHaveAttribute('aria-expanded', 'true');
             await expect(page.locator('.tk-3d-tools-content')).toBeVisible();
             console.log('PASS: Android layout preference switches without changing editor mode.');
