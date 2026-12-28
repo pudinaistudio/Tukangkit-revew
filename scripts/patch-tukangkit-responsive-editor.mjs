@@ -477,5 +477,5 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { height: 22px !important; min-height: 22px !important; max-height: 22px !important; flex: 0 0 22px !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
