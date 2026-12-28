@@ -784,6 +784,20 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
   <p class="note">Catatan uji: pastikan editor dapat dibuka, membuat denah, memilih/menggeser objek, berpindah tampilan 2D/3D, menyimpan dan membuka kembali proyek di HP.</p>
 </section>
 
+<!-- Persistent controls for the full-screen New Engine workspace. -->
+<div id="tk-new-engine-navigation" aria-label="Navigasi Mesin Baru">
+  <button type="button" id="tk-new-engine-back" aria-label="Kembali ke halaman utama" title="Kembali" onclick="document.querySelector('nav button[data-t=\'alat\']')?.click()">‹ <span>Kembali</span></button>
+  <button type="button" id="tk-new-engine-settings" aria-label="Pengaturan Mesin Baru" title="Pengaturan" onclick="document.querySelector('#denah3d-baru iframe')?.contentWindow?.dispatchEvent(new Event('open-settings'))">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</div>
+<style>
+#tk-new-engine-navigation{display:none}
+body:has(#denah3d-baru.on) #tk-new-engine-navigation{display:flex;position:fixed;z-index:120;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));justify-content:space-between;align-items:center;pointer-events:none}
+#tk-new-engine-navigation button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;min-width:42px;padding:7px 12px;border:1px solid #9aa8b3;border-radius:12px;background:rgba(20,30,40,.88);color:#fff;box-shadow:0 3px 12px #0003;backdrop-filter:blur(8px)}
+#tk-new-engine-navigation #tk-new-engine-settings{width:44px;height:44px;padding:8px}
+</style>
+
 <nav aria-label="Navigasi utama">
   <button data-t="denah3d-baru">Mesin Baru</button>
   <button data-t="rab">RAB</button>
