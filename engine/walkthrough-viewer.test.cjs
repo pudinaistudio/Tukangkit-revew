@@ -51,3 +51,31 @@ assert.ok(rotatedCamera.x< -1.6,'rotated stair leads toward the upper landing al
 assert.ok(Math.abs(rotatedCamera.y-2.4)<1e-9,'rotated stair also raises camera to the upper floor');
 
 console.log('walkthrough-viewer: 14 checks passed');
+
+global.cancelAnimationFrame=()=>{};
+const copyable=(value)=>({value:value,copy:function(next){this.value=next.value;}});
+const restoreViewer={
+ _walkActive:true,_walkRaf:7,_walkInput:{forward:1,strafe:0,turn:0},
+ _walkSaved:{
+  position:copyable(10),quaternion:copyable(20),target:copyable(30),
+  cutaway:false,wireframe:true,near:.2,far:900,
+  controls:{enabled:false,enableRotate:false,enablePan:true,enableZoom:false}
+ },
+ controls:{enabled:true,enableRotate:true,enablePan:false,enableZoom:true,target:copyable(0),update:function(){this.updated=true;}},
+ camera:{position:copyable(0),quaternion:copyable(0),near:1,far:100,updateProjectionMatrix:function(){this.projectionUpdated=true;}},
+ renderer:{render:function(){this.rendered=true;}},scene:{},
+ cutaway:true,wireframe:false,
+ setCutaway:function(value){this.cutaway=value;},
+ setWireframe:function(value){this.wireframe=value;}
+};
+const restored=Viewer.prototype.stopWalkthrough.call(restoreViewer);
+assert.equal(restored.active,false);
+assert.deepEqual(restoreViewer.controls,{enabled:false,enableRotate:false,enablePan:true,enableZoom:false,target:restoreViewer.controls.target,update:restoreViewer.controls.update,updated:true},'original OrbitControls flags are restored exactly');
+assert.equal(restoreViewer.camera.position.value,10,'original camera position is restored');
+assert.equal(restoreViewer.camera.quaternion.value,20,'original camera orientation is restored');
+assert.equal(restoreViewer.controls.target.value,30,'original camera target is restored');
+assert.equal(restoreViewer.camera.near,.2);
+assert.equal(restoreViewer.camera.far,900);
+assert.equal(restoreViewer.cutaway,false,'original cutaway mode is restored');
+assert.equal(restoreViewer.wireframe,true,'original wireframe mode is restored');
+assert.equal(restoreViewer.renderer.rendered,true,'restored camera is rendered');
