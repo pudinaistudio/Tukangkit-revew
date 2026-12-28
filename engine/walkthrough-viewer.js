@@ -6,12 +6,21 @@ function num(v,f){var n=Number(v);return Number.isFinite(n)?n:f;}
 function makeWalkSpace(viewer){
  var floor=viewer.instances.find(function(a){return a.id==='room-floor-001';})||viewer.instances.filter(function(a){return a.code==='PEL-BET-001'&&a.dimensions&&num(a.dimensions.length,0)>1&&num(a.dimensions.width,0)>1;}).sort(function(a,b){return num(b.dimensions.length,0)*num(b.dimensions.width,0)-num(a.dimensions.length,0)*num(a.dimensions.width,0);})[0];
  if(!floor)return {ok:false,message:'Walkthrough membutuhkan lantai ruangan yang sudah terbentuk.'};
- var d=floor.dimensions||{},p=floor.position||{},length=num(d.length,0),depth=num(d.width,0),wall=viewer.instances.find(function(a){return a.code==='DIND-BATA-001';}),thickness=wall?num(wall.dimensions&&wall.dimensions.thickness,.12):.12;
+ var d=floor.dimensions||{},p=floor.position||{},length=num(d.length,0),depth=num(d.width,0);
  if(length<1||depth<1)return {ok:false,message:'Ukuran lantai belum cukup untuk memulai Walkthrough.'};
- var radius=.18,halfX=length/2-thickness-radius,halfZ=depth/2-thickness-radius;
- if(halfX<=radius||halfZ<=radius)return {ok:false,message:'Ruangan terlalu sempit untuk kamera Walkthrough.'};
- var offset=viewer.group.position,floorCenterX=num(p.x,0)+offset.x,floorCenterZ=-num(p.y,0)+offset.z,bounds={minX:floorCenterX-halfX,maxX:floorCenterX+halfX,minZ:floorCenterZ-halfZ,maxZ:floorCenterZ+halfZ},obstacles=[];
- var floorY=num(floor.position&&floor.position.z,0)+num(floor.dimensions&&floor.dimensions.thickness,.1);
+ var radius=.18,offset=viewer.group.position,floorY=num(floor.position&&floor.position.z,0)+num(d.thickness,.1);
+ // Join all floor slabs on the same level. Actual wall segments define partitions;
+ // doorway openings remain traversable because no wall collider is generated inside them.
+ var floorRegions=viewer.instances.filter(function(a){
+  if(a.code!=='PEL-BET-001'||!a.dimensions)return false;
+  var ad=a.dimensions,area=num(ad.length,0)*num(ad.width,0),top=num(a.position&&a.position.z,0)+num(ad.thickness,.1);
+  return num(ad.length,0)>1&&num(ad.width,0)>1&&area>1.5&&Math.abs(top-floorY)<.16;
+ }).map(function(a){
+  var ap=a.position||{},ad=a.dimensions||{},cx=num(ap.x,0)+offset.x,cz=-num(ap.y,0)+offset.z,l=num(ad.length,0),w=num(ad.width,0);
+  return {minX:cx-l/2,maxX:cx+l/2,minZ:cz-w/2,maxZ:cz+w/2};
+ });
+ if(!floorRegions.length)return {ok:false,message:'Bidang lantai Walkthrough tidak ditemukan.'};
+ var bounds={minX:Math.min.apply(null,floorRegions.map(function(r){return r.minX;})),maxX:Math.max.apply(null,floorRegions.map(function(r){return r.maxX;})),minZ:Math.min.apply(null,floorRegions.map(function(r){return r.minZ;})),maxZ:Math.max.apply(null,floorRegions.map(function(r){return r.maxZ;})},obstacles=[];
  var bodyBottom=floorY+.08,bodyTop=floorY+1.78;
  function blocksWalk(a){
   var code=String(a.code||'');
@@ -26,11 +35,13 @@ function makeWalkSpace(viewer){
   var objectBottom=num(box.minZ,0),objectTop=num(box.maxZ,objectBottom);
   if(objectTop<=bodyBottom||objectBottom>=bodyTop)return;
   var candidate={minX:box.minX+offset.x,maxX:box.maxX+offset.x,minZ:-box.maxY+offset.z,maxZ:-box.minY+offset.z};
-  // The room perimeter is represented by the floor boundary; keep only obstacles within this room.
+  // Include perimeter and internal wall segments. The floor regions stop movement outside
+  // the building, while real gaps in these wall segments form traversable doorways.
   var cx=(candidate.minX+candidate.maxX)/2,cz=(candidate.minZ+candidate.maxZ)/2;
-  if(cx>bounds.minX+.15&&cx<bounds.maxX-.15&&cz>bounds.minZ+.15&&cz<bounds.maxZ-.15)obstacles.push(candidate);
+  if(cx>=bounds.minX-.25&&cx<=bounds.maxX+.25&&cz>=bounds.minZ-.25&&cz<=bounds.maxZ+.25)obstacles.push(candidate);
  });
- var motion=Motion.create({bounds:bounds,obstacles:obstacles,radius:radius,speed:1.65,turnSpeed:2.15});
+ var motion=Motion.create({regions:floorRegions,obstacles:obstacles,radius:radius,speed:1.65,turnSpeed:2.15});
+ var floorCenterX=num(p.x,0)+offset.x,floorCenterZ=-num(p.y,0)+offset.z;
  var start={x:floorCenterX,z:floorCenterZ},found=!motion.isBlocked(start.x,start.z);
  if(!found){
   for(var ring=.25;ring<Math.min(length,depth)/2&&!found;ring+=.25){
@@ -38,7 +49,7 @@ function makeWalkSpace(viewer){
   }
  }
  if(!found)return {ok:false,message:'Tidak ditemukan posisi awal yang aman di dalam ruangan.'};
- return {ok:true,motion:motion,start:start,eyeHeight:clampEye(num(d.thickness,.1)),bounds:bounds};
+ return {ok:true,motion:motion,start:start,eyeHeight:clampEye(num(d.thickness,.1)),floorY:floorY,bounds:bounds,regionCount:floorRegions.length};
 }
 function clampEye(floorThickness){return Math.max(1.35,Math.min(1.72,1.62-floorThickness*.15));}
 Viewer.prototype.startWalkthrough=function(){
@@ -49,7 +60,7 @@ Viewer.prototype.startWalkthrough=function(){
  this._walkSaved={position:this.camera.position.clone(),quaternion:this.camera.quaternion.clone(),target:this.controls.target.clone(),cutaway:this.cutaway,wireframe:this.wireframe,near:this.camera.near,far:this.camera.far};
  this.setCutaway(true);this.controls.enabled=false;this.controls.enableRotate=false;this.controls.enablePan=false;this.controls.enableZoom=false;
  this._walkSpace=space;this._walkPosition={x:space.start.x,z:space.start.z,yaw:0,pitch:0};this._walkInput={forward:0,strafe:0,turn:0};this._walkActive=true;
- var floor=this.instances.find(function(a){return a.id==='room-floor-001';}),floorY=num(floor&&floor.position&&floor.position.z,0)+num(floor&&floor.dimensions&&floor.dimensions.thickness,.1);
+ var floorY=space.floorY;
  var eyeY=floorY+space.eyeHeight+this.group.position.y;
  this.camera.position.set(space.start.x,eyeY,space.start.z);this._applyWalkLook();
  var self=this,last=0;
