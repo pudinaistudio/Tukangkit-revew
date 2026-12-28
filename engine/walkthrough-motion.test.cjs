@@ -20,4 +20,19 @@ let sliding={x:.75,z:0,yaw:0};
 for(let i=0;i<10;i++)sliding=slide.move(sliding,{forward:1,strafe:1},.05);
 assert.ok(sliding.z<0,'diagonal input moves forward');
 assert.ok(sliding.x<=.900001,'diagonal input respects side boundaries');
-console.log('walkthrough-motion: 6 checks passed');
+
+const connected=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2},{minX:2,maxX:4,minZ:0,maxZ:2}],radius:.12,speed:2});
+let crossing={x:1.8,z:1,yaw:Math.PI/2};
+for(let i=0;i<10;i++)crossing=connected.move(crossing,{forward:1},.05);
+assert.ok(crossing.x>2,'connected floor regions allow movement through a doorway gap');
+assert.ok(crossing.x<2.81,'walkable regions prevent moving beyond the connected floor');
+const disconnected=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2},{minX:2.5,maxX:4.5,minZ:0,maxZ:2}],radius:.12,speed:2});
+let gap={x:1.8,z:1,yaw:Math.PI/2};
+for(let i=0;i<10;i++)gap=disconnected.move(gap,{forward:1},.05);
+assert.ok(gap.x<=2.000001,'a gap between floor regions remains non-walkable');
+const doorwayWall=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2},{minX:2,maxX:4,minZ:0,maxZ:2}],obstacles:[{minX:1.96,maxX:2.04,minZ:0,maxZ:.55}],radius:.12,speed:2});
+let wallStop={x:1.8,z:.25,yaw:Math.PI/2};
+for(let i=0;i<10;i++)wallStop=doorwayWall.move(wallStop,{forward:1},.05);
+assert.ok(wallStop.x<2,'solid partition segments block movement while unbuilt door gaps remain passable');
+
+console.log('walkthrough-motion: 9 checks passed');
