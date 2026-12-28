@@ -11,12 +11,22 @@ function makeWalkSpace(viewer){
  var radius=.18,halfX=length/2-thickness-radius,halfZ=depth/2-thickness-radius;
  if(halfX<=radius||halfZ<=radius)return {ok:false,message:'Ruangan terlalu sempit untuk kamera Walkthrough.'};
  var offset=viewer.group.position,floorCenterX=num(p.x,0)+offset.x,floorCenterZ=-num(p.y,0)+offset.z,bounds={minX:floorCenterX-halfX,maxX:floorCenterX+halfX,minZ:floorCenterZ-halfZ,maxZ:floorCenterZ+halfZ},obstacles=[];
+ var floorY=num(floor.position&&floor.position.z,0)+num(floor.dimensions&&floor.dimensions.thickness,.1);
+ var bodyBottom=floorY+.08,bodyTop=floorY+1.78;
+ function blocksWalk(a){
+  var code=String(a.code||'');
+  if(code==='DIND-BATA-001'||['KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001'].indexOf(code)>=0)return true;
+  // Furniture and room equipment are solid at walking height; door/window fittings and floor/ceiling finishes are not.
+  return /^(BD-|FURN-|BATH-|KLOSET-|WASTAFEL-|SITE-)/.test(code);
+ }
  viewer.instances.forEach(function(a){
-  if(a.code!=='DIND-BATA-001')return;
+  if(!blocksWalk(a))return;
   var box=Viewer.footprint(a);if(!box)return;
-  var x=num(a.position&&a.position.x,0)+offset.x,z=-num(a.position&&a.position.y,0)+offset.z;
+  // Skip objects above or below the camera body, such as ceiling fans and low floor trims.
+  var objectBottom=num(box.minZ,0),objectTop=num(box.maxZ,objectBottom);
+  if(objectTop<=bodyBottom||objectBottom>=bodyTop)return;
   var candidate={minX:box.minX+offset.x,maxX:box.maxX+offset.x,minZ:-box.maxY+offset.z,maxZ:-box.minY+offset.z};
-  // Perimeter walls are already represented by the room boundary; retain internal partitions as solid obstacles.
+  // The room perimeter is represented by the floor boundary; keep only obstacles within this room.
   var cx=(candidate.minX+candidate.maxX)/2,cz=(candidate.minZ+candidate.maxZ)/2;
   if(cx>bounds.minX+.15&&cx<bounds.maxX-.15&&cz>bounds.minZ+.15&&cz<bounds.maxZ-.15)obstacles.push(candidate);
  });
