@@ -7,6 +7,10 @@ Viewer.footprint=function(){return null;};
 const window={TukangKit3DViewer:Viewer,TukangKitWalkthroughMotion:Motion,TukangKitWalkthroughStairs:Stairs,THREE:{}};
 global.window=window;
 require('./walkthrough-viewer.js');
+assert.equal(Viewer.smoothElevation(1,2,.05,12),1.6,'camera eases toward the next stair height');
+assert.equal(Viewer.smoothElevation(1,2,1,12),2,'camera reaches the target when the interpolation interval is long enough');
+assert.equal(Viewer.smoothElevation(2,1,-.1,12),2,'negative frame time cannot reverse camera easing');
+
 const viewer={
  ready:true,
  group:{position:{x:0,y:0,z:0}},
@@ -46,4 +50,4 @@ for(let i=0;i<80;i++)rotatedCamera=rotatedSpace.motion.move(rotatedCamera,{forwa
 assert.ok(rotatedCamera.x< -1.6,'rotated stair leads toward the upper landing along the X axis');
 assert.ok(Math.abs(rotatedCamera.y-2.4)<1e-9,'rotated stair also raises camera to the upper floor');
 
-console.log('walkthrough-viewer: 11 checks passed');
+console.log('walkthrough-viewer: 14 checks passed');
