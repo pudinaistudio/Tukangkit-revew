@@ -8,11 +8,13 @@ function intersects(x,z,r,box){
 function create(options){
  options=options||{};
  var bounds=options.bounds||null;
+ var regions=Array.isArray(options.regions)?options.regions.filter(function(r){return r&&number(r.maxX,-Infinity)>number(r.minX,Infinity)&&number(r.maxZ,-Infinity)>number(r.minZ,Infinity);}):[];
  var obstacles=Array.isArray(options.obstacles)?options.obstacles:[];
  var radius=clamp(number(options.radius,.18),.05,.5);
  var speed=clamp(number(options.speed,1.6),.2,4);
  function blocked(x,z){
-  if(bounds&&(x-radius<bounds.minX||x+radius>bounds.maxX||z-radius<bounds.minZ||z+radius>bounds.maxZ))return true;
+  if(regions.length){var inside=regions.some(function(r){return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;});if(!inside)return true;}
+  else if(bounds&&(x-radius<bounds.minX||x+radius>bounds.maxX||z-radius<bounds.minZ||z+radius>bounds.maxZ))return true;
   return obstacles.some(function(box){return intersects(x,z,radius,box);});
  }
  function move(position,input,deltaSeconds){
