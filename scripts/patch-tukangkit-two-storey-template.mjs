@@ -31,9 +31,16 @@ function createTukangKitTwoStoreySixByTwelve(): Project {
     win(gBottom, 470, 'sliding', 180),
   ];
   const gFurniture = [
-    furniture('wardrobe', 115, 145),
+    furniture('bed_twin', 135, 145),
+    furniture('wardrobe', 245, 265),
+    furniture('toilet', 520, 75),
+    furniture('sink_b', 520, 175),
+    furniture('counter', 100, 450),
+    furniture('sink_k', 220, 450),
+    furniture('stove', 100, 550),
+    furniture('fridge', 220, 550),
     furniture('sofa', 280, 1010),
-    furniture('dining_table', 285, 610),
+    furniture('dining_table', 285, 690),
   ];
   const ground = makeFloor(gWalls, gDoors, gWindows, gFurniture);
   ground.name = 'Lantai 1';
@@ -60,7 +67,7 @@ function createTukangKitTwoStoreySixByTwelve(): Project {
   const uBed3TopWall = wall(0, 350, 300, 350);
   const uBed3Bottom = wall(0, 760, 300, 760);
   const uBed3Right = wall(300, 350, 300, 760);
-  const uMasterTop = wall(0, 820, 600, 820);
+  const uMasterTop = wall(0, 850, 600, 850);
   const uWalls = [uTop, uRight, uBottom, uLeft, uBedRight, uBedBottom, uBathRight, uBathBottom, uBed3TopWall, uBed3Bottom, uBed3Right, uMasterTop];
   const uDoors = [
     door(uBedBottom, 450, 'single', 90, true),
