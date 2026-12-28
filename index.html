@@ -786,7 +786,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 
 <!-- Persistent controls for the full-screen New Engine workspace. -->
 <div id="tk-new-engine-navigation" aria-label="Navigasi Mesin Baru">
-  <button type="button" id="tk-new-engine-back" aria-label="Kembali ke halaman utama" title="Kembali" onclick="document.querySelector('nav button[data-t=\'alat\']')?.click()">‹ <span>Kembali</span></button>
+  <button type="button" id="tk-new-engine-back" aria-label="Kembali ke halaman utama" title="Kembali" onclick="document.querySelector('nav button[data-t=\'alat\']')?.click()">‹</button>
   <button type="button" id="tk-new-engine-settings" aria-label="Pengaturan Mesin Baru" title="Pengaturan" onclick="(()=>{const frame=document.querySelector('#denah3d-baru iframe');const win=frame?.contentWindow;if(win)win.dispatchEvent(new win.Event('open-settings'));})()">
     <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
