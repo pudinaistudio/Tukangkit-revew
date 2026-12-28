@@ -94,12 +94,9 @@ jobs:
           page.on('requestfailed', request => failures.push('request failed: ' + request.url() + ' ' + (request.failure()?.errorText ?? '')));
           page.on('response', response => { if (response.status() >= 400) failures.push('HTTP ' + response.status() + ': ' + response.url()); });
           try {
+            // Match the upstream browser-test setup: skip first-visit onboarding for library regression checks.
+            await page.addInitScript(() => localStorage.setItem('hasSeenWelcome', 'true'));
             await page.goto('http://127.0.0.1:4173' + prefix + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-            // Dismiss the first-run welcome dialog so the underlying project library can be tested.
-            const welcomeDialog = page.locator('dialog[aria-label="Welcome"]');
-            if (await welcomeDialog.isVisible().catch(() => false)) {
-              await welcomeDialog.evaluate(dialog => dialog.close());
-            }
             // Verify the project library: History Project belongs beside Templates and New Project.
             const historyButton = page.locator('[data-tk-project-history]');
             await historyButton.waitFor({ state: 'visible', timeout: 30000 });
