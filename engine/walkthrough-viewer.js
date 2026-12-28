@@ -25,17 +25,16 @@ function makeWalkSpace(viewer){
  var bodyBottom=.08,bodyTop=1.78;
  function blocksWalk(a){
   var code=String(a.code||'');
-  if(code==='SITE-STAIR-001')return false;\n  if(code==='DIND-BATA-001'||['KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001'].indexOf(code)>=0)return true;
+  if(code==='SITE-STAIR-001')return false;
+  if(code==='DIND-BATA-001'||['KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001'].indexOf(code)>=0)return true;
   // Furniture and room equipment are solid at walking height; door/window fittings and floor/ceiling finishes are not.
   return /^(BD-|FURN-|BATH-|KLOSET-|WASTAFEL-|SITE-)/.test(code);
  }
  viewer.instances.forEach(function(a){
   if(!blocksWalk(a))return;
   var box=Viewer.footprint(a);if(!box)return;
-  // Skip objects above or below the camera body, such as ceiling fans and low floor trims.
-  var objectBottom=num(box.minZ,0),objectTop=num(box.maxZ,objectBottom);
-  if(objectTop<=bodyBottom||objectBottom>=bodyTop)return;
-  var candidate={minX:box.minX+offset.x,maxX:box.maxX+offset.x,minZ:-box.maxY+offset.z,maxZ:-box.minY+offset.z};
+  // Vertical extents let collision checks follow the camera across floor levels.
+  var candidate={minX:box.minX+offset.x,maxX:box.maxX+offset.x,minZ:-box.maxY+offset.z,maxZ:-box.minY+offset.z,minY:num(box.minZ,0)+num(offset.y,0),maxY:num(box.maxZ,0)+num(offset.y,0)};
   // Include perimeter and internal wall segments. The floor regions stop movement outside
   // the building, while real gaps in these wall segments form traversable doorways.
   var cx=(candidate.minX+candidate.maxX)/2,cz=(candidate.minZ+candidate.maxZ)/2;
