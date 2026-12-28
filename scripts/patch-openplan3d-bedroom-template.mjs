@@ -358,7 +358,7 @@ if (!libraryPage.includes(historyTargetMarker)) {
 if (!libraryPage.includes('data-tk-history-drawer')) {
   const stateAnchor = '  let showTemplateModal = $state(false);';
   if (!libraryPage.includes(stateAnchor)) throw new Error('History drawer state insertion point not found');
-  libraryPage = libraryPage.replace(stateAnchor, stateAnchor + "\\n  let showHistoryDrawer = $state(false);");
+  libraryPage = libraryPage.replace(stateAnchor, stateAnchor + "\n  let showHistoryDrawer = $state(false);");
   const drawerAnchor = '  {#if actionDialog}';
   if (!libraryPage.includes(drawerAnchor)) throw new Error('History drawer insertion point not found');
   libraryPage = libraryPage.replace(drawerAnchor, `  {#if showHistoryDrawer}
