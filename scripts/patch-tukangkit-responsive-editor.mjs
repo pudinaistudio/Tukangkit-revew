@@ -155,7 +155,7 @@ patch('src/lib/components/viewer3d/ThreeViewer.svelte', (source) => {
 
 // CSS is isolated behind an explicit effective-layout attribute. Laptop CSS remains untouched.
 patch('src/app.css', (source) => {
-  const marker = '/* TUKANGKIT_ANDROID_LAYOUT_V1 */';
+  const marker = '/* TUKANGKIT_ANDROID_LAYOUT_V2 */';
   if (source.includes(marker)) return source;
   const css = [
     '',
@@ -188,7 +188,28 @@ patch('src/app.css', (source) => {
     '@media (prefers-reduced-motion: reduce) { html[data-tk-layout-effective="android"] [data-tk-build-drawer] { transition: none !important; } }',
     ''
   ].join('\n');
-  return source + css;
+  const v2 = [
+    '',
+    marker,
+    '/* Android: one bottom drawer in portrait AND landscape; never consume a permanent side rail. */',
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { inset: auto 0 0 !important; width: 100vw !important; max-width: 100vw !important; height: min(58dvh, 520px) !important; max-height: 78dvh !important; transform: translateY(105%) !important; border-radius: 18px 18px 0 0 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer][data-open="true"] { transform: translateY(0) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div { border-radius: 18px 18px 0 0 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-backdrop] { inset: 3rem 0 0 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-plan-properties] { position: fixed !important; left: 8px !important; right: 8px !important; top: max(56px, calc(env(safe-area-inset-top) + 48px)) !important; bottom: auto !important; width: auto !important; max-width: none !important; max-height: min(27dvh, 220px) !important; overflow-y: auto !important; z-index: 70 !important; padding: 8px 10px !important; border: 1px solid rgba(100,116,139,.45) !important; border-radius: 12px !important; box-shadow: 0 6px 22px rgba(0,0,0,.18) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-plan-properties] h3 { margin-bottom: 6px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-plan-properties] .space-y-3 { gap: 6px !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { top: auto !important; right: 50% !important; bottom: max(10px, env(safe-area-inset-bottom)) !important; transform: translateX(50%) !important; align-items: center !important; width: calc(100vw - 20px) !important; max-width: 520px !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { min-height: 42px !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: 100% !important; max-height: min(48dvh, 360px) !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: max(10px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; }',
+    '}',
+    '/* Laptop layout intentionally remains the original desktop arrangement. */',
+    ''
+  ].join('\\n');
+  return source + css + v2;
 });
 
 console.log('Applied TukangKit responsive editor layout: Laptop preserved; Android uses collapsible 2D and 3D tool drawers.');
