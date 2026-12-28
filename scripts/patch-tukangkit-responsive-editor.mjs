@@ -82,17 +82,13 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
       '              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Pilih tata letak tanpa mengganti mesin, fitur, atau data proyek.</p>',
       '            </div>',
       '            <div class="grid gap-2">',
-
-
-
+      '              <button type="button" data-tk-layout-choice="android" aria-pressed={tukangKitLayoutMode === \'android\'} onclick={() => setTukangKitLayoutMode(\'android\')} class="flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors {tukangKitLayoutMode === \'android\' ? \'border-blue-500 bg-blue-50 dark:bg-blue-900/20\' : \'border-gray-200 dark:border-gray-600\'}">',
+      '                <span><strong class="block text-sm text-gray-800 dark:text-gray-100">HP</strong><small class="text-xs text-gray-500 dark:text-gray-400">Gunakan laci dan kanvas luas pada orientasi potret maupun lanskap.</small></span>',
+      '                <span aria-hidden="true" class="text-blue-600">{tukangKitLayoutMode === \'android\' ? \'●\' : \'○\'}</span>',
       '              </button>',
       '              <button type="button" data-tk-layout-choice="laptop" aria-pressed={tukangKitLayoutMode === \'laptop\'} onclick={() => setTukangKitLayoutMode(\'laptop\')} class="flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors {tukangKitLayoutMode === \'laptop\' ? \'border-blue-500 bg-blue-50 dark:bg-blue-900/20\' : \'border-gray-200 dark:border-gray-600\'}">',
       '                <span><strong class="block text-sm text-gray-800 dark:text-gray-100">Laptop</strong><small class="text-xs text-gray-500 dark:text-gray-400">Pertahankan tata letak editor layar besar.</small></span>',
       '                <span aria-hidden="true" class="text-blue-600">{tukangKitLayoutMode === \'laptop\' ? \'●\' : \'○\'}</span>',
-      '              </button>',
-      '              <button type="button" data-tk-layout-choice="android" aria-pressed={tukangKitLayoutMode === \'android\'} onclick={() => setTukangKitLayoutMode(\'android\')} class="flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors {tukangKitLayoutMode === \'android\' ? \'border-blue-500 bg-blue-50 dark:bg-blue-900/20\' : \'border-gray-200 dark:border-gray-600\'}">',
-      '                <span><strong class="block text-sm text-gray-800 dark:text-gray-100">HP</strong><small class="text-xs text-gray-500 dark:text-gray-400">Gunakan laci dan kanvas luas pada orientasi potret maupun lanskap.</small></span>',
-      '                <span aria-hidden="true" class="text-blue-600">{tukangKitLayoutMode === \'android\' ? \'●\' : \'○\'}</span>',
       '              </button>',
       '            </div>',
       '            <p class="text-xs text-gray-500 dark:text-gray-400">Pilihan tersimpan di perangkat ini. Pilih mode HP atau Laptop sesuai perangkat yang sedang digunakan.</p>',
