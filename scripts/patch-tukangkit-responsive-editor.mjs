@@ -69,7 +69,9 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
   }
 
   if (!source.includes("{:else if activeTab === 'layout'}")) {
-    const aiContentAnchor = "        {:else if activeTab === 'ai'}";
+    const aiContentAnchor = source.includes("        {:else if activeTab === 'ai' && !$embedUi.active}")
+      ? "        {:else if activeTab === 'ai' && !$embedUi.active}"
+      : "        {:else if activeTab === 'ai'}";
     if (!source.includes(aiContentAnchor)) throw new Error('SettingsDialog layout content insertion point not found');
     const layoutContent = [
       "        {:else if activeTab === 'layout'}",
@@ -166,7 +168,7 @@ patch('src/app.css', (source) => {
     'html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div > div:last-child { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(12px, env(safe-area-inset-bottom)); }',
     'html[data-tk-layout-effective="android"] [data-plan-properties] { position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: 100vw !important; max-width: 100vw !important; max-height: min(40dvh, 360px) !important; z-index: 55 !important; border-radius: 16px 16px 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }',
     'html[data-tk-layout-effective="android"] [data-properties-empty] { display: none !important; }',
-    'html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: max(12px, env(safe-area-inset-bottom)) !important; left: max(12px, env(safe-area-inset-left)) !important; }',
+    'html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { display: flex !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; left: max(12px, env(safe-area-inset-left)) !important; }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: absolute !important; top: max(8px, env(safe-area-inset-top)) !important; right: max(8px, env(safe-area-inset-right)) !important; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: calc(100vw - 16px); }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { display: inline-flex !important; min-height: 42px; }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-content { display: none !important; width: min(15rem, calc(100vw - 16px)); max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 12px; background: rgba(10,16,22,.88); backdrop-filter: blur(10px); box-shadow: 0 8px 28px rgba(0,0,0,.3); }',
