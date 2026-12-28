@@ -298,7 +298,7 @@ const libraryPageFile = 'src/routes/+page.svelte';
 let libraryPage = readFileSync(libraryPageFile, 'utf8');
 const historyButtonMarker = 'data-tk-project-history';
 if (!libraryPage.includes(historyButtonMarker)) {
-  const newButtonEnd = '          {$t('library.new')}\n        </button>';
+  const newButtonEnd = "          {$t('library.new')}\n        </button>";
   if (!libraryPage.includes(newButtonEnd)) throw new Error('Project library New Project button anchor not found');
   libraryPage = libraryPage.replace(newButtonEnd, newButtonEnd + `
         <button
