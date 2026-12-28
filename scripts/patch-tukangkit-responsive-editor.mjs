@@ -27,7 +27,8 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
       "  let tukangKitLayoutMode = $state<TukangKitLayoutMode>('auto');",
       "  function syncTukangKitLayoutMode() {",
       "    const narrow = window.innerWidth < 768;",
-      "    const effective = tukangKitLayoutMode === 'auto' ? (narrow ? 'android' : 'laptop') : tukangKitLayoutMode;",
+      "    // Phone-sized screens always use Android layout; a saved laptop preference must not bring back side rails.
+      const effective = narrow ? 'android' : (tukangKitLayoutMode === 'android' ? 'android' : 'laptop');",
       "    document.documentElement.dataset.tkLayoutMode = tukangKitLayoutMode;",
       "    document.documentElement.dataset.tkLayoutEffective = effective;",
       "  }",
@@ -165,7 +166,8 @@ patch('src/app.html', (source) => {
     '\t\t\t\tfunction apply() {',
     '\t\t\t\t\tvar mode = "auto";',
     '\t\t\t\t\ttry { var saved = localStorage.getItem("tukangkit-editor-layout-mode"); if (saved === "android" || saved === "laptop" || saved === "auto") mode = saved; } catch (e) {}',
-    '\t\t\t\t\tvar effective = mode === "auto" ? (window.innerWidth < 768 ? "android" : "laptop") : mode;',
+    '\t\t\t\t\tvar narrow = window.innerWidth < 768;
+    '					var effective = narrow ? "android" : (mode === "android" ? "android" : "laptop");',
     '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutMode = mode;',
     '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutEffective = effective;',
     '\t\t\t\t}',
