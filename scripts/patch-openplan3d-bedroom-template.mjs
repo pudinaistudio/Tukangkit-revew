@@ -359,3 +359,59 @@ writeFileSync(libraryPageFile, libraryPage);
 
 // The old inline scroll target is intentionally omitted; History is now a drawer.
 writeFileSync(libraryPageFile, libraryPage);
+
+
+
+// TukangKit: use the full dynamic Android viewport for both editor modes and the History drawer.
+const viewportEditorFile = 'src/routes/editor/+page.svelte';
+let viewportEditor = readFileSync(viewportEditorFile, 'utf8');
+const editorRoot = '  <div class="h-screen flex flex-col overflow-hidden">';
+if (!viewportEditor.includes('data-tk-editor-viewport')) {
+  if (!viewportEditor.includes(editorRoot)) throw new Error('Editor viewport root not found');
+  viewportEditor = viewportEditor.replace(editorRoot, '  <div data-tk-editor-viewport class="tk-editor-viewport flex flex-col overflow-hidden">');
+}
+viewportEditor = viewportEditor.replace(
+  'class="flex flex-1 overflow-hidden isolate"',
+  'class="flex min-h-0 flex-1 overflow-hidden isolate"'
+);
+writeFileSync(viewportEditorFile, viewportEditor);
+
+if (!libraryPage.includes('data-tk-history-drawer')) throw new Error('History drawer markup missing');
+libraryPage = libraryPage.replace(
+  'class="h-full w-full max-w-xl overflow-y-auto bg-gray-50 shadow-2xl dark:bg-slate-900"',
+  'class="flex h-full min-h-0 w-full max-w-3xl flex-col bg-gray-50 shadow-2xl dark:bg-slate-900"'
+);
+libraryPage = libraryPage.replace(
+  'class="space-y-3 p-4"',
+  'class="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"'
+);
+writeFileSync(libraryPageFile, libraryPage);
+
+const viewportCssMarker = '/* TUKANGKIT_FULL_DYNAMIC_VIEWPORT_V1 */';
+if (!appCss.includes(viewportCssMarker)) {
+  appCss += `
+
+${viewportCssMarker}
+/* Android browser chrome changes the visible viewport; use the dynamic viewport
+   so both 2D and 3D canvases extend to the actual bottom of the phone screen. */
+html, body, #svelte {
+  min-height: 100%;
+}
+.tk-editor-viewport {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.tk-editor-viewport > :nth-child(2) {
+  min-height: 0;
+  flex: 1 1 0%;
+}
+[data-tk-history-drawer] {
+  height: 100vh;
+  height: 100dvh;
+}
+`;
+  writeFileSync(appCssFile, appCss);
+}
