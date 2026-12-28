@@ -21,7 +21,7 @@ function contains(stair,x,z,margin){
 }
 function heightAt(stair,x,z){
  if(!stair||!stair.ok)return null;
- var axis=stair.axis||'z',coordinate=axis==='x'?Number(x):Number(z);
+ var axis=stair.axis||'z',coordinate=axis==='x'?Number(x):Number(z===undefined?x:z);
  if(!Number.isFinite(coordinate))return null;
  var min=axis==='x'?stair.minX:stair.minZ,max=axis==='x'?stair.maxX:stair.maxZ;
  if(coordinate<min||coordinate>max)return null;
