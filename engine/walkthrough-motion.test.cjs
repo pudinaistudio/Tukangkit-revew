@@ -5,6 +5,8 @@ let p={x:0,z:0,yaw:0};
 p=room.move(p,{forward:1},.05);
 assert.ok(p.z<0,'forward moves toward the camera-facing direction');
 assert.ok(Math.abs(p.x)<1e-9,'forward movement does not drift sideways');
+let reverse={x:0,z:0,yaw:0};reverse=room.move(reverse,{forward:-1},.05);assert.ok(reverse.z>0,'backward input moves in reverse');
+let turned={x:0,z:0,yaw:0};turned=room.move(turned,{turn:1},.05);assert.ok(turned.yaw>0,'turn input rotates the camera');
 const wall=motion.create({bounds:{minX:-1,maxX:1,minZ:-1,maxZ:1},radius:.2,speed:4});
 let edge={x:0,z:0,yaw:0};
 for(let i=0;i<20;i++)edge=wall.move(edge,{forward:1},.05);
