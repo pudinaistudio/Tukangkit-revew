@@ -62,10 +62,10 @@ Viewer.prototype.startWalkthrough=function(){
  this.setCutaway(true);this.controls.enabled=false;this.controls.enableRotate=false;this.controls.enablePan=false;this.controls.enableZoom=false;
  this._walkSpace=space;this._walkPosition={x:space.start.x,z:space.start.z,y:space.floorY,yaw:0,pitch:0};this._walkInput={forward:0,strafe:0,turn:0};this._walkActive=true;
  var floorY=space.floorY;
- var eyeY=floorY+space.eyeHeight+this.group.position.y;
+ var eyeY=floorY+space.eyeHeight;
  this.camera.position.set(space.start.x,eyeY,space.start.z);this._applyWalkLook();
  var self=this,last=0;
- this._walkTick=function(now){if(!self._walkActive)return;var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;self._walkPosition=space.motion.move(self._walkPosition,self._walkInput,dt);self.camera.position.x=self._walkPosition.x;self.camera.position.z=self._walkPosition.z;self._applyWalkLook();self.renderer.render(self.scene,self.camera);self._walkRaf=requestAnimationFrame(self._walkTick);};
+ this._walkTick=function(now){if(!self._walkActive)return;var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;self._walkPosition=space.motion.move(self._walkPosition,self._walkInput,dt);self.camera.position.x=self._walkPosition.x;self.camera.position.y=self._walkPosition.y+space.eyeHeight;self.camera.position.z=self._walkPosition.z;self._applyWalkLook();self.renderer.render(self.scene,self.camera);self._walkRaf=requestAnimationFrame(self._walkTick);};
  this._walkRaf=requestAnimationFrame(this._walkTick);return {ok:true,message:'Walkthrough aktif. Tahan tombol arah untuk berjalan; geser area model untuk melihat sekeliling.'};
 };
 Viewer.prototype._applyWalkLook=function(){
