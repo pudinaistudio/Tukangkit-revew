@@ -20,4 +20,4 @@ let sliding={x:.75,z:0,yaw:0};
 for(let i=0;i<10;i++)sliding=slide.move(sliding,{forward:1,strafe:1},.05);
 assert.ok(sliding.z<0,'diagonal input moves forward');
 assert.ok(sliding.x<=.900001,'diagonal input respects side boundaries');
-console.log('walkthrough-motion: 4 checks passed');
+console.log('walkthrough-motion: 6 checks passed');
