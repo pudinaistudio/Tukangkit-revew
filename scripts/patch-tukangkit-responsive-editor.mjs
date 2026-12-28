@@ -183,7 +183,7 @@ patch('src/lib/components/sidebar/PropertiesPanel.svelte', (source) => {
   if (!source.includes('let tkPropertiesOpen = $state(true);')) {
     const stateAnchor = "  let { is3D = false }: { is3D?: boolean } = $props();";
     if (!source.includes(stateAnchor)) throw new Error('PropertiesPanel state anchor not found');
-    source = source.replace(stateAnchor, stateAnchor + "\\n  let tkPropertiesOpen = $state(true);\\n  $effect(() => { if (selId || selRoomId) tkPropertiesOpen = true; });");
+    source = source.replace(stateAnchor, stateAnchor + "\n  let tkPropertiesOpen = $state(true);\n  $effect(() => { if (selId || selRoomId) tkPropertiesOpen = true; });");
   }
   const panelStart = '<div data-plan-properties class="';
   if (!source.includes('data-tk-properties-toggle')) {
@@ -194,8 +194,8 @@ patch('src/lib/components/sidebar/PropertiesPanel.svelte', (source) => {
       '    <span class="text-xs font-semibold text-gray-600 dark:text-gray-200">Pengaturan objek</span>',
       '    <button type="button" data-tk-properties-toggle aria-expanded={tkPropertiesOpen} onclick={() => tkPropertiesOpen = !tkPropertiesOpen} class="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-slate-700">{tkPropertiesOpen ? "Tutup" : "Buka pengaturan"}</button>',
       '  </div>'
-    ].join('\\n');
-    source = source.replace(marker, toggle + '\\n' + marker);
+    ].join('\n');
+    source = source.replace(marker, toggle + '\n' + marker);
   }
   const fieldset = '<fieldset disabled={$viewOnly} class="m-0 min-w-0 border-0 p-0">';
   if (!source.includes('class:hidden={!tkPropertiesOpen}')) {
