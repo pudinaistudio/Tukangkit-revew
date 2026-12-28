@@ -463,3 +463,19 @@ patch('src/app.html', (source) => {
 });;
 
 console.log('Applied TukangKit responsive editor layout: Laptop preserved; Android uses collapsible 2D and 3D tool drawers.');
+
+
+// Prevent the resize grip from inheriting the drawer's full-height child rule.
+patch('src/app.css', (source) => {
+  const fix = '/* TUKANGKIT_PANEL_HANDLE_SIZE_FIX */';
+  if (source.includes(fix)) return source;
+  return source + [
+    '',
+    fix,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { height: 22px !important; min-height: 22px !important; max-height: 22px !important; width: 100% !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { height: 22px !important; min-height: 22px !important; max-height: 22px !important; flex: 0 0 22px !important; }',
+    '}',
+    ''
+  ].join('\\n');
+});
