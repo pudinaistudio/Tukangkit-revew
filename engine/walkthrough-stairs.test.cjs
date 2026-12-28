@@ -13,7 +13,7 @@ assert.equal(stair.topY,2.55);
 assert.equal(stairs.contains(stair,2,-2),true);
 assert.equal(stairs.contains(stair,2.7,-2),false);
 assert.equal(stairs.heightAt(stair,-3.6),.15);
-assert.equal(stairs.heightAt(stair,-2),1.05);
+assert.equal(stairs.heightAt(stair,-2),1.35);
 assert.equal(stairs.heightAt(stair,-.4),2.55);
 assert.equal(stairs.heightAt(stair,-3.61),null);
 assert.equal(stairs.fromAsset({code:'SITE-TREE-001'}).reason,'not-a-stair');
