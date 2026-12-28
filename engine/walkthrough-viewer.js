@@ -52,6 +52,7 @@ function makeWalkSpace(viewer){
  return {ok:true,motion:motion,start:start,eyeHeight:clampEye(num(d.thickness,.1)),floorY:floorY,bounds:bounds,regionCount:floorRegions.length,stairCount:stairLinks.length};
 }
 function clampEye(floorThickness){return Math.max(1.35,Math.min(1.72,1.62-floorThickness*.15));}
+function smoothElevation(current,target,dt,rate){current=num(current,target);target=num(target,current);var alpha=Math.max(0,Math.min(1,num(dt,0)*Math.max(0,num(rate,12))));return current+(target-current)*alpha;}
 Viewer.prototype.startWalkthrough=function(){
  if(!this.ready)return {ok:false,message:'Model 3D belum siap.'};
  if(this.moveMode)this.setMoveMode(false);
@@ -64,7 +65,7 @@ Viewer.prototype.startWalkthrough=function(){
  var eyeY=floorY+space.eyeHeight;this._walkCameraY=eyeY;
  this.camera.position.set(space.start.x,eyeY,space.start.z);this._applyWalkLook();
  var self=this,last=0;
- this._walkTick=function(now){if(!self._walkActive)return;var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;self._walkPosition=space.motion.move(self._walkPosition,self._walkInput,dt);self.camera.position.x=self._walkPosition.x;var targetEyeY=self._walkPosition.y+space.eyeHeight;self._walkCameraY+= (targetEyeY-self._walkCameraY)*Math.min(1,dt*12);self.camera.position.y=self._walkCameraY;self.camera.position.z=self._walkPosition.z;self._applyWalkLook();self.renderer.render(self.scene,self.camera);self._walkRaf=requestAnimationFrame(self._walkTick);};
+ this._walkTick=function(now){if(!self._walkActive)return;var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;self._walkPosition=space.motion.move(self._walkPosition,self._walkInput,dt);self.camera.position.x=self._walkPosition.x;var targetEyeY=self._walkPosition.y+space.eyeHeight;self._walkCameraY=smoothElevation(self._walkCameraY,targetEyeY,dt,12);self.camera.position.y=self._walkCameraY;self.camera.position.z=self._walkPosition.z;self._applyWalkLook();self.renderer.render(self.scene,self.camera);self._walkRaf=requestAnimationFrame(self._walkTick);};
  this._walkRaf=requestAnimationFrame(this._walkTick);return {ok:true,message:'Walkthrough aktif. Tahan tombol arah untuk berjalan; geser area model untuk melihat sekeliling.'};
 };
 Viewer.prototype._applyWalkLook=function(){
@@ -83,5 +84,5 @@ Viewer.prototype.stopWalkthrough=function(){
 };
 var originalDispose=Viewer.prototype.dispose;
 Viewer.prototype.dispose=function(){if(this._walkActive)this.stopWalkthrough();if(originalDispose)originalDispose.call(this);};
-Viewer.createWalkSpace=makeWalkSpace;
+Viewer.createWalkSpace=makeWalkSpace;Viewer.smoothElevation=smoothElevation;
 })();
