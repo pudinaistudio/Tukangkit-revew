@@ -101,8 +101,8 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
   return source;
 });
 
-// Keep the existing 2D drawer behavior on laptop. On Android it becomes a bottom sheet
-// in portrait and a compact side drawer in landscape; selecting a tool still closes it.
+// Keep the existing 2D drawer behavior on laptop. On Android it becomes the reference-style
+// bottom sheet in both orientations; selecting a tool still closes it.
 patch('src/routes/editor/+page.svelte', (source) => {
   if (!source.includes('data-tk-build-drawer')) {
     const panel = '<div class="h-full max-md:fixed max-md:left-0 max-md:top-12 max-md:bottom-0 max-md:h-auto max-md:z-50 max-md:shadow-2xl max-md:transition-transform max-md:duration-200 {buildPanelOpen ? \'\' : \'max-md:-translate-x-full\'}">';
@@ -133,7 +133,7 @@ patch('src/lib/components/viewer3d/ThreeViewer.svelte', (source) => {
     const toolbar = '<div class="tk-walkthrough-toolbar absolute top-4 right-4 z-50 flex gap-1.5">';
     if (!source.includes(toolbar)) throw new Error('3D toolbar wrapper anchor not found after Walkthrough patch');
     const replacement = [
-      '<div class="tk-3d-tools-drawer absolute top-4 right-4 z-50" data-open={tk3dToolsOpen}>',
+      '<div class="tk-3d-tools-drawer absolute bottom-4 left-4 z-50" data-open={tk3dToolsOpen}>',
       '    <button type="button" data-tk-3d-tools-toggle aria-expanded={tk3dToolsOpen} onclick={() => tk3dToolsOpen = !tk3dToolsOpen} class="tk-3d-tools-toggle items-center gap-2 rounded-lg bg-black/80 px-3 py-2 text-sm font-medium text-white shadow-lg">',
       '      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
       '      Tools 3D',
@@ -238,7 +238,7 @@ patch('src/app.css', (source) => {
     'html[data-tk-layout-effective="android"] [data-plan-properties] { position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: 100vw !important; max-width: 100vw !important; max-height: min(40dvh, 360px) !important; z-index: 55 !important; border-radius: 16px 16px 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }',
     'html[data-tk-layout-effective="android"] [data-properties-empty] { display: none !important; }',
     'html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { display: flex !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; left: max(12px, env(safe-area-inset-left)) !important; }',
-    'html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: absolute !important; top: max(8px, env(safe-area-inset-top)) !important; right: max(8px, env(safe-area-inset-right)) !important; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: calc(100vw - 16px); }',
+    'html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: auto !important; right: auto !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; left: max(12px, env(safe-area-inset-left)) !important; z-index: 80 !important; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; max-width: calc(100vw - 16px); },
     'html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { display: inline-flex !important; min-height: 42px; }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-content { display: none !important; width: min(15rem, calc(100vw - 16px)); max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 12px; background: rgba(10,16,22,.88); backdrop-filter: blur(10px); box-shadow: 0 8px 28px rgba(0,0,0,.3); }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }',
@@ -269,11 +269,11 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-plan-properties] { position: fixed !important; left: 8px !important; right: 8px !important; top: auto !important; bottom: 8px !important; width: auto !important; max-width: none !important; max-height: min(38dvh, 300px) !important; overflow-y: auto !important; z-index: 70 !important; padding: 8px 10px !important; border: 1px solid rgba(100,116,139,.45) !important; border-radius: 12px !important; box-shadow: 0 6px 22px rgba(0,0,0,.18) !important; }',
     '  html[data-tk-layout-effective="android"] [data-plan-properties] h3 { margin-bottom: 6px !important; }',
     '  html[data-tk-layout-effective="android"] [data-plan-properties] .space-y-3 { gap: 6px !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { top: max(8px, env(safe-area-inset-top)) !important; right: max(8px, env(safe-area-inset-right)) !important; bottom: auto !important; transform: none !important; align-items: flex-end !important; width: auto !important; max-width: calc(100vw - 16px) !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { top: auto !important; right: auto !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; left: max(12px, env(safe-area-inset-left)) !important; transform: none !important; flex-direction: column-reverse !important; align-items: flex-start !important; width: auto !important; max-width: calc(100vw - 16px) !important; },
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { min-height: 42px !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: min(15rem, calc(100vw - 16px)) !important; max-height: min(58dvh, 420px) !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: max(10px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: max(12px, env(safe-area-inset-bottom)) !important; left: max(12px, env(safe-area-inset-left)) !important; transform: none !important; }',
     '}',
     '/* Laptop layout intentionally remains the original desktop arrangement. */',
     ''
