@@ -10,7 +10,7 @@ function makeWalkSpace(viewer){
  if(length<1||depth<1)return {ok:false,message:'Ukuran lantai belum cukup untuk memulai Walkthrough.'};
  var radius=.18,halfX=length/2-thickness-radius,halfZ=depth/2-thickness-radius;
  if(halfX<=radius||halfZ<=radius)return {ok:false,message:'Ruangan terlalu sempit untuk kamera Walkthrough.'};
- var bounds={minX:-halfX,maxX:halfX,minZ:-halfZ,maxZ:halfZ},offset=viewer.group.position,obstacles=[];
+ var offset=viewer.group.position,floorCenterX=num(p.x,0)+offset.x,floorCenterZ=-num(p.y,0)+offset.z,bounds={minX:floorCenterX-halfX,maxX:floorCenterX+halfX,minZ:floorCenterZ-halfZ,maxZ:floorCenterZ+halfZ},obstacles=[];
  viewer.instances.forEach(function(a){
   if(a.code!=='DIND-BATA-001')return;
   var box=Viewer.footprint(a);if(!box)return;
@@ -21,10 +21,10 @@ function makeWalkSpace(viewer){
   if(cx>bounds.minX+.15&&cx<bounds.maxX-.15&&cz>bounds.minZ+.15&&cz<bounds.maxZ-.15)obstacles.push(candidate);
  });
  var motion=Motion.create({bounds:bounds,obstacles:obstacles,radius:radius,speed:1.65,turnSpeed:2.15});
- var start={x:0,z:0},found=!motion.isBlocked(start.x,start.z);
+ var start={x:floorCenterX,z:floorCenterZ},found=!motion.isBlocked(start.x,start.z);
  if(!found){
   for(var ring=.25;ring<Math.min(length,depth)/2&&!found;ring+=.25){
-   for(var angle=0;angle<Math.PI*2;angle+=Math.PI/8){var x=Math.cos(angle)*ring,z=Math.sin(angle)*ring;if(!motion.isBlocked(x,z)){start={x:x,z:z};found=true;break;}}
+   for(var angle=0;angle<Math.PI*2;angle+=Math.PI/8){var x=floorCenterX+Math.cos(angle)*ring,z=floorCenterZ+Math.sin(angle)*ring;if(!motion.isBlocked(x,z)){start={x:x,z:z};found=true;break;}}
   }
  }
  if(!found)return {ok:false,message:'Tidak ditemukan posisi awal yang aman di dalam ruangan.'};
@@ -51,7 +51,7 @@ Viewer.prototype._applyWalkLook=function(){
  var direction=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
  this.camera.lookAt(this.camera.position.clone().add(direction));this.camera.updateMatrixWorld(true);
 };
-Viewer.prototype.setWalkInput=function(key,value){if(!this._walkActive||!this._walkInput)return;if(Object.prototype.hasOwnProperty.call(this._walkInput,key))this._walkInput[key]=value?1:0;};
+Viewer.prototype.setWalkInput=function(key,value){if(!this._walkActive||!this._walkInput)return;if(Object.prototype.hasOwnProperty.call(this._walkInput,key))this._walkInput[key]=Math.max(-1,Math.min(1,num(value,0)));};
 Viewer.prototype.lookWalk=function(dx,dy){if(!this._walkActive||!this._walkPosition)return;this._walkPosition.yaw-=num(dx,0)*.0045;this._walkPosition.pitch=Math.max(-.48,Math.min(.48,this._walkPosition.pitch-num(dy,0)*.0035));this._applyWalkLook();};
 Viewer.prototype.stopWalkthrough=function(){
  if(!this._walkActive)return {ok:true,active:false};
