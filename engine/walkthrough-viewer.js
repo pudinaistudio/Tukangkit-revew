@@ -41,7 +41,7 @@ function makeWalkSpace(viewer){
   var cx=(candidate.minX+candidate.maxX)/2,cz=(candidate.minZ+candidate.maxZ)/2;
   if(cx>=bounds.minX-.25&&cx<=bounds.maxX+.25&&cz>=bounds.minZ-.25&&cz<=bounds.maxZ+.25)obstacles.push(candidate);
  });
- var motion=Motion.create({regions:floorRegions,stairs:stairLinks,obstacles:obstacles,radius:radius,speed:1.35,turnSpeed:2.15,defaultY:floorY,bodyBottom:bodyBottom,bodyTop:bodyTop,elevationAt:function(x,z,currentY){for(var i=0;i<stairLinks.length;i++){var s=stairLinks[i];if(Stairs.contains(s,x,z,radius*.25))return Stairs.heightAt(s,z);}return currentY;}});
+ var motion=Motion.create({regions:floorRegions,stairs:stairLinks,obstacles:obstacles,radius:radius,speed:1.35,turnSpeed:2.15,defaultY:floorY,bodyBottom:bodyBottom,bodyTop:bodyTop,elevationAt:function(x,z,currentY){for(var i=0;i<stairLinks.length;i++){var s=stairLinks[i];if(x>=s.minX&&x<=s.maxX){if(Stairs.contains(s,x,z,0))return Stairs.heightAt(s,z);if(z<s.minZ+radius*1.1&&currentY>s.baseY+.05)return s.topY;if(z>s.maxZ-radius*1.1&&currentY<s.topY-.05)return s.baseY;}}return currentY;}});
  var floorCenterX=num(p.x,0)+offset.x,floorCenterZ=-num(p.y,0)+offset.z;
  var start={x:floorCenterX,z:floorCenterZ},found=!motion.isBlocked(start.x,start.z,floorY);
  if(!found){
