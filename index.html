@@ -779,27 +779,12 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
   <h2>Mesin Denah 3D Baru</h2>
   <p class="hint">Editor 2D/3D generasi baru dalam ruang terpisah. Proyek disimpan lokal di perangkat. Mesin lama tetap tersedia untuk pembanding selama tahap uji.</p>
   <div class="card" style="padding:8px">
-    <iframe title="Editor Denah 3D generasi baru" src="./denah3d-engine/?v=mobile-editor-refresh-20261228f" loading="eager" allow="fullscreen" style="display:block;width:100%;height:100%;min-height:0;flex:1 1 auto;border:0;border-radius:0;background:#fff"></iframe>
+    <iframe title="Editor Denah 3D generasi baru" src="./denah3d-engine/?v=mobile-editor-refresh-20261228g" loading="eager" allow="fullscreen" style="display:block;width:100%;height:100%;min-height:0;flex:1 1 auto;border:0;border-radius:0;background:#fff"></iframe>
   </div>
   <p class="note">Catatan uji: pastikan editor dapat dibuka, membuat denah, memilih/menggeser objek, berpindah tampilan 2D/3D, menyimpan dan membuka kembali proyek di HP.</p>
 </section>
 
-<!-- Persistent controls for the full-screen New Engine workspace. -->
-<div id="tk-new-engine-navigation" aria-label="Navigasi Mesin Baru">
-  <button type="button" id="tk-new-engine-back" aria-label="Kembali ke halaman utama" title="Kembali" onclick="document.querySelector('nav button[data-t=\'alat\']')?.click()">‹</button>
-  <button type="button" id="tk-new-engine-settings" aria-label="Pengaturan Mesin Baru" title="Pengaturan" onclick="(()=>{const frame=document.querySelector('#denah3d-baru iframe');const win=frame?.contentWindow;if(win)win.dispatchEvent(new win.Event('open-settings'));})()">
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>
-  </button>
-</div>
-<style>
-#tk-new-engine-navigation{display:none}
-body:has(#denah3d-baru.on) #tk-new-engine-navigation{display:flex;position:fixed;z-index:120;top:max(3px,env(safe-area-inset-top));left:max(3px,env(safe-area-inset-left));right:max(3px,env(safe-area-inset-right));justify-content:space-between;align-items:flex-start;pointer-events:none}
-#tk-new-engine-navigation button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid rgba(148,163,184,.45);border-radius:10px;background:rgba(15,23,42,.58);color:#fff;box-shadow:0 1px 5px rgba(0,0,0,.14);backdrop-filter:blur(5px);opacity:.72;touch-action:manipulation}
-#tk-new-engine-navigation button:active{opacity:1;background:rgba(15,23,42,.88)}
-#tk-new-engine-navigation #tk-new-engine-settings{width:34px;height:34px;padding:6px}
-#tk-new-engine-navigation #tk-new-engine-settings svg{width:19px;height:19px}
-@media (hover:hover){#tk-new-engine-navigation button:hover{opacity:1}}
-</style>
+
 
 <nav aria-label="Navigasi utama">
   <button data-t="denah3d-baru">Mesin Baru</button>
