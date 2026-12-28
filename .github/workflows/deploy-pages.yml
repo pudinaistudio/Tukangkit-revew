@@ -42,6 +42,12 @@ jobs:
       - name: Add TukangKit original two-storey house template
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-tukangkit-two-storey-template.mjs
+      - name: Verify the two-storey template is present
+        working-directory: vendor/openplan3d-upstream
+        run: |
+          grep -q 'Rumah 2 Lantai 6 × 12 m' src/lib/utils/houseTemplates.ts
+          grep -q "level = 1" ../../scripts/patch-tukangkit-two-storey-template.mjs
+          grep -q "stairType: 'straight'" ../../scripts/patch-tukangkit-two-storey-template.mjs
       - name: Build isolated static Denah 3D app
         working-directory: vendor/openplan3d-upstream
         env:
