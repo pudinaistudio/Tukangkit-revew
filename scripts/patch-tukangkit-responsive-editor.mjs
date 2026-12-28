@@ -184,12 +184,12 @@ patch('src/lib/components/toolbar/TopBar.svelte', (source) => {
     const replacement = [
       '  </a>',
       '{:else}',
-      '  <button type="button" data-tk-host-back aria-label="Kembali ke Alat" title="Kembali ke Alat" onclick={() => window.parent.document.querySelector("nav button[data-t=\\'alat\\']")?.click()} class="flex shrink-0 items-center gap-1 text-white/80 hover:text-white text-sm transition-colors px-1.5 py-1 rounded hover:bg-white/10">',
+      '  <button type="button" data-tk-host-back aria-label="Kembali ke Alat" title="Kembali ke Alat" onclick={() => window.parent.document.querySelector("nav button[data-t=alat]")?.click()} class="flex shrink-0 items-center gap-1 text-white/80 hover:text-white text-sm transition-colors px-1.5 py-1 rounded hover:bg-white/10">',
       '    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
       '    <span class="hidden sm:inline">Kembali</span>',
       '  </button>',
       '  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>{/if}'
-    ].join('\\n');
+    ].join('\n');
     source = source.replace(anchor, replacement);
   }
   return source;
