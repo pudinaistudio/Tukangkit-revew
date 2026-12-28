@@ -178,6 +178,33 @@ patch('src/app.html', (source) => {
   return source.replace(anchor, bootstrap + '\n' + anchor);
 });
 
+// Add a compact, reversible properties-panel toggle. Selection stays active while the controls are collapsed.
+patch('src/lib/components/sidebar/PropertiesPanel.svelte', (source) => {
+  if (!source.includes('let tkPropertiesOpen = $state(true);')) {
+    const stateAnchor = "  let { is3D = false }: { is3D?: boolean } = $props();";
+    if (!source.includes(stateAnchor)) throw new Error('PropertiesPanel state anchor not found');
+    source = source.replace(stateAnchor, stateAnchor + "\\n  let tkPropertiesOpen = $state(true);\\n  $effect(() => { if (selId || selRoomId) tkPropertiesOpen = true; });");
+  }
+  const panelStart = '<div data-plan-properties class="';
+  if (!source.includes('data-tk-properties-toggle')) {
+    const marker = '  <!-- Look (stores/viewOnly.ts): the details can be read, not changed. One fieldset turns every control off. -->';
+    if (!source.includes(marker)) throw new Error('PropertiesPanel toggle insertion point not found');
+    const toggle = [
+      '  <div class="sticky top-0 z-10 -mx-1 mb-2 flex items-center justify-between gap-2 rounded-lg bg-white/95 px-2 py-1 shadow-sm dark:bg-slate-900/95" data-tk-properties-header>',
+      '    <span class="text-xs font-semibold text-gray-600 dark:text-gray-200">Pengaturan objek</span>',
+      '    <button type="button" data-tk-properties-toggle aria-expanded={tkPropertiesOpen} onclick={() => tkPropertiesOpen = !tkPropertiesOpen} class="rounded-md border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-slate-700">{tkPropertiesOpen ? "Tutup" : "Buka pengaturan"}</button>',
+      '  </div>'
+    ].join('\\n');
+    source = source.replace(marker, toggle + '\\n' + marker);
+  }
+  const fieldset = '<fieldset disabled={$viewOnly} class="m-0 min-w-0 border-0 p-0">';
+  if (!source.includes('class:hidden={!tkPropertiesOpen}')) {
+    if (!source.includes(fieldset)) throw new Error('PropertiesPanel fieldset anchor not found');
+    source = source.replace(fieldset, '<fieldset disabled={$viewOnly} class="m-0 min-w-0 border-0 p-0" class:hidden={!tkPropertiesOpen}>');
+  }
+  return source;
+});
+
 // CSS is isolated behind an explicit effective-layout attribute. Laptop CSS remains untouched.
 patch('src/app.css', (source) => {
   const marker = '/* TUKANGKIT_ANDROID_LAYOUT_V2 */';
