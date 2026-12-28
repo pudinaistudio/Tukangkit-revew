@@ -13,7 +13,7 @@ function create(options){
  var radius=clamp(number(options.radius,.18),.05,.5);
  var speed=clamp(number(options.speed,1.6),.2,4);
  function blocked(x,z){
-  if(regions.length){var inside=regions.some(function(r){return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;});if(!inside)return true;}
+  if(regions.length){var samples=[[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius],[radius*.7071,radius*.7071],[radius*.7071,-radius*.7071],[-radius*.7071,radius*.7071],[-radius*.7071,-radius*.7071]];var inside=samples.every(function(offset){var sx=x+offset[0],sz=z+offset[1];return regions.some(function(r){return sx>=r.minX&&sx<=r.maxX&&sz>=r.minZ&&sz<=r.maxZ;});});if(!inside)return true;}
   else if(bounds&&(x-radius<bounds.minX||x+radius>bounds.maxX||z-radius<bounds.minZ||z+radius>bounds.maxZ))return true;
   return obstacles.some(function(box){return intersects(x,z,radius,box);});
  }
