@@ -1,5 +1,6 @@
 (function(){
 'use strict';
+var currentStop=null;
 function bind(viewer,stage,toolbar,status){
  if(!viewer||!stage||!toolbar)return;
  var button=document.getElementById('assetWalkthroughToggle');
@@ -16,11 +17,12 @@ function bind(viewer,stage,toolbar,status){
  if(!style){style=document.createElement('style');style.id='assetWalkthroughStyles';style.textContent='#assetWalkthroughControls{display:none;position:absolute;z-index:5;left:10px;right:10px;bottom:48px;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}#assetWalkthroughControls.tk-active{display:flex}#assetWalkthroughControls button{pointer-events:auto;touch-action:none;user-select:none;width:48px;height:48px;border:1px solid #d7e1e9;border-radius:14px;background:#17232ddd;color:#fff;font-size:22px;font-weight:700;box-shadow:0 2px 8px #0006}#assetWalkthroughControls button:active,#assetWalkthroughControls button.tk-held{background:#3278a8}#assetWalkthroughControls .tk-walk-pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px}#assetWalkthroughControls [data-walk=forward]{grid-column:2;grid-row:1}#assetWalkthroughControls [data-walk=strafeLeft]{grid-column:1;grid-row:2}#assetWalkthroughControls [data-walk=back]{grid-column:2;grid-row:2}#assetWalkthroughControls [data-walk=strafeRight]{grid-column:3;grid-row:2}#assetWalkthroughControls .tk-walk-turn{display:flex;gap:6px}.tk-walk-look-hint{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);white-space:nowrap;background:#17232dcc;color:#fff;border-radius:20px;padding:5px 10px;font-size:11px;pointer-events:none}#assetWalkthroughToggle[aria-pressed=true]{background:#286b91;color:#fff;border-color:#7bc6ec}#asset3DStage.tk-walking .asset-3d-hint{color:#fff}#asset3DStage.tk-walking .asset-3d-wrap canvas{cursor:grab}@media(max-width:390px){#assetWalkthroughControls button{width:42px;height:42px}#assetWalkthroughControls .tk-walk-pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px)}}';document.head.appendChild(style);}
  function setStatus(message){if(status)status.textContent=message;}
  function stop(){if(!active)return;active=false;viewer.stopWalkthrough();panel.classList.remove('tk-active');stage.classList.remove('tk-walking');button.setAttribute('aria-pressed','false');button.title='Masuk Walkthrough';button.textContent='🚶';panel.querySelectorAll('button').forEach(function(b){b.classList.remove('tk-held');});setStatus('Walkthrough selesai. Kamera 3D kembali ke tampilan sebelumnya.');}
+ currentStop=stop;
  function start(){var result=viewer.startWalkthrough();if(!result.ok){setStatus(result.message);return;}active=true;panel.classList.add('tk-active');stage.classList.add('tk-walking');button.setAttribute('aria-pressed','true');button.title='Keluar Walkthrough';button.textContent='✕';setStatus(result.message);}
  button.onclick=function(){if(active)stop();else start();};
  panel.querySelectorAll('[data-walk]').forEach(function(b){
   var key=b.getAttribute('data-walk'),map={forward:['forward',1],back:['forward',-1],strafeLeft:['strafe',-1],strafeRight:['strafe',1],turnLeft:['turn',-1],turnRight:['turn',1]},entry=map[key];
-  function press(e){if(!active||!entry)return;e.preventDefault();b.classList.add('tk-held');viewer.setWalkInput(entry[0],entry[1]);}
+  function press(e){if(!active||!entry)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(ignore){}b.classList.add('tk-held');viewer.setWalkInput(entry[0],entry[1]);}
   function release(e){if(e)e.preventDefault();b.classList.remove('tk-held');if(!active||!entry)return;viewer.setWalkInput(entry[0],0);}
   b.onpointerdown=press;b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release;b.oncontextmenu=function(e){e.preventDefault();};
  });
@@ -31,5 +33,5 @@ function bind(viewer,stage,toolbar,status){
  stage.addEventListener('fullscreenchange',function(){if(active&&viewer.resize)viewer.resize();});
  stage.dataset.walkBound='true';
 }
-window.TukangKitWalkthroughUI={bind:bind};
+window.TukangKitWalkthroughUI={bind:bind,stop:function(){if(currentStop)currentStop();}};
 })();
