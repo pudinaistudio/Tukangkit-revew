@@ -24,7 +24,7 @@ function create(options){
    return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ&&(!Number.isFinite(level)||!Number.isFinite(y)||Math.abs(level-y)<=.22);
   });
  }
- function onStair(x,z){return stairs.some(function(s){return x>=s.minX&&x<=s.maxX&&z>=s.minZ-radius&&z<=s.maxZ+radius;});}
+ function onStair(x,z){return stairs.some(function(s){return s.axis==='x'?x>=s.minX-radius&&x<=s.maxX+radius&&z>=s.minZ&&z<=s.maxZ:x>=s.minX&&x<=s.maxX&&z>=s.minZ-radius&&z<=s.maxZ+radius;});}
  function blocked(x,z,y){
   if(regions.length){
    var samples=[[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius],[radius*.7071,radius*.7071],[radius*.7071,-radius*.7071],[-radius*.7071,radius*.7071],[-radius*.7071,-radius*.7071]];
