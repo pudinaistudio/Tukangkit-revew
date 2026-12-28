@@ -95,7 +95,12 @@ jobs:
           page.on('response', response => { if (response.status() >= 400) failures.push('HTTP ' + response.status() + ': ' + response.url()); });
           try {
             await page.goto('http://127.0.0.1:4173' + prefix + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-            // Verify the project library first: History Project belongs beside Templates and New Project.
+            // Dismiss the first-run welcome dialog so the underlying project library can be tested.
+            const welcomeDialog = page.locator('dialog[aria-label="Welcome"]');
+            if (await welcomeDialog.isVisible().catch(() => false)) {
+              await welcomeDialog.evaluate(dialog => dialog.close());
+            }
+            // Verify the project library: History Project belongs beside Templates and New Project.
             const historyButton = page.locator('[data-tk-project-history]');
             await historyButton.waitFor({ state: 'visible', timeout: 30000 });
             await historyButton.click();
@@ -103,8 +108,8 @@ jobs:
             if (failures.length) throw new Error(failures.join('\\n'));
             console.log('PASS: Project library shows History Project beside Templates and New Project.');
 
-            // The engine opens on its welcome/library screen; explicitly enter the editor before canvas checks.
-            await page.getByText('Start from Scratch', { exact: true }).click();
+            // Create Project enters the editor from the library's empty state.
+            await page.getByRole('button', { name: 'Create Project', exact: true }).click();
             await page.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
             await page.waitForTimeout(1500);
             if (failures.length) throw new Error(failures.join('\\n'));
