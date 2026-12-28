@@ -20,7 +20,7 @@ function makeWalkSpace(viewer){
   return {minX:cx-l/2,maxX:cx+l/2,minZ:cz-w/2,maxZ:cz+w/2};
  });
  if(!floorRegions.length)return {ok:false,message:'Bidang lantai Walkthrough tidak ditemukan.'};
- var bounds={minX:Math.min.apply(null,floorRegions.map(function(r){return r.minX;})),maxX:Math.max.apply(null,floorRegions.map(function(r){return r.maxX;})),minZ:Math.min.apply(null,floorRegions.map(function(r){return r.minZ;})),maxZ:Math.max.apply(null,floorRegions.map(function(r){return r.maxZ;})},obstacles=[];
+ var bounds={minX:Math.min.apply(null,floorRegions.map(function(r){return r.minX;})),maxX:Math.max.apply(null,floorRegions.map(function(r){return r.maxX;})),minZ:Math.min.apply(null,floorRegions.map(function(r){return r.minZ;})),maxZ:Math.max.apply(null,floorRegions.map(function(r){return r.maxZ;}))},obstacles=[];
  var bodyBottom=floorY+.08,bodyTop=floorY+1.78;
  function blocksWalk(a){
   var code=String(a.code||'');
