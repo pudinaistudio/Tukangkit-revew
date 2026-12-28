@@ -41,4 +41,12 @@ assert.ok(!narrowDoor.isBlocked(2,1),'camera can occupy a shared boundary betwee
 const narrowGap=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2},{minX:2,maxX:4,minZ:0,maxZ:2}],radius:.18,obstacles:[{minX:1.96,maxX:2.04,minZ:0,maxZ:.7}]});
 assert.ok(narrowGap.isBlocked(2,.78),'camera body radius respects the edge of a narrow doorway opening');
 
-console.log('walkthrough-motion: 12 checks passed');
+const corner=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2}],radius:.2,speed:3});
+assert.ok(corner.isBlocked(.1,.1),'camera radius protects outer floor corners');
+const edgeSlide=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2}],radius:.15,speed:3});
+let edgeWalk={x:.5,z:.5,yaw:Math.PI/2};
+for(let i=0;i<20;i++)edgeWalk=edgeSlide.move(edgeWalk,{forward:1,strafe:-1},.05);
+assert.ok(edgeWalk.x>=.150001,'camera cannot slide through the side edge');
+assert.ok(edgeWalk.z>=.150001,'camera cannot slide through the front edge');
+
+console.log('walkthrough-motion: 14 checks passed');
