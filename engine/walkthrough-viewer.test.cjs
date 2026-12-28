@@ -11,7 +11,7 @@ const viewer={
  ready:true,
  group:{position:{x:0,y:0,z:0}},
  instances:[
-  {id:'room-floor-001',code:'PEL-BET-001',position:{x:0,y:2,z:0},dimensions:{length:4,width:4,thickness:.1}},
+  {id:'room-floor-001',code:'PEL-BET-001',position:{x:0,y:-2,z:0},dimensions:{length:4,width:4,thickness:.1}},
   {id:'upper-floor',code:'PEL-BET-001',position:{x:0,y:5.2,z:2.3},dimensions:{length:4,width:4,thickness:.1}},
   {id:'main-stair',code:'SITE-STAIR-001',position:{x:0,y:1.6,z:.1},rotation:0,dimensions:{width:1.2,depth:3.2,height:2.3}}
  ]
