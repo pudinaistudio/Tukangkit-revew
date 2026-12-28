@@ -115,7 +115,8 @@ jobs:
             }
             // First-time onboarding tip can cover the toolbar; dismiss it before testing exit.
             const gotIt = page.getByRole('button', { name: 'Got it', exact: true });
-            if (await gotIt.isVisible().catch(() => false)) await gotIt.click();
+            // The walkthrough overlay sits above the toolbar, so dismiss its tip via the real DOM click handler.
+            if (await gotIt.isVisible().catch(() => false)) await gotIt.evaluate(button => button.click());
             await walkButton.click();
             if (await walkButton.getAttribute('aria-pressed') !== 'false') {
               throw new Error('Walkthrough button did not exit Walkthrough mode.');
