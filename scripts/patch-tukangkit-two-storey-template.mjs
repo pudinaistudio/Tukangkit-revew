@@ -57,7 +57,8 @@ function createTukangKitTwoStoreySixByTwelve(): Project {
   const uBedBottom = wall(300, 350, 600, 350);
   const uBathRight = wall(200, 0, 200, 220);
   const uBathBottom = wall(0, 220, 200, 220);
-  const uBed3TopWall = wall(0, 350, 300, 350);\n  const uBed3Bottom = wall(0, 760, 300, 760);
+  const uBed3TopWall = wall(0, 350, 300, 350);
+  const uBed3Bottom = wall(0, 760, 300, 760);
   const uBed3Right = wall(300, 350, 300, 760);
   const uMasterTop = wall(0, 820, 600, 820);
   const uWalls = [uTop, uRight, uBottom, uLeft, uBedRight, uBedBottom, uBathRight, uBathBottom, uBed3TopWall, uBed3Bottom, uBed3Right, uMasterTop];
