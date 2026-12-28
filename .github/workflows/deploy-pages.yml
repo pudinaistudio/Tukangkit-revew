@@ -95,16 +95,25 @@ jobs:
           page.on('response', response => { if (response.status() >= 400) failures.push('HTTP ' + response.status() + ': ' + response.url()); });
           try {
             await page.goto('http://127.0.0.1:4173' + prefix + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-            const editor = page.frameLocator('iframe[title="Editor Denah 3D generasi baru"]');
-            await editor.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
+            // Verify the project library first: History Project belongs beside Templates and New Project.
+            const historyButton = page.locator('[data-tk-project-history]');
+            await historyButton.waitFor({ state: 'visible', timeout: 30000 });
+            await historyButton.click();
+            await expect(page.locator('#tk-project-history')).toBeInViewport();
+            if (failures.length) throw new Error(failures.join('\\n'));
+            console.log('PASS: Project library shows History Project beside Templates and New Project.');
+
+            // The engine opens on its welcome/library screen; explicitly enter the editor before canvas checks.
+            await page.getByText('Start from Scratch', { exact: true }).click();
+            await page.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
             await page.waitForTimeout(1500);
             if (failures.length) throw new Error(failures.join('\\n'));
-            console.log('PASS: Mesin Baru route loaded, canvas visible, and no browser/network errors.');
+            console.log('PASS: Mesin Baru editor loaded, canvas visible, and no browser/network errors.');
 
             // Android-width regression: the Walkthrough entry must be visible and operable.
             await page.setViewportSize({ width: 390, height: 844 });
-            await editor.getByRole('button', { name: '3D', exact: true }).click();
-            const walkButton = editor.locator('[data-tk-walkthrough-toggle]');
+            await page.getByRole('button', { name: '3D', exact: true }).click();
+            const walkButton = page.locator('[data-tk-walkthrough-toggle]');
             await walkButton.waitFor({ state: 'visible', timeout: 15000 });
             const walkBox = await walkButton.boundingBox();
             if (!walkBox || walkBox.x < 0 || walkBox.x + walkBox.width > 390 || walkBox.y < 0 || walkBox.y + walkBox.height > 844) {
@@ -115,7 +124,7 @@ jobs:
               throw new Error('Walkthrough button did not enter Walkthrough mode.');
             }
             // First-time onboarding tip can cover the toolbar; dismiss it before testing exit.
-            const gotIt = editor.getByRole('button', { name: 'Got it', exact: true });
+            const gotIt = page.getByRole('button', { name: 'Got it', exact: true });
             // The walkthrough overlay sits above the toolbar, so dismiss its tip via the real DOM click handler.
             if (await gotIt.isVisible().catch(() => false)) await gotIt.evaluate(button => button.click());
             // The engine documents ESC as the exit action for active Walkthrough mode.
