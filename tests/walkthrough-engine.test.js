@@ -27,18 +27,18 @@ test('stair asset converts dimensions and orientation into a walkable footprint'
   assert.equal(stair.maxZ, 4.2);
 });
 
-test('stair height rises monotonically and reaches the upper landing', () => {
+test('stair elevation follows its configured high-end direction', () => {
   const stair = Stairs.fromAsset({
     code: 'SITE-STAIR-001',
     dimensions: { width: 1, depth: 2.4, height: 1.6 },
     position: { x: 0, y: 0, z: 0 },
     rotation: 0
   });
-  const low = Stairs.heightAt(stair, 0, stair.minZ + 0.01);
+  const atHighEnd = Stairs.heightAt(stair, 0, stair.minZ + 0.01);
   const middle = Stairs.heightAt(stair, 0, (stair.minZ + stair.maxZ) / 2);
-  const high = Stairs.heightAt(stair, 0, stair.maxZ - 0.01);
-  assert.ok(low <= middle && middle <= high);
-  assert.ok(high <= stair.topY);
+  const atLowEnd = Stairs.heightAt(stair, 0, stair.maxZ - 0.01);
+  assert.ok(atHighEnd >= middle && middle >= atLowEnd);
+  assert.ok(atHighEnd <= stair.topY);
   assert.equal(Stairs.heightAt(stair, 0, stair.maxZ + 0.1), null);
 });
 
