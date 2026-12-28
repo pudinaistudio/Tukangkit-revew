@@ -58,7 +58,7 @@ Viewer.prototype.startWalkthrough=function(){
  if(this.moveMode)this.setMoveMode(false);
  var space=makeWalkSpace(this);if(!space.ok)return space;
  if(this._walkActive)this.stopWalkthrough();
- this._walkSaved={position:this.camera.position.clone(),quaternion:this.camera.quaternion.clone(),target:this.controls.target.clone(),cutaway:this.cutaway,wireframe:this.wireframe,near:this.camera.near,far:this.camera.far};
+ this._walkSaved={position:this.camera.position.clone(),quaternion:this.camera.quaternion.clone(),target:this.controls.target.clone(),cutaway:this.cutaway,wireframe:this.wireframe,near:this.camera.near,far:this.camera.far,controls:{enabled:this.controls.enabled,enableRotate:this.controls.enableRotate,enablePan:this.controls.enablePan,enableZoom:this.controls.enableZoom}};
  this.setCutaway(true);this.controls.enabled=false;this.controls.enableRotate=false;this.controls.enablePan=false;this.controls.enableZoom=false;
  this._walkSpace=space;this._walkPosition={x:space.start.x,z:space.start.z,y:space.floorY,yaw:0,pitch:0};this._walkInput={forward:0,strafe:0,turn:0};this._walkActive=true;
  var floorY=space.floorY;
@@ -78,8 +78,8 @@ Viewer.prototype.lookWalk=function(dx,dy){if(!this._walkActive||!this._walkPosit
 Viewer.prototype.stopWalkthrough=function(){
  if(!this._walkActive)return {ok:true,active:false};
  this._walkActive=false;if(this._walkRaf)cancelAnimationFrame(this._walkRaf);this._walkRaf=0;this._walkInput={forward:0,strafe:0,turn:0};
- var saved=this._walkSaved;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;
- if(saved){if(this.cutaway&&!saved.cutaway)this.setCutaway(false);else if(!saved.cutaway)this.setCutaway(false);else if(saved.cutaway)this.setCutaway(true);this.camera.position.copy(saved.position);this.camera.quaternion.copy(saved.quaternion);this.controls.target.copy(saved.target);this.camera.near=saved.near;this.camera.far=saved.far;this.camera.updateProjectionMatrix();this.controls.update();}
+ var saved=this._walkSaved;
+ if(saved){if(this.cutaway!==saved.cutaway)this.setCutaway(saved.cutaway);if(this.wireframe!==saved.wireframe)this.setWireframe(saved.wireframe);this.camera.position.copy(saved.position);this.camera.quaternion.copy(saved.quaternion);this.controls.target.copy(saved.target);this.camera.near=saved.near;this.camera.far=saved.far;this.camera.updateProjectionMatrix();var controlState=saved.controls||{};this.controls.enabled=controlState.enabled!==undefined?controlState.enabled:true;this.controls.enableRotate=controlState.enableRotate!==undefined?controlState.enableRotate:!this.moveMode;this.controls.enablePan=controlState.enablePan!==undefined?controlState.enablePan:!this.moveMode;this.controls.enableZoom=controlState.enableZoom!==undefined?controlState.enableZoom:true;this.controls.update();}else{this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;}
  this._walkSpace=null;this._walkPosition=null;this._walkCameraY=null;this.renderer.render(this.scene,this.camera);return {ok:true,active:false};
 };
 var originalDispose=Viewer.prototype.dispose;
