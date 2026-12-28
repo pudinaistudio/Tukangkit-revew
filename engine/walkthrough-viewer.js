@@ -64,7 +64,7 @@ Viewer.prototype.startWalkthrough=function(){
  var eyeY=floorY+space.eyeHeight;
  this.camera.position.set(space.start.x,eyeY,space.start.z);this._applyWalkLook();
  var self=this,last=0;
- this._walkTick=function(now){if(!self._walkActive)return;var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;self._walkPosition=space.motion.move(self._walkPosition,self._walkInput,dt);self.camera.position.x=self._walkPosition.x;self.camera.position.y=self._walkPosition.y+space.eyeHeight;self.camera.position.z=self._walkPosition.z;self._applyWalkLook();self.renderer.render(self.scene,self.camera);self._walkRaf=requestAnimationFrame(self._walkTick);};
+ this._walkTick=function(now){if(!self._walkActive)return;var dt=last?Math.min(.05,(now-last)/1000):.016;last=now;self._walkPosition=space.motion.move(self._walkPosition,self._walkInput,dt);self.camera.position.x=self._walkPosition.x;var targetEyeY=self._walkPosition.y+space.eyeHeight;self._walkCameraY+= (targetEyeY-self._walkCameraY)*Math.min(1,dt*12);self.camera.position.y=self._walkCameraY;self.camera.position.z=self._walkPosition.z;self._applyWalkLook();self.renderer.render(self.scene,self.camera);self._walkRaf=requestAnimationFrame(self._walkTick);};
  this._walkRaf=requestAnimationFrame(this._walkTick);return {ok:true,message:'Walkthrough aktif. Tahan tombol arah untuk berjalan; geser area model untuk melihat sekeliling.'};
 };
 Viewer.prototype._applyWalkLook=function(){
@@ -79,7 +79,7 @@ Viewer.prototype.stopWalkthrough=function(){
  this._walkActive=false;if(this._walkRaf)cancelAnimationFrame(this._walkRaf);this._walkRaf=0;this._walkInput={forward:0,strafe:0,turn:0};
  var saved=this._walkSaved;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;
  if(saved){if(this.cutaway&&!saved.cutaway)this.setCutaway(false);else if(!saved.cutaway)this.setCutaway(false);else if(saved.cutaway)this.setCutaway(true);this.camera.position.copy(saved.position);this.camera.quaternion.copy(saved.quaternion);this.controls.target.copy(saved.target);this.camera.near=saved.near;this.camera.far=saved.far;this.camera.updateProjectionMatrix();this.controls.update();}
- this._walkSpace=null;this._walkPosition=null;this.renderer.render(this.scene,this.camera);return {ok:true,active:false};
+ this._walkSpace=null;this._walkPosition=null;this._walkCameraY=null;this.renderer.render(this.scene,this.camera);return {ok:true,active:false};
 };
 var originalDispose=Viewer.prototype.dispose;
 Viewer.prototype.dispose=function(){if(this._walkActive)this.stopWalkthrough();if(originalDispose)originalDispose.call(this);};
