@@ -311,6 +311,38 @@ if (!libraryPage.includes(historyButtonMarker)) {
           History Project
         </button>`);
 }
+
+/* TukangKit: make deletion directly reachable on touch screens and allow an explicitly
+   confirmed delete to remove the latest stored revision, even if another tab updated it. */
+const datastoreFile = 'src/lib/services/datastore.ts';
+let datastore = readFileSync(datastoreFile, 'utf8');
+const deleteGuard = `          const expected = listed.has(id) ? listed.get(id) : opened.get(id);
+          if (((await request(projects.get(id))) ?? null) !== (expected ?? null)) throw new ProjectConflictError();
+          projects.delete(id);`;
+if (datastore.includes(deleteGuard)) {
+  datastore = datastore.replace(deleteGuard, `          // The user has confirmed deletion for this project ID. Delete the latest
+          // committed revision rather than rejecting because another tab saved a newer revision.
+          projects.delete(id);`);
+  writeFileSync(datastoreFile, datastore);
+}
+const cardInfoAnchor = `              <p class="text-xs text-gray-400 mt-1">{formatDate(project.updatedAt, $locale)}</p>
+            </div>`;
+if (!libraryPage.includes('data-tk-delete-project')) {
+  if (!libraryPage.includes(cardInfoAnchor)) throw new Error('Project card info insertion point not found');
+  libraryPage = libraryPage.replace(cardInfoAnchor, `              <p class="text-xs text-gray-400 mt-1">{formatDate(project.updatedAt, $locale)}</p>
+              <button
+                type="button"
+                data-tk-delete-project={project.id}
+                onclick={() => openAction('delete', project)}
+                class="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500"
+                aria-label={\`Hapus proyek \${project.name || $t('library.untitled')}\`}
+              >
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+                Hapus
+              </button>
+            </div>`);
+}
+
 const historyTargetMarker = 'id="tk-project-history"';
 if (!libraryPage.includes(historyTargetMarker)) {
   const contentAnchor = '  <div class="max-w-5xl mx-auto px-6 py-8">';
