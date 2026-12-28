@@ -57,14 +57,14 @@ function createTukangKitTwoStoreySixByTwelve(): Project {
   const uBedBottom = wall(300, 350, 600, 350);
   const uBathRight = wall(200, 0, 200, 220);
   const uBathBottom = wall(0, 220, 200, 220);
-  const uBed3Top = wall(0, 760, 300, 760);
+  const uBed3TopWall = wall(0, 350, 300, 350);\n  const uBed3Bottom = wall(0, 760, 300, 760);
   const uBed3Right = wall(300, 350, 300, 760);
   const uMasterTop = wall(0, 820, 600, 820);
-  const uWalls = [uTop, uRight, uBottom, uLeft, uBedRight, uBedBottom, uBathRight, uBathBottom, uBed3Top, uBed3Right, uMasterTop];
+  const uWalls = [uTop, uRight, uBottom, uLeft, uBedRight, uBedBottom, uBathRight, uBathBottom, uBed3TopWall, uBed3Bottom, uBed3Right, uMasterTop];
   const uDoors = [
     door(uBedBottom, 450, 'single', 90, true),
     door(uBathBottom, 145, 'single', 80, true),
-    door(uBed3Right, 690, 'single', 90, true),
+    door(uBed3TopWall, 240, 'single', 90, true),
     door(uMasterTop, 300, 'single', 100, true),
   ];
   const uWindows = [
@@ -110,7 +110,7 @@ if (!source.includes("name: '" + templateName + "'")) {
     create: createTukangKitTwoStoreySixByTwelve,
   },
 `;
-  source = source.replace(anchor, anchor + '\\n' + entry);
+  source = source.replace(anchor, anchor + '\n' + entry);
 }
 writeFileSync(file, source);
 console.log('Added TukangKit two-storey 6 × 12 m house template.');
