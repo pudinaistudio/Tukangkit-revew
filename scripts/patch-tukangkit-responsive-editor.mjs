@@ -23,12 +23,12 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
   if (!source.includes('function syncTukangKitLayoutMode()')) {
     const anchor = "let activeTab = $state<'project' | 'dimensions' | 'appearance' | 'layout' | 'ai'>('project');";
     const state = [
-      "  type TukangKitLayoutMode = 'auto' | 'laptop' | 'android';",
-      "  let tukangKitLayoutMode = $state<TukangKitLayoutMode>('auto');",
+      "  type TukangKitLayoutMode = 'android' | 'laptop';",
+      "  let tukangKitLayoutMode = $state<TukangKitLayoutMode>('android');",
       "  function syncTukangKitLayoutMode() {",
-      "    const narrow = window.innerWidth < 768;",
-      "    // Phone-sized screens always use Android layout; a saved laptop preference must not bring back side rails.",
-      "    const effective = narrow ? 'android' : (tukangKitLayoutMode === 'android' ? 'android' : 'laptop');",
+      "",
+      "",
+      "    const effective = tukangKitLayoutMode;",
       "    document.documentElement.dataset.tkLayoutMode = tukangKitLayoutMode;",
       "    document.documentElement.dataset.tkLayoutEffective = effective;",
       "  }",
@@ -40,13 +40,13 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
       "  onMount(() => {",
       "    try {",
       "      const saved = localStorage.getItem('tukangkit-editor-layout-mode');",
-      "      if (saved === 'auto' || saved === 'laptop' || saved === 'android') tukangKitLayoutMode = saved;",
+      "      if (saved === 'laptop' || saved === 'android') tukangKitLayoutMode = saved;",
       "    } catch { /* Automatic responsive layout remains the fallback. */ }",
       "    syncTukangKitLayoutMode();",
-      "    const update = () => syncTukangKitLayoutMode();",
-      "    window.addEventListener('resize', update, { passive: true });",
-      "    window.addEventListener('orientationchange', update);",
-      "    return () => { window.removeEventListener('resize', update); window.removeEventListener('orientationchange', update); };",
+      "",
+      "",
+      "",
+      "    return () => {};",
       "  });"
     ].join('\n');
     source = source.replace(anchor, anchor + '\n\n' + state);
@@ -82,9 +82,9 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
       '              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Pilih tata letak tanpa mengganti mesin, fitur, atau data proyek.</p>',
       '            </div>',
       '            <div class="grid gap-2">',
-      '              <button type="button" data-tk-layout-choice="auto" aria-pressed={tukangKitLayoutMode === \'auto\'} onclick={() => setTukangKitLayoutMode(\'auto\')} class="flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors {tukangKitLayoutMode === \'auto\' ? \'border-blue-500 bg-blue-50 dark:bg-blue-900/20\' : \'border-gray-200 dark:border-gray-600\'}">',
-      '                <span><strong class="block text-sm text-gray-800 dark:text-gray-100">Otomatis</strong><small class="text-xs text-gray-500 dark:text-gray-400">Laptop untuk layar besar, Android untuk layar kecil.</small></span>',
-      '                <span aria-hidden="true" class="text-blue-600">{tukangKitLayoutMode === \'auto\' ? \'●\' : \'○\'}</span>',
+
+
+
       '              </button>',
       '              <button type="button" data-tk-layout-choice="laptop" aria-pressed={tukangKitLayoutMode === \'laptop\'} onclick={() => setTukangKitLayoutMode(\'laptop\')} class="flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors {tukangKitLayoutMode === \'laptop\' ? \'border-blue-500 bg-blue-50 dark:bg-blue-900/20\' : \'border-gray-200 dark:border-gray-600\'}">',
       '                <span><strong class="block text-sm text-gray-800 dark:text-gray-100">Laptop</strong><small class="text-xs text-gray-500 dark:text-gray-400">Pertahankan tata letak editor layar besar.</small></span>',
@@ -95,7 +95,7 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
       '                <span aria-hidden="true" class="text-blue-600">{tukangKitLayoutMode === \'android\' ? \'●\' : \'○\'}</span>',
       '              </button>',
       '            </div>',
-      '            <p class="text-xs text-gray-500 dark:text-gray-400">Pilihan tersimpan di perangkat ini. Mode Otomatis adalah pilihan awal yang disarankan. Pada layar HP, mode Laptop dapat membuat panel terasa sempit.</p>',
+      '            <p class="text-xs text-gray-500 dark:text-gray-400">Pilihan tersimpan di perangkat ini. Ganti mode kapan saja melalui Pengaturan.</p>',
       '          </section>',
       ''
     ].join('\n');
@@ -164,16 +164,16 @@ patch('src/app.html', (source) => {
     '\t\t<script>',
     '\t\t\t(function () {',
     '\t\t\t\tfunction apply() {',
-    '\t\t\t\t\tvar mode = "auto";',
-    '\t\t\t\t\ttry { var saved = localStorage.getItem("tukangkit-editor-layout-mode"); if (saved === "android" || saved === "laptop" || saved === "auto") mode = saved; } catch (e) {}',
-    '\t\t\t\t\tvar narrow = window.innerWidth < 768;',
+    '\t\t\t\t\tvar mode = "android";',
+    '\t\t\t\t\ttry { var saved = localStorage.getItem("tukangkit-editor-layout-mode"); if (saved === "android" || saved === "laptop") mode = saved; } catch (e) {}',
+
     '					var effective = narrow ? "android" : (mode === "android" ? "android" : "laptop");',
     '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutMode = mode;',
     '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutEffective = effective;',
     '\t\t\t\t}',
     '\t\t\t\tapply();',
-    '\t\t\t\twindow.addEventListener("resize", apply, { passive: true });',
-    '\t\t\t\twindow.addEventListener("orientationchange", apply);',
+
+
     '\t\t\t})();',
     '\t\t</script>'
   ].join('\n');
