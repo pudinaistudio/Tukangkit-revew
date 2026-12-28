@@ -99,6 +99,25 @@ jobs:
             await page.waitForTimeout(1500);
             if (failures.length) throw new Error(failures.join('\\n'));
             console.log('PASS: Mesin Baru route loaded, canvas visible, and no browser/network errors.');
+
+            // Android-width regression: the Walkthrough entry must be visible and operable.
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.getByRole('button', { name: '3D', exact: true }).click();
+            const walkButton = page.locator('[data-tk-walkthrough-toggle]');
+            await walkButton.waitFor({ state: 'visible', timeout: 15000 });
+            const walkBox = await walkButton.boundingBox();
+            if (!walkBox || walkBox.x < 0 || walkBox.x + walkBox.width > 390 || walkBox.y < 0 || walkBox.y + walkBox.height > 844) {
+              throw new Error('Walkthrough button is not fully visible in the Android-width 3D toolbar.');
+            }
+            await walkButton.click();
+            if (await walkButton.getAttribute('aria-pressed') !== 'true') {
+              throw new Error('Walkthrough button did not enter Walkthrough mode.');
+            }
+            await walkButton.click();
+            if (await walkButton.getAttribute('aria-pressed') !== 'false') {
+              throw new Error('Walkthrough button did not exit Walkthrough mode.');
+            }
+            console.log('PASS: Walkthrough button is visible and toggles on Android-width 3D view.');
           } catch (error) {
             console.error('FAIL: ' + error.message);
             console.error('Page title: ' + await page.title().catch(() => 'unavailable'));
