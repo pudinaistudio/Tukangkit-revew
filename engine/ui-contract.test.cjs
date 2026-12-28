@@ -45,7 +45,7 @@ const sectionIds = new Set(
   Array.from(html.matchAll(/<section\b[^>]*\bid=["']([^"']+)["'][^>]*>/gi), match => match[1])
 );
 const navButtons = Array.from(html.matchAll(/<button\b([^>]*\bdata-t=["']([^"']+)["'][^>]*)>([\s\S]*?)<\/button>/gi));
-assert.ok(navButtons.length >= 5, 'Navigasi utama harus menyediakan lima jalur inti.');
+assert.ok(navButtons.length >= 3, 'Navigasi utama harus menyediakan tiga tab inti Mesin Baru, RAB, dan Alat.');
 for (const match of navButtons) {
   const target = match[2];
   assert.ok(sectionIds.has(target), 'Tujuan navigasi tidak memiliki section: ' + target);
