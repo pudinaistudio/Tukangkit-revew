@@ -49,4 +49,32 @@ for(let i=0;i<20;i++)edgeWalk=edgeSlide.move(edgeWalk,{forward:1,strafe:-1},.05)
 assert.ok(edgeWalk.x>=.150001,'camera cannot slide through the side edge');
 assert.ok(edgeWalk.z>=.150001,'camera cannot slide through the front edge');
 
-console.log('walkthrough-motion: 14 checks passed');
+
+const levelAware=motion.create({
+ regions:[
+  {minX:0,maxX:2,minZ:0,maxZ:2,floorY:0},
+  {minX:0,maxX:2,minZ:-3,maxZ:-1,floorY:2.4}
+ ],
+ stairs:[{ok:true,minX:.5,maxX:1.5,minZ:-1,maxZ:0,baseY:0,topY:2.4,depth:1,steps:8}],
+ radius:.12,speed:1.35,defaultY:0,
+ elevationAt:function(x,z,y){return x>=.5&&x<=1.5&&z>=-1&&z<=0?Math.floor(Math.min(1,Math.max(0,-z))*8+1e-9)*.3:y;}
+});
+let climb={x:1,z:.5,y:0,yaw:0};
+for(let i=0;i<55;i++)climb=levelAware.move(climb,{forward:1},.05);
+assert.ok(climb.z< -1,'walkthrough can leave the stair onto the upper landing');
+assert.ok(climb.y>=2.39&&climb.y<=2.41,'camera elevation follows the stair to the upper floor');
+let upperWalk=levelAware.move(climb,{forward:1},.05);
+assert.ok(Math.abs(upperWalk.y-climb.y)<1e-9,'camera remains at upper-floor elevation after leaving the stair');
+const wrongLevel=motion.create({regions:[{minX:0,maxX:2,minZ:-2,maxZ:0,floorY:2.4}],radius:.12});
+assert.ok(wrongLevel.isBlocked(1,-1,0),'upper floor cannot be entered from a lower elevation without a stair');
+const sideApproach=motion.create({
+ regions:[{minX:0,maxX:2,minZ:0,maxZ:2,floorY:0}],
+ stairs:[{ok:true,minX:.5,maxX:1.5,minZ:-1,maxZ:0,baseY:0,topY:2.4,depth:1,steps:8}],
+ radius:.12
+});
+assert.ok(sideApproach.isBlocked(.2,-.1,0),'camera cannot enter a stair from outside its safe width');
+const levelObstacle=motion.create({obstacles:[{minX:0,maxX:2,minZ:0,maxZ:2,minY:2.2,maxY:3}],radius:.12,bodyBottom:.08,bodyTop:1.78});
+assert.equal(levelObstacle.isBlocked(1,1,0),false,'upper-floor obstacle does not block a camera below it');
+assert.equal(levelObstacle.isBlocked(1,1,2.4),true,'upper-floor obstacle blocks the camera at its own level');
+
+console.log('walkthrough-motion: 20 checks passed');
