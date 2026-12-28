@@ -182,7 +182,7 @@ patch('src/app.css', (source) => {
     '}',
     'html[data-tk-layout-effective="laptop"] [data-tk-build-backdrop] { display: none !important; }',
     'html[data-tk-layout-effective="laptop"] [data-tk-build-drawer] { position: relative !important; inset: auto !important; width: 256px !important; height: 100% !important; max-height: none !important; transform: none !important; transition: none !important; z-index: auto !important; border-radius: 0 !important; box-shadow: none !important; }',
-    'html[data-tk-layout-effective="laptop"] [data-plan-properties] { position: relative !important; inset: auto !important; width: 256px !important; max-height: none !important; border-radius: 0 !important; box-shadow: none !important; }',
+    'html[data-tk-layout-effective="laptop"] [data-plan-properties] { position: relative !important; inset: auto !important; max-height: none !important; border-radius: 0 !important; box-shadow: none !important; }',
     'html[data-tk-layout-effective="laptop"] .tk-3d-tools-toggle { display: none !important; }',
     'html[data-tk-layout-effective="laptop"] .tk-3d-tools-content { display: flex !important; }',
     '@media (prefers-reduced-motion: reduce) { html[data-tk-layout-effective="android"] [data-tk-build-drawer] { transition: none !important; } }',
