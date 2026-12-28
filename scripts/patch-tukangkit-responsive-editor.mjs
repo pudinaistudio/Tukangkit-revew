@@ -156,26 +156,26 @@ patch('src/lib/components/viewer3d/ThreeViewer.svelte', (source) => {
 // Set the responsive layout before first paint; SettingsDialog may not be mounted when the editor opens.
 patch('src/app.html', (source) => {
   if (source.includes('TUKANGKIT_LAYOUT_BOOTSTRAP')) return source;
-  const anchor = '\\t\\t%sveltekit.head%';
+  const anchor = '\t\t%sveltekit.head%';
   if (!source.includes(anchor)) throw new Error('app.html head insertion point not found');
   const bootstrap = [
-    '\\t\\t<!-- TUKANGKIT_LAYOUT_BOOTSTRAP -->',
-    '\\t\\t<script>',
-    '\\t\\t\\t(function () {',
-    '\\t\\t\\t\\tfunction apply() {',
-    '\\t\\t\\t\\t\\tvar mode = "auto";',
-    '\\t\\t\\t\\t\\ttry { var saved = localStorage.getItem("tukangkit-editor-layout-mode"); if (saved === "android" || saved === "laptop" || saved === "auto") mode = saved; } catch (e) {}',
-    '\\t\\t\\t\\t\\tvar effective = mode === "auto" ? (window.innerWidth < 768 ? "android" : "laptop") : mode;',
-    '\\t\\t\\t\\t\\tdocument.documentElement.dataset.tkLayoutMode = mode;',
-    '\\t\\t\\t\\t\\tdocument.documentElement.dataset.tkLayoutEffective = effective;',
-    '\\t\\t\\t\\t}',
-    '\\t\\t\\t\\tapply();',
-    '\\t\\t\\t\\twindow.addEventListener("resize", apply, { passive: true });',
-    '\\t\\t\\t\\twindow.addEventListener("orientationchange", apply);',
-    '\\t\\t\\t})();',
-    '\\t\\t</script>'
-  ].join('\\n');
-  return source.replace(anchor, bootstrap + '\\n' + anchor);
+    '\t\t<!-- TUKANGKIT_LAYOUT_BOOTSTRAP -->',
+    '\t\t<script>',
+    '\t\t\t(function () {',
+    '\t\t\t\tfunction apply() {',
+    '\t\t\t\t\tvar mode = "auto";',
+    '\t\t\t\t\ttry { var saved = localStorage.getItem("tukangkit-editor-layout-mode"); if (saved === "android" || saved === "laptop" || saved === "auto") mode = saved; } catch (e) {}',
+    '\t\t\t\t\tvar effective = mode === "auto" ? (window.innerWidth < 768 ? "android" : "laptop") : mode;',
+    '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutMode = mode;',
+    '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutEffective = effective;',
+    '\t\t\t\t}',
+    '\t\t\t\tapply();',
+    '\t\t\t\twindow.addEventListener("resize", apply, { passive: true });',
+    '\t\t\t\twindow.addEventListener("orientationchange", apply);',
+    '\t\t\t})();',
+    '\t\t</script>'
+  ].join('\n');
+  return source.replace(anchor, bootstrap + '\n' + anchor);
 });
 
 // CSS is isolated behind an explicit effective-layout attribute. Laptop CSS remains untouched.
