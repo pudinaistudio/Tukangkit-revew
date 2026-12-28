@@ -4,7 +4,7 @@ var Viewer=window.TukangKit3DViewer,Motion=window.TukangKitWalkthroughMotion,THR
 if(!Viewer||!Motion||!THREE)return;
 function num(v,f){var n=Number(v);return Number.isFinite(n)?n:f;}
 function makeWalkSpace(viewer){
- var floor=viewer.instances.find(function(a){return a.id==='room-floor-001';});
+ var floor=viewer.instances.find(function(a){return a.id==='room-floor-001';})||viewer.instances.filter(function(a){return a.code==='PEL-BET-001'&&a.dimensions&&num(a.dimensions.length,0)>1&&num(a.dimensions.width,0)>1;}).sort(function(a,b){return num(b.dimensions.length,0)*num(b.dimensions.width,0)-num(a.dimensions.length,0)*num(a.dimensions.width,0);})[0];
  if(!floor)return {ok:false,message:'Walkthrough membutuhkan lantai ruangan yang sudah terbentuk.'};
  var d=floor.dimensions||{},p=floor.position||{},length=num(d.length,0),depth=num(d.width,0),wall=viewer.instances.find(function(a){return a.code==='DIND-BATA-001';}),thickness=wall?num(wall.dimensions&&wall.dimensions.thickness,.12):.12;
  if(length<1||depth<1)return {ok:false,message:'Ukuran lantai belum cukup untuk memulai Walkthrough.'};
