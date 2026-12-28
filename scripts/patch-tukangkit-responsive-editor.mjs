@@ -91,11 +91,11 @@ patch('src/lib/components/toolbar/SettingsDialog.svelte', (source) => {
       '                <span aria-hidden="true" class="text-blue-600">{tukangKitLayoutMode === \'laptop\' ? \'●\' : \'○\'}</span>',
       '              </button>',
       '              <button type="button" data-tk-layout-choice="android" aria-pressed={tukangKitLayoutMode === \'android\'} onclick={() => setTukangKitLayoutMode(\'android\')} class="flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors {tukangKitLayoutMode === \'android\' ? \'border-blue-500 bg-blue-50 dark:bg-blue-900/20\' : \'border-gray-200 dark:border-gray-600\'}">',
-      '                <span><strong class="block text-sm text-gray-800 dark:text-gray-100">Android</strong><small class="text-xs text-gray-500 dark:text-gray-400">Gunakan laci dan kanvas luas pada orientasi potret maupun lanskap.</small></span>',
+      '                <span><strong class="block text-sm text-gray-800 dark:text-gray-100">HP</strong><small class="text-xs text-gray-500 dark:text-gray-400">Gunakan laci dan kanvas luas pada orientasi potret maupun lanskap.</small></span>',
       '                <span aria-hidden="true" class="text-blue-600">{tukangKitLayoutMode === \'android\' ? \'●\' : \'○\'}</span>',
       '              </button>',
       '            </div>',
-      '            <p class="text-xs text-gray-500 dark:text-gray-400">Pilihan tersimpan di perangkat ini. Ganti mode kapan saja melalui Pengaturan.</p>',
+      '            <p class="text-xs text-gray-500 dark:text-gray-400">Pilihan tersimpan di perangkat ini. Pilih mode HP atau Laptop sesuai perangkat yang sedang digunakan.</p>',
       '          </section>',
       ''
     ].join('\n');
@@ -167,7 +167,7 @@ patch('src/app.html', (source) => {
     '\t\t\t\t\tvar mode = "android";',
     '\t\t\t\t\ttry { var saved = localStorage.getItem("tukangkit-editor-layout-mode"); if (saved === "android" || saved === "laptop") mode = saved; } catch (e) {}',
 
-    '					var effective = narrow ? "android" : (mode === "android" ? "android" : "laptop");',
+    '\t\t\t\t\tvar effective = mode;',
     '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutMode = mode;',
     '\t\t\t\t\tdocument.documentElement.dataset.tkLayoutEffective = effective;',
     '\t\t\t\t}',
