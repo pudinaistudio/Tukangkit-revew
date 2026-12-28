@@ -35,4 +35,10 @@ let wallStop={x:1.8,z:.25,yaw:Math.PI/2};
 for(let i=0;i<10;i++)wallStop=doorwayWall.move(wallStop,{forward:1},.05);
 assert.ok(wallStop.x<2,'solid partition segments block movement while unbuilt door gaps remain passable');
 
-console.log('walkthrough-motion: 9 checks passed');
+const narrowDoor=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2},{minX:2,maxX:4,minZ:0,maxZ:2}],radius:.18});
+assert.ok(narrowDoor.isBlocked(1.9,1.9),'camera radius cannot hang over the outer floor edge');
+assert.ok(!narrowDoor.isBlocked(2,1),'camera can occupy a shared boundary between touching floor regions');
+const narrowGap=motion.create({regions:[{minX:0,maxX:2,minZ:0,maxZ:2},{minX:2,maxX:4,minZ:0,maxZ:2}],radius:.18,obstacles:[{minX:1.96,maxX:2.04,minZ:0,maxZ:.7}]});
+assert.ok(narrowGap.isBlocked(2,.78),'camera body radius respects the edge of a narrow doorway opening');
+
+console.log('walkthrough-motion: 12 checks passed');
