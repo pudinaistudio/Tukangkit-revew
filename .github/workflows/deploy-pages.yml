@@ -101,9 +101,14 @@ jobs:
             const historyButton = page.locator('[data-tk-project-history]');
             await historyButton.waitFor({ state: 'visible', timeout: 30000 });
             await historyButton.click();
-            await expect(page.locator('#tk-project-history')).toBeInViewport();
+            const historyDrawer = page.locator('[data-tk-history-drawer]');
+            await expect(historyDrawer).toBeVisible();
+            await expect(historyDrawer.getByRole('heading', { name: 'History Project' })).toBeVisible();
+            await expect(historyDrawer.getByText('Belum ada proyek tersimpan.')).toBeVisible();
+            await historyDrawer.getByRole('button', { name: 'Tutup History Project' }).click();
+            await expect(historyDrawer).toHaveCount(0);
             if (failures.length) throw new Error(failures.join('\\n'));
-            console.log('PASS: Project library shows History Project beside Templates and New Project.');
+            console.log('PASS: History Project opens as a drawer and closes correctly.');
 
             // Create Project enters the editor from the library's empty state.
             await page.getByRole('button', { name: 'Create Project', exact: true }).click();
