@@ -283,88 +283,100 @@ patch('src/app.css', (source) => {
 
 
 
-// Android-only draggable height handle for the 2D and 3D tool controls.
-// The handle adjusts a shared CSS offset and persists only this presentation preference.
+// Add a second, independent handle inside each open tools panel.
+// Keep the existing icon-position handle untouched.
 patch('src/app.css', (source) => {
-  if (source.includes('TUKANGKIT_TOOLS_DRAG_HANDLE_CSS')) return source;
+  const marker = '/* TUKANGKIT_TOOLS_PANEL_RESIZE_V2 */';
+  if (source.includes(marker)) return source;
   return source + [
     '',
-    '/* TUKANGKIT_TOOLS_DRAG_HANDLE_CSS */',
-    'html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: var(--tk-tools-bottom, max(12px, env(safe-area-inset-bottom))) !important; }',
-    'html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { bottom: var(--tk-tools-bottom, max(12px, env(safe-area-inset-bottom))) !important; }',
-    'html[data-tk-layout-effective="android"] .tk-tools-height-handle { position: fixed !important; left: 50% !important; bottom: calc(var(--tk-tools-bottom, 12px) + 54px) !important; transform: translateX(-50%) !important; z-index: 95 !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 58px !important; height: 25px !important; border: 1px solid rgba(255,255,255,.45) !important; border-radius: 999px !important; background: rgba(20,30,42,.88) !important; color: white !important; box-shadow: 0 2px 10px rgba(0,0,0,.28) !important; touch-action: none !important; cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }',
-    'html[data-tk-layout-effective="android"] .tk-tools-height-handle::before { content: ""; width: 25px; height: 4px; border-radius: 99px; background: currentColor; opacity: .9; box-shadow: 0 -5px 0 -1px currentColor, 0 5px 0 -1px currentColor; }',
-    'html[data-tk-layout-effective="laptop"] .tk-tools-height-handle { display: none !important; }',
+    marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { height: var(--tk-2d-drawer-height, min(58dvh, 520px)) !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { max-height: var(--tk-3d-drawer-height, min(58dvh, 420px)) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { position: fixed !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { position: sticky !important; top: 0 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { display: flex; align-items: center; justify-content: center; height: 22px; min-height: 22px; width: 100%; z-index: 12; background: rgba(30,41,59,.92); color: white; border-radius: 10px 10px 0 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: ns-resize; }',
+    '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle::after { content: ""; width: 38px; height: 4px; border-radius: 99px; background: currentColor; opacity: .9; box-shadow: 0 -5px 0 -1px currentColor, 0 5px 0 -1px currentColor; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { padding-top: 22px !important; }',
+    '  html[data-tk-layout-effective="laptop"] .tk-tools-panel-resize-handle { display: none !important; }',
+    '}',
     ''
-  ].join('\n');
+  ].join('\\n');
 });
 
 patch('src/app.html', (source) => {
-  if (source.includes('TUKANGKIT_TOOLS_DRAG_HANDLE')) return source;
-  const anchor = '\t\t%sveltekit.head%';
-  if (!source.includes(anchor)) throw new Error('app.html drag-handle insertion point not found');
+  const marker = 'TUKANGKIT_TOOLS_PANEL_RESIZE_V2';
+  if (source.includes(marker)) return source;
+  const anchor = '\\t\\t%sveltekit.head%';
+  if (!source.includes(anchor)) throw new Error('app.html panel-resize insertion point not found');
   const script = [
-    '\t\t<!-- TUKANGKIT_TOOLS_DRAG_HANDLE -->',
-    '\t\t<script>',
-    '\t\t(function () {',
-    '\t\t  var key = "tukangkit-tools-bottom-offset";',
-    '\t\t  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }',
-    '\t\t  function applySaved() {',
-    '\t\t    var value = 12;',
-    '\t\t    try { var saved = Number(localStorage.getItem(key)); if (Number.isFinite(saved) && saved >= 8) value = saved; } catch (e) {}',
-    '\t\t    document.documentElement.style.setProperty("--tk-tools-bottom", value + "px");',
-    '\t\t  }',
-    '\t\t  function install(selector, id) {',
-    '\t\t    var target = document.querySelector(selector);',
-    '\t\t    if (!target || document.querySelector("[data-tk-tools-height-handle=\'" + id + "\']")) return;',
-    '\t\t    var handle = document.createElement("div");',
-    '\t\t    handle.className = "tk-tools-height-handle";',
-    '\t\t    handle.dataset.tkToolsHeightHandle = id;',
-    '\t\t    handle.setAttribute("role", "slider");',
-    '\t\t    handle.setAttribute("aria-label", "Geser untuk mengatur ketinggian tombol Tools");',
-    '\t\t    handle.setAttribute("aria-orientation", "vertical");',
-    '\t\t    handle.setAttribute("tabindex", "0");',
-    '\t\t    handle.title = "Tarik naik atau turun untuk mengatur posisi Tools";',
-    '\t\t    document.body.appendChild(handle);',
-    '\t\t    var dragging = false;',
-    '\t\t    handle.addEventListener("pointerdown", function (event) {',
-    '\t\t      if (document.documentElement.dataset.tkLayoutEffective !== "android") return;',
-    '\t\t      dragging = true; handle.setPointerCapture(event.pointerId); event.preventDefault(); event.stopPropagation();',
-    '\t\t    });',
-    '\t\t    handle.addEventListener("pointermove", function (event) {',
-    '\t\t      if (!dragging) return;',
-    '\t\t      var offset = clamp(window.innerHeight - event.clientY - 66, 8, Math.max(8, window.innerHeight - 110));',
-    '\t\t      document.documentElement.style.setProperty("--tk-tools-bottom", offset + "px");',
-    '\t\t      handle.setAttribute("aria-valuenow", String(Math.round(offset)));',
-    '\t\t      event.preventDefault(); event.stopPropagation();',
-    '\t\t    });',
-    '\t\t    function finish() {',
-    '\t\t      if (!dragging) return; dragging = false;',
-    '\t\t      var current = getComputedStyle(document.documentElement).getPropertyValue("--tk-tools-bottom").trim();',
-    '\t\t      try { localStorage.setItem(key, String(parseFloat(current) || 12)); } catch (e) {}',
-    '\t\t    }',
-    '\t\t    handle.addEventListener("pointerup", finish);',
-    '\t\t    handle.addEventListener("pointercancel", finish);',
-    '\t\t    handle.addEventListener("keydown", function (event) {',
-    '\t\t      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;',
-    '\t\t      var current = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tk-tools-bottom")) || 12;',
-    '\t\t      var next = clamp(current + (event.key === "ArrowUp" ? 12 : -12), 8, Math.max(8, window.innerHeight - 110));',
-    '\t\t      document.documentElement.style.setProperty("--tk-tools-bottom", next + "px");',
-    '\t\t      try { localStorage.setItem(key, String(next)); } catch (e) {}',
-    '\t\t      event.preventDefault();',
-    '\t\t    });',
-    '\t\t  }',
-    '\t\t  function scan() {',
-    '\t\t    if (document.documentElement.dataset.tkLayoutEffective !== "android") return;',
-    '\t\t    install("[data-tk-tools-toggle], .tk-3d-tools-drawer", "shared");',
-    '\t\t  }',
-    '\t\t  applySaved();',
-    '\t\t  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();',
-    '\t\t  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-tk-layout-effective"] });',
-    '\t\t})();',
-    '\t\t</script>'
-  ].join('\n');
-  return source.replace(anchor, script + '\n' + anchor);
-});
+    '\\t\\t<!-- TUKANGKIT_TOOLS_PANEL_RESIZE_V2 -->',
+    '\\t\\t<script>',
+    '\\t\\t(function () {',
+    '\\t\\t  var keys = { twoD: "tukangkit-tools-panel-height-2d", threeD: "tukangkit-tools-panel-height-3d" };',
+    '\\t\\t  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }',
+    '\\t\\t  function mobile() { return document.documentElement.dataset.tkLayoutEffective === "android" && window.matchMedia("(max-width: 767px)").matches; }',
+    '\\t\\t  function saved(key, fallback, max) { try { var n = Number(localStorage.getItem(key)); if (Number.isFinite(n) && n > 0) return clamp(n, 140, max); } catch (e) {} return fallback; }',
+    '\\t\\t  function install(target, kind) {',
+    '\\t\\t    if (!target || target.querySelector(":scope > .tk-tools-panel-resize-handle")) return;',
+    '\\t\\t    var is2d = kind === "2d";',
+    '\\t\\t    var key = is2d ? keys.twoD : keys.threeD;',
+    '\\t\\t    var max = Math.floor(window.innerHeight * (is2d ? .78 : .78));',
+    '\\t\\t    var fallback = Math.min(window.innerHeight * .58, is2d ? 520 : 420);',
+    '\\t\\t    var height = saved(key, fallback, max);',
+    '\\t\\t    target.style.setProperty(is2d ? "--tk-2d-drawer-height" : "--tk-3d-drawer-height", height + "px");',
+    '\\t\\t    var handle = document.createElement("div");',
+    '\\t\\t    handle.className = "tk-tools-panel-resize-handle";',
+    '\\t\\t    handle.dataset.panel = kind;',
+    '\\t\\t    handle.setAttribute("role", "slider");',
+    '\\t\\t    handle.setAttribute("aria-label", "Tarik untuk mengatur tinggi panel Tools");',
+    '\\t\\t    handle.setAttribute("aria-orientation", "vertical");',
+    '\\t\\t    handle.setAttribute("aria-valuemin", "140");',
+    '\\t\\t    handle.setAttribute("aria-valuemax", String(max));',
+    '\\t\\t    handle.setAttribute("aria-valuenow", String(Math.round(height)));',
+    '\\t\\t    handle.setAttribute("tabindex", "0");',
+    '\\t\\t    handle.title = "Tarik ke atas untuk memperbesar panel, ke bawah untuk memperkecil";',
+    '\\t\\t    if (is2d) target.insertBefore(handle, target.firstChild); else target.insertBefore(handle, target.firstChild);',
+    '\\t\\t    var startY = 0, startHeight = height, dragging = false;',
+    '\\t\\t    function setHeight(next, persist) {',
+    '\\t\\t      height = clamp(next, 140, Math.max(140, window.innerHeight * .78));',
+    '\\t\\t      target.style.setProperty(is2d ? "--tk-2d-drawer-height" : "--tk-3d-drawer-height", Math.round(height) + "px");',
+    '\\t\\t      handle.setAttribute("aria-valuenow", String(Math.round(height)));',
+    '\\t\\t      if (persist) { try { localStorage.setItem(key, String(Math.round(height))); } catch (e) {} }',
+    '\\t\\t    }',
+    '\\t\\t    handle.addEventListener("pointerdown", function (event) {',
+    '\\t\\t      if (!mobile()) return;',
+    '\\t\\t      dragging = true; startY = event.clientY; startHeight = height;',
+    '\\t\\t      try { handle.setPointerCapture(event.pointerId); } catch (e) {}',
+    '\\t\\t      event.preventDefault(); event.stopPropagation();',
+    '\\t\\t    });',
+    '\\t\\t    handle.addEventListener("pointermove", function (event) {',
+    '\\t\\t      if (!dragging) return;',
+    '\\t\\t      setHeight(startHeight + startY - event.clientY, false);',
+    '\\t\\t      event.preventDefault(); event.stopPropagation();',
+    '\\t\\t    });',
+    '\\t\\t    function finish() { if (!dragging) return; dragging = false; setHeight(height, true); }',
+    '\\t\\t    handle.addEventListener("pointerup", finish);',
+    '\\t\\t    handle.addEventListener("pointercancel", finish);',
+    '\\t\\t    handle.addEventListener("keydown", function (event) {',
+    '\\t\\t      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;',
+    '\\t\\t      setHeight(height + (event.key === "ArrowUp" ? 24 : -24), true); event.preventDefault();',
+    '\\t\\t    });',
+    '\\t\\t  }',
+    '\\t\\t  function scan() {',
+    '\\t\\t    if (!mobile()) return;',
+    '\\t\\t    install(document.querySelector("[data-tk-build-drawer]"), "2d");',
+    '\\t\\t    install(document.querySelector(".tk-3d-tools-content"), "3d");',
+    '\\t\\t  }',
+    '\\t\\t  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();',
+    '\\t\\t  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-tk-layout-effective"] });',
+    '\\t\\t  window.addEventListener("resize", scan);',
+    '\\t\\t})();',
+    '\\t\\t</script>'
+  ].join('\\n');
+  return source.replace(anchor, script + '\\n' + anchor);
+});;
 
 console.log('Applied TukangKit responsive editor layout: Laptop preserved; Android uses collapsible 2D and 3D tool drawers.');
