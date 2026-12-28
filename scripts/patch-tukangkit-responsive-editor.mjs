@@ -208,7 +208,7 @@ patch('src/app.css', (source) => {
     '}',
     '/* Laptop layout intentionally remains the original desktop arrangement. */',
     ''
-  ].join('\\n');
+  ].join('\n');
   return source + css + v2;
 });
 
