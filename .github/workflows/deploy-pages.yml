@@ -42,6 +42,9 @@ jobs:
       - name: Add TukangKit original two-storey house template
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-tukangkit-two-storey-template.mjs
+      - name: Add TukangKit responsive editor layouts
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-tukangkit-responsive-editor.mjs
       - name: Verify the two-storey template is present
         working-directory: vendor/openplan3d-upstream
         run: |
@@ -150,6 +153,40 @@ jobs:
               throw new Error('Escape did not exit Walkthrough mode.');
             }
             console.log('PASS: Walkthrough button is visible, enters mode, and Escape exits on Android-width 3D view.');
+            // Layout preference is part of the same editor; it must not change the project or 2D/3D mode.
+            await page.evaluate(() => window.dispatchEvent(new Event('open-settings')));
+            const settingsDialog = page.locator('dialog').filter({ has: page.locator('[data-tk-layout-tab]') });
+            await settingsDialog.waitFor({ state: 'visible', timeout: 10000 });
+            await settingsDialog.locator('[data-tk-layout-tab]').click();
+            await settingsDialog.locator('[data-tk-layout-choice="android"]').click();
+            if (await page.locator('html').getAttribute('data-tk-layout-effective') !== 'android') throw new Error('Android layout preference did not activate.');
+            await settingsDialog.locator('button').first().click();
+            const threeToolsToggle = page.locator('[data-tk-3d-tools-toggle]');
+            await threeToolsToggle.waitFor({ state: 'visible', timeout: 10000 });
+            await threeToolsToggle.click();
+            await expect(threeToolsToggle).toHaveAttribute('aria-expanded', 'true');
+            await expect(page.locator('.tk-3d-tools-content')).toBeVisible();
+            console.log('PASS: Android layout preference switches without changing editor mode.');
+
+            // Portrait: 2D tools open as a full-width bottom drawer.
+            await page.getByRole('button', { name: '2D', exact: true }).click();
+            const toolsToggle = page.locator('[data-tk-tools-toggle]');
+            await toolsToggle.waitFor({ state: 'visible', timeout: 10000 });
+            await toolsToggle.click();
+            const toolsDrawer = page.locator('[data-tk-build-drawer]');
+            await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
+            let drawerBox = await toolsDrawer.boundingBox();
+            if (!drawerBox || drawerBox.width < 380 || drawerBox.height < 300 || drawerBox.y < 0 || drawerBox.y + drawerBox.height > 844) throw new Error('Android portrait tools drawer does not fit the phone viewport.');
+            console.log('PASS: Android portrait 2D tools open in a full-width bottom drawer.');
+
+            // Landscape: the same drawer becomes a side panel and keeps a useful canvas area visible.
+            await toolsToggle.click();
+            await page.setViewportSize({ width: 844, height: 390 });
+            await toolsToggle.click();
+            await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
+            drawerBox = await toolsDrawer.boundingBox();
+            if (!drawerBox || drawerBox.width < 280 || drawerBox.width > 380 || drawerBox.height < 380 || drawerBox.x < 0) throw new Error('Android landscape tools drawer is not a compact side panel.');
+            console.log('PASS: Android landscape 2D tools open in a compact side drawer.');
           } catch (error) {
             console.error('FAIL: ' + error.message);
             console.error('Page title: ' + await page.title().catch(() => 'unavailable'));
