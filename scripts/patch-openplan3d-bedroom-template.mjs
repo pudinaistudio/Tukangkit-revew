@@ -256,3 +256,38 @@ html.dark select { background-color: #202a32 !important; color: #edf1f4 !importa
 `;
   writeFileSync(appCssFile, appCss);
 }
+
+const walkToolbarCss = "\n/* Keep the Walkthrough entry point visible first in the 3D toolbar on narrow phones. */\n.tk-walkthrough-toolbar {\n  max-width: calc(100% - 2rem);\n  flex-wrap: nowrap;\n  overflow-x: auto;\n  overscroll-behavior-x: contain;\n  scrollbar-width: none;\n}\n.tk-walkthrough-toolbar::-webkit-scrollbar { display: none; }\n.tk-walkthrough-toolbar > button { flex: 0 0 auto; }\n.tk-walkthrough-toggle { order: -1; }\n";
+if (!appCss.includes('Keep the Walkthrough entry point visible first')) {
+  appCss += '\n' + walkToolbarCss;
+  writeFileSync(appCssFile, appCss);
+}
+
+
+// TukangKit: keep Walkthrough reachable in the embedded 3D toolbar on narrow Android screens.
+// The published editor is built from the pinned upstream submodule; patch that source here.
+const threeViewerFile = 'src/lib/components/viewer3d/ThreeViewer.svelte';
+let threeViewer = readFileSync(threeViewerFile, 'utf8');
+if (!threeViewer.includes('data-tk-walkthrough-toggle')) {
+  const walkMarker = '    <!-- Walkthrough Mode Toggle Button -->';
+  const toolbarOpen = '  <div class="absolute top-4 right-4 z-50 flex gap-1.5">';
+  if (!threeViewer.includes(walkMarker) || !threeViewer.includes(toolbarOpen)) {
+    throw new Error('3D Walkthrough toolbar insertion points not found');
+  }
+  const start = threeViewer.indexOf(walkMarker);
+  const end = threeViewer.indexOf('</button>', start);
+  if (end < 0) throw new Error('3D Walkthrough button closing tag not found');
+  let walkButton = threeViewer.slice(start, end + '</button>'.length);
+  threeViewer = threeViewer.slice(0, start) + threeViewer.slice(end + '</button>'.length);
+  walkButton = walkButton.replace('    <!-- Walkthrough Mode Toggle Button -->', '    <!-- TukangKit Walkthrough: placed first so it stays visible on phones -->');
+  walkButton = walkButton.replace('onclick={toggleWalkthroughMode}', 'data-tk-walkthrough-toggle\n      aria-pressed={walkthroughMode}\n      onclick={toggleWalkthroughMode}');
+  walkButton = walkButton.replace('class="p-2 rounded-lg bg-black/70 text-white hover:bg-black/80 transition-colors"', 'class="tk-walkthrough-toggle p-2 rounded-lg bg-black/70 text-white hover:bg-black/80 transition-colors"');
+  threeViewer = threeViewer.replace(toolbarOpen, toolbarOpen + '\n' + walkButton);
+}
+if (!threeViewer.includes('tk-walkthrough-toolbar')) {
+  threeViewer = threeViewer.replace(
+    'class="absolute top-4 right-4 z-50 flex gap-1.5"',
+    'class="tk-walkthrough-toolbar absolute top-4 right-4 z-50 flex gap-1.5"'
+  );
+}
+writeFileSync(threeViewerFile, threeViewer);
