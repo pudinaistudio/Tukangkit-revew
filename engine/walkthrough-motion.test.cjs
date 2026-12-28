@@ -57,7 +57,7 @@ const levelAware=motion.create({
  ],
  stairs:[{ok:true,minX:.5,maxX:1.5,minZ:-1,maxZ:0,baseY:0,topY:2.4,depth:1,steps:8}],
  radius:.12,speed:1.35,defaultY:0,
- elevationAt:function(x,z,y){return x>=.5&&x<=1.5&&z>=-1&&z<=0?Math.floor(Math.min(1,Math.max(0,-z))*8+1e-9)*.3:y;}
+ elevationAt:function(x,z,y){if(x>=.5&&x<=1.5){if(z>=-1&&z<=0)return Math.floor(Math.min(1,Math.max(0,-z))*8+1e-9)*.3;if(z< -1&&y>2)return 2.4;if(z>0&&y<.4)return 0;}return y;}
 });
 let climb={x:1,z:.5,y:0,yaw:0};
 for(let i=0;i<55;i++)climb=levelAware.move(climb,{forward:1},.05);
