@@ -178,6 +178,7 @@ jobs:
             await toolsToggle.click();
             const toolsDrawer = page.locator('[data-tk-build-drawer]');
             await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
+            await page.waitForTimeout(300); // Let the drawer's short slide-in animation finish before measuring its bounds.
             let drawerBox = await toolsDrawer.boundingBox();
             if (!drawerBox || drawerBox.width < 380 || drawerBox.height < 300 || drawerBox.y < 0 || drawerBox.y + drawerBox.height > 844) throw new Error('Android portrait tools drawer does not fit the phone viewport.');
             console.log('PASS: Android portrait 2D tools open in a full-width bottom drawer.');
@@ -187,6 +188,7 @@ jobs:
             await page.setViewportSize({ width: 844, height: 390 });
             await toolsToggle.click();
             await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
+            await page.waitForTimeout(300);
             drawerBox = await toolsDrawer.boundingBox();
             if (!drawerBox || drawerBox.width < 280 || drawerBox.width > 380 || drawerBox.height < 380 || drawerBox.x < 0) throw new Error('Android landscape tools drawer is not a compact side panel.');
             console.log('PASS: Android landscape 2D tools open in a compact side drawer.');
