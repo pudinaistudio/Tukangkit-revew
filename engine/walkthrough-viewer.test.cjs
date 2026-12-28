@@ -30,4 +30,20 @@ assert.ok(Math.abs(upper.y-2.4)<1e-9,'camera stays level while walking on the up
 const noStairViewer={...viewer,instances:viewer.instances.filter(a=>a.code!=='SITE-STAIR-001')};
 const disconnected=Viewer.createWalkSpace(noStairViewer);
 assert.equal(disconnected.stairCount,0,'no stair connector is inferred when no stair asset exists');
-console.log('walkthrough-viewer: 8 checks passed');
+
+const rotatedViewer={
+ ready:true,group:{position:{x:0,y:0,z:0}},
+ instances:[
+  {id:'room-floor-001',code:'PEL-BET-001',position:{x:3.6,y:0,z:0},dimensions:{length:4,width:4,thickness:.1}},
+  {id:'upper-floor',code:'PEL-BET-001',position:{x:-3.6,y:0,z:2.3},dimensions:{length:4,width:4,thickness:.1}},
+  {id:'sideways-stair',code:'SITE-STAIR-001',position:{x:0,y:0,z:.1},rotation:90,dimensions:{width:1.2,depth:3.2,height:2.3}}
+ ]
+};
+const rotatedSpace=Viewer.createWalkSpace(rotatedViewer);
+assert.equal(rotatedSpace.ok,true,rotatedSpace.message);
+let rotatedCamera={x:rotatedSpace.start.x,z:rotatedSpace.start.z,y:rotatedSpace.floorY,yaw:-Math.PI/2};
+for(let i=0;i<80;i++)rotatedCamera=rotatedSpace.motion.move(rotatedCamera,{forward:1},.05);
+assert.ok(rotatedCamera.x< -1.6,'rotated stair leads toward the upper landing along the X axis');
+assert.ok(Math.abs(rotatedCamera.y-2.4)<1e-9,'rotated stair also raises camera to the upper floor');
+
+console.log('walkthrough-viewer: 11 checks passed');
