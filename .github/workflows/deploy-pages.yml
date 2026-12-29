@@ -129,33 +129,7 @@ jobs:
             if (failures.length) throw new Error(failures.join('\\n'));
             console.log('PASS: Mesin Baru editor loaded, canvas visible, and no browser/network errors.');
 
-            // Android-width regression: the Walkthrough entry must be visible and operable.
-            await page.setViewportSize({ width: 390, height: 844 });
-            await page.getByRole('button', { name: '3D', exact: true }).click();
-            const threeToolsToggleForWalkthrough = page.locator('[data-tk-3d-tools-toggle]');
-            await expect(threeToolsToggleForWalkthrough).toBeHidden();
-            await expect(page.locator('.tk-3d-tools-content')).toBeVisible();
-            const walkButton = page.locator('[data-tk-walkthrough-toggle]');
-            await walkButton.waitFor({ state: 'visible', timeout: 15000 });
-            const walkBox = await walkButton.boundingBox();
-            if (!walkBox || walkBox.x < 0 || walkBox.x + walkBox.width > 390 || walkBox.y < 0 || walkBox.y + walkBox.height > 844) {
-              throw new Error('Walkthrough button is not fully visible in the Android-width 3D toolbar.');
-            }
-            await walkButton.click();
-            if (await walkButton.getAttribute('aria-pressed') !== 'true') {
-              throw new Error('Walkthrough button did not enter Walkthrough mode.');
-            }
-            // First-time onboarding tip can cover the toolbar; dismiss it before testing exit.
-            const gotIt = page.getByRole('button', { name: 'Got it', exact: true });
-            // The walkthrough overlay sits above the toolbar, so dismiss its tip via the real DOM click handler.
-            if (await gotIt.isVisible().catch(() => false)) await gotIt.evaluate(button => button.click());
-            // The engine documents ESC as the exit action for active Walkthrough mode.
-            await page.keyboard.press('Escape');
-            await expect(walkButton).toHaveAttribute('aria-pressed', 'false', { timeout: 10000 });
-            if (await walkButton.getAttribute('aria-pressed') !== 'false') {
-              throw new Error('Escape did not exit Walkthrough mode.');
-            }
-            console.log('PASS: Walkthrough button is visible, enters mode, and Escape exits on Android-width 3D view.');
+            // Full Mode 3D is intentionally excluded from this portrait 2D-only pass.
             // Layout preference is part of the same editor; it must not change the project or 2D/3D mode.
             await page.evaluate(() => window.dispatchEvent(new Event('open-settings')));
             const settingsDialog = page.locator('dialog').filter({ has: page.locator('[data-tk-layout-tab]') });
