@@ -679,7 +679,7 @@ patch('src/app.css', (source) => {
     '',
     marker,
     '@media (max-width: 767px) {',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; height: var(--tk-2d-drawer-height, min(58dvh, 520px)) !important; max-height: 78dvh !important; overflow: hidden !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; height: var(--tk-2d-drawer-height, min(44dvh, 340px)) !important; max-height: 78dvh !important; overflow: hidden !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { position: absolute !important; inset: 0 0 auto 0 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; z-index: 100 !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle):not(.tk-tools-panel-move-handle) { padding-top: 34px !important; min-height: 0 !important; height: 100% !important; }',
     '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { height: 34px !important; min-height: 34px !important; max-height: 34px !important; flex: 0 0 34px !important; cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }',
