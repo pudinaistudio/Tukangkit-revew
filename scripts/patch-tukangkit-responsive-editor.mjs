@@ -228,7 +228,7 @@ patch('src/lib/components/toolbar/FloorHeights.svelte', (source) => {
   if (source.includes(marker)) return source;
   const section = '<section aria-label={$t(\'floors.title\')} class="space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">';
   if (!source.includes(section)) throw new Error('FloorHeights section anchor not found');
-  source = source.replace(section, section + '\\n  <!-- ' + marker + ' -->\\n  <p class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100"><strong>Posisi lantai dari permukaan tanah (cm).</strong> Isi 0 untuk sejajar tanah, angka positif untuk menaikkan lantai (contoh 300 = 3 meter), dan angka negatif hanya untuk lantai basement.</p>');
+  source = source.replace(section, section + '\n  <!-- ' + marker + ' -->\n  <p class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100"><strong>Posisi lantai dari permukaan tanah (cm).</strong> Isi 0 untuk sejajar tanah, angka positif untuk menaikkan lantai (contoh 300 = 3 meter), dan angka negatif hanya untuk lantai basement.</p>');
   const label = '{$t(\'floors.elevation\')}';
   if (!source.includes(label)) throw new Error('Floor elevation label anchor not found');
   source = source.replace(label, 'Ketinggian permukaan lantai dari tanah (cm)');
