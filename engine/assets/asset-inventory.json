@@ -569,6 +569,15 @@
       "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
       "thirdPartySource": null,
       "notes": "Sangkar tulangan kolom prosedural untuk visual 3D; parameter ilustrasi bukan gambar pembesian siap bangun."
+    },
+    {
+      "code": "TUL-SLOOF-001",
+      "name": "Rangka tulangan sloof (visual edukasi)",
+      "category": "komponen-internal",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Sangkar tulangan sloof prosedural 3D; parameter ilustrasi bukan gambar pembesian siap bangun."
     }
   ],
   "plannedFamilies": [
