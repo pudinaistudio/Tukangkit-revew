@@ -305,7 +305,7 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { position: sticky !important; top: 0 !important; }',
     '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { display: flex; align-items: center; justify-content: center; height: 22px; min-height: 22px; width: 100%; z-index: 12; background: rgba(30,41,59,.92); color: white; border-radius: 10px 10px 0 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: ns-resize; }',
     '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle::after { content: ""; width: 38px; height: 4px; border-radius: 99px; background: currentColor; opacity: .9; box-shadow: 0 -5px 0 -1px currentColor, 0 5px 0 -1px currentColor; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { padding-top: 22px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle):not(.tk-tools-panel-move-handle) { padding-top: 22px !important; }',
     '  html[data-tk-layout-effective="laptop"] .tk-tools-panel-resize-handle { display: none !important; }',
     '}',
     ''
@@ -653,7 +653,7 @@ patch('src/app.css', (source) => {
     '@media (max-width: 767px) {',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; height: var(--tk-2d-drawer-height, min(58dvh, 520px)) !important; max-height: 78dvh !important; overflow: hidden !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { position: absolute !important; inset: 0 0 auto 0 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; z-index: 100 !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { padding-top: 34px !important; min-height: 0 !important; height: 100% !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle):not(.tk-tools-panel-move-handle) { padding-top: 34px !important; min-height: 0 !important; height: 100% !important; }',
     '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { height: 34px !important; min-height: 34px !important; max-height: 34px !important; flex: 0 0 34px !important; cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }',
     '}',
     ''
@@ -831,8 +831,8 @@ patch('src/app.css', (source) => {
     marker,
     '@media (max-width: 767px) {',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; display: flex !important; flex-direction: column !important; min-height: 140px !important; overflow: hidden !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { box-sizing: border-box !important; flex: 1 1 auto !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: 100% !important; overflow: hidden !important; padding-top: 34px !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) > div:last-child { box-sizing: border-box !important; min-height: 0 !important; max-height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle):not(.tk-tools-panel-move-handle) { box-sizing: border-box !important; flex: 1 1 auto !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: 100% !important; overflow: hidden !important; padding-top: 34px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle):not(.tk-tools-panel-move-handle) > div:last-child { box-sizing: border-box !important; min-height: 0 !important; max-height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { flex: 0 0 34px !important; }',
     '}',
     ''
