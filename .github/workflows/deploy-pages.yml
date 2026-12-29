@@ -143,12 +143,12 @@ jobs:
             console.log('PASS: Android layout preference switches without changing editor mode.');
 
             await page.setViewportSize({ width: 393, height: 844 });
-            // Portrait: the OpenPlan3D-style Tools button stays visible and opens the drawer.
+            // Portrait: the slim portrait 2D handle stays visible and opens the drawer.
             await page.getByRole('button', { name: '2D', exact: true }).click();
             const toolsToggle = page.locator('[data-tk-2d-tools-toggle]');
             await toolsToggle.waitFor({ state: 'visible', timeout: 10000 });
             const launcherBox = await toolsToggle.boundingBox();
-            if (!launcherBox || launcherBox.width < 44 || launcherBox.width > 60 || launcherBox.height < 44 || launcherBox.height > 60) throw new Error('Portrait 2D Tools launcher is not a usable 48px touch target.');
+            if (!launcherBox || launcherBox.width < 64 || launcherBox.width > 80 || launcherBox.height < 20 || launcherBox.height > 32) throw new Error('Portrait 2D handle launcher is not a usable touch target.');
             await toolsToggle.click();
             const toolsDrawer = page.locator('[data-tk-build-drawer]');
             await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
@@ -166,7 +166,7 @@ jobs:
             await page.waitForTimeout(100);
             const buildAfter = (await toolsDrawer.boundingBox()).height;
             if (buildAfter < buildBefore + 35) throw new Error('Android portrait 2D Build resize grip did not increase the drawer height when dragged upward.');
-            console.log('PASS: Android portrait 2D Tools button opens the drawer and its separate resize grip changes panel height.');
+            console.log('PASS: Android portrait 2D handle opens the drawer and its separate resize grip changes panel height.');
 
             // Landscape: the same drawer becomes a side panel and keeps a useful canvas area visible.
             await toolsToggle.click();
