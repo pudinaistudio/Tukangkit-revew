@@ -515,6 +515,42 @@
       "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
       "thirdPartySource": null,
       "notes": "Aset parametrik konseptual untuk tata ruang; ukuran, detail produk, dan hak kontribusi perlu diverifikasi."
+    },
+    {
+      "code": "POND-GALIAN-001",
+      "name": "Galian pondasi (visual potongan)",
+      "category": "pekerjaan-tanah",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Visual potongan galian; metode dan keselamatan mengikuti kondisi lokasi."
+    },
+    {
+      "code": "BET-KURUS-001",
+      "name": "Lantai kerja beton kurus",
+      "category": "pondasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Lapisan alas beton kurus; mutu dan tebal mengikuti desain."
+    },
+    {
+      "code": "POND-CAKAR-001",
+      "name": "Pondasi telapak bertulang + pedestal",
+      "category": "pondasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Model belajar; bukan sistem Cakar Ayam asli dan bukan desain siap bangun."
+    },
+    {
+      "code": "URUG-TANAH-001",
+      "name": "Urugan kembali tanah",
+      "category": "pekerjaan-tanah",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Visual urugan berlapis; material dan pemadatan mengikuti spesifikasi."
     }
   ],
   "plannedFamilies": [
