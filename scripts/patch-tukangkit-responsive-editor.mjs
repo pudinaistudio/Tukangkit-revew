@@ -679,7 +679,7 @@ patch('src/app.html', (source) => {
 // Keep the original button click handler, aria label, and panel behavior intact.
 patch('src/routes/editor/+page.svelte', (source) => {
   const originalClass = 'class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"';
-  const slimClass = 'class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[72px] h-6 rounded-full bg-transparent text-slate-500 shadow-none z-40 flex items-center justify-center"';
+  const slimClass = 'class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-transparent text-slate-600 shadow-none z-40 flex items-center justify-center"';
   if (source.includes(originalClass)) source = source.replace(originalClass, slimClass);
   else if (!source.includes(slimClass)) throw new Error('Original 2D tools button class anchor not found');
 
@@ -713,8 +713,8 @@ patch('src/app.css', (source) => {
     '',
     marker,
     '@media (max-width: 767px) and (orientation: portrait) {',
-    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; left: 50% !important; right: auto !important; top: auto !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; transform: translateX(-50%) !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 72px !important; min-width: 72px !important; height: 24px !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: inherit !important; box-shadow: none !important; z-index: 95 !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 4px !important; min-height: 4px !important; border-radius: 999px !important; background: #64748b !important; opacity: 1 !important; box-shadow: 0 0 0 1px rgba(100,116,139,.12) !important; pointer-events: none !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; left: 16px !important; right: auto !important; top: auto !important; bottom: max(16px, env(safe-area-inset-bottom)) !important; transform: none !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 48px !important; min-width: 48px !important; height: 48px !important; min-height: 48px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: inherit !important; box-shadow: none !important; z-index: 95 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 32px !important; min-width: 32px !important; height: 4px !important; min-height: 4px !important; border-radius: 999px !important; background: #64748b !important; opacity: 1 !important; box-shadow: 0 0 0 1px rgba(100,116,139,.12) !important; pointer-events: none !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
     '}',
     ''
