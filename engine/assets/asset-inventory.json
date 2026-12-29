@@ -551,6 +551,15 @@
       "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
       "thirdPartySource": null,
       "notes": "Visual urugan berlapis; material dan pemadatan mengikuti spesifikasi."
+    },
+    {
+      "code": "TUL-TELAPAK-001",
+      "name": "Rangka tulangan pondasi telapak (visual edukasi)",
+      "category": "komponen-internal",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Model visual rangka tulangan telapak dan starter kolom; parameter ilustrasi bukan daftar pembesian atau desain siap bangun."
     }
   ],
   "plannedFamilies": [
