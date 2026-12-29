@@ -45,7 +45,7 @@ function roomBounds(instances){
  var inset=th;
  return {minX:x-w/2+inset,maxX:x+w/2-inset,minY:y-h/2+inset,maxY:y+h/2-inset};
 }
-function isSiteAsset(asset){return !!asset&&['VEH-CAR-001','VEH-MOTO-001','PAGAR-PANEL-001','SITE-TREE-001','SITE-POOL-001','SITE-FISHPOND-001','SITE-CARPORT-001','SITE-GATE-001','SITE-GARDEN-001'].indexOf(String(asset.code||''))>=0;}
+function isSiteAsset(asset){return !!asset&&['VEH-CAR-001','VEH-MOTO-001','PAGAR-PANEL-001','SITE-TREE-001','SITE-POOL-001','SITE-FISHPOND-001','SITE-CARPORT-001','SITE-GATE-001','SITE-GARDEN-001','PLUMB-SEPTIC-001'].indexOf(String(asset.code||''))>=0;}
 function canPlaceAsset(asset,instances,originalPosition){
  if(!asset)return false;
  // Ceiling/roof panels are independently movable; they do not use floor-level
