@@ -49,4 +49,20 @@ assert.strictEqual(api.inspect(columnRebar).family,'structure.reinforcement.colu
 assert.ok(api.inspect(footingRebar).notes.some(n=>n.includes('insinyur')),'footing reinforcement must carry engineering caution');
 assert.ok(api.inspect(columnRebar).notes.some(n=>n.includes('insinyur')),'column reinforcement must carry engineering caution');
 
+
+const footingCage={id:'footing-cage',code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55},position:{x:0,y:0,z:0},rotation:0};
+const columnCage={id:'column-cage',code:'TUL-KOLOM-001',dimensions:{width:.25,depth:.25,height:3},position:{x:0,y:0,z:.55},rotation:0};
+const columnToFooting={from:'footing-cage',fromPort:'starter',to:'column-cage',toPort:'base'};
+assert.strictEqual(api.validateConnection(columnToFooting,[footingCage,columnCage]).ok,true,'footing starter and column cage ports should align');
+assert.strictEqual(api.suggestConnections([footingCage,columnCage]).length,1,'reinforcement connection should be suggested');
+const sloofCage={id:'sloof-cage',code:'TUL-SLOOF-001',dimensions:{length:3,width:.2,depth:.25},position:{x:1.5,y:0,z:3},rotation:0};
+const columnToSloof={from:'column-cage',fromPort:'top',to:'sloof-cage',toPort:'start'};
+assert.strictEqual(api.validateConnection(columnToSloof,[columnCage,sloofCage]).ok,true,'column top and sloof reinforcement start should align');
+const shifted=api.alignConnection(columnToSloof,[columnCage,Object.assign({},sloofCage,{position:{x:1.5,y:0,z:3.2}})]);
+assert.strictEqual(shifted.ok,true,'alignment helper should align compatible reinforcement ports');
+assert.ok(Math.abs(shifted.translation.z+.2)<1e-9,'alignment should translate the target port to the source port');
+assert.ok(api.inspect(footingCage).notes.some(n=>n.includes('insinyur')),'footing cage must retain engineering caution');
+assert.ok(api.inspect(columnCage).notes.some(n=>n.includes('insinyur')),'column cage must retain engineering caution');
+assert.ok(api.inspect(sloofCage).notes.some(n=>n.includes('insinyur')),'sloof cage must retain engineering caution');
+
 console.log('PASS: structural inspection, compatible connectors, connector distance and suggestions.');
