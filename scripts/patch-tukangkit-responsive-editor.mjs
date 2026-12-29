@@ -560,3 +560,47 @@ patch('src/app.css', (source) => {
     ''
   ].join('\\n');
 });
+
+
+// TUKANGKIT_FLOOR_HEIGHTS_IN_BUILD_PANEL_V1
+// Keep the existing Project Settings control, and expose the same floor-height editor
+// directly from Build → Draw without duplicating or changing the underlying store.
+patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
+  if (!source.includes("import ObjectsPanel from './objects/ObjectsPanel.svelte';")) {
+    throw new Error('BuildPanel ObjectsPanel import anchor not found');
+  }
+  if (!source.includes("import FloorHeights from '$lib/components/toolbar/FloorHeights.svelte';")) {
+    source = source.replace(
+      "import ObjectsPanel from './objects/ObjectsPanel.svelte';",
+      "import ObjectsPanel from './objects/ObjectsPanel.svelte';\n  import FloorHeights from '$lib/components/toolbar/FloorHeights.svelte';"
+    );
+  }
+  if (!source.includes('let showFloorHeights = $state(false);')) {
+    const anchor = "  let constructionOpen = $state(true);";
+    if (!source.includes(anchor)) throw new Error('BuildPanel state anchor not found');
+    source = source.replace(anchor, anchor + "\n  let showFloorHeights = $state(false);");
+  }
+  const section = '        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t(\'buildTools.structure\')}</h3>';
+  if (!source.includes(section)) throw new Error('BuildPanel structure section anchor not found');
+  if (!source.includes('data-tk-build-floor-heights')) {
+    const control = [
+      '        <button type="button" data-tk-build-floor-heights aria-expanded={showFloorHeights}',
+      '          class="w-full flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-left text-sm text-blue-900 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-100"',
+      '          onclick={() => showFloorHeights = !showFloorHeights}>',
+      '          <span class="flex items-center gap-2">',
+      '            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/80 text-lg dark:bg-slate-800" aria-hidden="true">↕</span>',
+      '            <span><strong class="block font-semibold">Ketinggian Lantai</strong><small class="block text-xs opacity-75">Atur posisi lantai dari permukaan tanah</small></span>',
+      '          </span>',
+      '          <span aria-hidden="true">{showFloorHeights ? "▲" : "▼"}</span>',
+      '        </button>',
+      '        {#if showFloorHeights}',
+      '          <div class="mt-2 rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">',
+      '            <FloorHeights />',
+      '          </div>',
+      '        {/if}',
+      ''
+    ].join('\n');
+    source = source.replace(section, section + '\n' + control);
+  }
+  return source;
+});
