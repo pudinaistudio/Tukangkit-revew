@@ -540,7 +540,7 @@ patch('src/app.html', (source) => {
     '\\t  document.addEventListener("pointercancel", finish, true);',
     '\\t})();',
     '\\t</script>'
-  ].join('\\n');
+  ].join('\n');
   return source.replace(close, script + '\\n' + close);
 });
 
@@ -558,7 +558,7 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { box-sizing: border-box !important; overflow-y: auto !important; overscroll-behavior: contain !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
 
 
@@ -640,7 +640,7 @@ patch('src/app.css', (source) => {
     '}',
     '/* Keep the full desktop toolbar arrangement unchanged. */',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
 
 
@@ -663,5 +663,5 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { min-height: 34px !important; height: 34px !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
