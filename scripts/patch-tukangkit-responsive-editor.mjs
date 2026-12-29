@@ -785,5 +785,5 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; height: 5px !important; background: #111827 !important; opacity: 1 !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
