@@ -590,7 +590,7 @@ patch('src/app.css', (source) => {
     marker,
     '@media (max-width: 767px) and (orientation: portrait) {',
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; left: 50% !important; right: auto !important; top: auto !important; bottom: max(10px, env(safe-area-inset-bottom)) !important; transform: translateX(-50%) !important; width: 68px !important; min-width: 68px !important; height: 24px !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; touch-action: none !important; z-index: 95 !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > * { display: none !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > :not(.tk-2d-portrait-grip-line) { display: none !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]::before { content: ""; display: block; width: 48px; height: 5px; margin: auto; border-radius: 999px; background: #64748b; opacity: .78; box-shadow: 0 1px 3px rgba(0,0,0,.18); }',
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]:active::before { background: #2563eb; opacity: 1; }',
     '}',
@@ -691,7 +691,15 @@ patch('src/routes/editor/+page.svelte', (source) => {
   const originalIcon = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
   const slimLine = '<span class="tk-2d-portrait-grip-line" aria-hidden="true"></span>';
   if (source.includes(originalIcon)) source = source.replace(originalIcon, slimLine);
-  else if (!source.includes(slimLine)) throw new Error('Original 2D tools icon anchor not found');
+  else if (!source.includes(slimLine)) {
+    const buttonStart = source.indexOf('<!-- Tools drawer FAB (mobile only) -->');
+    const buttonEnd = buttonStart >= 0 ? source.indexOf('    </button>', buttonStart) : -1;
+    if (buttonStart < 0 || buttonEnd < 0) throw new Error('2D tools launcher button boundaries not found');
+    const buttonBlock = source.slice(buttonStart, buttonEnd);
+    const iconMatch = buttonBlock.match(/<svg\\b[\\s\\S]*?<\\/svg>/);
+    if (!iconMatch) throw new Error('2D tools launcher SVG was not found inside its button');
+    source = source.slice(0, buttonStart) + buttonBlock.replace(iconMatch[0], slimLine) + source.slice(buttonEnd);
+  }
 
   if (source.includes(originalIcon)) throw new Error('2D tools icon was not removed');
   return source;
