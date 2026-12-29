@@ -296,9 +296,9 @@ function metadataParts(a,instances){
   // Horizontal learning cage: four longitudinal bars and repeated closed stirrups.
   // All dimensions remain illustrative and must come from approved reinforcement drawings.
   var sdMain=Math.max(.006,Number(sd.mainBarDiameter)||.012),sdTie=Math.max(.006,Number(sd.tieDiameter)||.008),sdCover=Math.max(.02,Number(sd.cover)||.03),sdSpacing=Math.max(.05,Number(sd.tieSpacing)||.15),innerW=Math.max(.02,bw-2*sdCover-sdMain),innerD=Math.max(.02,dep-2*sdCover-sdMain),barZ=dep/2-sdCover-sdMain/2,barY=bw/2-sdCover-sdMain/2;
-  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(Math.max(.05,len-2*sdCover),sdMain,sdMain,x,z+barZ,y+q[1]*barY,'sloof-longitudinal-bar');});
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(Math.max(.05,len-2*sdCover),sdMain,sdMain,x,z+q[0]*barZ,y+q[1]*barY,'sloof-longitudinal-bar');});
   var tieN=Math.max(2,Math.min(80,Math.ceil(len/sdSpacing)+1));
-  for(var si=0;si<tieN;si++){var along=x-len/2+sdCover+(len-2*sdCover)*si/(tieN-1),sideY=bw/2-sdCover-sdTie/2,sideZ=dep/2-sdCover-sdTie/2;rebar(sdTie,sdTie,innerD,along,z,y-sideY,'sloof-stirrup-side');rebar(sdTie,sdTie,innerD,along,z,y+sideY,'sloof-stirrup-side');rebar(sdTie,innerW,sdTie,along,z+sideZ,y,'sloof-stirrup-top');rebar(sdTie,innerW,sdTie,along,z-sideZ,y,'sloof-stirrup-bottom');}
+  for(var si=0;si<tieN;si++){var along=x-len/2+sdCover+(len-2*sdCover)*si/(tieN-1),sideY=bw/2-sdCover-sdTie/2,sideZ=dep/2-sdCover-sdTie/2;rebar(sdTie,innerD,sdTie,along,z,y-sideY,'sloof-stirrup-side');rebar(sdTie,innerD,sdTie,along,z,y+sideY,'sloof-stirrup-side');rebar(sdTie,innerW,sdTie,along,z+sideZ,y,'sloof-stirrup-top');rebar(sdTie,innerW,sdTie,along,z-sideZ,y,'sloof-stirrup-bottom');}
  }else if(structuralCode==='TUL-KOLOM-001'&&bw>0&&dep>0&&ht>0){
   // Standalone column cage for inspection in 3D; values are illustrative only.
   var mainD=Math.max(.006,Number(sd.mainBarDiameter)||.012),tieD=Math.max(.006,Number(sd.tieDiameter)||.008),cageCover=Math.max(.02,Number(sd.cover)||.03),innerX=Math.max(.02,bw-2*cageCover-mainD),innerY=Math.max(.02,dep-2*cageCover-mainD),barX=bw/2-cageCover-mainD/2,barY=dep/2-cageCover-mainD/2;
