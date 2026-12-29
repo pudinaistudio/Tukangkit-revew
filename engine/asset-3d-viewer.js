@@ -292,6 +292,13 @@ function metadataParts(a,instances){
   var ties=Math.max(3,Math.min(24,Math.ceil(h/.2)+1)),th=Math.max(.006,bar*.55),tw=Math.max(.01,w-2*cov-th),td=Math.max(.01,cd-2*cov-th);
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(bar,h*.9,bar,x+q[0]*(w/2-cov-th-bar/2),z+h/2,y+q[1]*(cd/2-cov-th-bar/2),'column-main-bar');});
   for(var ti=0;ti<ties;ti++){var ty=z+cov+(h-2*cov)*ti/(ties-1),sideY=cd/2-cov-th/2,sideX=w/2-cov-th/2;rebar(tw,th,th,x,ty,y-sideY,'column-tie');rebar(tw,th,th,x,ty,y+sideY,'column-tie');rebar(th,th,td,x-sideX,ty,y,'column-tie');rebar(th,th,td,x+sideX,ty,y,'column-tie');}
+ }else if(structuralCode==='TUL-SLOOF-001'&&len>0&&bw>0&&dep>0){
+  // Horizontal learning cage: four longitudinal bars and repeated closed stirrups.
+  // All dimensions remain illustrative and must come from approved reinforcement drawings.
+  var sdMain=Math.max(.006,Number(sd.mainBarDiameter)||.012),sdTie=Math.max(.006,Number(sd.tieDiameter)||.008),sdCover=Math.max(.02,Number(sd.cover)||.03),sdSpacing=Math.max(.05,Number(sd.tieSpacing)||.15),innerW=Math.max(.02,bw-2*sdCover-sdMain),innerD=Math.max(.02,dep-2*sdCover-sdMain),barZ=dep/2-sdCover-sdMain/2,barY=bw/2-sdCover-sdMain/2;
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(Math.max(.05,len-2*sdCover),sdMain,sdMain,x,z+barZ,y+q[1]*barY,'sloof-longitudinal-bar');});
+  var tieN=Math.max(2,Math.min(80,Math.ceil(len/sdSpacing)+1));
+  for(var si=0;si<tieN;si++){var along=x-len/2+sdCover+(len-2*sdCover)*si/(tieN-1),sideY=bw/2-sdCover-sdTie/2,sideZ=dep/2-sdCover-sdTie/2;rebar(sdTie,sdTie,innerD,along,z,y-sideY,'sloof-stirrup-side');rebar(sdTie,sdTie,innerD,along,z,y+sideY,'sloof-stirrup-side');rebar(sdTie,innerW,sdTie,along,z+sideZ,y,'sloof-stirrup-top');rebar(sdTie,innerW,sdTie,along,z-sideZ,y,'sloof-stirrup-bottom');}
  }else if(structuralCode==='TUL-KOLOM-001'&&bw>0&&dep>0&&ht>0){
   // Standalone column cage for inspection in 3D; values are illustrative only.
   var mainD=Math.max(.006,Number(sd.mainBarDiameter)||.012),tieD=Math.max(.006,Number(sd.tieDiameter)||.008),cageCover=Math.max(.02,Number(sd.cover)||.03),innerX=Math.max(.02,bw-2*cageCover-mainD),innerY=Math.max(.02,dep-2*cageCover-mainD),barX=bw/2-cageCover-mainD/2,barY=dep/2-cageCover-mainD/2;
