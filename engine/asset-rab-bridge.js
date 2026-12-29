@@ -60,7 +60,7 @@ function build(instances){
  var grouped=Object.create(null);
  rows.forEach(function(r){var key=r.itemCode+'|'+r.unit;if(!grouped[key])grouped[key]=Object.assign({},r,{quantity:0,sourceAssetIds:[],sourceAssetCodes:[],sourceAssetCount:0});var g=grouped[key];g.quantity=round(g.quantity+r.quantity);g.sourceAssetIds=g.sourceAssetIds.concat(r.sourceAssetIds);g.sourceAssetCodes=g.sourceAssetCodes.concat(r.sourceAssetCodes);g.sourceAssetCount+=r.sourceAssetCount;});
  var result=Object.keys(grouped).map(function(k){return grouped[k];});
- return {ok:true,version:'0.5.0',rows:result,assetRows:rows,unmapped:unmapped,visualOnly:visualOnly,warnings:warnings,summary:{assetCount:(instances||[]).length,rabLineCount:result.length,unmappedAssetCount:unmapped.length,visualOnlyAssetCount:visualOnly.length,pricedLineCount:0,total:null,status:'needs-price-and-brand'}};
+ return {ok:true,version:'0.6.0',rows:result,assetRows:rows,unmapped:unmapped,visualOnly:visualOnly,warnings:warnings,summary:{assetCount:(instances||[]).length,rabLineCount:result.length,unmappedAssetCount:unmapped.length,visualOnlyAssetCount:visualOnly.length,pricedLineCount:0,total:null,status:'needs-price-and-brand'}};
 }
 window.TukangKitAssetRabBridge={version:'0.6.0',build:build};
 })();
