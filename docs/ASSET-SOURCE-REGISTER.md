@@ -32,3 +32,23 @@ The site and room-service symbols use existing bridge mappings and existing proc
 - Do not import assets whose individual licence or redistribution rights cannot be verified.
 - Do not bundle trademarks, logos, or identifiable commercial product designs without permission.
 - Architectural and structural geometry is visual/planning support only; it is not a construction-ready engineering design.
+
+## Roof and rainwater reference candidates
+
+The following public sources advertise CC0 assets suitable for future offline inspection and import. These entries are **reference candidates only**; no third-party roof or gutter binary is bundled by this update.
+
+| Candidate | Advertised licence | Useful components | TukangKit status |
+|---|---|---|---|
+| [Innerscene – Eaves corner with gutter and downpipe](https://www.innerscene.com/tools/library/3d-parts/eaves-corner-with-gutter-and-downpipe-assembled-9c5cf65b) | CC0 | Eaves, fascia, gutter, outlet, offset bend, downpipe and clips | Reference only; GLB not downloaded/inspected. |
+| [Grab3D – Roof Tile Section](https://grab3d.com/models/buildings/roof-tile-section/) | CC0 1.0 | Modular tile surface, battens and rafters | Reference only; GLB not downloaded/inspected. |
+| [Mint – Wooden Roof Truss](https://mint.gg/free-3d-models/collection/roofs-balconies-and-porches) | CC0 1.0 (collection statement) | Timber truss reference | Reference only; model file not downloaded/inspected. |
+| [GetAssetPack – Modular Metal Gutter](https://getassetpack.com/asset/modular_metal_gutter) | CC0 (as listed) | Gutter runs, downpipe, elbows, outlets and brackets | Reference only; verify original source and file hash before import. |
+| [Mint – House Roof](https://mint.gg/free-3d-models/house-roof) | CC0 1.0 | Tiled gable roof, ridge and gutter appearance | Reference only; static whole-roof model, not parametric. |
+
+### Import gate for roof assets
+
+Before any binary is shipped, the team must inspect its geometry, real-world scale, embedded textures, topology/performance on Android, and licence provenance; record author, exact download URL, licence text, and SHA-256 checksum. The current 3D viewer has no GLTF/GLB loader, so importing these files requires a separately tested loader integration or conversion to the existing procedural-geometry pipeline. Do not add a runtime download dependency.
+
+### Roof-system coverage to build
+
+The intended TukangKit-authored parametric set is: roof planes and tile finish; ridge/nok and jurai; rafters/kaso, battens/reng, purlins/gording, trusses/kuda-kuda and bracing; fascia/lisplang and overhang; horizontal gutters, valley gutters, outlets, elbows, downpipes, shoes and discharge points. Roof pitch, overhang, material and drainage path must be explicit parameters; visual assets must not imply structural sizing or drainage capacity without engineering inputs.
