@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'URUG-TANAH-001':0x9b8060,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
+var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'URUG-TANAH-001':0x9b8060,'TUL-TELAPAK-001':0x526b82,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -89,6 +89,7 @@ case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
+case 'TUL-TELAPAK-001':return [d.width,d.depth,d.height];
 case 'LMP-LED-001':case 'SKR-LST-001':case 'STP-LST-001':case 'GRL-VNT-001':case 'KITCHEN-COUNTER-001':case 'KITCHEN-ISLAND-001':case 'KITCHEN-DISHWASHER-001':case 'KITCHEN-MICROWAVE-001':case 'BATH-TUB-001':case 'PLUMB-FLOORDRAIN-001':case 'PLUMB-SEPTIC-001':case 'PLUMB-PUMP-001':return [d.width,d.depth,d.height];
 default:return null;}}
 function ringBeamAlignment(a,instances){
@@ -238,6 +239,15 @@ function metadataParts(a,instances){
  }else if(code==='URUG-TANAH-001'&&w>0&&modelDepth>0&&h>0){
   var layers=Math.max(2,Math.min(5,Math.ceil(h/.12)));
   for(var ul=0;ul<layers;ul++)add(w,h/layers*.92,modelDepth,x,z+(ul+.5)*h/layers,y,ul%2?0x927754:0xa58a65,'backfill-compacted-layer-'+(ul+1));
+ }else if(code==='TUL-TELAPAK-001'&&w>0&&modelDepth>0&&h>0){
+  // Separate, editable learning model: bottom mat in two directions plus column starter bars.
+  // Spacing and bar diameter are illustrative parameters, never a construction schedule.
+  var bar=Math.max(.006,Number(d.barDiameter)||.012),cover=Math.max(.025,bar*3),sx=Math.max(.06,Number(d.spacingX)||.15),sy=Math.max(.06,Number(d.spacingY)||.15);
+  var clearX=Math.max(.05,w-2*cover),clearY=Math.max(.05,modelDepth-2*cover),countX=Math.max(2,Math.floor(clearX/sx)+1),countY=Math.max(2,Math.floor(clearY/sy)+1);
+  for(var ix=0;ix<countX;ix++){var px=-clearX/2+ix*clearX/(countX-1);add(clearY,bar,bar,x,z+cover+bar/2,y+px,0x526b82,'footing-mat-bar-x','rod');}
+  for(var iy=0;iy<countY;iy++){var py=-clearY/2+iy*clearY/(countY-1);add(bar,bar,clearX,x+py,z+cover+bar/2,y,0x607f96,'footing-mat-bar-y','rod');}
+  var starterOffset=Math.min(w,modelDepth)*.12,starterHeight=Math.max(.12,h-cover),starterCount=4;
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){var bx=x+q[0]*starterOffset,by=y+q[1]*starterOffset;add(bar,starterHeight,bar,bx,z+cover+starterHeight/2,by,0x405d76,'column-starter-vertical','rod');add(Math.max(.08,starterOffset*.9),bar,bar,bx-q[0]*Math.max(.08,starterOffset*.45),z+cover+bar/2,by,0x405d76,'column-starter-anchor','rod');});
  }else if(code==='POND-BATU-001'&&w>0&&modelDepth>0&&h>0){
   var courses=4,courseH=h/courses;
   for(var pc=0;pc<courses;pc++){var scale=.48+.52*(pc+1)/courses;add(w*scale,courseH*.96,modelDepth*scale,x,z+(pc+.5)*courseH,y,pc%2?0x9b8265:0x89745d,'stone-footing-course-'+(pc+1));}
