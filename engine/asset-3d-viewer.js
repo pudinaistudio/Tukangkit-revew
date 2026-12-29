@@ -296,7 +296,7 @@ function metadataParts(a,instances){
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){rebar(mainD,Math.max(.05,ht-2*cageCover),mainD,x+q[0]*barX,z+ht/2,y+q[1]*barY,'column-cage-main-bar');});
   var tieCount=Math.max(2,Math.min(60,Math.ceil(ht/(Number(sd.tieSpacing)||.15))+1));
   for(var ci=0;ci<tieCount;ci++){var level=z+cageCover+(ht-2*cageCover)*ci/(tieCount-1),edgeX=bw/2-cageCover-tieD/2,edgeY=dep/2-cageCover-tieD/2;rebar(innerX,tieD,tieD,x,level,y-edgeY,'column-cage-tie-front');rebar(innerX,tieD,tieD,x,level,y+edgeY,'column-cage-tie-back');rebar(tieD,tieD,innerY,x-edgeX,level,y,'column-cage-tie-side');rebar(tieD,tieD,innerY,x+edgeX,level,y,'column-cage-tie-side');}
- }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001') }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001')&&len>0&&(Number(sd.width)||0)>0&&(Number(sd.thickness)||0)>0){
+ }else if((structuralCode==='POND-SET-001'||structuralCode==='PEL-BET-001'||structuralCode==='ATAP-PEL-001')&&len>0&&(Number(sd.width)||0)>0&&(Number(sd.thickness)||0)>0){
   var slabW=Number(sd.width)||w,slabT=Number(sd.thickness)||h;add(len,slabT,slabW,x,z+slabT/2,y,COLORS[structuralCode]||0xb8c0c5,'structural-concrete-body');var barD=Math.max(.008,Math.min(.014,slabT*.12)),slabCover=Math.min(cover,Math.max(.008,slabT*.2)),spacing=Math.max(.10,Math.min(.20,Math.min(len,slabW)/5)),barZ=z+slabCover+barD/2;
   for(var bx=-slabW/2+slabCover;bx<=slabW/2-slabCover+.001;bx+=spacing)rebar(len-2*slabCover,barD,barD,x,barZ,y+bx,'slab-rebar-x');
   for(var by=-len/2+slabCover;by<=len/2-slabCover+.001;by+=spacing)rebar(barD,barD,slabW-2*slabCover,x+by,barZ,y,'slab-rebar-y');
