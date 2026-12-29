@@ -164,6 +164,22 @@ jobs:
             const toolsDrawer = page.locator('[data-tk-build-drawer]');
             await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
             await page.waitForTimeout(300);
+            // Regression guard: opening the grip is not enough; actual BuildPanel tabs and tools must render.
+            const panelRoot = toolsDrawer.locator('[data-tk-build-panel-root]');
+            await expect(panelRoot).toBeVisible();
+            await expect(panelRoot.locator(':scope > div').first()).toBeVisible();
+            await expect(panelRoot.getByRole('button').filter({ hasText: /Build|Bangun/i }).first()).toBeVisible();
+            const panelDiagnostics = await panelRoot.evaluate(el => {
+              const rect = n => { const r=n.getBoundingClientRect(); const s=getComputedStyle(n); return {x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,visibility:s.visibility,opacity:s.opacity,overflowY:s.overflowY}; };
+              return { root:rect(el), tabs:rect(el.children[0]), content:rect(el.children[1]), text:(el.innerText||'').slice(0,500), childCount:el.children.length };
+            });
+            if (panelDiagnostics.root.width < 300 || panelDiagnostics.root.height < 150 ||
+                panelDiagnostics.tabs.height < 30 || panelDiagnostics.content.height < 80 ||
+                panelDiagnostics.content.width < 300 || !panelDiagnostics.text.trim()) {
+              throw new Error('Android 2D BuildPanel content is collapsed or clipped: ' + JSON.stringify(panelDiagnostics));
+            }
+            await expect(panelRoot.getByRole('button').filter({ hasText: /Select|Pilih/i }).first()).toBeVisible();
+            console.log('PASS: Android 2D BuildPanel tabs and drawing tools are visibly rendered: ' + JSON.stringify(panelDiagnostics));
             let drawerBox = await toolsDrawer.boundingBox();
             if (!drawerBox || drawerBox.width < 380 || drawerBox.height < 300 || drawerBox.y < 0 || drawerBox.y + drawerBox.height > 844) throw new Error('Android portrait tools drawer does not fit the phone viewport.');
             const buildGrip = toolsDrawer.locator(':scope > .tk-tools-panel-resize-handle');
