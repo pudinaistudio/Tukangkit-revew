@@ -480,30 +480,6 @@ patch('src/app.html', (source) => {
 
 
 
-// TUKANGKIT_ANDROID_DRAWERS_FINAL_INTERACTION_V4
-// One resize implementation only: pointer capture is owned by the actual grip (V2).
-// Explicitly stabilize the mobile drawer geometry and the 3D left rail after all legacy rules.
-patch('src/app.css', (source) => {
-  const marker = '/* TUKANGKIT_ANDROID_DRAWERS_FINAL_INTERACTION_V4 */';
-  if (source.includes(marker)) return source;
-  return source + [
-    '',
-    marker,
-    '@media (max-width: 767px) {',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; height: var(--tk-2d-drawer-height, min(58dvh, 520px)) !important; max-height: 78dvh !important; overflow: hidden !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { position: absolute !important; inset: 0 0 auto 0 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; z-index: 100 !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { padding-top: 34px !important; min-height: 0 !important; height: 100% !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: 50% !important; right: auto !important; bottom: auto !important; left: max(6px, env(safe-area-inset-left)) !important; transform: translateY(-50%) !important; display: flex !important; flex-direction: row !important; align-items: center !important; gap: 7px !important; width: auto !important; max-width: calc(100vw - 12px) !important; z-index: 2147483000 !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { order: 0 !important; flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; height: 42px !important; min-height: 42px !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { order: 1 !important; box-sizing: border-box !important; width: min(154px, calc(100vw - 56px)) !important; max-width: calc(100vw - 56px) !important; height: var(--tk-3d-drawer-height, min(40dvh, 260px)) !important; max-height: 78dvh !important; min-height: 140px !important; overflow-y: auto !important; overscroll-behavior: contain !important; touch-action: pan-y !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; align-content: start !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { position: sticky !important; top: 0 !important; z-index: 100 !important; grid-column: 1 / -1 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }',
-    '}',
-    ''
-  ].join('\\n');
-});
-
 console.log('Applied TukangKit responsive editor layout: Laptop preserved; Android uses collapsible 2D and 3D tool drawers.');
 
 
@@ -622,6 +598,30 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { height: var(--tk-2d-drawer-height, min(44dvh, 340px)) !important; max-height: 78dvh !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { grid-column: 1 / -1 !important; width: 100% !important; min-height: 34px !important; height: 34px !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { min-height: 34px !important; height: 34px !important; }',
+    '}',
+    ''
+  ].join('\n');
+});
+
+// TUKANGKIT_ANDROID_DRAWERS_FINAL_INTERACTION_V5
+// One resize implementation only: pointer capture is owned by the actual grip (V2).
+// Explicitly stabilize the mobile drawer geometry and the 3D left rail after all legacy rules.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_ANDROID_DRAWERS_FINAL_INTERACTION_V5 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; height: var(--tk-2d-drawer-height, min(58dvh, 520px)) !important; max-height: 78dvh !important; overflow: hidden !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { position: absolute !important; inset: 0 0 auto 0 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; z-index: 100 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { padding-top: 34px !important; min-height: 0 !important; height: 100% !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: 50% !important; right: auto !important; bottom: auto !important; left: max(6px, env(safe-area-inset-left)) !important; transform: translateY(-50%) !important; display: flex !important; flex-direction: row !important; align-items: center !important; gap: 7px !important; width: auto !important; max-width: calc(100vw - 12px) !important; z-index: 2147483000 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { order: 0 !important; flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; height: 42px !important; min-height: 42px !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { order: 1 !important; box-sizing: border-box !important; width: min(154px, calc(100vw - 56px)) !important; max-width: calc(100vw - 56px) !important; height: var(--tk-3d-drawer-height, min(40dvh, 260px)) !important; max-height: 78dvh !important; min-height: 140px !important; overflow-y: auto !important; overscroll-behavior: contain !important; touch-action: pan-y !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; align-content: start !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { position: sticky !important; top: 0 !important; z-index: 100 !important; grid-column: 1 / -1 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { height: 34px !important; min-height: 34px !important; max-height: 34px !important; flex: 0 0 34px !important; cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }',
     '}',
     ''
   ].join('\n');
