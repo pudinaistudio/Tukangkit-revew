@@ -9,4 +9,17 @@ assert.equal(invalidMeasures.rows.length,1,'incomplete, negative, and zero-quant
 assert.equal(invalidMeasures.rows[0].itemCode,'ARS-UNIT-PINTU','unit-based assets with a valid unit quantity remain billable without geometric dimensions');
 assert.equal(invalidMeasures.warnings.length,3,'each invalid asset must produce a visible warning');
 
+
+const foundation=api.build([
+{id:'exc',code:'POND-GALIAN-001',dimensions:{width:1.2,depth:1.2,height:1}},
+{id:'lean',code:'BET-KURUS-001',dimensions:{width:1.4,depth:1.4,height:.05}},
+{id:'footing',code:'POND-CAKAR-001',dimensions:{width:1.2,depth:1.2,height:.35}},
+{id:'backfill',code:'URUG-TANAH-001',dimensions:{width:2,depth:.2,height:2}}
+]);
+assert.equal(foundation.unmapped.length,0,'foundation learning assets must have RAB definitions');
+assert.equal(foundation.rows.length,4);
+assert.equal(foundation.rows.find(x=>x.itemCode==='TAN-GALIAN-PONDASI').quantity,1.44);
+assert.equal(foundation.rows.find(x=>x.itemCode==='STR-BETON-KURUS').quantity,.098);
+assert.equal(foundation.rows.find(x=>x.itemCode==='STR-BETON-TELAPAK').quantity,.504);
+assert.equal(foundation.rows.find(x=>x.itemCode==='TAN-URUG-KEMBALI').quantity,.8);
 console.log('PASS: asset-to-RAB quantities, grouping, specification choices, editable brand/price placeholders, construction assets, visual-only exclusions and unmapped assets.');
