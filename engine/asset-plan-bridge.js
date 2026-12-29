@@ -95,11 +95,18 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   var room=rooms.find(function(r){return r.name===w.room;}),edge=room?edgeFor(room,n(w.x),n(w.y)):null;
   instances.push({id:'window-unit-'+i,code:'JND-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.06},position:{x:n(w.x),y:n(w.y),z:opening.sill},rotation:edge&&edge.axis==='v'?90:0,sourceObjectId:w.sourceObjectId||null});
  });
- var objectCode={bed:'BD-BED-001',mattress:'BD-MAT-001',pillow:'BD-PIL-001',table:'BD-DSK-001',chair:'BD-CHR-001',closet:'BD-WRD-001',nightstand:'BD-NSD-001',mirror:'BD-MIR-001',curtain:'BD-CRT-001',toilet:'KLOSET-001',sink:'WASTAFEL-001',sofa:'FURN-SOFA-001',fridge:'FURN-FRIDGE-001',stove:'FURN-STOVE-001',car:'VEH-CAR-001',motorcycle:'VEH-MOTO-001',fence:'PAGAR-PANEL-001',tree:'SITE-TREE-001',pool:'SITE-POOL-001',fishpond:'SITE-FISHPOND-001',carport:'SITE-CARPORT-001',gate:'SITE-GATE-001',garden:'SITE-GARDEN-001',stairs:'SITE-STAIR-001',washingmachine:'BATH-WASHER-001',shower:'BATH-SHOWER-001',tv:'FURN-TV-001',lamp:'LMP-LED-001',ceilingfan:'KIP-PLF-001',switch:'SKR-LST-001',socket:'STP-LST-001',vent:'GRL-VNT-001'};
+ var objectCode={counter:'KITCHEN-COUNTER-001',island:'KITCHEN-ISLAND-001',dishwasher:'KITCHEN-DISHWASHER-001',microwave:'KITCHEN-MICROWAVE-001',bathtub:'BATH-TUB-001',floordrain:'PLUMB-FLOORDRAIN-001',septic:'PLUMB-SEPTIC-001',pump:'PLUMB-PUMP-001',bed:'BD-BED-001',mattress:'BD-MAT-001',pillow:'BD-PIL-001',table:'BD-DSK-001',chair:'BD-CHR-001',closet:'BD-WRD-001',nightstand:'BD-NSD-001',mirror:'BD-MIR-001',curtain:'BD-CRT-001',toilet:'KLOSET-001',sink:'WASTAFEL-001',sofa:'FURN-SOFA-001',fridge:'FURN-FRIDGE-001',stove:'FURN-STOVE-001',car:'VEH-CAR-001',motorcycle:'VEH-MOTO-001',fence:'PAGAR-PANEL-001',tree:'SITE-TREE-001',pool:'SITE-POOL-001',fishpond:'SITE-FISHPOND-001',carport:'SITE-CARPORT-001',gate:'SITE-GATE-001',garden:'SITE-GARDEN-001',stairs:'SITE-STAIR-001',washingmachine:'BATH-WASHER-001',shower:'BATH-SHOWER-001',tv:'FURN-TV-001',lamp:'LMP-LED-001',ceilingfan:'KIP-PLF-001',switch:'SKR-LST-001',socket:'STP-LST-001',vent:'GRL-VNT-001'};
  planObjects.forEach(function(o,i){
   if(!o||!objectCode[o.kind]){if(o&&['door','window'].indexOf(o.kind)<0)warnings.push('Objek "'+String(o.name||o.kind||'tanpa nama')+'" belum memiliki aset 3D terhubung; tetap dipertahankan pada denah 2D.');return;}
   var code=objectCode[o.kind],width=Math.max(0,n(o.w)),depth=Math.max(0,n(o.h)),dimensions;
-  if(o.kind==='bed'){
+  if(o.kind==='counter'||o.kind==='island'){dimensions={width:width,depth:depth,height:.9};
+  }else if(o.kind==='dishwasher'){dimensions={width:width,depth:depth,height:.85};
+  }else if(o.kind==='microwave'){dimensions={width:width,depth:depth,height:.3};
+  }else if(o.kind==='bathtub'){dimensions={width:width,depth:depth,height:.55};
+  }else if(o.kind==='floordrain'){dimensions={width:width,depth:depth,height:.015};
+  }else if(o.kind==='septic'){dimensions={width:width,depth:depth,height:1.5};
+  }else if(o.kind==='pump'){dimensions={width:width,depth:depth,height:.4};
+  }else if(o.kind==='bed'){
    dimensions={width:width,depth:depth,height:.38};
    if(width<1||width>2.2||depth<1.8||depth>2.4)warnings.push('Ukuran tempat tidur di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
   }else if(o.kind==='table'){
