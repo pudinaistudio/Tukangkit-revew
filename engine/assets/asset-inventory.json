@@ -398,6 +398,78 @@
       "source": "New TukangKit-authored parametric definition in repository; contributor/rights evidence must be completed",
       "thirdPartySource": null,
       "notes": "Procedural geometry authored for TukangKit; commercial packaging remains subject to contributor and rights evidence."
+    },
+    {
+      "code": "KITCHEN-COUNTER-001",
+      "name": "Kabinet bawah dapur / meja dapur",
+      "category": "peralatan-dapur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Kabinet bawah dan meja dapur parametrik untuk tata ruang; material, ketebalan top table, dan sambungan harus dipilih sesuai produk."
+    },
+    {
+      "code": "KITCHEN-ISLAND-001",
+      "name": "Kitchen island parametrik",
+      "category": "peralatan-dapur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Kabinet island dapur parametrik; ruang sirkulasi dan kebutuhan instalasi listrik/air perlu diperiksa."
+    },
+    {
+      "code": "KITCHEN-DISHWASHER-001",
+      "name": "Mesin pencuci piring",
+      "category": "peralatan-dapur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Representasi volume mesin pencuci piring; ukuran ceruk, suplai air, pembuangan, ventilasi, dan daya mengikuti produk."
+    },
+    {
+      "code": "KITCHEN-MICROWAVE-001",
+      "name": "Microwave",
+      "category": "peralatan-dapur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Representasi microwave; ruang bebas ventilasi dan daya mengikuti spesifikasi produk."
+    },
+    {
+      "code": "BATH-TUB-001",
+      "name": "Bak mandi / bathtub",
+      "category": "sanitasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Bak mandi parametrik; kapasitas, saluran buang, keran, dudukan, dan beban air harus diperiksa."
+    },
+    {
+      "code": "PLUMB-FLOORDRAIN-001",
+      "name": "Floor drain",
+      "category": "plumbing",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Floor drain parametrik; ukuran outlet, kapasitas aliran, perangkap bau, dan kemiringan lantai perlu ditentukan."
+    },
+    {
+      "code": "PLUMB-SEPTIC-001",
+      "name": "Tangki septik konseptual",
+      "category": "sanitasi",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Model visual tangki septik saja; kapasitas, kompartemen, kedap air, ventilasi, jarak aman, dan bidang resapan harus dirancang sesuai kondisi lokasi dan peraturan."
+    },
+    {
+      "code": "PLUMB-PUMP-001",
+      "name": "Pompa air",
+      "category": "plumbing",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Representasi pompa air; debit, head, daya, diameter pipa, proteksi listrik, dan lokasi pemasangan mengikuti perhitungan."
     }
   ],
   "plannedFamilies": [
@@ -698,64 +770,64 @@
       "name": "Meja dapur / kabinet bawah",
       "defaultPreset": "1.8 × 0.6 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; belum memiliki aset 3D terhubung."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     },
     {
       "type": "island",
       "name": "Kitchen island",
       "defaultPreset": "1.2 × 0.8 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; belum memiliki aset 3D terhubung."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     },
     {
       "type": "dishwasher",
       "name": "Mesin pencuci piring",
       "defaultPreset": "0.6 × 0.6 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; belum memiliki aset 3D terhubung."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     },
     {
       "type": "microwave",
       "name": "Microwave",
       "defaultPreset": "0.5 × 0.4 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; belum memiliki aset 3D terhubung."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     },
     {
       "type": "bathtub",
       "name": "Bak mandi",
       "defaultPreset": "1.5 × 0.7 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; belum memiliki aset 3D terhubung."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     },
     {
       "type": "floordrain",
       "name": "Floor drain",
       "defaultPreset": "0.1 × 0.1 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; belum memiliki aset 3D terhubung."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     },
     {
       "type": "septic",
       "name": "Tangki septik",
       "defaultPreset": "1.5 × 2 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; ukuran volume dan konstruksi wajib dihitung terpisah."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     },
     {
       "type": "pump",
       "name": "Pompa air",
       "defaultPreset": "0.3 × 0.3 m",
       "representation": "2D vector plan symbol",
-      "status": "implemented",
-      "notes": "2D only; kapasitas dan spesifikasi pompa belum dimodelkan."
+      "status": "implemented-2d-and-3d",
+      "notes": "Terhubung ke aset 3D parametrik lokal; ukuran/spesifikasi teknis tetap perlu diverifikasi."
     }
   ]
 }
