@@ -766,6 +766,11 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
       <button type="button" class="plan-tool-icon" data-toolbox="switch" title="Saklar" aria-label="Saklar">⊙</button>
       <button type="button" class="plan-tool-icon" data-toolbox="socket" title="Stop kontak" aria-label="Stop kontak">⊞</button>
       <button type="button" class="plan-tool-icon" data-toolbox="vent" title="Ventilasi" aria-label="Ventilasi">▤</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="mattress" title="Kasur / matras" aria-label="Kasur atau matras">▱</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="pillow" title="Bantal" aria-label="Bantal">▰</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="nightstand" title="Nakas" aria-label="Nakas">▣</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="mirror" title="Cermin" aria-label="Cermin">◇</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="curtain" title="Tirai" aria-label="Tirai">≋</button>
     </div>
     <div id="planToolbox" class="plan-toolbox" hidden></div></details>
     <div class="row"><button type="button" id="planCalibrate">📏 Atur skala denah</button><button type="button" id="planScaleReset">↺ Skala awal</button><strong id="planZoomLabel">100%</strong><button type="button" id="planPanToggle" aria-label="Geser area denah" title="Mode geser area">✋</button></div>
@@ -3040,9 +3045,14 @@ var symbolPresets={
  ceilingfan:[['Kipas plafon Ø 1 m',1,1],['Kipas plafon Ø 1,2 m',1.2,1.2],['Kipas plafon Ø 1,4 m',1.4,1.4]],
  switch:[['Saklar 1 titik',.08,.04],['Saklar seri',.10,.05]],
  socket:[['Stop kontak tunggal',.08,.05],['Stop kontak ganda',.12,.06]],
- vent:[['Ventilasi 0,2 × 0,2 m',.2,.2],['Ventilasi 0,3 × 0,2 m',.3,.2],['Ventilasi 0,4 × 0,25 m',.4,.25]]
+ vent:[['Ventilasi 0,2 × 0,2 m',.2,.2],['Ventilasi 0,3 × 0,2 m',.3,.2],['Ventilasi 0,4 × 0,25 m',.4,.25]],
+ mattress:[['Matras single 0,9 × 2 m',.9,2],['Matras queen 1,6 × 2 m',1.6,2],['Matras king 1,8 × 2 m',1.8,2]],
+ pillow:[['Bantal 0,5 × 0,7 m',.5,.7],['Bantal besar 0,6 × 0,8 m',.6,.8]],
+ nightstand:[['Nakas 0,4 × 0,4 m',.4,.4],['Nakas besar 0,5 × 0,45 m',.5,.45]],
+ mirror:[['Cermin 0,55 × 0,08 m',.55,.08],['Cermin besar 0,8 × 0,08 m',.8,.08]],
+ curtain:[['Tirai 1,5 × 0,1 m',1.5,.1],['Tirai 2 × 0,1 m',2,.1],['Tirai 2,5 × 0,1 m',2.5,.1]]
 };
-var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV',lamp:'Lampu',ceilingfan:'Kipas plafon',switch:'Saklar',socket:'Stop kontak',vent:'Ventilasi'};
+var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV',lamp:'Lampu',ceilingfan:'Kipas plafon',switch:'Saklar',socket:'Stop kontak',vent:'Ventilasi',mattress:'Matras',pillow:'Bantal',nightstand:'Nakas',mirror:'Cermin',curtain:'Tirai'};
 function planAiSetPreset(){
  var preset=$('planAiPreset').value,templates={
  houseFull:{w:10,h:15,p:'Rancang rumah lengkap 1 lantai pada lahan 10 × 15 meter. Pertahankan 3 kamar tidur, 2 kamar mandi, ruang keluarga, dapur + makan, area cuci, teras, carport, taman, dan area terbuka. Jangan menghilangkan kebutuhan ruang; tampilkan rumah dan halaman sebagai zona terpisah.'},
@@ -3277,6 +3287,11 @@ function drawSymbol(m){
  else if(m.kind==='switch'){ctx.strokeRect(x+w*.2,y+h*.12,w*.6,h*.76);ctx.beginPath();ctx.moveTo(x+w*.5,y+h*.28);ctx.lineTo(x+w*.5,y+h*.72);ctx.stroke();}
  else if(m.kind==='socket'){ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)*.42,0,Math.PI*2);ctx.moveTo(x+w*.38,y+h*.42);ctx.lineTo(x+w*.38,y+h*.58);ctx.moveTo(x+w*.62,y+h*.42);ctx.lineTo(x+w*.62,y+h*.58);ctx.stroke();}
  else if(m.kind==='vent'){ctx.strokeRect(x,y,w,h);ctx.beginPath();for(var vl=1;vl<=4;vl++){var vx=x+w*vl/5;ctx.moveTo(vx,y+h*.15);ctx.lineTo(vx,y+h*.85);}ctx.stroke();}
+ else if(m.kind==='mattress'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.05,y+h*.27);ctx.quadraticCurveTo(x+w*.5,y+h*.12,x+w*.95,y+h*.27);ctx.stroke();}
+ else if(m.kind==='pillow'){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+w*.08,y+h*.12,w*.84,h*.76,Math.min(w,h)*.2);else ctx.rect(x+w*.08,y+h*.12,w*.84,h*.76);ctx.stroke();ctx.beginPath();ctx.moveTo(x+w*.18,y+h*.5);ctx.quadraticCurveTo(x+w*.5,y+h*.36,x+w*.82,y+h*.5);ctx.stroke();}
+ else if(m.kind==='nightstand'){ctx.strokeRect(x,y,w,h);ctx.strokeRect(x+w*.18,y+h*.18,w*.64,h*.64);ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.max(2,Math.min(w,h)*.06),0,Math.PI*2);ctx.stroke();}
+ else if(m.kind==='mirror'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.15,y+h*.85);ctx.lineTo(x+w*.85,y+h*.15);ctx.stroke();}
+ else if(m.kind==='curtain'){ctx.beginPath();ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2);for(var cr=0;cr<6;cr++){var cxr=x+w*(.08+cr*.168);ctx.moveTo(cxr,y+h*.12);ctx.lineTo(cxr,y+h*.88);}ctx.stroke();}
  if(m.kind!=='door'&&marks.indexOf(m)===selectedSymbol){ctx.save();ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';var labelText=(m.label||m.kind)+' · '+(m.realW||m.w/pxPerMeter).toFixed(2)+'×'+(m.realH||m.h/pxPerMeter).toFixed(2)+' m',labelY=y+h+5,labelW=ctx.measureText(labelText).width+8;ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x,labelY,labelW,15);ctx.fillStyle=c;ctx.fillText(labelText,x+4,labelY+2);ctx.restore();}ctx.restore();
 }
 function symbolAt(p){for(var i=marks.length-1;i>=0;i--){var m=marks[i];if(m.type!=='symbol')continue;var dx=p.x-(m.x+m.w/2),dy=p.y-(m.y+m.h/2),ang=-(m.rotation||0),lx=dx*Math.cos(ang)-dy*Math.sin(ang),ly=dx*Math.sin(ang)+dy*Math.cos(ang);if(Math.abs(lx)<=m.w/2+12&&Math.abs(ly)<=m.h/2+12)return i;}return -1;}
