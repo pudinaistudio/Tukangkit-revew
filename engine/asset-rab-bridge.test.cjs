@@ -22,4 +22,5 @@ assert.equal(foundation.rows.find(x=>x.itemCode==='TAN-GALIAN-PONDASI').quantity
 assert.equal(foundation.rows.find(x=>x.itemCode==='STR-BETON-KURUS').quantity,.098);
 assert.equal(foundation.rows.find(x=>x.itemCode==='STR-BETON-TELAPAK').quantity,.504);
 assert.equal(foundation.rows.find(x=>x.itemCode==='TAN-URUG-KEMBALI').quantity,.8);
+const rebarRAB=api.build([{id:'footing-bars',code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55,barDiameter:.012,spacingX:.15,spacingY:.15}}]);assert.equal(rebarRAB.unmapped.length,0);assert.equal(rebarRAB.rows.length,1);assert.equal(rebarRAB.rows[0].itemCode,'STR-BESI-RANGKA-TELAPAK');assert.ok(rebarRAB.rows[0].quantity>0);
 console.log('PASS: asset-to-RAB quantities, grouping, specification choices, editable brand/price placeholders, construction assets, visual-only exclusions and unmapped assets.');
