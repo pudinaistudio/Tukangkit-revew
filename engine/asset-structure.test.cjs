@@ -36,4 +36,17 @@ assert.strictEqual(incompatible.ok,false,'incompatible connector types must not 
 const missing=api.alignConnection({from:'missing',fromPort:'top',to:'mattress',toPort:'underside-support'},assets);
 assert.strictEqual(missing.ok,false,'missing assets must be rejected');
 
+const footing={id:'footing',code:'POND-CAKAR-001',dimensions:{width:1.2,depth:1.2,height:.35},position:{x:0,y:0,z:0},rotation:0};
+const column={id:'column',code:'KOL-BET-001',dimensions:{width:.25,depth:.25,height:3},position:{x:0,y:0,z:.35},rotation:0};
+const footingColumn={from:'footing',fromPort:'top',to:'column',toPort:'bottom'};
+assert.strictEqual(api.inspect(footing).family,'structure.foundation.pad-footing-pedestal');
+assert.strictEqual(api.validateConnection(footingColumn,[footing,column]).ok,true,'footing pedestal top should align with column base');
+assert.strictEqual(api.suggestConnections([footing,column]).length,1,'footing and column alignment should be suggested');
+const footingRebar={id:'footing-rebar',code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55,barDiameter:.012,spacingX:.15,spacingY:.15},position:{x:0,y:0,z:0},rotation:0};
+const columnRebar={id:'column-rebar',code:'TUL-KOLOM-001',dimensions:{width:.25,depth:.25,height:3,mainBarDiameter:.012,tieDiameter:.008,tieSpacing:.15,cover:.03},position:{x:0,y:0,z:.35},rotation:0};
+assert.strictEqual(api.inspect(footingRebar).family,'structure.reinforcement.footing-cage');
+assert.strictEqual(api.inspect(columnRebar).family,'structure.reinforcement.column-cage');
+assert.ok(api.inspect(footingRebar).notes.some(n=>n.includes('insinyur')),'footing reinforcement must carry engineering caution');
+assert.ok(api.inspect(columnRebar).notes.some(n=>n.includes('insinyur')),'column reinforcement must carry engineering caution');
+
 console.log('PASS: structural inspection, compatible connectors, connector distance and suggestions.');
