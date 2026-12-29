@@ -761,5 +761,5 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
