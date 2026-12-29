@@ -574,19 +574,5 @@ patch('src/app.css', (source) => {
   ].join('\n');
 });
 
-
-
-// TUKANGKIT_PORTRAIT_2D_SLIM_GRIP_ONLY: replace only the Android portrait 2D circular launcher with a slim grab line.
-patch('src/app.css', (source) => {
-  if (source.includes('TUKANGKIT_PORTRAIT_2D_SLIM_GRIP_ONLY')) return source;
-  return source + [
-    '',
-    '/* TUKANGKIT_PORTRAIT_2D_SLIM_GRIP_ONLY */',
-    '@media (max-width: 767px) {',
-    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { width: 64px !important; min-width: 64px !important; height: 22px !important; min-height: 22px !important; padding: 0 !important; left: 50% !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; transform: translateX(-50%) !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] > * { opacity: 0 !important; visibility: hidden !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle]::after { content: ""; display: block; width: 42px; height: 4px; border-radius: 999px; background: #64748b; box-shadow: 0 1px 3px rgba(0,0,0,.24); }',
-    '}',
-    ''
-  ].join('\n');
-});
+// Slim launcher styling is intentionally disabled until the 2D and Full Mode controls
+// are verified as separate DOM elements. Do not target the shared [data-tk-tools-toggle] selector.
