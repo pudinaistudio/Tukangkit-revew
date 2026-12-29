@@ -636,6 +636,60 @@
       "scope": "Reference candidate for tiled gable roof, ridge and gutter appearance",
       "bundled": false,
       "notes": "Static complete roof model; not a parametric system and not bundled."
+    },
+    {
+      "id": "mint-architectural-elements-cc0",
+      "name": "Mint – Architectural Elements",
+      "source": "https://mint.gg/free-3d-models/collection/architectural-elements",
+      "license": "CC0 1.0",
+      "scope": "Architectural details, windows, gates, walls and facade components",
+      "bundled": false,
+      "notes": "Reference candidate only; no binary bundled. Inspect model, real-world scale, mesh, materials and source licence before import."
+    },
+    {
+      "id": "mint-roof-balcony-porch-cc0",
+      "name": "Mint – Roofs, Balconies and Porches",
+      "source": "https://mint.gg/free-3d-models/collection/roofs-balconies-and-porches",
+      "license": "CC0 1.0",
+      "scope": "Roof shell, wooden roof truss, balcony, porch, chimney and rooftop tank",
+      "bundled": false,
+      "notes": "Reference candidate only; no binary bundled. Inspect model, real-world scale, mesh, materials and source licence before import."
+    },
+    {
+      "id": "mint-bathroom-plumbing-cc0",
+      "name": "Mint – Bathroom Fixtures and Plumbing",
+      "source": "https://mint.gg/free-3d-models/collection/bathroom-fixtures-and-plumbing",
+      "license": "CC0 1.0",
+      "scope": "Bath fixtures, faucets, showers, mirrors and sanitary details",
+      "bundled": false,
+      "notes": "Reference candidate only; no binary bundled. Inspect model, real-world scale, mesh, materials and source licence before import."
+    },
+    {
+      "id": "mint-doors-windows-stairs-cc0",
+      "name": "Mint – Doors, Windows and Stairs",
+      "source": "https://mint.gg/free-3d-models/collection/doors-windows-and-stairs",
+      "license": "CC0 1.0",
+      "scope": "Doors, windows, stairs, gates and railings",
+      "bundled": false,
+      "notes": "Reference candidate only; no binary bundled. Inspect model, real-world scale, mesh, materials and source licence before import."
+    },
+    {
+      "id": "mint-furniture-decor-cc0",
+      "name": "Mint – Furniture and Decor",
+      "source": "https://mint.gg/free-3d-models/collection/furniture-and-decor",
+      "license": "CC0 1.0",
+      "scope": "Furniture, beds, sofas, wardrobes, chairs, lighting and interior decor",
+      "bundled": false,
+      "notes": "Reference candidate only; no binary bundled. Inspect model, real-world scale, mesh, materials and source licence before import."
+    },
+    {
+      "id": "innerscene-type45-roof-house-cc0",
+      "name": "Innerscene – Type 45 house with pitched tiled roof",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/type-45-house-with-pitched-tiled-roof-6-x-15-m-plot-e6f5ef40",
+      "license": "CC0",
+      "scope": "Reference for Indonesian small-house exterior, 30-degree tiled gable roof, ridge, carport and facade",
+      "bundled": false,
+      "notes": "Reference candidate only; no binary bundled. Inspect model, real-world scale, mesh, materials and source licence before import."
     }
   ]
 }
