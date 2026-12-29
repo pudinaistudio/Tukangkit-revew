@@ -605,7 +605,7 @@ patch('src/app.html', (source) => {
     '<!-- ' + marker + ' -->',
     '<script>',
     '(function () {',
-    '  var selector = "html[data-tk-layout-effective=\\"android\\"] [data-tk-2d-tools-toggle]";',
+    '  var selector = "html[data-tk-layout-effective=android] [data-tk-2d-tools-toggle]";',
     '  var key = "tukangkit-2d-grip-position";',
     '  function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }',
     '  function install() {',
