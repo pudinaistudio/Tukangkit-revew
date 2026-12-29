@@ -801,5 +801,5 @@ patch('src/app.css', (source) => {
     'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 5px !important; min-height: 5px !important; flex: 0 0 48px !important; background: #111827 !important; opacity: 1 !important; border-radius: 999px !important; pointer-events: none !important; }',
     'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
