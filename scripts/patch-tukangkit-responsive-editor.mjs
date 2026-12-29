@@ -675,17 +675,20 @@ patch('src/app.html', (source) => {
 
 
 // TUKANGKIT_PORTRAIT_2D_HANDLE_LAUNCHER_V3
-// Replace the obstructive round icon with a slim, draggable-looking grip launcher.
-// It remains a large invisible touch target; the drawer keeps its own resize grip.
+// Replace the actual OpenPlan3D 2D tools FAB icon with a slim line.
+// Keep the original button click handler, aria label, and panel behavior intact.
 patch('src/routes/editor/+page.svelte', (source) => {
-  source = source.replace(
-    'class="md:hidden fixed z-40 flex items-center justify-center"',
-    'class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[72px] h-6 rounded-full bg-transparent shadow-none z-40 flex items-center justify-center"'
-  );
-  source = source.replace(
-    '<span class="tk-2d-portrait-grip-line" aria-hidden="true"></span>',
-    '<span class="tk-2d-portrait-grip-line" aria-hidden="true"></span>'
-  );
+  const originalClass = 'class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"';
+  const slimClass = 'class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[72px] h-6 rounded-full bg-transparent text-slate-500 shadow-none z-40 flex items-center justify-center"';
+  if (source.includes(originalClass)) source = source.replace(originalClass, slimClass);
+  else if (!source.includes(slimClass)) throw new Error('Original 2D tools button class anchor not found');
+
+  const originalIcon = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+  const slimLine = '<span class="tk-2d-portrait-grip-line" aria-hidden="true"></span>';
+  if (source.includes(originalIcon)) source = source.replace(originalIcon, slimLine);
+  else if (!source.includes(slimLine)) throw new Error('Original 2D tools icon anchor not found');
+
+  if (source.includes(originalIcon)) throw new Error('2D tools icon was not removed');
   return source;
 });
 
