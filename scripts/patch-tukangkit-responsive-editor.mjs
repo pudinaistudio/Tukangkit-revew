@@ -479,3 +479,68 @@ patch('src/app.css', (source) => {
     ''
   ].join('\n');
 });
+
+
+// TUKANGKIT_PANEL_RESIZE_DRAG_RELIABILITY_V3
+// Use document-level pointer tracking so dragging continues even when the finger leaves the narrow grip.
+patch('src/app.html', (source) => {
+  const marker = 'TUKANGKIT_PANEL_RESIZE_DRAG_RELIABILITY_V3';
+  if (source.includes(marker)) return source;
+  const close = '\\t</body>';
+  if (!source.includes(close)) throw new Error('app.html body closing anchor not found for panel resize reliability');
+  const script = [
+    '\\t<!-- ' + marker + ' -->',
+    '\\t<script>',
+    '\\t(function () {',
+    '\\t  var active = null;',
+    '\\t  function isMobile() { return document.documentElement.dataset.tkLayoutEffective === "android" && window.matchMedia("(max-width: 767px)").matches; }',
+    '\\t  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }',
+    '\\t  function finish() {',
+    '\\t    if (!active) return;',
+    '\\t    try { localStorage.setItem(active.key, String(Math.round(active.height))); } catch (e) {}',
+    '\\t    active = null;',
+    '\\t  }',
+    '\\t  document.addEventListener("pointerdown", function (event) {',
+    '\\t    var handle = event.target && event.target.closest ? event.target.closest(".tk-tools-panel-resize-handle") : null;',
+    '\\t    if (!handle || !isMobile()) return;',
+    '\\t    var target = handle.parentElement;',
+    '\\t    if (!target) return;',
+    '\\t    var is2d = handle.dataset.panel === "2d";',
+    '\\t    var key = is2d ? "tukangkit-tools-panel-height-2d" : "tukangkit-tools-panel-height-3d";',
+    '\\t    var property = is2d ? "--tk-2d-drawer-height" : "--tk-3d-drawer-height";',
+    '\\t    var fallback = Math.min(window.innerHeight * .58, is2d ? 520 : 420);',
+    '\\t    var current = parseFloat(target.style.getPropertyValue(property)) || fallback;',
+    '\\t    active = { target: target, property: property, key: key, startY: event.clientY, startHeight: current, height: current };',
+    '\\t    event.preventDefault();',
+    '\\t  }, true);',
+    '\\t  document.addEventListener("pointermove", function (event) {',
+    '\\t    if (!active) return;',
+    '\\t    var max = Math.max(140, window.innerHeight * .78);',
+    '\\t    active.height = clamp(active.startHeight + active.startY - event.clientY, 140, max);',
+    '\\t    active.target.style.setProperty(active.property, Math.round(active.height) + "px");',
+    '\\t    event.preventDefault();',
+    '\\t  }, { capture: true, passive: false });',
+    '\\t  document.addEventListener("pointerup", finish, true);',
+    '\\t  document.addEventListener("pointercancel", finish, true);',
+    '\\t})();',
+    '\\t</script>'
+  ].join('\\n');
+  return source.replace(close, script + '\\n' + close);
+});
+
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_PANEL_RESIZE_DRAG_RELIABILITY_V3 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { height: 34px !important; min-height: 34px !important; max-height: 34px !important; flex: 0 0 34px !important; touch-action: none !important; pointer-events: auto !important; cursor: ns-resize !important; position: sticky !important; top: 0 !important; z-index: 30 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { padding-top: 34px !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { grid-column: 1 / -1 !important; width: 100% !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { box-sizing: border-box !important; overflow-y: auto !important; overscroll-behavior: contain !important; }',
+    '}',
+    ''
+  ].join('\\n');
+});
