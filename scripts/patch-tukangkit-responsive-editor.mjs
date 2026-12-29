@@ -502,7 +502,7 @@ patch('src/app.css', (source) => {
 patch('src/app.html', (source) => {
   const marker = 'TUKANGKIT_PANEL_RESIZE_DRAG_RELIABILITY_V3';
   if (source.includes(marker)) return source;
-  const close = '\\t</body>';
+  const close = '</body>';
   if (!source.includes(close)) throw new Error('app.html body closing anchor not found for panel resize reliability');
   const script = [
     '\\t<!-- ' + marker + ' -->',
@@ -627,6 +627,16 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > button { min-height: 34px !important; height: auto !important; padding: 6px 8px !important; border-radius: 7px !important; justify-content: flex-start !important; gap: 7px !important; font-size: 11px !important; line-height: 1.2 !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { min-height: 22px !important; height: 22px !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > button { min-height: 30px !important; padding: 5px 7px !important; font-size: 10px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] button:not(.tk-tools-panel-resize-handle) { min-height: 32px !important; padding: 6px 8px !important; font-size: 11px !important; line-height: 1.2 !important; gap: 6px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] input, html[data-tk-layout-effective="android"] [data-tk-build-drawer] select { min-height: 32px !important; height: 32px !important; padding: 5px 7px !important; font-size: 11px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] label { font-size: 11px !important; line-height: 1.25 !important; gap: 5px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] h3, html[data-tk-layout-effective="android"] [data-tk-build-drawer] h4 { font-size: 11px !important; line-height: 1.25 !important; margin-top: 8px !important; margin-bottom: 6px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] .h-9.w-9, html[data-tk-layout-effective="android"] [data-tk-build-drawer] .h-10.w-10 { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] .gap-3 { gap: 7px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] .gap-2 { gap: 5px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] .p-3 { padding: 8px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] .px-3 { padding-left: 8px !important; padding-right: 8px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] .py-2, html[data-tk-layout-effective="android"] [data-tk-build-drawer] .py-2\\.5 { padding-top: 5px !important; padding-bottom: 5px !important; }',
     '}',
     '/* Keep the full desktop toolbar arrangement unchanged. */',
     ''
