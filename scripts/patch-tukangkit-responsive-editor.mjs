@@ -696,7 +696,7 @@ patch('src/routes/editor/+page.svelte', (source) => {
     const buttonEnd = buttonStart >= 0 ? source.indexOf('    </button>', buttonStart) : -1;
     if (buttonStart < 0 || buttonEnd < 0) throw new Error('2D tools launcher button boundaries not found');
     const buttonBlock = source.slice(buttonStart, buttonEnd);
-    const iconMatch = buttonBlock.match(/<svg\\b[\\s\\S]*?<\\/svg>/);
+    const iconMatch = buttonBlock.match(/<svg\b[\s\S]*?<\/svg>/);
     if (!iconMatch) throw new Error('2D tools launcher SVG was not found inside its button');
     source = source.slice(0, buttonStart) + buttonBlock.replace(iconMatch[0], slimLine) + source.slice(buttonEnd);
   }
