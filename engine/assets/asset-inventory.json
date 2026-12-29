@@ -591,6 +591,51 @@
       "scope": "Approved for future UI icon use subject to retaining required licence notices",
       "bundled": false,
       "notes": "Not used for the architectural symbols added in the current update."
+    },
+    {
+      "id": "innerscene-eaves-gutter-cc0",
+      "name": "Eaves corner with gutter and downpipe, assembled",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/eaves-corner-with-gutter-and-downpipe-assembled-9c5cf65b",
+      "license": "CC0",
+      "scope": "Reference candidate for eaves, fascia, gutter, outlet, elbow and rainwater downpipe assembly",
+      "bundled": false,
+      "notes": "GLB source listed as CC0; not bundled. Verify downloaded file checksum and inspect mesh/materials before import."
+    },
+    {
+      "id": "grab3d-roof-tile-section-cc0",
+      "name": "Roof Tile Section",
+      "source": "https://grab3d.com/models/buildings/roof-tile-section/",
+      "license": "CC0 1.0",
+      "scope": "Reference candidate for modular tiled roof surface with battens and rafters",
+      "bundled": false,
+      "notes": "GLB download advertised under CC0; not bundled or inspected in TukangKit."
+    },
+    {
+      "id": "mint-wooden-roof-truss-cc0",
+      "name": "Wooden Roof Truss",
+      "source": "https://mint.gg/free-3d-models/collection/roofs-balconies-and-porches",
+      "license": "CC0 1.0",
+      "scope": "Reference candidate for timber roof truss geometry",
+      "bundled": false,
+      "notes": "Collection states CC0 for commercial use; exact model file not bundled or inspected."
+    },
+    {
+      "id": "getassetpack-modular-metal-gutter-cc0",
+      "name": "Modular Metal Gutter by Maxim Domnin",
+      "source": "https://getassetpack.com/asset/modular_metal_gutter",
+      "license": "CC0",
+      "scope": "Reference candidate for modular gutter, downpipe, elbows, outlets and brackets",
+      "bundled": false,
+      "notes": "Poly Haven-origin model; advertised formats include GLTF/GLB family, but no file imported. Check direct original source and hash before bundling."
+    },
+    {
+      "id": "mint-house-roof-cc0",
+      "name": "House Roof",
+      "source": "https://mint.gg/free-3d-models/house-roof",
+      "license": "CC0 1.0",
+      "scope": "Reference candidate for tiled gable roof, ridge and gutter appearance",
+      "bundled": false,
+      "notes": "Static complete roof model; not a parametric system and not bundled."
     }
   ]
 }
