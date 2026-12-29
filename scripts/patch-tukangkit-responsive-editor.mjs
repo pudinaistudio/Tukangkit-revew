@@ -718,9 +718,9 @@ patch('src/app.css', (source) => {
     '',
     marker,
     '@media (max-width: 767px) and (orientation: portrait) {',
-    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle] { position: fixed !important; left: 16px !important; right: auto !important; top: auto !important; bottom: 0px !important; transform: none !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 68px !important; min-width: 68px !important; height: 24px !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: inherit !important; box-shadow: none !important; z-index: 95 !important; }',
-    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle] .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 4px !important; min-height: 4px !important; border-radius: 999px !important; background: #475569 !important; opacity: 1 !important; box-shadow: 0 0 0 1px rgba(71,85,105,.2) !important; pointer-events: none !important; flex: 0 0 48px !important; }',
-    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
+    '  [data-tk-2d-tools-toggle] { position: fixed !important; left: 16px !important; right: auto !important; top: auto !important; bottom: 0px !important; transform: none !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 68px !important; min-width: 68px !important; height: 24px !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: inherit !important; box-shadow: none !important; z-index: 95 !important; }',
+    '  [data-tk-2d-tools-toggle] .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 4px !important; min-height: 4px !important; border-radius: 999px !important; background: #475569 !important; opacity: 1 !important; box-shadow: 0 0 0 1px rgba(71,85,105,.2) !important; pointer-events: none !important; flex: 0 0 48px !important; }',
+    '  [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
     '}',
     ''
   ].join('\n');
@@ -756,9 +756,9 @@ patch('src/app.css', (source) => {
     '',
     marker,
     '@media (max-width: 767px) and (orientation: portrait) {',
-    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle] { background: #facc15 !important; border: 2px solid #111827 !important; box-shadow: 0 2px 7px rgba(0,0,0,.55) !important; }',
-    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 5px !important; min-height: 5px !important; background: #111827 !important; opacity: 1 !important; border-radius: 999px !important; box-shadow: none !important; flex: 0 0 48px !important; }',
-    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
+    '  [data-tk-2d-tools-toggle] { background: #facc15 !important; border: 2px solid #111827 !important; box-shadow: 0 2px 7px rgba(0,0,0,.55) !important; }',
+    '  [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 5px !important; min-height: 5px !important; background: #111827 !important; opacity: 1 !important; border-radius: 999px !important; box-shadow: none !important; flex: 0 0 48px !important; }',
+    '  [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
     '}',
     ''
   ].join('\n');
