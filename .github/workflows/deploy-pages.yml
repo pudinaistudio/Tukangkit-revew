@@ -179,6 +179,25 @@ jobs:
             if (buildAfter < buildBefore + 35) throw new Error('Android portrait 2D Build resize grip did not increase the drawer height when dragged upward.');
             console.log('PASS: Android portrait 2D handle opens the drawer and its separate resize grip changes panel height.');
 
+            // The independent move grip must reposition the drawer without removing its launcher.
+            const moveGrip = toolsDrawer.locator(':scope > .tk-tools-panel-move-handle');
+            await expect(moveGrip).toBeVisible();
+            const moveBefore = await toolsDrawer.boundingBox();
+            const moveGripBox = await moveGrip.boundingBox();
+            await page.mouse.move(moveGripBox.x + moveGripBox.width / 2, moveGripBox.y + moveGripBox.height / 2);
+            await page.mouse.down();
+            await page.mouse.move(moveGripBox.x + moveGripBox.width / 2, moveGripBox.y - 45, { steps: 8 });
+            await page.mouse.up();
+            await page.waitForTimeout(100);
+            const moveAfter = await toolsDrawer.boundingBox();
+            if (!moveBefore || !moveAfter || moveAfter.y > moveBefore.y - 25) throw new Error('Android portrait 2D move grip did not move the panel upward.');
+            await expect(toolsToggle).toBeVisible();
+            await toolsToggle.click();
+            await expect(toolsDrawer).toHaveAttribute('data-open', 'false');
+            await toolsToggle.click();
+            await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
+            console.log('PASS: Android portrait 2D panel moves vertically and the original launcher still closes/reopens it.');
+
             // Landscape: the same drawer becomes a side panel and keeps a useful canvas area visible.
             await toolsToggle.click();
             await page.setViewportSize({ width: 844, height: 390 });
