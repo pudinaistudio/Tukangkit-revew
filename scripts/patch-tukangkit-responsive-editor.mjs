@@ -738,5 +738,5 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { flex: 0 0 34px !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
