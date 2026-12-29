@@ -133,8 +133,8 @@ jobs:
             await page.setViewportSize({ width: 390, height: 844 });
             await page.getByRole('button', { name: '3D', exact: true }).click();
             const threeToolsToggleForWalkthrough = page.locator('[data-tk-3d-tools-toggle]');
-            await threeToolsToggleForWalkthrough.waitFor({ state: 'visible', timeout: 10000 });
-            await threeToolsToggleForWalkthrough.click();
+            await expect(threeToolsToggleForWalkthrough).toBeHidden();
+            await expect(page.locator('.tk-3d-tools-content')).toBeVisible();
             const walkButton = page.locator('[data-tk-walkthrough-toggle]');
             await walkButton.waitFor({ state: 'visible', timeout: 15000 });
             const walkBox = await walkButton.boundingBox();
@@ -165,16 +165,13 @@ jobs:
             if (await page.locator('html').getAttribute('data-tk-layout-effective') !== 'android') throw new Error('Android layout preference did not activate.');
             await settingsDialog.locator('button').first().click();
             const threeToolsToggle = page.locator('[data-tk-3d-tools-toggle]');
-            await threeToolsToggle.waitFor({ state: 'visible', timeout: 10000 });
-            if (await threeToolsToggle.getAttribute('aria-expanded') !== 'true') await threeToolsToggle.click();
-            await expect(threeToolsToggle).toHaveAttribute('aria-expanded', 'true');
+            await expect(threeToolsToggle).toBeHidden();
             const threeContent = page.locator('.tk-3d-tools-content');
             await expect(threeContent).toBeVisible();
             const threeRailBox = await page.locator('.tk-3d-tools-drawer').boundingBox();
-            const threeToggleBox = await threeToolsToggle.boundingBox();
             const threeContentBox = await threeContent.boundingBox();
-            if (!threeRailBox || !threeToggleBox || !threeContentBox || threeRailBox.x > 12 || threeToggleBox.x > 16 || threeContentBox.x <= threeToggleBox.x + threeToggleBox.width - 2) {
-              throw new Error('Full Mode 3D tools are not arranged as a left launcher with its panel beside it.');
+            if (!threeRailBox || !threeContentBox || threeRailBox.x > 12 || threeContentBox.x > 12) {
+              throw new Error('Full Mode 3D panel is not directly accessible at the left edge without a launcher.');
             }
             const threeGrip = threeContent.locator(':scope > .tk-tools-panel-resize-handle');
             await expect(threeGrip).toBeVisible();
