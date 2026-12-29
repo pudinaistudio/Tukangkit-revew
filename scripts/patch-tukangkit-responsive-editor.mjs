@@ -691,10 +691,15 @@ patch('src/routes/editor/+page.svelte', (source) => {
 
 // Remove the long-press reposition handler: launcher remains a predictable tap target.
 // The separate panel grip controls drawer height.
-patch('src/app.html', (source) => source.replace(
-  /<!-- TUKANGKIT_2D_GRIP_DRAG_V1 -->\s*<script>[\s\\S]*?<\\/script>/,
-  ''
-));
+patch('src/app.html', (source) => {
+  const marker = '<!-- TUKANGKIT_2D_GRIP_DRAG_V1 -->';
+  const start = source.indexOf(marker);
+  if (start < 0) return source;
+  const scriptStart = source.indexOf('<script>', start);
+  const scriptEnd = source.indexOf('</script>', scriptStart);
+  if (scriptStart < 0 || scriptEnd < 0) throw new Error('Portrait grip drag handler boundaries are incomplete');
+  return source.slice(0, start) + source.slice(scriptEnd + '</script>'.length);
+});
 
 // Override only the portrait 2D launcher styles left by the earlier experimental grip.
 // Full Mode 3D and laptop layout are untouched.
