@@ -158,6 +158,7 @@ jobs:
             });
             if (launcherIconCount !== 0) throw new Error('Portrait 2D launcher still contains the original icon.');
             if (!lineBox || lineBox.width < 40 || lineBox.width > 56 || lineBox.height < 3 || lineBox.height > 6) throw new Error('Portrait 2D slim line grip is missing or not visibly sized.');
+            if (Math.abs((launcherBox.y + launcherBox.height) - 844) > 1) throw new Error('Portrait 2D line launcher is not flush with the bottom screen edge.');
             if (lineStyle.display === 'none' || lineStyle.visibility !== 'visible' || lineStyle.opacity < 0.9 || lineStyle.background === 'rgba(0, 0, 0, 0)') throw new Error('Portrait 2D slim line exists in DOM but is visually hidden or transparent.');
             await toolsToggle.click();
             const toolsDrawer = page.locator('[data-tk-build-drawer]');
