@@ -62,5 +62,5 @@ function build(instances){
  var result=Object.keys(grouped).map(function(k){return grouped[k];});
  return {ok:true,version:'0.5.0',rows:result,assetRows:rows,unmapped:unmapped,visualOnly:visualOnly,warnings:warnings,summary:{assetCount:(instances||[]).length,rabLineCount:result.length,unmappedAssetCount:unmapped.length,visualOnlyAssetCount:visualOnly.length,pricedLineCount:0,total:null,status:'needs-price-and-brand'}};
 }
-window.TukangKitAssetRabBridge={version:'0.5.0',build:build};
+window.TukangKitAssetRabBridge={version:'0.6.0',build:build};
 })();
