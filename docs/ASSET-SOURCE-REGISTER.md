@@ -52,3 +52,22 @@ Before any binary is shipped, the team must inspect its geometry, real-world sca
 ### Roof-system coverage to build
 
 The intended TukangKit-authored parametric set is: roof planes and tile finish; ridge/nok and jurai; rafters/kaso, battens/reng, purlins/gording, trusses/kuda-kuda and bracing; fascia/lisplang and overhang; horizontal gutters, valley gutters, outlets, elbows, downpipes, shoes and discharge points. Roof pitch, overhang, material and drainage path must be explicit parameters; visual assets must not imply structural sizing or drainage capacity without engineering inputs.
+
+## Broader CC0 model-library catalogue
+
+Additional public model collections have been identified for future offline imports. Their pages advertise CC0 1.0 and commercial redistribution rights; individual model files remain **not bundled** until downloaded, inspected and checksum-registered.
+
+| Collection | Licence stated by source | Useful asset families | Current status |
+|---|---|---|---|
+| [Mint – Architectural Elements](https://mint.gg/free-3d-models/collection/architectural-elements) | CC0 1.0 | Architectural details, gates, walls and facade elements | Candidate catalogue only. |
+| [Mint – Roofs, Balconies and Porches](https://mint.gg/free-3d-models/collection/roofs-balconies-and-porches) | CC0 1.0 | House roof, wooden roof truss, balcony, porch, chimney and rooftop tank | Candidate catalogue only. |
+| [Mint – Bathroom Fixtures and Plumbing](https://mint.gg/free-3d-models/collection/bathroom-fixtures-and-plumbing) | CC0 1.0 | Bathtubs, faucets, showers, mirrors and sanitary fixtures | Candidate catalogue only. |
+| [Mint – Doors, Windows and Stairs](https://mint.gg/free-3d-models/collection/doors-windows-and-stairs) | CC0 1.0 | Doors, windows, staircases, gates and railings | Candidate catalogue only. |
+| [Mint – Furniture and Decor](https://mint.gg/free-3d-models/collection/furniture-and-decor) | CC0 1.0 | Beds, sofas, chairs, wardrobes, lighting and decor | Candidate catalogue only. |
+| [Innerscene – Type 45 tiled-roof house](https://www.innerscene.com/tools/library/3d-parts/type-45-house-with-pitched-tiled-roof-6-x-15-m-plot-e6f5ef40) | CC0 | Indonesian-style compact house shell with 30° tiled gable roof, ridge and carport | Candidate reference; not a reusable parametric component and not bundled. |
+
+## New 2D roof and rainwater symbols
+
+The plan palette now includes eight additional original vector symbols: roof plane, ridge/nok, hip/jurai, horizontal gutter, rainwater downpipe, rainwater outlet, skylight, and roof truss. They are editable 2D planning annotations. They are **not yet mapped to dedicated 3D roof-system assets**, and the 2D truss symbol is not structural sizing or engineering output.
+
+Next asset families to expand in sequence: roof coverings and roof framing; gutters/downpipes and drainage connections; doors/windows/openings; kitchen and laundry equipment; bathroom fixtures; electrical and lighting; exterior/site elements; furniture variants. Prefer reusable parametric parts with dimensions and material metadata over a large pile of unrelated static models.
