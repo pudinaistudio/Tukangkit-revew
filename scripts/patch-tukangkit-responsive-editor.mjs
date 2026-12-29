@@ -485,7 +485,7 @@ patch('src/app.html', (source) => {
     '\t\t    move.title = "Tarik untuk menggeser posisi panel ke atas atau bawah";',
     '\t\t    panel.insertBefore(move, panel.firstChild);',
     '\t\t    var offset = 0, startY = 0, startOffset = 0, dragging = false;',
-    '\t\t    try { var saved = Number(localStorage.getItem(key)); if (Number.isFinite(saved)) offset = saved; } catch (e) {}',
+    '\t\t    offset = 0; try { localStorage.removeItem(key); } catch (e) {}',
     '\t\t    function limit() { return Math.max(0, window.innerHeight - panel.getBoundingClientRect().height); }',
     '\t\t    function apply(save) {',
     '\t\t      offset = clamp(offset, 0, limit());',
