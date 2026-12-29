@@ -55,5 +55,5 @@ function alignConnection(connection,instances,options){
  return {ok:result.ok,reason:result.reason,alignedId:to.id,beforeDistance:Number(distance.toFixed(4)),afterDistance:result.distance,translation:{x:Number(dx.toFixed(6)),y:Number(dy.toFixed(6)),z:Number(dz.toFixed(6))},instances:aligned};
 }
 var lib=window.TukangKitAssetLibrary;if(lib&&!lib._structuralWrapped){var oldGet=lib.get,oldList=lib.list;lib.get=function(code){var a=oldGet(code);if(a&&DATA[code])a.structural=descriptor(code);return a;};lib.list=function(filters){return oldList(filters).map(function(a){if(DATA[a.code])a.structural=descriptor(a.code);return a;});};lib._structuralWrapped=true;}
-window.TukangKitAssetStructure={version:'1.2.0',inspect:inspect,descriptor:descriptor,suggestConnections:suggestions,validateConnection:validateConnection,connect:connect,alignConnection:alignConnection,connectionTolerance:.025};
+window.TukangKitAssetStructure={version:'1.3.0',inspect:inspect,descriptor:descriptor,suggestConnections:suggestions,validateConnection:validateConnection,connect:connect,alignConnection:alignConnection,connectionTolerance:.025};
 })();
