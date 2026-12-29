@@ -455,6 +455,91 @@ patch('src/app.html', (source) => {
 
 
 
+
+
+// TUKANGKIT_ANDROID_2D_PANEL_MOVE_V1
+// A separate move grip changes only the 2D drawer's vertical offset.
+// The existing top resize grip and the 2D launcher button remain independent.
+patch('src/app.html', (source) => {
+  const marker = 'TUKANGKIT_ANDROID_2D_PANEL_MOVE_V1';
+  if (source.includes(marker)) return source;
+  const anchor = '\\t\\t%sveltekit.head%';
+  if (!source.includes(anchor)) throw new Error('2D panel move script insertion point not found');
+  const script = [
+    '\\t\\t<!-- TUKANGKIT_ANDROID_2D_PANEL_MOVE_V1 -->',
+    '\\t\\t<script>',
+    '\\t\\t(function () {',
+    '\\t\\t  var key = "tukangkit-2d-panel-bottom-offset";',
+    '\\t\\t  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }',
+    '\\t\\t  function install() {',
+    '\\t\\t    if (document.documentElement.dataset.tkLayoutEffective !== "android") return;',
+    '\\t\\t    var panel = document.querySelector("[data-tk-build-drawer]");',
+    '\\t\\t    if (!panel || panel.querySelector(":scope > .tk-tools-panel-move-handle")) return;',
+    '\\t\\t    var move = document.createElement("div");',
+    '\\t\\t    move.className = "tk-tools-panel-move-handle";',
+    '\\t\\t    move.textContent = "GESER PANEL";',
+    '\\t\\t    move.setAttribute("role", "slider");',
+    '\\t\\t    move.setAttribute("aria-label", "Geser panel 2D ke atas atau bawah");',
+    '\\t\\t    move.setAttribute("aria-orientation", "vertical");',
+    '\\t\\t    move.setAttribute("tabindex", "0");',
+    '\\t\\t    move.title = "Tarik untuk menggeser posisi panel ke atas atau bawah";',
+    '\\t\\t    panel.insertBefore(move, panel.firstChild);',
+    '\\t\\t    var offset = 0, startY = 0, startOffset = 0, dragging = false;',
+    '\\t\\t    try { var saved = Number(localStorage.getItem(key)); if (Number.isFinite(saved)) offset = saved; } catch (e) {}',
+    '\\t\\t    function limit() { return Math.max(0, window.innerHeight - panel.getBoundingClientRect().height); }',
+    '\\t\\t    function apply(save) {',
+    '\\t\\t      offset = clamp(offset, 0, limit());',
+    '\\t\\t      panel.style.setProperty("--tk-2d-panel-bottom-offset", Math.round(offset) + "px");',
+    '\\t\\t      move.setAttribute("aria-valuenow", String(Math.round(offset)));',
+    '\\t\\t      if (save) { try { localStorage.setItem(key, String(Math.round(offset))); } catch (e) {} }',
+    '\\t\\t    }',
+    '\\t\\t    apply(false);',
+    '\\t\\t    move.addEventListener("pointerdown", function (e) {',
+    '\\t\\t      if (document.documentElement.dataset.tkLayoutEffective !== "android") return;',
+    '\\t\\t      dragging = true; startY = e.clientY; startOffset = offset;',
+    '\\t\\t      try { move.setPointerCapture(e.pointerId); } catch (err) {}',
+    '\\t\\t      e.preventDefault(); e.stopPropagation();',
+    '\\t\\t    });',
+    '\\t\\t    move.addEventListener("pointermove", function (e) {',
+    '\\t\\t      if (!dragging) return;',
+    '\\t\\t      offset = startOffset + startY - e.clientY; apply(false);',
+    '\\t\\t      e.preventDefault(); e.stopPropagation();',
+    '\\t\\t    });',
+    '\\t\\t    function finish() { if (!dragging) return; dragging = false; apply(true); }',
+    '\\t\\t    move.addEventListener("pointerup", finish);',
+    '\\t\\t    move.addEventListener("pointercancel", finish);',
+    '\\t\\t    move.addEventListener("keydown", function (e) {',
+    '\\t\\t      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;',
+    '\\t\\t      offset += e.key === "ArrowUp" ? 20 : -20; apply(true); e.preventDefault();',
+    '\\t\\t    });',
+    '\\t\\t    window.addEventListener("resize", function () { apply(false); });',
+    '\\t\\t  }',
+    '\\t\\t  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install); else install();',
+    '\\t\\t  new MutationObserver(install).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-tk-layout-effective"] });',
+    '\\t\\t})();',
+    '\\t\\t</script>'
+  ].join('\\n');
+  return source.replace(anchor, script + '\\n' + anchor);
+});
+
+// Restore the launcher to the screen edge (the automated accessibility check relies on this),
+// while keeping it horizontally centered above the Elements area.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_ANDROID_2D_PANEL_MOVE_V1_CSS */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { bottom: max(0px, env(safe-area-inset-bottom)) !important; }',
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { bottom: var(--tk-2d-panel-bottom-offset, 0px) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-move-handle { position: absolute !important; top: 22px !important; left: 0 !important; right: 0 !important; height: 24px !important; min-height: 24px !important; display: flex !important; align-items: center !important; justify-content: center !important; z-index: 13 !important; color: #fff !important; background: #334155 !important; border-bottom: 1px solid #64748b !important; font: 700 9px/1 sans-serif !important; letter-spacing: .12em !important; touch-action: none !important; user-select: none !important; -webkit-user-select: none !important; cursor: ns-resize !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle):not(.tk-tools-panel-move-handle) { padding-top: 46px !important; }',
+    '}',
+    ''
+  ].join('\\n');
+});
+
 console.log('Applied TukangKit responsive editor layout: Laptop preserved; Android uses collapsible 2D and 3D tool drawers.');
 
 
