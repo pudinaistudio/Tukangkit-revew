@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a};
+var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -89,7 +89,7 @@ case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
-case 'LMP-LED-001':case 'SKR-LST-001':case 'STP-LST-001':case 'GRL-VNT-001':return [d.width,d.depth,d.height];
+case 'LMP-LED-001':case 'SKR-LST-001':case 'STP-LST-001':case 'GRL-VNT-001':case 'KITCHEN-COUNTER-001':case 'KITCHEN-ISLAND-001':case 'KITCHEN-DISHWASHER-001':case 'KITCHEN-MICROWAVE-001':case 'BATH-TUB-001':case 'PLUMB-FLOORDRAIN-001':case 'PLUMB-SEPTIC-001':case 'PLUMB-PUMP-001':return [d.width,d.depth,d.height];
 default:return null;}}
 function ringBeamAlignment(a,instances){
  if(!a||a.code!=='RNG-BET-001'||!Array.isArray(instances))return {x:0,y:0};
@@ -161,6 +161,67 @@ function metadataParts(a,instances){
   add(rail,h,rail,x+w/2-rail/2,z+h/2,y,0x687a83,'vent-grille-right');
   for(var bar=1;bar<=4;bar++)add(w-2*rail,rail*.55,rail*.55,x,z+h*bar/5,y,0x9aa8af,'vent-grille-bar');
  }
+
+ // Additional original parametric models for kitchen, bathroom and plumbing.
+ var modelDepth=Number(d.depth)||.5;
+ if(code==='KITCHEN-COUNTER-001'&&w>0&&h>0){
+  var toe=Math.min(.10,h*.12),topT=Math.max(.035,Math.min(.07,h*.08)),cabH=h-topT-toe;
+  add(w,cabH,modelDepth,x,z+toe+cabH/2,y,0x987653,'kitchen-counter-cabinet');
+  add(w+0.035,topT,modelDepth+0.035,x,z+h-topT/2,y,0xd2c9b9,'kitchen-counter-top');
+  for(var kc=-1;kc<=1;kc++)if(kc!==0)add(w*.30,.025,.025,x+kc*w*.24,z+toe+cabH*.52,y-modelDepth/2-.018,0x6d5845,'kitchen-counter-door');
+  add(w*.42,.025,.025,x,z+toe+cabH*.22,y-modelDepth/2-.02,0x6d5845,'kitchen-counter-drawer');
+ }else if(code==='KITCHEN-ISLAND-001'&&w>0&&h>0){
+  var islandTop=Math.max(.04,Math.min(.07,h*.08));
+  add(w,h-islandTop,modelDepth,x,z+(h-islandTop)/2,y,0x987653,'kitchen-island-cabinet');
+  add(w+0.06,islandTop,modelDepth+0.06,x,z+h-islandTop/2,y,0xd2c9b9,'kitchen-island-top');
+  for(var ki=-1;ki<=1;ki++)if(ki!==0)add(w*.26,.025,.025,x+ki*w*.24,z+(h-islandTop)*.55,y-modelDepth/2-.018,0x6d5845,'kitchen-island-door');
+  add(w*.42,.025,.025,x,z+(h-islandTop)*.22,y-modelDepth/2-.02,0x6d5845,'kitchen-island-drawer');
+ }else if(code==='KITCHEN-DISHWASHER-001'&&w>0&&h>0){
+  add(w,h,modelDepth,x,z+h/2,y,0xb8c2c8,'dishwasher-body');
+  add(w*.94,h*.82,.035,x,z+h*.43,y-modelDepth/2-.02,0x89979f,'dishwasher-front');
+  add(w*.94,.09,.025,x,z+h*.91,y-modelDepth/2-.04,0x3e4b53,'dishwasher-control');
+  add(w*.35,.018,.025,x,z+h*.78,y-modelDepth/2-.045,0x53616a,'dishwasher-handle');
+ }else if(code==='KITCHEN-MICROWAVE-001'&&w>0&&h>0){
+  add(w,h,modelDepth,x,z+h/2,y,0x454d55,'microwave-body');
+  add(w*.70,h*.72,.018,x-w*.10,z+h*.52,y-modelDepth/2-.012,0x18252d,'microwave-glass');
+  add(w*.13,h*.68,.02,x+w*.38,z+h*.52,y-modelDepth/2-.02,0x9da7ad,'microwave-control-panel');
+  for(var mb=0;mb<3;mb++)add(w*.07,.018,.025,x+w*.38,z+h*(.72-mb*.16),y-modelDepth/2-.035,0xd5d9d8,'microwave-button');
+ }else if(code==='BATH-TUB-001'&&w>0&&h>0){
+  var tubWall=Math.max(.035,Math.min(.07,w*.045)),tubBase=Math.max(.04,h*.12),innerW=Math.max(.1,w-2*tubWall),innerD=Math.max(.1,modelDepth-2*tubWall);
+  add(w,tubBase,modelDepth,x,z+tubBase/2,y,0xe7e8e4,'bathtub-base');
+  add(tubWall,h-tubBase,modelDepth,x-w/2+tubWall/2,z+tubBase+(h-tubBase)/2,y,0xd8ddd9,'bathtub-side-left');
+  add(tubWall,h-tubBase,modelDepth,x+w/2-tubWall/2,z+tubBase+(h-tubBase)/2,y,0xd8ddd9,'bathtub-side-right');
+  add(innerW,h-tubBase,tubWall,x,z+tubBase+(h-tubBase)/2,y-modelDepth/2+tubWall/2,0xd8ddd9,'bathtub-end-front');
+  add(innerW,h-tubBase,tubWall,x,z+tubBase+(h-tubBase)/2,y+modelDepth/2-tubWall/2,0xd8ddd9,'bathtub-end-back');
+  add(innerW,.018,innerD,x,z+tubBase+.02,y,0xf4f5f1,'bathtub-interior');
+ }else if(code==='PLUMB-FLOORDRAIN-001'&&w>0&&h>0){
+  var drainRim=Math.max(.006,Math.min(w,modelDepth)*.08);
+  add(w,h*.45,modelDepth,x,z+h*.225,y,0x8b969c,'floor-drain-body');
+  add(w*.94,h*.30,modelDepth*.94,x,z+h*.70,y,0xaeb8bd,'floor-drain-cover');
+  for(var fd=1;fd<=3;fd++){
+   add(w*.72,.004,drainRim,x,z+h*.86,y-modelDepth*.30+modelDepth*fd*.15,0x59656b,'floor-drain-slot');
+   add(drainRim,.004,modelDepth*.72,x-w*.30+w*fd*.15,z+h*.86,y,0x59656b,'floor-drain-slot');
+  }
+ }else if(code==='PLUMB-SEPTIC-001'&&w>0&&h>0){
+  var tankWall=Math.max(.08,Math.min(.14,Math.min(w,modelDepth)*.08)),tankBase=Math.max(.08,h*.08),tankInnerW=Math.max(.2,w-2*tankWall),tankInnerD=Math.max(.2,modelDepth-2*tankWall);
+  add(w,tankBase,modelDepth,x,z+tankBase/2,y,0x858f98,'septic-tank-base');
+  add(tankWall,h-tankBase,modelDepth,x-w/2+tankWall/2,z+(h+tankBase)/2,y,0x858f98,'septic-tank-wall');
+  add(tankWall,h-tankBase,modelDepth,x+w/2-tankWall/2,z+(h+tankBase)/2,y,0x858f98,'septic-tank-wall');
+  add(tankInnerW,h-tankBase,tankWall,x,z+(h+tankBase)/2,y-modelDepth/2+tankWall/2,0x858f98,'septic-tank-wall');
+  add(tankInnerW,h-tankBase,tankWall,x,z+(h+tankBase)/2,y+modelDepth/2-tankWall/2,0x858f98,'septic-tank-wall');
+  add(w,h*.08,modelDepth,x,z+h-tankBase*.5,y,0x9ca6ad,'septic-tank-cover');
+  add(w*.20,.025,modelDepth*.16,x-w*.25,z+h+.012,y,0x606c74,'septic-access-cover');
+  add(w*.20,.025,modelDepth*.16,x+w*.25,z+h+.012,y,0x606c74,'septic-access-cover');
+ }else if(code==='PLUMB-PUMP-001'&&w>0&&h>0){
+  var pumpBase=Math.max(.035,h*.12),motorR=Math.min(w,modelDepth)*.28;
+  add(w,pumpBase,modelDepth,x,z+pumpBase/2,y,0x59656d,'pump-base');
+  add(w*.62,h*.48,modelDepth*.58,x-w*.08,z+pumpBase+(h-pumpBase)*.25,y,0x9da7ad,'pump-motor-housing');
+  add(motorR*2,h*.40,motorR*2,x-w*.08,z+pumpBase+(h-pumpBase)*.70,y,0x687780,'pump-motor','cylinder');
+  add(w*.30,h*.26,modelDepth*.42,x+w*.25,z+pumpBase+(h-pumpBase)*.25,y,0x4e5c65,'pump-head');
+  add(w*.20,.05,.05,x+w*.25,z+h*.48,y-modelDepth*.25,0x9da7ad,'pump-inlet');
+  add(w*.20,.05,.05,x+w*.25,z+h*.62,y+modelDepth*.25,0x9da7ad,'pump-outlet');
+ }
+
  var structuralCode=a.code,sd=a.dimensions||{},len=Number(sd.length)||0,bw=Number(sd.width)||0,dep=Number(sd.depth)||Number(sd.thickness)||0,ht=Number(sd.height)||0;
  if(structuralCode==='DIND-BATA-001'&&len>0&&h>0&&t>0){
   var finish=Math.min(.018,t*.12),core=Math.max(.02,t-finish*2);
