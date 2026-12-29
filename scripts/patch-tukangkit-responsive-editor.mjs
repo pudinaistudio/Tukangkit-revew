@@ -674,17 +674,17 @@ patch('src/app.html', (source) => {
 
 
 
-// TUKANGKIT_PORTRAIT_2D_REFERENCE_LAUNCHER_V2
-// Keep the OpenPlan3D-style blue Tools launcher as a real, visible button.
-// The independent drawer resize grip remains inside the opened panel.
+// TUKANGKIT_PORTRAIT_2D_HANDLE_LAUNCHER_V3
+// Replace the obstructive round icon with a slim, draggable-looking grip launcher.
+// It remains a large invisible touch target; the drawer keeps its own resize grip.
 patch('src/routes/editor/+page.svelte', (source) => {
   source = source.replace(
     'class="md:hidden fixed z-40 flex items-center justify-center"',
-    'class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"'
+    'class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[72px] h-6 rounded-full bg-transparent shadow-none z-40 flex items-center justify-center"'
   );
   source = source.replace(
     '<span class="tk-2d-portrait-grip-line" aria-hidden="true"></span>',
-    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+    '<span class="tk-2d-portrait-grip-line" aria-hidden="true"></span>'
   );
   return source;
 });
@@ -704,14 +704,14 @@ patch('src/app.html', (source) => {
 // Override only the portrait 2D launcher styles left by the earlier experimental grip.
 // Full Mode 3D and laptop layout are untouched.
 patch('src/app.css', (source) => {
-  const marker = '/* TUKANGKIT_PORTRAIT_2D_REFERENCE_LAUNCHER_V2_CSS */';
+  const marker = '/* TUKANGKIT_PORTRAIT_2D_HANDLE_LAUNCHER_V3_CSS */';
   if (source.includes(marker)) return source;
   return source + [
     '',
     marker,
     '@media (max-width: 767px) and (orientation: portrait) {',
-    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; left: 16px !important; right: auto !important; top: auto !important; bottom: max(16px, env(safe-area-inset-bottom)) !important; transform: none !important; display: flex !important; width: 48px !important; min-width: 48px !important; height: 48px !important; min-height: 48px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: #2563eb !important; color: #fff !important; box-shadow: 0 4px 12px rgba(0,0,0,.22) !important; font-size: 14px !important; z-index: 95 !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > * { display: inline-flex !important; width: 22px !important; height: 22px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; left: 50% !important; right: auto !important; top: auto !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; transform: translateX(-50%) !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 72px !important; min-width: 72px !important; height: 24px !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: inherit !important; box-shadow: none !important; z-index: 95 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] .tk-2d-portrait-grip-line { display: block !important; width: 48px !important; min-width: 48px !important; height: 4px !important; min-height: 4px !important; border-radius: 999px !important; background: currentColor !important; opacity: .58 !important; pointer-events: none !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
     '}',
     ''
