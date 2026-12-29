@@ -145,6 +145,25 @@ jobs:
             await page.setViewportSize({ width: 393, height: 844 });
             // Portrait: 2D tools open as a full-width bottom drawer.
             await page.getByRole('button', { name: '2D', exact: true }).click();
+            const portraitGrip = page.locator('[data-tk-2d-tools-toggle]');
+            await portraitGrip.waitFor({ state: 'visible', timeout: 10000 });
+            await expect(portraitGrip.locator('.tk-2d-portrait-grip-line')).toBeVisible();
+            const gripStyle = await portraitGrip.evaluate(el => {
+              const s = getComputedStyle(el);
+              const line = getComputedStyle(el.querySelector('.tk-2d-portrait-grip-line'));
+              return { width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height, lineWidth: line.width, lineHeight: line.height, background: s.backgroundColor };
+            });
+            if (gripStyle.width > 70 || gripStyle.height > 24 || gripStyle.lineWidth !== '48px' || gripStyle.lineHeight !== '5px' || gripStyle.background !== 'rgba(0, 0, 0, 0)') throw new Error('Portrait 2D launcher is not the slim transparent grab line: ' + JSON.stringify(gripStyle));
+            const beforeGrip = await portraitGrip.boundingBox();
+            await portraitGrip.hover();
+            await page.mouse.down();
+            await page.waitForTimeout(520);
+            await page.mouse.move(beforeGrip.x + beforeGrip.width / 2, beforeGrip.y - 55, { steps: 6 });
+            await page.mouse.up();
+            await page.waitForTimeout(100);
+            const afterGrip = await portraitGrip.boundingBox();
+            const savedGrip = await page.evaluate(() => localStorage.getItem('tukangkit-2d-grip-position'));
+            if (!savedGrip || !afterGrip || Math.abs(afterGrip.y - beforeGrip.y) < 25) throw new Error('Portrait 2D grip long-press drag did not move and persist its position.');
             const toolsToggle = page.locator('[data-tk-tools-toggle]');
             await toolsToggle.waitFor({ state: 'visible', timeout: 10000 });
             await toolsToggle.click();
