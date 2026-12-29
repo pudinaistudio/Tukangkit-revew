@@ -720,3 +720,23 @@ patch('src/app.css', (source) => {
     ''
   ].join('\n');
 });
+
+
+// TUKANGKIT_ANDROID_2D_PANEL_STABILITY_V1
+// Keep the portrait 2D drawer and its scroll region inside a single stable height box.
+// The resize grip stays separate and the laptop/full-mode layout is not affected.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_ANDROID_2D_PANEL_STABILITY_V1 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; display: flex !important; flex-direction: column !important; min-height: 140px !important; overflow: hidden !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { box-sizing: border-box !important; flex: 1 1 auto !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: 100% !important; overflow: hidden !important; padding-top: 34px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) > div:last-child { box-sizing: border-box !important; min-height: 0 !important; max-height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { flex: 0 0 34px !important; }',
+    '}',
+    ''
+  ].join('\\n');
+});
