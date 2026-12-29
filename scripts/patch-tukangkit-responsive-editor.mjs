@@ -124,10 +124,13 @@ patch('src/routes/editor/+page.svelte', (source) => {
 
 // 3D controls keep their original actions, but are grouped into one collapsible Android drawer.
 patch('src/lib/components/viewer3d/ThreeViewer.svelte', (source) => {
-  if (!source.includes('let tk3dToolsOpen = $state(false);')) {
+  if (!source.includes('let tk3dToolsOpen = $state(true);') && !source.includes('let tk3dToolsOpen = $state(false);')) {
     const anchor = '  let walkthroughMode = $state(false);';
     if (!source.includes(anchor)) throw new Error('3D toolbar state insertion point not found');
-    source = source.replace(anchor, anchor + '\n  let tk3dToolsOpen = $state(false);');
+    source = source.replace(anchor, anchor + '\n  let tk3dToolsOpen = $state(true);');
+  } else if (source.includes('let tk3dToolsOpen = $state(false);')) {
+    source = source.replace('let tk3dToolsOpen = $state(false);', 'let tk3dToolsOpen = $state(true);');
+  }
   }
   if (!source.includes('data-tk-3d-tools-toggle')) {
     const toolbar = '<div class="tk-walkthrough-toolbar absolute top-4 right-4 z-50 flex gap-1.5">';
@@ -625,4 +628,18 @@ patch('src/app.css', (source) => {
     '}',
     ''
   ].join('\n');
+});
+
+// 3D panel stays open: remove the separate launcher; the top grip is the only control.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_ANDROID_DRAWERS_NO_LAUNCHER_V6 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '', marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { display: none !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { left: max(8px, env(safe-area-inset-left)) !important; right: auto !important; gap: 0 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { display: grid !important; order: 1 !important; width: min(190px, calc(100vw - 16px)) !important; max-width: calc(100vw - 16px) !important; }',
+    '}', ''
+  ].join('\\n');
 });
