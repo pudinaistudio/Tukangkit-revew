@@ -90,6 +90,7 @@ case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.wi
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 case 'TUL-TELAPAK-001':return [d.width,d.depth,d.height];
+case 'TUL-KOLOM-001':return [d.width,d.depth,d.height];
 case 'LMP-LED-001':case 'SKR-LST-001':case 'STP-LST-001':case 'GRL-VNT-001':case 'KITCHEN-COUNTER-001':case 'KITCHEN-ISLAND-001':case 'KITCHEN-DISHWASHER-001':case 'KITCHEN-MICROWAVE-001':case 'BATH-TUB-001':case 'PLUMB-FLOORDRAIN-001':case 'PLUMB-SEPTIC-001':case 'PLUMB-PUMP-001':return [d.width,d.depth,d.height];
 default:return null;}}
 function ringBeamAlignment(a,instances){
