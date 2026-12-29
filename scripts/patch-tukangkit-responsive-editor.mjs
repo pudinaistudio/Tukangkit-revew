@@ -692,7 +692,7 @@ patch('src/routes/editor/+page.svelte', (source) => {
 // Remove the long-press reposition handler: launcher remains a predictable tap target.
 // The separate panel grip controls drawer height.
 patch('src/app.html', (source) => source.replace(
-  /<!-- TUKANGKIT_2D_GRIP_DRAG_V1 -->\\s*<script>[\\s\\S]*?<\\/script>/,
+  /<!-- TUKANGKIT_2D_GRIP_DRAG_V1 -->\s*<script>[\s\\S]*?<\\/script>/,
   ''
 ));
 
@@ -710,5 +710,5 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
