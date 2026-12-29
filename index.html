@@ -751,6 +751,21 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
       <button type="button" class="plan-tool-icon" data-toolbox="fence" title="Pagar" aria-label="Pagar">▥</button>
       <button type="button" class="plan-tool-icon" data-toolbox="car" title="Mobil" aria-label="Mobil">🚗</button>
       <button type="button" class="plan-tool-icon" data-toolbox="motorcycle" title="Motor" aria-label="Motor">🏍</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="tree" title="Pohon" aria-label="Pohon">🌳</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="pool" title="Kolam renang" aria-label="Kolam renang">▦</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="fishpond" title="Kolam ikan" aria-label="Kolam ikan">🐟</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="carport" title="Carport" aria-label="Carport">⌂</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="gate" title="Gerbang" aria-label="Gerbang">⚑</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="garden" title="Taman" aria-label="Taman">🌿</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="stairs" title="Tangga" aria-label="Tangga">▥</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="washingmachine" title="Mesin cuci" aria-label="Mesin cuci">◉</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="shower" title="Shower" aria-label="Shower">♨</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="tv" title="Televisi" aria-label="Televisi">▣</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="lamp" title="Lampu" aria-label="Lampu">💡</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="ceilingfan" title="Kipas plafon" aria-label="Kipas plafon">✥</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="switch" title="Saklar" aria-label="Saklar">⊙</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="socket" title="Stop kontak" aria-label="Stop kontak">⊞</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="vent" title="Ventilasi" aria-label="Ventilasi">▤</button>
     </div>
     <div id="planToolbox" class="plan-toolbox" hidden></div></details>
     <div class="row"><button type="button" id="planCalibrate">📏 Atur skala denah</button><button type="button" id="planScaleReset">↺ Skala awal</button><strong id="planZoomLabel">100%</strong><button type="button" id="planPanToggle" aria-label="Geser area denah" title="Mode geser area">✋</button></div>
@@ -3020,9 +3035,14 @@ var symbolPresets={
  stairs:[['Tangga 2,5 × 4 m',2.5,4],['Tangga 3 × 4 m',3,4]],
  washingmachine:[['Mesin cuci 0,6 × 0,6 m',.6,.6],['Mesin cuci besar 0,7 × 0,7 m',.7,.7]],
  shower:[['Area shower 0,9 × 0,9 m',.9,.9],['Area shower 1,2 × 1,2 m',1.2,1.2]],
- tv:[['TV 1,2 × 0,15 m',1.2,.15],['TV besar 1,6 × 0,15 m',1.6,.15]]
+ tv:[['TV 1,2 × 0,15 m',1.2,.15],['TV besar 1,6 × 0,15 m',1.6,.15]],
+ lamp:[['Lampu plafon Ø 0,3 m',.3,.3],['Lampu plafon Ø 0,45 m',.45,.45]],
+ ceilingfan:[['Kipas plafon Ø 1 m',1,1],['Kipas plafon Ø 1,2 m',1.2,1.2],['Kipas plafon Ø 1,4 m',1.4,1.4]],
+ switch:[['Saklar 1 titik',.08,.04],['Saklar seri',.10,.05]],
+ socket:[['Stop kontak tunggal',.08,.05],['Stop kontak ganda',.12,.06]],
+ vent:[['Ventilasi 0,2 × 0,2 m',.2,.2],['Ventilasi 0,3 × 0,2 m',.3,.2],['Ventilasi 0,4 × 0,25 m',.4,.25]]
 };
-var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV'};
+var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV',lamp:'Lampu',ceilingfan:'Kipas plafon',switch:'Saklar',socket:'Stop kontak',vent:'Ventilasi'};
 function planAiSetPreset(){
  var preset=$('planAiPreset').value,templates={
  houseFull:{w:10,h:15,p:'Rancang rumah lengkap 1 lantai pada lahan 10 × 15 meter. Pertahankan 3 kamar tidur, 2 kamar mandi, ruang keluarga, dapur + makan, area cuci, teras, carport, taman, dan area terbuka. Jangan menghilangkan kebutuhan ruang; tampilkan rumah dan halaman sebagai zona terpisah.'},
@@ -3252,6 +3272,11 @@ function drawSymbol(m){
  else if(m.kind==='washingmachine'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.arc(x+w/2,y+h*.58,Math.min(w,h)*.27,0,Math.PI*2);ctx.stroke();}
  else if(m.kind==='shower'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.arc(x+w*.72,y+h*.25,Math.min(w,h)*.12,0,Math.PI*2);ctx.moveTo(x+w*.72,y+h*.37);ctx.lineTo(x+w*.35,y+h*.7);ctx.stroke();}
  else if(m.kind==='tv'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.5,y+h);ctx.lineTo(x+w*.5,y+h+8);ctx.moveTo(x+w*.25,y+h+8);ctx.lineTo(x+w*.75,y+h+8);ctx.stroke();}
+ else if(m.kind==='lamp'){var lr=Math.min(w,h)*.28;ctx.beginPath();ctx.arc(x+w/2,y+h/2,lr,0,Math.PI*2);ctx.moveTo(x+w/2,y+h*.08);ctx.lineTo(x+w/2,y+h*.25);ctx.moveTo(x+w/2,y+h*.75);ctx.lineTo(x+w/2,y+h*.92);ctx.moveTo(x+w*.08,y+h/2);ctx.lineTo(x+w*.25,y+h/2);ctx.moveTo(x+w*.75,y+h/2);ctx.lineTo(x+w*.92,y+h/2);ctx.stroke();}
+ else if(m.kind==='ceilingfan'){var fx=x+w/2,fy=y+h/2,fr=Math.min(w,h)*.42;ctx.beginPath();ctx.arc(fx,fy,Math.max(3,Math.min(w,h)*.07),0,Math.PI*2);for(var fb=0;fb<3;fb++){var fa=fb*Math.PI*2/3;ctx.moveTo(fx,fy);ctx.lineTo(fx+Math.cos(fa)*fr,fy+Math.sin(fa)*fr);ctx.arc(fx,fy,fr,fa,fa+.22);}ctx.stroke();}
+ else if(m.kind==='switch'){ctx.strokeRect(x+w*.2,y+h*.12,w*.6,h*.76);ctx.beginPath();ctx.moveTo(x+w*.5,y+h*.28);ctx.lineTo(x+w*.5,y+h*.72);ctx.stroke();}
+ else if(m.kind==='socket'){ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)*.42,0,Math.PI*2);ctx.moveTo(x+w*.38,y+h*.42);ctx.lineTo(x+w*.38,y+h*.58);ctx.moveTo(x+w*.62,y+h*.42);ctx.lineTo(x+w*.62,y+h*.58);ctx.stroke();}
+ else if(m.kind==='vent'){ctx.strokeRect(x,y,w,h);ctx.beginPath();for(var vl=1;vl<=4;vl++){var vx=x+w*vl/5;ctx.moveTo(vx,y+h*.15);ctx.lineTo(vx,y+h*.85);}ctx.stroke();}
  if(m.kind!=='door'&&marks.indexOf(m)===selectedSymbol){ctx.save();ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';var labelText=(m.label||m.kind)+' · '+(m.realW||m.w/pxPerMeter).toFixed(2)+'×'+(m.realH||m.h/pxPerMeter).toFixed(2)+' m',labelY=y+h+5,labelW=ctx.measureText(labelText).width+8;ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x,labelY,labelW,15);ctx.fillStyle=c;ctx.fillText(labelText,x+4,labelY+2);ctx.restore();}ctx.restore();
 }
 function symbolAt(p){for(var i=marks.length-1;i>=0;i--){var m=marks[i];if(m.type!=='symbol')continue;var dx=p.x-(m.x+m.w/2),dy=p.y-(m.y+m.h/2),ang=-(m.rotation||0),lx=dx*Math.cos(ang)-dy*Math.sin(ang),ly=dx*Math.sin(ang)+dy*Math.cos(ang);if(Math.abs(lx)<=m.w/2+12&&Math.abs(ly)<=m.h/2+12)return i;}return -1;}
