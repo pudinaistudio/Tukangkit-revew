@@ -87,7 +87,19 @@ assert.ok(dimensionParity.warnings.some(x=>x.includes('Ukuran tempat tidur di lu
 
 
 vm.runInNewContext(fs.readFileSync('engine/asset-rab-bridge.js','utf8'),{window,Math,Number,Object,String,Array});
-const rabPlan={rooms:[{name:'Ruang uji',x:0,y:0,w:4,h:3}],objects:[
+const expandedRab=window.TukangKitAssetRabBridge.build([
+ {id:'counter',code:'KITCHEN-COUNTER-001',dimensions:{width:1.8,depth:.6,height:.9}},
+ {id:'island',code:'KITCHEN-ISLAND-001',dimensions:{width:1.2,depth:.8,height:.9}},
+ {id:'dishwasher',code:'KITCHEN-DISHWASHER-001',dimensions:{width:.6,depth:.6,height:.85}},
+ {id:'microwave',code:'KITCHEN-MICROWAVE-001',dimensions:{width:.5,depth:.4,height:.3}},
+ {id:'tub',code:'BATH-TUB-001',dimensions:{width:1.5,depth:.7,height:.55}},
+ {id:'drain',code:'PLUMB-FLOORDRAIN-001',dimensions:{width:.1,depth:.1,height:.015}},
+ {id:'septic',code:'PLUMB-SEPTIC-001',dimensions:{width:1.5,depth:2,height:1.5}},
+ {id:'pump',code:'PLUMB-PUMP-001',dimensions:{width:.3,depth:.3,height:.4}}
+ ]);
+ assert.equal(expandedRab.rows.length,8,'all new kitchen and plumbing assets should map to RAB rows');
+ assert.equal(expandedRab.unmapped.length,0,'new assets should not be left unmapped in RAB');
+ const rabPlan={rooms:[{name:'Ruang uji',x:0,y:0,w:4,h:3}],objects:[
 {id:'door-front',kind:'door',name:'Pintu depan',room:'Ruang uji',from:'Luar',to:'Ruang uji',x:1.55,y:-.06,w:.9,h:.12,height:2.1},
 {id:'window-back',kind:'window',name:'Jendela belakang',room:'Ruang uji',x:1.4,y:2.94,w:1.2,h:.12,sill:.9,head:2.1}
 ]};
