@@ -594,7 +594,7 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]:active::before { background: #2563eb; opacity: 1; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
 
 // Add long-press repositioning to the distinct 2D portrait launcher only.
@@ -666,6 +666,6 @@ patch('src/app.html', (source) => {
     '  new MutationObserver(install).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-tk-layout-effective"] });',
     '})();',
     '</script>'
-  ].join('\\n');
-  return source.replace('</body>', script + '\\n</body>');
+  ].join('\n');
+  return source.replace('</body>', script + '\n</body>');
 });
