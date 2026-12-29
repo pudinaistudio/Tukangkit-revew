@@ -84,6 +84,23 @@ for(const [code,dimensions,expected] of [
  assert.ok(modelParts.every(x=>x.size.every(n=>n>0)),code+' parts must have positive dimensions');
 }
 
+
+for(const [code,dimensions,roles] of [
+ ['KITCHEN-COUNTER-001',{width:1.8,depth:.6,height:.9},['kitchen-counter-cabinet','kitchen-counter-top','kitchen-counter-door']],
+ ['KITCHEN-ISLAND-001',{width:1.2,depth:.8,height:.9},['kitchen-island-cabinet','kitchen-island-top']],
+ ['KITCHEN-DISHWASHER-001',{width:.6,depth:.6,height:.85},['dishwasher-body','dishwasher-front','dishwasher-control']],
+ ['KITCHEN-MICROWAVE-001',{width:.5,depth:.4,height:.3},['microwave-body','microwave-glass','microwave-control-panel']],
+ ['BATH-TUB-001',{width:1.5,depth:.7,height:.55},['bathtub-base','bathtub-side-left','bathtub-interior']],
+ ['PLUMB-FLOORDRAIN-001',{width:.1,depth:.1,height:.015},['floor-drain-body','floor-drain-cover','floor-drain-slot']],
+ ['PLUMB-SEPTIC-001',{width:1.5,depth:2,height:1.5},['septic-tank-base','septic-tank-wall','septic-tank-cover']],
+ ['PLUMB-PUMP-001',{width:.3,depth:.3,height:.4},['pump-base','pump-motor','pump-head']]
+]){
+ const modelParts=parts({code,dimensions,position:{x:1,y:1,z:0}});
+ for(const role of roles)assert.ok(modelParts.some(x=>x.role===role),code+' must include '+role);
+ assert.ok(modelParts.length>=3,code+' must have multipart procedural geometry');
+ assert.ok(modelParts.every(x=>x.size.every(n=>n>0)),code+' parts must have positive dimensions');
+}
+
 // Ceiling and roof panels can be moved independently, without floor bounds or wall collision checks.
 const movableCeiling={id:'room-ceiling-001',dimensions:{length:4,width:3,thickness:.05},position:{x:2,y:1.5,z:2.8}};
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(movableCeiling,[],{x:2,y:1.5}),true,'room ceiling must be movable');
