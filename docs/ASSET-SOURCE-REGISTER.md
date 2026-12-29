@@ -14,7 +14,7 @@ This register separates assets that are actually bundled from external libraries
 
 ## This update
 
-The 2D plan editor palette now exposes the existing site/landscape symbols (tree, swimming pool, fish pond, carport, gate, garden, stairs), home-service symbols (washing machine, shower, TV), and electrical/ventilation symbols (ceiling light, ceiling fan, switch, socket, vent grille).
+The 2D plan editor palette now exposes 35 selectable symbol types, including site/landscape (tree, swimming pool, fish pond, carport, gate, garden, stairs), home-service (washing machine, shower, TV), electrical/ventilation (ceiling light, ceiling fan, switch, socket, vent grille), and bedroom/interior components (mattress, pillow, nightstand, mirror, curtain).
 
 The electrical/ventilation symbols are drawn as original canvas vector geometry. Their existing asset codes are already mapped by `TukangKitAssetPlanBridge` to the 3D scene:
 - `LMP-LED-001`
