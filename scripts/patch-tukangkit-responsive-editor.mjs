@@ -222,6 +222,22 @@ patch('src/lib/components/sidebar/PropertiesPanel.svelte', (source) => {
   return source;
 });
 
+// Make floor elevation discoverable and explain the vertical direction in plain Indonesian.
+patch('src/lib/components/toolbar/FloorHeights.svelte', (source) => {
+  const marker = 'TUKANGKIT_FLOOR_ELEVATION_GUIDANCE_V1';
+  if (source.includes(marker)) return source;
+  const section = '<section aria-label={$t(\'floors.title\')} class="space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">';
+  if (!source.includes(section)) throw new Error('FloorHeights section anchor not found');
+  source = source.replace(section, section + '\\n  <!-- ' + marker + ' -->\\n  <p class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100"><strong>Posisi lantai dari permukaan tanah (cm).</strong> Isi 0 untuk sejajar tanah, angka positif untuk menaikkan lantai (contoh 300 = 3 meter), dan angka negatif hanya untuk lantai basement.</p>');
+  const label = '{$t(\'floors.elevation\')}';
+  if (!source.includes(label)) throw new Error('Floor elevation label anchor not found');
+  source = source.replace(label, 'Ketinggian permukaan lantai dari tanah (cm)');
+  const input = '<input type="number" step="any" value={elevation} aria-describedby="floor-level-help-{index}"';
+  if (!source.includes(input)) throw new Error('Floor elevation input anchor not found');
+  source = source.replace(input, '<input data-tk-floor-elevation type="number" step="10" inputmode="decimal" title="0 = permukaan tanah; angka positif = naik; angka negatif = basement" value={elevation} aria-describedby="floor-level-help-{index}"');
+  return source;
+});
+
 // CSS is isolated behind an explicit effective-layout attribute. Laptop CSS remains untouched.
 patch('src/app.css', (source) => {
   const marker = '/* TUKANGKIT_ANDROID_LAYOUT_V2 */';
