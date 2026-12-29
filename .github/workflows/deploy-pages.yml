@@ -142,6 +142,7 @@ jobs:
 
             console.log('PASS: Android layout preference switches without changing editor mode.');
 
+            await page.setViewportSize({ width: 393, height: 844 });
             // Portrait: 2D tools open as a full-width bottom drawer.
             await page.getByRole('button', { name: '2D', exact: true }).click();
             const toolsToggle = page.locator('[data-tk-tools-toggle]');
