@@ -705,7 +705,7 @@ patch('src/app.css', (source) => {
     '  }',
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > * { display: none !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line {',
-    '    display: block !important; width: 48px !important; height: 5px !important;',
+    '    display: block !important; flex: 0 0 48px !important; width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 5px !important; min-height: 5px !important; box-sizing: border-box !important;',
     '    border-radius: 99px !important; background: #64748b !important;',
     '    box-shadow: 0 1px 3px rgba(0,0,0,.22) !important;',
     '  }',
