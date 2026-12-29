@@ -565,7 +565,7 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-panel-root] > div:last-child { display: block !important; flex: 1 1 0% !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; max-height: none !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch !important; }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
 
 console.log('Applied TukangKit responsive editor layout: Laptop preserved; Android uses collapsible 2D and 3D tool drawers.');
