@@ -149,6 +149,11 @@ jobs:
             await toolsToggle.waitFor({ state: 'visible', timeout: 10000 });
             const launcherBox = await toolsToggle.boundingBox();
             if (!launcherBox || launcherBox.width < 64 || launcherBox.width > 80 || launcherBox.height < 20 || launcherBox.height > 32) throw new Error('Portrait 2D handle launcher is not a usable touch target.');
+            const launcherIconCount = await toolsToggle.locator('svg').count();
+            const visibleLine = toolsToggle.locator('.tk-2d-portrait-grip-line');
+            const lineBox = await visibleLine.boundingBox();
+            if (launcherIconCount !== 0) throw new Error('Portrait 2D launcher still contains the original icon.');
+            if (!lineBox || lineBox.width < 40 || lineBox.width > 56 || lineBox.height < 3 || lineBox.height > 6) throw new Error('Portrait 2D slim line grip is missing or not visibly sized.');
             await toolsToggle.click();
             const toolsDrawer = page.locator('[data-tk-build-drawer]');
             await expect(toolsDrawer).toHaveAttribute('data-open', 'true');
