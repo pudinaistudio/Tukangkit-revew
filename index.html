@@ -779,6 +779,14 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
       <button type="button" class="plan-tool-icon" data-toolbox="rainoutlet" title="Corong pembuangan air hujan" aria-label="Corong pembuangan air hujan">⊕</button>
       <button type="button" class="plan-tool-icon" data-toolbox="skylight" title="Skylight" aria-label="Skylight">▧</button>
       <button type="button" class="plan-tool-icon" data-toolbox="truss" title="Kuda-kuda atap" aria-label="Kuda-kuda atap">△</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="counter" title="Meja dapur / kabinet bawah" aria-label="Meja dapur atau kabinet bawah">▤</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="island" title="Kitchen island" aria-label="Kitchen island">▦</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="dishwasher" title="Mesin pencuci piring" aria-label="Mesin pencuci piring">▣</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="microwave" title="Microwave" aria-label="Microwave">▧</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="bathtub" title="Bak mandi" aria-label="Bak mandi">▱</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="floordrain" title="Floor drain" aria-label="Floor drain">⊞</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="septic" title="Tangki septik" aria-label="Tangki septik">▥</button>
+      <button type="button" class="plan-tool-icon" data-toolbox="pump" title="Pompa air" aria-label="Pompa air">◉</button>
     </div>
     <div id="planToolbox" class="plan-toolbox" hidden></div></details>
     <div class="row"><button type="button" id="planCalibrate">📏 Atur skala denah</button><button type="button" id="planScaleReset">↺ Skala awal</button><strong id="planZoomLabel">100%</strong><button type="button" id="planPanToggle" aria-label="Geser area denah" title="Mode geser area">✋</button></div>
@@ -3066,9 +3074,17 @@ var symbolPresets={
  downpipe:[['Pipa Ø 75 mm',.075,.075],['Pipa Ø 100 mm',.1,.1]],
  rainoutlet:[['Corong Ø 100 mm',.1,.1],['Corong Ø 150 mm',.15,.15]],
  skylight:[['Skylight 0,6 × 0,9 m',.6,.9],['Skylight 0,9 × 1,2 m',.9,1.2]],
- truss:[['Kuda-kuda bentang 6 m',6,.2],['Kuda-kuda bentang 8 m',8,.2],['Kuda-kuda bentang 10 m',10,.2]]
+ truss:[['Kuda-kuda bentang 6 m',6,.2],['Kuda-kuda bentang 8 m',8,.2],['Kuda-kuda bentang 10 m',10,.2]],
+ counter:[['Meja dapur 1,8 × 0,6 m',1.8,.6],['Meja dapur 2,4 × 0,6 m',2.4,.6],['Meja dapur 3 m × 0,6 m',3,.6]],
+ island:[['Island 1,2 × 0,8 m',1.2,.8],['Island 1,5 × 0,9 m',1.5,.9],['Island 1,8 × 0,9 m',1.8,.9]],
+ dishwasher:[['Mesin cuci piring 0,6 × 0,6 m',.6,.6]],
+ microwave:[['Microwave 0,5 × 0,4 m',.5,.4],['Microwave besar 0,6 × 0,5 m',.6,.5]],
+ bathtub:[['Bak mandi 1,5 × 0,7 m',1.5,.7],['Bathtub 1,7 × 0,75 m',1.7,.75]],
+ floordrain:[['Floor drain 10 × 10 cm',.1,.1],['Floor drain 15 × 15 cm',.15,.15]],
+ septic:[['Tangki septik 1,5 × 2 m',1.5,2],['Tangki septik 2 × 2,5 m',2,2.5],['Tangki septik 2 × 3 m',2,3]],
+ pump:[['Pompa air 0,3 × 0,3 m',.3,.3],['Pompa air besar 0,4 × 0,4 m',.4,.4]]
 };
-var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV',lamp:'Lampu',ceilingfan:'Kipas plafon',switch:'Saklar',socket:'Stop kontak',vent:'Ventilasi',mattress:'Matras',pillow:'Bantal',nightstand:'Nakas',mirror:'Cermin',curtain:'Tirai',roofplane:'Bidang atap',ridge:'Nok atap',hip:'Jurai atap',gutter:'Talang horizontal',downpipe:'Pipa tegak air hujan',rainoutlet:'Corong air hujan',skylight:'Skylight',truss:'Kuda-kuda atap'};
+var symbolLabels={door:'Pintu',window:'Jendela',wall:'Dinding',bed:'Kasur',table:'Meja',chair:'Kursi',closet:'Lemari',sofa:'Sofa',toilet:'Closet',sink:'Wastafel',fridge:'Kulkas',stove:'Kompor',fence:'Pagar',car:'Mobil',motorcycle:'Motor',tree:'Pohon',pool:'Kolam renang',fishpond:'Kolam ikan',carport:'Carport',gate:'Gerbang',garden:'Taman',stairs:'Tangga',washingmachine:'Mesin cuci',shower:'Shower',tv:'TV',lamp:'Lampu',ceilingfan:'Kipas plafon',switch:'Saklar',socket:'Stop kontak',vent:'Ventilasi',mattress:'Matras',pillow:'Bantal',nightstand:'Nakas',mirror:'Cermin',curtain:'Tirai',roofplane:'Bidang atap',ridge:'Nok atap',hip:'Jurai atap',gutter:'Talang horizontal',downpipe:'Pipa tegak air hujan',rainoutlet:'Corong air hujan',skylight:'Skylight',truss:'Kuda-kuda atap',counter:'Meja dapur / kabinet bawah',island:'Kitchen island',dishwasher:'Mesin pencuci piring',microwave:'Microwave',bathtub:'Bak mandi',floordrain:'Floor drain',septic:'Tangki septik',pump:'Pompa air'};
 function planAiSetPreset(){
  var preset=$('planAiPreset').value,templates={
  houseFull:{w:10,h:15,p:'Rancang rumah lengkap 1 lantai pada lahan 10 × 15 meter. Pertahankan 3 kamar tidur, 2 kamar mandi, ruang keluarga, dapur + makan, area cuci, teras, carport, taman, dan area terbuka. Jangan menghilangkan kebutuhan ruang; tampilkan rumah dan halaman sebagai zona terpisah.'},
@@ -3316,6 +3332,13 @@ function drawSymbol(m){
  else if(m.kind==='rainoutlet'){ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)*.42,0,Math.PI*2);ctx.moveTo(x+w*.2,y+h*.5);ctx.lineTo(x+w*.8,y+h*.5);ctx.moveTo(x+w*.5,y+h*.2);ctx.lineTo(x+w*.5,y+h*.8);ctx.stroke();}
  else if(m.kind==='skylight'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.moveTo(x+w,y);ctx.lineTo(x,y+h);ctx.stroke();}
  else if(m.kind==='truss'){ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w,y+h);ctx.moveTo(x+w*.18,y+h*.68);ctx.lineTo(x+w*.82,y+h*.68);ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);ctx.stroke();}
+ else if(m.kind==='counter'||m.kind==='island'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x,y+h*.18);ctx.lineTo(x+w,y+h*.18);ctx.moveTo(x+w*.25,y+h*.18);ctx.lineTo(x+w*.25,y+h);ctx.moveTo(x+w*.75,y+h*.18);ctx.lineTo(x+w*.75,y+h);ctx.stroke();if(m.kind==='counter'){ctx.beginPath();ctx.arc(x+w*.72,y+h*.58,Math.min(w,h)*.12,0,Math.PI*2);ctx.stroke();}}
+ else if(m.kind==='dishwasher'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x,y+h*.2);ctx.lineTo(x+w,y+h*.2);ctx.arc(x+w*.5,y+h*.6,Math.min(w,h)*.22,0,Math.PI*2);ctx.stroke();}
+ else if(m.kind==='microwave'){ctx.strokeRect(x,y,w,h);ctx.strokeRect(x+w*.08,y+h*.12,w*.68,h*.76);ctx.beginPath();ctx.arc(x+w*.87,y+h*.35,Math.min(w,h)*.035,0,Math.PI*2);ctx.arc(x+w*.87,y+h*.58,Math.min(w,h)*.035,0,Math.PI*2);ctx.stroke();}
+ else if(m.kind==='bathtub'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.roundRect(x+w*.08,y+h*.12,w*.84,h*.76,Math.min(w,h)*.18);ctx.stroke();}
+ else if(m.kind==='floordrain'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.2);ctx.lineTo(x+w*.8,y+h*.8);ctx.moveTo(x+w*.8,y+h*.2);ctx.lineTo(x+w*.2,y+h*.8);ctx.arc(x+w/2,y+h/2,Math.min(w,h)*.12,0,Math.PI*2);ctx.stroke();}
+ else if(m.kind==='septic'){ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);ctx.moveTo(x+w*.08,y+h*.32);ctx.lineTo(x+w*.92,y+h*.32);ctx.moveTo(x+w*.08,y+h*.68);ctx.lineTo(x+w*.92,y+h*.68);ctx.stroke();}
+ else if(m.kind==='pump'){ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)*.38,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(x+w*.5,y+h*.12);ctx.lineTo(x+w*.5,y+h*.88);ctx.moveTo(x+w*.12,y+h*.5);ctx.lineTo(x+w*.88,y+h*.5);ctx.stroke();}
  if(m.kind!=='door'&&marks.indexOf(m)===selectedSymbol){ctx.save();ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';var labelText=(m.label||m.kind)+' · '+(m.realW||m.w/pxPerMeter).toFixed(2)+'×'+(m.realH||m.h/pxPerMeter).toFixed(2)+' m',labelY=y+h+5,labelW=ctx.measureText(labelText).width+8;ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x,labelY,labelW,15);ctx.fillStyle=c;ctx.fillText(labelText,x+4,labelY+2);ctx.restore();}ctx.restore();
 }
 function symbolAt(p){for(var i=marks.length-1;i>=0;i--){var m=marks[i];if(m.type!=='symbol')continue;var dx=p.x-(m.x+m.w/2),dy=p.y-(m.y+m.h/2),ang=-(m.rotation||0),lx=dx*Math.cos(ang)-dy*Math.sin(ang),ly=dx*Math.sin(ang)+dy*Math.cos(ang);if(Math.abs(lx)<=m.w/2+12&&Math.abs(ly)<=m.h/2+12)return i;}return -1;}
