@@ -55,10 +55,10 @@ const columnCage={id:'column-cage',code:'TUL-KOLOM-001',dimensions:{width:.25,de
 const columnToFooting={from:'footing-cage',fromPort:'starter',to:'column-cage',toPort:'base'};
 assert.strictEqual(api.validateConnection(columnToFooting,[footingCage,columnCage]).ok,true,'footing starter and column cage ports should align');
 assert.strictEqual(api.suggestConnections([footingCage,columnCage]).length,1,'reinforcement connection should be suggested');
-const sloofCage={id:'sloof-cage',code:'TUL-SLOOF-001',dimensions:{length:3,width:.2,depth:.25},position:{x:1.5,y:0,z:3},rotation:0};
+const sloofCage={id:'sloof-cage',code:'TUL-SLOOF-001',dimensions:{length:3,width:.2,depth:.25},position:{x:1.5,y:0,z:3.425},rotation:0};
 const columnToSloof={from:'column-cage',fromPort:'top',to:'sloof-cage',toPort:'start'};
 assert.strictEqual(api.validateConnection(columnToSloof,[columnCage,sloofCage]).ok,true,'column top and sloof reinforcement start should align');
-const shifted=api.alignConnection(columnToSloof,[columnCage,Object.assign({},sloofCage,{position:{x:1.5,y:0,z:3.2}})]);
+const shifted=api.alignConnection(columnToSloof,[columnCage,Object.assign({},sloofCage,{position:{x:1.5,y:0,z:3.625}})]);
 assert.strictEqual(shifted.ok,true,'alignment helper should align compatible reinforcement ports');
 assert.ok(Math.abs(shifted.translation.z+.2)<1e-9,'alignment should translate the target port to the source port');
 assert.ok(api.inspect(footingCage).notes.some(n=>n.includes('insinyur')),'footing cage must retain engineering caution');
