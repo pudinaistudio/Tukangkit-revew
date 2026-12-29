@@ -711,5 +711,5 @@ patch('src/app.css', (source) => {
     '  }',
     '}',
     ''
-  ].join('\\n');
+  ].join('\n');
 });
