@@ -604,3 +604,25 @@ patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
   }
   return source;
 });
+
+
+// TUKANGKIT_3D_COMPACT_LEFT_RAIL_V1
+// Compact Full Mode tool launcher: slim icon rail on the left, small content panel beside it.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_3D_COMPACT_LEFT_RAIL_V1 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: 50% !important; left: 8px !important; right: auto !important; bottom: auto !important; transform: translateY(-50%) !important; display: flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; max-width: calc(100vw - 16px) !important; z-index: 90 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { width: 38px !important; min-width: 38px !important; height: 42px !important; min-height: 42px !important; padding: 0 !important; justify-content: center !important; border-radius: 10px !important; font-size: 0 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle svg { width: 18px !important; height: 18px !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: min(176px, calc(100vw - 62px)) !important; max-width: calc(100vw - 62px) !important; max-height: min(52dvh, 340px) !important; padding: 6px !important; border: 1px solid rgba(148,163,184,.28) !important; border-radius: 11px !important; gap: 5px !important; grid-template-columns: minmax(0, 1fr) !important; box-shadow: 0 5px 18px rgba(0,0,0,.24) !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > button { min-height: 34px !important; height: auto !important; padding: 6px 8px !important; border-radius: 7px !important; justify-content: flex-start !important; gap: 7px !important; font-size: 11px !important; line-height: 1.2 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { min-height: 24px !important; height: 24px !important; }',
+    '}',
+    '/* Keep the full desktop toolbar arrangement unchanged. */',
+    ''
+  ].join('\\n');
+});
