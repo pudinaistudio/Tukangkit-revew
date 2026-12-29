@@ -122,36 +122,7 @@ patch('src/routes/editor/+page.svelte', (source) => {
   return source;
 });
 
-// 3D controls keep their original actions, but are grouped into one collapsible Android drawer.
-patch('src/lib/components/viewer3d/ThreeViewer.svelte', (source) => {
-  if (!source.includes('let tk3dToolsOpen = $state(true);') && !source.includes('let tk3dToolsOpen = $state(false);')) {
-    const anchor = '  let walkthroughMode = $state(false);';
-    if (!source.includes(anchor)) throw new Error('3D toolbar state insertion point not found');
-    source = source.replace(anchor, anchor + '\n  let tk3dToolsOpen = $state(true);');
-  } else if (source.includes('let tk3dToolsOpen = $state(false);')) {
-    source = source.replace('let tk3dToolsOpen = $state(false);', 'let tk3dToolsOpen = $state(true);');
-  }
-  }
-  if (!source.includes('data-tk-3d-tools-toggle')) {
-    const toolbar = '<div class="tk-walkthrough-toolbar absolute top-4 right-4 z-50 flex gap-1.5">';
-    if (!source.includes(toolbar)) throw new Error('3D toolbar wrapper anchor not found after Walkthrough patch');
-    const replacement = [
-      '<div class="tk-3d-tools-drawer absolute bottom-4 left-4 z-50" data-open={tk3dToolsOpen}>',
-      '    <button type="button" data-tk-3d-tools-toggle aria-expanded={tk3dToolsOpen} onclick={() => tk3dToolsOpen = !tk3dToolsOpen} class="tk-3d-tools-toggle items-center gap-2 rounded-lg bg-black/80 px-3 py-2 text-sm font-medium text-white shadow-lg">',
-      '      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
-      '      Tools 3D',
-      '    </button>',
-      '    <div class="tk-walkthrough-toolbar tk-3d-tools-content flex gap-1.5">'
-    ].join('\n');
-    source = source.replace(toolbar, replacement);
-  }
-  const close = '</div><!-- end 3D toolbar row -->';
-  if (source.includes('data-tk-3d-tools-toggle') && !source.includes('</div></div><!-- end 3D toolbar row -->')) {
-    if (!source.includes(close)) throw new Error('3D toolbar closing anchor not found');
-    source = source.replace(close, '</div></div><!-- end 3D toolbar row -->');
-  }
-  return source;
-});
+// Full Mode 3D is intentionally isolated; this pass only adjusts the 2D portrait drawer.
 
 // Set the responsive layout before first paint; SettingsDialog may not be mounted when the editor opens.
 patch('src/app.html', (source) => {
@@ -584,28 +555,6 @@ patch('src/app.css', (source) => {
 });
 
 
-// TUKANGKIT_FULL_MODE_LEFT_RAIL_AND_RESIZABLE_DRAWERS_V2
-// Force the Full Mode launcher to remain visible at the left edge and make both tool
-// drawers use their persisted drag-resize heights on Android.
-patch('src/app.css', (source) => {
-  const marker = '/* TUKANGKIT_FULL_MODE_LEFT_RAIL_AND_RESIZABLE_DRAWERS_V2 */';
-  if (source.includes(marker)) return source;
-  return source + [
-    '',
-    marker,
-    '@media (max-width: 767px) {',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: 50% !important; left: max(6px, env(safe-area-inset-left)) !important; right: auto !important; bottom: auto !important; transform: translateY(-50%) !important; display: flex !important; flex-direction: row !important; align-items: center !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; z-index: 2147483000 !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; height: 42px !important; min-height: 42px !important; align-items: center !important; justify-content: center !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="false"] .tk-3d-tools-content { display: none !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; height: var(--tk-3d-drawer-height, min(40dvh, 260px)) !important; max-height: 78dvh !important; overflow-y: auto !important; align-content: start !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { height: var(--tk-2d-drawer-height, min(44dvh, 340px)) !important; max-height: 78dvh !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { grid-column: 1 / -1 !important; width: 100% !important; min-height: 34px !important; height: 34px !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { min-height: 34px !important; height: 34px !important; }',
-    '}',
-    ''
-  ].join('\n');
-});
-
 // TUKANGKIT_ANDROID_DRAWERS_FINAL_INTERACTION_V5
 // One resize implementation only: pointer capture is owned by the actual grip (V2).
 // Explicitly stabilize the mobile drawer geometry and the 3D left rail after all legacy rules.
@@ -619,27 +568,9 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { box-sizing: border-box !important; height: var(--tk-2d-drawer-height, min(58dvh, 520px)) !important; max-height: 78dvh !important; overflow: hidden !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { position: absolute !important; inset: 0 0 auto 0 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; z-index: 100 !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle) { padding-top: 34px !important; min-height: 0 !important; height: 100% !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: 50% !important; right: auto !important; bottom: auto !important; left: max(6px, env(safe-area-inset-left)) !important; transform: translateY(-50%) !important; display: flex !important; flex-direction: row !important; align-items: center !important; gap: 7px !important; width: auto !important; max-width: calc(100vw - 12px) !important; z-index: 2147483000 !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { order: 0 !important; flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; height: 42px !important; min-height: 42px !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { order: 1 !important; box-sizing: border-box !important; width: min(154px, calc(100vw - 56px)) !important; max-width: calc(100vw - 56px) !important; height: var(--tk-3d-drawer-height, min(40dvh, 260px)) !important; max-height: 78dvh !important; min-height: 140px !important; overflow-y: auto !important; overscroll-behavior: contain !important; touch-action: pan-y !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; align-content: start !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { position: sticky !important; top: 0 !important; z-index: 100 !important; grid-column: 1 / -1 !important; width: 100% !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; touch-action: none !important; pointer-events: auto !important; }',
     '  html[data-tk-layout-effective="android"] .tk-tools-panel-resize-handle { height: 34px !important; min-height: 34px !important; max-height: 34px !important; flex: 0 0 34px !important; cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }',
     '}',
     ''
   ].join('\n');
 });
 
-// 3D panel stays open: remove the separate launcher; the top grip is the only control.
-patch('src/app.css', (source) => {
-  const marker = '/* TUKANGKIT_ANDROID_DRAWERS_NO_LAUNCHER_V6 */';
-  if (source.includes(marker)) return source;
-  return source + [
-    '', marker,
-    '@media (max-width: 767px) {',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { display: none !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { left: max(8px, env(safe-area-inset-left)) !important; right: auto !important; gap: 0 !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { display: grid !important; order: 1 !important; width: min(190px, calc(100vw - 16px)) !important; max-width: calc(100vw - 16px) !important; }',
-    '}', ''
-  ].join('\\n');
-});
