@@ -618,8 +618,8 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: 50% !important; left: 8px !important; right: auto !important; bottom: auto !important; transform: translateY(-50%) !important; display: flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; max-width: calc(100vw - 16px) !important; z-index: 90 !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { width: 38px !important; min-width: 38px !important; height: 42px !important; min-height: 42px !important; padding: 0 !important; justify-content: center !important; border-radius: 10px !important; font-size: 0 !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle svg { width: 18px !important; height: 18px !important; }',
-    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: min(154px, calc(100vw - 58px)) !important; max-width: calc(100vw - 58px) !important; max-height: min(40dvh, 260px) !important; padding: 5px !important; border: 1px solid rgba(148,163,184,.28) !important; border-radius: 10px !important; gap: 4px !important; grid-template-columns: minmax(0, 1fr) !important; box-shadow: 0 5px 18px rgba(0,0,0,.24) !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { height: min(44dvh, 340px) !important; max-height: 54dvh !important; border-radius: 14px 14px 0 0 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: min(154px, calc(100vw - 58px)) !important; max-width: calc(100vw - 58px) !important; height: var(--tk-3d-drawer-height, min(40dvh, 260px)) !important; max-height: min(78dvh, 560px) !important; padding: 5px !important; border: 1px solid rgba(148,163,184,.28) !important; border-radius: 10px !important; gap: 4px !important; grid-template-columns: minmax(0, 1fr) !important; box-shadow: 0 5px 18px rgba(0,0,0,.24) !important; overflow-y: auto !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { height: var(--tk-2d-drawer-height, min(44dvh, 340px)) !important; max-height: 78dvh !important; border-radius: 14px 14px 0 0 !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div { border-radius: 14px 14px 0 0 !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div > div:last-child { padding: 8px 10px max(10px, env(safe-area-inset-bottom)) !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { min-height: 36px !important; padding: 7px 10px !important; font-size: 12px !important; }',
@@ -639,6 +639,29 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] .py-2, html[data-tk-layout-effective="android"] [data-tk-build-drawer] .py-2\\.5 { padding-top: 5px !important; padding-bottom: 5px !important; }',
     '}',
     '/* Keep the full desktop toolbar arrangement unchanged. */',
+    ''
+  ].join('\\n');
+});
+
+
+// TUKANGKIT_FULL_MODE_LEFT_RAIL_AND_RESIZABLE_DRAWERS_V2
+// Force the Full Mode launcher to remain visible at the left edge and make both tool
+// drawers use their persisted drag-resize heights on Android.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_FULL_MODE_LEFT_RAIL_AND_RESIZABLE_DRAWERS_V2 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: 50% !important; left: max(6px, env(safe-area-inset-left)) !important; right: auto !important; bottom: auto !important; transform: translateY(-50%) !important; display: flex !important; flex-direction: row !important; align-items: center !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; z-index: 2147483000 !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; height: 42px !important; min-height: 42px !important; align-items: center !important; justify-content: center !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="false"] .tk-3d-tools-content { display: none !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; height: var(--tk-3d-drawer-height, min(40dvh, 260px)) !important; max-height: 78dvh !important; overflow-y: auto !important; align-content: start !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { height: var(--tk-2d-drawer-height, min(44dvh, 340px)) !important; max-height: 78dvh !important; }',
+    '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { grid-column: 1 / -1 !important; width: 100% !important; min-height: 34px !important; height: 34px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > .tk-tools-panel-resize-handle { min-height: 34px !important; height: 34px !important; }',
+    '}',
     ''
   ].join('\\n');
 });
