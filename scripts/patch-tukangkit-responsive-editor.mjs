@@ -119,6 +119,7 @@ patch('src/routes/editor/+page.svelte', (source) => {
     if (!source.includes(fab)) throw new Error('2D Tools button anchor not found');
     source = source.replace(fab, '<button\n      data-tk-tools-toggle data-tk-2d-tools-toggle\n      class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"');
   }
+  if (!source.includes('data-tk-2d-tools-toggle')) throw new Error('2D-only tools launcher marker was not installed');
   return source;
 });
 
@@ -227,7 +228,7 @@ patch('src/app.css', (source) => {
     'html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div > div:last-child { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(12px, env(safe-area-inset-bottom)); }',
     'html[data-tk-layout-effective="android"] [data-plan-properties] { position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: 100vw !important; max-width: 100vw !important; max-height: min(40dvh, 360px) !important; z-index: 55 !important; border-radius: 16px 16px 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }',
     'html[data-tk-layout-effective="android"] [data-properties-empty] { display: none !important; }',
-    'html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { display: flex !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; }',
+    'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { display: flex !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { position: fixed !important; top: auto !important; right: auto !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; z-index: 80 !important; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; max-width: calc(100vw - 16px); }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { display: inline-flex !important; min-height: 42px; }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-content { display: none !important; width: min(15rem, calc(100vw - 16px)); max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 12px; background: rgba(10,16,22,.88); backdrop-filter: blur(10px); box-shadow: 0 8px 28px rgba(0,0,0,.3); }',
@@ -263,7 +264,7 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-toggle { min-height: 42px !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content { width: min(15rem, calc(100vw - 16px)) !important; max-height: min(58dvh, 420px) !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-drawer[data-open="true"] .tk-3d-tools-content { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: max(12px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { bottom: max(12px, env(safe-area-inset-bottom)) !important; left: 50% !important; transform: translateX(-50%) !important; }',
     '}',
     '/* Laptop layout intentionally remains the original desktop arrangement. */',
     ''
@@ -279,10 +280,10 @@ patch('src/app.css', (source) => {
   return source + [
     '',
     '/* TUKANGKIT_TOOLS_DRAG_HANDLE_CSS */',
-    'html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { bottom: var(--tk-tools-bottom, max(12px, env(safe-area-inset-bottom))) !important; }',
+    'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { bottom: var(--tk-tools-bottom, max(12px, env(safe-area-inset-bottom))) !important; }',
     'html[data-tk-layout-effective="android"] .tk-3d-tools-drawer { bottom: var(--tk-tools-bottom, max(12px, env(safe-area-inset-bottom))) !important; }',
-    'html[data-tk-layout-effective="android"] .tk-tools-height-handle { position: fixed !important; left: 50% !important; bottom: calc(var(--tk-tools-bottom, 12px) + 54px) !important; transform: translateX(-50%) !important; z-index: 95 !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 58px !important; height: 25px !important; border: 1px solid rgba(255,255,255,.45) !important; border-radius: 999px !important; background: rgba(20,30,42,.88) !important; color: white !important; box-shadow: 0 2px 10px rgba(0,0,0,.28) !important; touch-action: none !important; cursor: ns-resize !important; user-select: none !important; -webkit-user-select: none !important; }',
-    'html[data-tk-layout-effective="android"] .tk-tools-height-handle::before { content: ""; width: 25px; height: 4px; border-radius: 99px; background: currentColor; opacity: .9; box-shadow: 0 -5px 0 -1px currentColor, 0 5px 0 -1px currentColor; }',
+    'html[data-tk-layout-effective="android"] .tk-tools-height-handle { display: none !important; }',
+    '',
     'html[data-tk-layout-effective="laptop"] .tk-tools-height-handle { display: none !important; }',
     ''
   ].join('\n');
@@ -368,7 +369,7 @@ patch('src/app.html', (source) => {
     '\t\t  }',
     '\t\t  function scan() {',
     '\t\t    if (document.documentElement.dataset.tkLayoutEffective !== "android") return;',
-    '\t\t    install("[data-tk-tools-toggle], .tk-3d-tools-drawer");',
+    '\t\t    install("[data-tk-2d-tools-toggle]");',
     '\t\t  }',
     '\t\t  applySaved();',
     '\t\t  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();',
@@ -533,7 +534,7 @@ patch('src/app.css', (source) => {
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] { height: var(--tk-2d-drawer-height, min(44dvh, 340px)) !important; max-height: 78dvh !important; border-radius: 14px 14px 0 0 !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div { border-radius: 14px 14px 0 0 !important; }',
     '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div > div:last-child { padding: 8px 10px max(10px, env(safe-area-inset-bottom)) !important; }',
-    '  html[data-tk-layout-effective="android"] [data-tk-tools-toggle] { min-height: 36px !important; padding: 7px 10px !important; font-size: 12px !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { min-height: 24px !important; padding: 0 !important; font-size: 0 !important; }',
     '  html[data-tk-layout-effective="android"] [data-plan-properties] { max-height: min(30dvh, 220px) !important; padding: 7px 9px !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > button { min-height: 34px !important; height: auto !important; padding: 6px 8px !important; border-radius: 7px !important; justify-content: flex-start !important; gap: 7px !important; font-size: 11px !important; line-height: 1.2 !important; }',
     '  html[data-tk-layout-effective="android"] .tk-3d-tools-content > .tk-tools-panel-resize-handle { min-height: 22px !important; height: 22px !important; }',
