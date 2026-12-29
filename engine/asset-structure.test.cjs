@@ -53,7 +53,7 @@ assert.ok(api.inspect(columnRebar).notes.some(n=>n.includes('insinyur')),'column
 const footingCage={id:'footing-cage',code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55},position:{x:0,y:0,z:0},rotation:0};
 const columnCage={id:'column-cage',code:'TUL-KOLOM-001',dimensions:{width:.25,depth:.25,height:3},position:{x:0,y:0,z:.55},rotation:0};
 const columnToFooting={from:'footing-cage',fromPort:'starter',to:'column-cage',toPort:'base'};
-assert.strictEqual(api.validateConnection(columnToFooting,[footingCage,columnCage]).ok,true,'footing starter and column cage ports should align');
+assert.strictEqual(api.validateConnection(columnToFooting,[footingCage,columnCage]).ok,true,JSON.stringify({footing:api.inspect(footingCage).connectors,column:api.inspect(columnCage).connectors,result:api.validateConnection(columnToFooting,[footingCage,columnCage])}));
 assert.strictEqual(api.suggestConnections([footingCage,columnCage]).length,1,'reinforcement connection should be suggested');
 const sloofCage={id:'sloof-cage',code:'TUL-SLOOF-001',dimensions:{length:3,width:.2,depth:.25},position:{x:1.5,y:0,z:3.425},rotation:0};
 const columnToSloof={from:'column-cage',fromPort:'top',to:'sloof-cage',toPort:'start'};
