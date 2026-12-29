@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "auditDate": "2026-12-26",
+  "auditDate": "2026-12-29",
   "repository": "pudinaistudio/Tukangkit-revew",
   "auditedCommit": "0ea27877dc854cb04902a1ad380b1e5c14ab8492",
   "policy": {
@@ -8,7 +8,8 @@
     "thirdPartyAssets": "deny-until-license-reviewed",
     "licenseRelabeling": "prohibited",
     "commercialRedistribution": "requires-explicit-commercial-and-redistribution-rights",
-    "ownershipEvidence": "required-for-every-contributor"
+    "ownershipEvidence": "required-for-every-contributor",
+    "referenceVsBundled": "A listed reference is not proof that its files are bundled. Every third-party asset must record exact source URL, author, licence, and checksum before import."
   },
   "existingAssets": [
     {
@@ -562,5 +563,34 @@
     "ports",
     "reviewLevel"
   ],
-  "note": "ORIGINAL-PENDING-PROOF does not certify legal ownership. It means the current implementation is an in-repository definition and its contributor/rights evidence still needs verification. Newly added parametric definitions are original in-repository implementations; legal ownership remains pending contributor and rights verification."
+  "note": "ORIGINAL-PENDING-PROOF does not certify legal ownership. It means the current implementation is an in-repository definition and its contributor/rights evidence still needs verification. Newly added parametric definitions are original in-repository implementations; legal ownership remains pending contributor and rights verification.",
+  "approvedReferences": [
+    {
+      "id": "freesvg-floorplan-symbols-94591",
+      "name": "Interior Design Floor Plan Symbols Set",
+      "source": "https://freesvg.org/interior-design-floor-plan-symbols-set",
+      "license": "CC0 / Public Domain",
+      "scope": "Visual reference for conventional 2D floor-plan symbol coverage",
+      "bundled": false,
+      "notes": "New electrical and site symbols in TukangKit are original canvas vector drawings; the source SVG itself is not bundled."
+    },
+    {
+      "id": "polyhaven-cc0",
+      "name": "Poly Haven",
+      "source": "https://polyhaven.com/license",
+      "license": "CC0",
+      "scope": "Approved source for future offline 3D model and texture imports",
+      "bundled": false,
+      "notes": "No Poly Haven model or texture file is bundled in the current asset update."
+    },
+    {
+      "id": "google-material-symbols",
+      "name": "Google Material Symbols",
+      "source": "https://developers.google.com/fonts/docs/material_symbols",
+      "license": "Apache-2.0",
+      "scope": "Approved for future UI icon use subject to retaining required licence notices",
+      "bundled": false,
+      "notes": "Not used for the architectural symbols added in the current update."
+    }
+  ]
 }
