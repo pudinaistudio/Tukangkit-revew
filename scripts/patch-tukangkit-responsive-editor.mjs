@@ -740,3 +740,21 @@ patch('src/app.css', (source) => {
     ''
   ].join('\n');
 });
+
+
+// High-contrast visible handle for Android portrait 2D only.
+// The bright hit-area and dark center line remain part of the existing launcher button.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_PORTRAIT_2D_HIGH_CONTRAST_HANDLE_V1 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) and (orientation: portrait) {',
+    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle] { background: #facc15 !important; border: 2px solid #111827 !important; box-shadow: 0 2px 7px rgba(0,0,0,.55) !important; }',
+    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 5px !important; min-height: 5px !important; background: #111827 !important; opacity: 1 !important; border-radius: 999px !important; box-shadow: none !important; flex: 0 0 48px !important; }',
+    '  html[data-tk-layout-effective] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
+    '}',
+    ''
+  ].join('\\n');
+});
