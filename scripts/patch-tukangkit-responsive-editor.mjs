@@ -787,3 +787,19 @@ patch('src/app.css', (source) => {
     ''
   ].join('\n');
 });
+
+// Keep the 2D launcher visible on Android even when Chrome requests the desktop site.
+// This is deliberately not limited by viewport width or orientation. The drawer behavior
+// and its bottom-centered position are unchanged; only the launcher hit-area/line is styled.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_PORTRAIT_2D_LAUNCHER_DESKTOP_MODE_FIX_V1 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; inset: auto auto 0 16px !important; left: 16px !important; right: auto !important; top: auto !important; bottom: 0 !important; width: 68px !important; min-width: 68px !important; height: 26px !important; min-height: 26px !important; padding: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; background: #facc15 !important; border: 2px solid #111827 !important; border-radius: 999px !important; box-shadow: 0 2px 7px rgba(0,0,0,.55) !important; transform: none !important; z-index: 999 !important; }',
+    'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; min-width: 48px !important; height: 5px !important; min-height: 5px !important; flex: 0 0 48px !important; background: #111827 !important; opacity: 1 !important; border-radius: 999px !important; pointer-events: none !important; }',
+    'html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]::before { content: none !important; display: none !important; }',
+    ''
+  ].join('\\n');
+});
