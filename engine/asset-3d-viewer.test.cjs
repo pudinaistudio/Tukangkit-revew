@@ -2,6 +2,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const window={};vm.runInNewContext(fs.readFileSync('engine/asset-3d-viewer.js','utf8'),{window,Number,Math,Object,Array});
 const parts=window.TukangKit3DViewer.metadataParts;
 const sizeFor=window.TukangKit3DViewer.sizeFor;
+assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55}}))),[1.2,1.2,.55]);
+let footingBars=parts({code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55,barDiameter:.012,spacingX:.15,spacingY:.15},position:{x:0,y:0,z:0}});assert.ok(footingBars.length>=20,'footing rebar asset must render a visible reinforcement cage');assert.ok(footingBars.some(x=>x.role==='footing-mat-bar-x'));assert.ok(footingBars.some(x=>x.role==='footing-mat-bar-y'));assert.equal(footingBars.filter(x=>x.role==='column-starter-vertical').length,4);assert.ok(footingBars.every(x=>x.size.every(n=>n>0)));
 assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'KLOSET-001',dimensions:{width:.38,depth:.68,height:.42}}))),[.38,.68,.42]);
 assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'WASTAFEL-001',dimensions:{width:.6,depth:.45,height:.18}}))),[.6,.45,.18]);
 let p=parts({code:'KUS-PNT-001',dimensions:{width:.9,height:2.1,thickness:.05},position:{x:2,y:0,z:0}});
