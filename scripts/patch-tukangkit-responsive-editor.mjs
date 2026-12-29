@@ -540,6 +540,34 @@ patch('src/app.css', (source) => {
   ].join('\n');
 });
 
+
+/* TUKANGKIT_2D_PANEL_CONTENT_LAYOUT_FIX_V1
+ * Give the actual BuildPanel component its own bounded flex column.
+ * This prevents the drawer's drag/resize wrapper rules from collapsing its tab and content areas.
+ */
+patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
+  const root = '<div class="w-64 bg-white border-r border-gray-200 flex flex-col h-full overflow-hidden">';
+  if (source.includes('data-tk-build-panel-root')) return source;
+  if (!source.includes(root)) throw new Error('BuildPanel root element anchor not found');
+  return source.replace(root, '<div data-tk-build-panel-root class="w-64 bg-white border-r border-gray-200 flex flex-col h-full overflow-hidden">');
+});
+
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_2D_PANEL_CONTENT_LAYOUT_FIX_V1 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-drawer] > div:not(.tk-tools-panel-resize-handle):not(.tk-tools-panel-move-handle) { box-sizing: border-box !important; display: flex !important; flex-direction: column !important; min-height: 0 !important; height: 100% !important; overflow: hidden !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-panel-root] { box-sizing: border-box !important; display: flex !important; flex: 1 1 auto !important; flex-direction: column !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: 100% !important; max-height: 100% !important; overflow: hidden !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-panel-root] > div:first-child { display: flex !important; flex: 0 0 auto !important; width: 100% !important; min-height: 42px !important; position: relative !important; z-index: 2 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-build-panel-root] > div:last-child { display: block !important; flex: 1 1 0% !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; max-height: none !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch !important; }',
+    '}',
+    ''
+  ].join('\\n');
+});
+
 console.log('Applied TukangKit responsive editor layout: Laptop preserved; Android uses collapsible 2D and 3D tool drawers.');
 
 
