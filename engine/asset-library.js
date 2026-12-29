@@ -74,5 +74,5 @@ function clone(v){return JSON.parse(JSON.stringify(v));}
 function get(code){return byCode[String(code||'').trim()]?clone(byCode[String(code||'').trim()]):null;}
 function list(filters){filters=filters||{};return assets.filter(function(a){return (!filters.category||a.category===filters.category)&&(!filters.review||a.review===filters.review);}).map(clone);}
 function defaults(code){var a=byCode[String(code||'').trim()];if(!a)return null;var out={};Object.keys(a.dimensions).forEach(function(k){out[k]=a.dimensions[k].default;});return out;}
-window.TukangKitAssetLibrary={version:'0.6.0',list:list,get:get,defaults:defaults};
+window.TukangKitAssetLibrary={version:'0.7.0',list:list,get:get,defaults:defaults};
 })();
