@@ -117,7 +117,7 @@ patch('src/routes/editor/+page.svelte', (source) => {
   if (!source.includes('data-tk-tools-toggle')) {
     const fab = '<button\n      class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"';
     if (!source.includes(fab)) throw new Error('2D Tools button anchor not found');
-    source = source.replace(fab, '<button\n      data-tk-tools-toggle\n      class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"');
+    source = source.replace(fab, '<button\n      data-tk-tools-toggle data-tk-2d-tools-toggle\n      class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"');
   }
   return source;
 });
@@ -576,3 +576,96 @@ patch('src/app.css', (source) => {
 
 // Slim launcher styling is intentionally disabled until the 2D and Full Mode controls
 // are verified as separate DOM elements. Do not target the shared [data-tk-tools-toggle] selector.
+
+
+// TUKANGKIT_2D_PORTRAIT_MOVABLE_BOTTOM_GRIP_V1
+// A slim 2D-only bottom launcher. Long-press then drag to reposition; a normal tap opens Build.
+// The Full Mode .tk-3d-tools-* rail is deliberately not selected or modified.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_2D_PORTRAIT_MOVABLE_BOTTOM_GRIP_V1 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) and (orientation: portrait) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; left: 50% !important; right: auto !important; top: auto !important; bottom: max(10px, env(safe-area-inset-bottom)) !important; transform: translateX(-50%) !important; width: 68px !important; min-width: 68px !important; height: 24px !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; touch-action: none !important; z-index: 95 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > * { display: none !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]::before { content: ""; display: block; width: 48px; height: 5px; margin: auto; border-radius: 999px; background: #64748b; opacity: .78; box-shadow: 0 1px 3px rgba(0,0,0,.18); }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle]:active::before { background: #2563eb; opacity: 1; }',
+    '}',
+    ''
+  ].join('\\n');
+});
+
+// Add long-press repositioning to the distinct 2D portrait launcher only.
+patch('src/app.html', (source) => {
+  const marker = 'TUKANGKIT_2D_GRIP_DRAG_V1';
+  if (source.includes(marker)) return source;
+  const script = [
+    '<!-- ' + marker + ' -->',
+    '<script>',
+    '(function () {',
+    '  var selector = "html[data-tk-layout-effective=\\"android\\"] [data-tk-2d-tools-toggle]";',
+    '  var key = "tukangkit-2d-grip-position";',
+    '  function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }',
+    '  function install() {',
+    '    var el = document.querySelector(selector);',
+    '    if (!el || el.dataset.tkGripDragReady) return;',
+    '    el.dataset.tkGripDragReady = "true";',
+    '    try {',
+    '      var saved = JSON.parse(localStorage.getItem(key) || "null");',
+    '      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {',
+    '        el.style.setProperty("left", clamp(saved.x, 0, innerWidth - 68) + "px", "important");',
+    '        el.style.setProperty("top", clamp(saved.y, 0, innerHeight - 24) + "px", "important");',
+    '        el.style.setProperty("bottom", "auto", "important");',
+    '        el.style.setProperty("transform", "none", "important");',
+    '      }',
+    '    } catch (e) {}',
+    '    var timer = 0, startX = 0, startY = 0, baseX = 0, baseY = 0, dragging = false, moved = false, suppressClick = false;',
+    '    el.addEventListener("pointerdown", function (ev) {',
+    '      if (ev.button !== 0 || !matchMedia("(max-width: 767px) and (orientation: portrait)").matches) return;',
+    '      startX = ev.clientX; startY = ev.clientY;',
+    '      var r = el.getBoundingClientRect(); baseX = r.left; baseY = r.top;',
+    '      dragging = false; moved = false;',
+    '      timer = window.setTimeout(function () {',
+    '        dragging = true;',
+    '        try { el.setPointerCapture(ev.pointerId); } catch (e) {}',
+    '        el.dataset.tkGripDragging = "true";',
+    '      }, 480);',
+    '    });',
+    '    el.addEventListener("pointermove", function (ev) {',
+    '      if (timer && !dragging && (Math.abs(ev.clientX - startX) > 10 || Math.abs(ev.clientY - startY) > 10)) { clearTimeout(timer); timer = 0; }',
+    '      if (!dragging) return;',
+    '      moved = true;',
+    '      var x = clamp(baseX + ev.clientX - startX, 0, innerWidth - 68);',
+    '      var y = clamp(baseY + ev.clientY - startY, 0, innerHeight - 24);',
+    '      el.style.setProperty("left", x + "px", "important");',
+    '      el.style.setProperty("top", y + "px", "important");',
+    '      el.style.setProperty("right", "auto", "important");',
+    '      el.style.setProperty("bottom", "auto", "important");',
+    '      el.style.setProperty("transform", "none", "important");',
+    '      ev.preventDefault(); ev.stopPropagation();',
+    '    });',
+    '    function finish() {',
+    '      if (timer) { clearTimeout(timer); timer = 0; }',
+    '      if (dragging && moved) {',
+    '        var r = el.getBoundingClientRect();',
+    '        try { localStorage.setItem(key, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (e) {}',
+    '        suppressClick = true;',
+    '      }',
+    '      dragging = false; el.removeAttribute("data-tk-grip-dragging");',
+    '    }',
+    '    el.addEventListener("pointerup", finish);',
+    '    el.addEventListener("pointercancel", finish);',
+    '    el.addEventListener("click", function (ev) {',
+    '      if (!suppressClick) return;',
+    '      suppressClick = false; ev.preventDefault(); ev.stopImmediatePropagation();',
+    '    }, true);',
+    '  }',
+    '  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install); else install();',
+    '  new MutationObserver(install).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-tk-layout-effective"] });',
+    '})();',
+    '</script>'
+  ].join('\\n');
+  return source.replace('</body>', script + '\\n</body>');
+});
