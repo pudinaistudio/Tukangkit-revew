@@ -771,3 +771,19 @@ patch('src/app.css', (source) => {
     ''
   ].join('\n');
 });
+
+// Final correction: only the 2D launcher is positioned at the lower-left edge.
+// The existing Build panel remains a bottom-centered sheet; its open/close state is untouched.
+patch('src/app.css', (source) => {
+  const marker = '/* TUKANGKIT_PORTRAIT_2D_LAUNCHER_FINAL_POSITION_V1 */';
+  if (source.includes(marker)) return source;
+  return source + [
+    '',
+    marker,
+    '@media (max-width: 767px) and (orientation: portrait) {',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] { position: fixed !important; inset: auto auto 0 16px !important; left: 16px !important; right: auto !important; top: auto !important; bottom: 0px !important; margin: 0 !important; transform: none !important; width: 68px !important; min-width: 68px !important; height: 24px !important; min-height: 24px !important; padding: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; z-index: 95 !important; }',
+    '  html[data-tk-layout-effective="android"] [data-tk-2d-tools-toggle] > .tk-2d-portrait-grip-line { display: block !important; visibility: visible !important; width: 48px !important; height: 5px !important; background: #111827 !important; opacity: 1 !important; }',
+    '}',
+    ''
+  ].join('\\n');
+});
