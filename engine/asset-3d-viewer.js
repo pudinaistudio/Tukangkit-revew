@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780};
+var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'URUG-TANAH-001':0x9b8060,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -222,6 +222,35 @@ function metadataParts(a,instances){
   add(w*.20,.05,.05,x+w*.25,z+h*.62,y+modelDepth*.25,0x9da7ad,'pump-outlet');
  }
 
+
+ // Foundation learning models: lightweight procedural cutaway geometry.
+ if(code==='POND-GALIAN-001'&&w>0&&modelDepth>0&&h>0){
+  var soil=Math.max(.06,Math.min(.16,Math.min(w,modelDepth)*.10)),base=Math.max(.025,soil*.35);
+  add(w+soil*2,base,modelDepth+soil*2,x,z+base/2,y,0x665342,'excavation-bottom');
+  add(soil,h,modelDepth+soil*2,x-w/2-soil/2,z+h/2,y,0x8c765f,'excavation-soil-left');
+  add(soil,h,modelDepth+soil*2,x+w/2+soil/2,z+h/2,y,0x8c765f,'excavation-soil-right');
+  add(w,h,soil,x,z+h/2,y-modelDepth/2-soil/2,0x9a8268,'excavation-soil-front');
+  add(w,h,soil,x,z+h/2,y+modelDepth/2+soil/2,0x79664f,'excavation-soil-back');
+  add(w,Math.max(.018,h*.025),modelDepth,x,z+h*.04,y,0x51463a,'excavation-cut-base');
+ }else if(code==='BET-KURUS-001'&&w>0&&modelDepth>0&&h>0){
+  add(w,h,modelDepth,x,z+h/2,y,0xaeb6bb,'lean-concrete-layer');
+  add(w,.008,modelDepth,x,z+h+.004,y,0xd5dadd,'lean-concrete-top-face');
+ }else if(code==='URUG-TANAH-001'&&w>0&&modelDepth>0&&h>0){
+  var layers=Math.max(2,Math.min(5,Math.ceil(h/.12)));
+  for(var ul=0;ul<layers;ul++)add(w,h/layers*.92,modelDepth,x,z+(ul+.5)*h/layers,y,ul%2?0x927754:0xa58a65,'backfill-compacted-layer-'+(ul+1));
+ }else if(code==='POND-BATU-001'&&w>0&&modelDepth>0&&h>0){
+  var courses=4,courseH=h/courses;
+  for(var pc=0;pc<courses;pc++){var scale=.48+.52*(pc+1)/courses;add(w*scale,courseH*.96,modelDepth*scale,x,z+(pc+.5)*courseH,y,pc%2?0x9b8265:0x89745d,'stone-footing-course-'+(pc+1));}
+  add(w*.34,.045,modelDepth*.34,x,z+h+.022,y,0x777f83,'stone-footing-top-seat');
+ }else if(code==='POND-CAKAR-001'&&w>0&&modelDepth>0&&h>0){
+  var padT=h*.30,pedW=w*.30,pedD=modelDepth*.30,cover=Math.max(.025,Math.min(w,modelDepth)*.045),barD=Math.max(.012,Math.min(w,modelDepth)*.018);
+  add(w,padT,modelDepth,x,z+padT/2,y,0x858f98,'footing-concrete-pad');
+  add(pedW,h*.70,pedD,x,z+padT+h*.35,y,0x9aa4ab,'footing-pedestal');
+  var grid=Math.max(.12,Math.min(.20,Math.min(w,modelDepth)/5));
+  for(var fx=-w/2+cover;fx<=w/2-cover+.001;fx+=grid)add(w-2*cover,barD,barD,x,z+cover+barD/2,y+fx,0x526b82,'footing-bottom-rebar-x','rod');
+  for(var fy=-modelDepth/2+cover;fy<=modelDepth/2-cover+.001;fy+=grid)add(barD,barD,modelDepth-2*cover,x+fy,z+cover+barD/2,y,0x526b82,'footing-bottom-rebar-y','rod');
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){add(barD,h*.68,barD,x+q[0]*pedW*.34,z+padT+h*.35,y+q[1]*pedD*.34,0x526b82,'footing-column-starter-bar','rod');});
+ }
  var structuralCode=a.code,sd=a.dimensions||{},len=Number(sd.length)||0,bw=Number(sd.width)||0,dep=Number(sd.depth)||Number(sd.thickness)||0,ht=Number(sd.height)||0;
  if(structuralCode==='DIND-BATA-001'&&len>0&&h>0&&t>0){
   var finish=Math.min(.018,t*.12),core=Math.max(.02,t-finish*2);
