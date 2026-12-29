@@ -38,5 +38,5 @@ function list(){
 }
 function get(code){return list().find(function(x){return x.code===String(code||'').trim();})||null;}
 function search(query){var q=String(query||'').trim().toLowerCase();return list().filter(function(a){return !q||[a.code,a.name,a.category,a.material,a.family,a.purpose].join(' ').toLowerCase().indexOf(q)>=0;});}
-window.TukangKitAssetCatalog={version:'1.1.0',list:list,get:get,search:search};
+window.TukangKitAssetCatalog={version:'1.2.0',list:list,get:get,search:search};
 })();
