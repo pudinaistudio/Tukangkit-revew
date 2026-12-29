@@ -470,6 +470,51 @@
       "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
       "thirdPartySource": null,
       "notes": "Representasi pompa air; debit, head, daya, diameter pipa, proteksi listrik, dan lokasi pemasangan mengikuti perhitungan."
+    },
+    {
+      "code": "FURN-SOFA-001",
+      "name": "Sofa parametrik",
+      "category": "furnitur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Aset parametrik konseptual untuk tata ruang; ukuran, detail produk, dan hak kontribusi perlu diverifikasi."
+    },
+    {
+      "code": "FURN-FRIDGE-001",
+      "name": "Kulkas parametrik",
+      "category": "peralatan-dapur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Aset parametrik konseptual untuk tata ruang; ukuran, detail produk, dan hak kontribusi perlu diverifikasi."
+    },
+    {
+      "code": "FURN-STOVE-001",
+      "name": "Kompor parametrik",
+      "category": "peralatan-dapur",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Aset parametrik konseptual untuk tata ruang; ukuran, detail produk, dan hak kontribusi perlu diverifikasi."
+    },
+    {
+      "code": "VEH-CAR-001",
+      "name": "Mobil konseptual",
+      "category": "kendaraan-tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Aset parametrik konseptual untuk tata ruang; ukuran, detail produk, dan hak kontribusi perlu diverifikasi."
+    },
+    {
+      "code": "VEH-MOTO-001",
+      "name": "Sepeda motor konseptual",
+      "category": "kendaraan-tapak",
+      "licenseStatus": "ORIGINAL-PENDING-PROOF",
+      "source": "TukangKit-authored procedural definition in repository; contributor/rights evidence must be completed",
+      "thirdPartySource": null,
+      "notes": "Aset parametrik konseptual untuk tata ruang; ukuran, detail produk, dan hak kontribusi perlu diverifikasi."
     }
   ],
   "plannedFamilies": [
