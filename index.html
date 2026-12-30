@@ -405,9 +405,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
     <p class="hint">Ubah dinding dari denah aktif menjadi panel aset parametrik. Jika belum ada denah, sistem menampilkan contoh rakitan. Bentuk dibuat dari kode dan ukuran.</p>
     <div class="tk-3d-primary-actions">
       <div class="row"><button type="button" class="main" id="assetWorkshopPreview" style="width:100%">Tampilkan aset dari denah aktif</button></div>
-      <div class="row"><button type="button" id="assetFoundationLesson" style="width:100%">▰ Belajar urutan pondasi telapak</button></div>
     </div>
-    <p class="hint">Mode belajar menampilkan urutan visual: galian → beton kurus → telapak dan tulangan → pedestal → kolom. Angka pada model hanya contoh visual, bukan ukuran atau detail konstruksi.</p>
     <h4>Model 3D interaktif</h4>
     <p class="hint">Gunakan satu jari untuk memutar, dua jari untuk memperbesar atau memperkecil, dan geser dua jari untuk menggeser pandangan.</p>
     <p class="hint">Simulasi udara menampilkan jalur konseptual dari pintu menuju jendela pada ruang uji 4 × 3 m. Potongan dinding dibuka agar jalur terlihat; bukan analisis CFD atau jaminan kecukupan ventilasi.</p>
@@ -1098,31 +1096,6 @@ if(build)build.addEventListener('click',function(){try{
  if(!scene.ok){status.textContent='Ruangan belum terbentuk: '+scene.errors.join(' ');return;}
  showScene(scene,'Ruang uji '+scene.room.width+' × '+scene.room.depth+' m, luas '+scene.room.area+' m². Aset: '+scene.summary.wallPanelCount+' panel dinding, lantai, pintu+jendela lengkap, 4 pondasi konseptual, 4 kolom, 4 balok, plafon, pelat atap, lampu, kipas, saklar, stop kontak dan kisi ventilasi. Struktur hanya model visual untuk pengujian, bukan desain konstruksi.');
  }catch(e){status.textContent='Pembentukan ruangan gagal: '+e.message;}});
- var foundationLesson=document.getElementById('assetFoundationLesson');
- if(foundationLesson)foundationLesson.addEventListener('click',function(){
-  try{
-   var lib=window.TukangKitAssetLibrary;
-   if(!lib||!window.TukangKitAssetAssembly){status.textContent='Pustaka aset pondasi belum siap. Muat ulang aplikasi.';return;}
-   function lessonItem(id,code,position,overrides){
-    var dimensions=lib.defaults(code);
-    if(!dimensions)throw new Error('Ukuran standar '+code+' belum tersedia.');
-    Object.keys(overrides||{}).forEach(function(k){dimensions[k]=overrides[k];});
-    return {id:id,code:code,dimensions:dimensions,position:position,rotation:0};
-   }
-   var scene={instances:[
-    lessonItem('lesson-excavation','POND-GALIAN-001',{x:0,y:0,z:-1},{width:1.55,depth:1.55,height:1}),
-    lessonItem('lesson-lean-concrete','BET-KURUS-001',{x:0,y:0,z:-.05},{width:1.4,depth:1.4,height:.05}),
-    lessonItem('lesson-footing','POND-CAKAR-001',{x:0,y:0,z:0},{width:1.2,depth:1.2,height:.35}),
-    lessonItem('lesson-footing-rebar','TUL-TELAPAK-001',{x:0,y:0,z:.055},{width:1.0,depth:1.0,height:.22}),
-    lessonItem('lesson-pedestal','POND-PED-001',{x:0,y:0,z:.35},{width:.45,depth:.45,height:.6}),
-    lessonItem('lesson-column','KOL-BET-001',{x:0,y:0,z:.95},{width:.25,depth:.25,height:2.8}),
-    lessonItem('lesson-column-rebar','TUL-KOLOM-001',{x:0,y:0,z:.95},{width:.18,depth:.18,height:2.8})
-   ],connections:[],relations:[]};
-   showScene(scene,'Pelajaran pondasi telapak: galian, lantai kerja, telapak, tulangan, pedestal, dan kolom');
-   if(status)status.textContent='Model belajar pondasi dimuat. Pilih komponen pada daftar untuk membaca fungsi dan ukuran contoh. Putar model 3D untuk melihat urutan lapisan. Semua dimensi hanya ilustrasi, bukan desain siap bangun.';
-   if(stage3d)stage3d.scrollIntoView({behavior:'smooth',block:'center'});
-  }catch(e){status.textContent='Model belajar pondasi gagal dimuat: '+e.message;}
- });
 })();;
 
 (function(){
