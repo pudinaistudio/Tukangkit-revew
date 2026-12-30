@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'POND-MENERUS-001':0x858f98,'URUG-TANAH-001':0x9b8060,'TUL-TELAPAK-001':0x526b82,'TUL-KOLOM-001':0x526b82,'TUL-MENERUS-001':0x526b82,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
+var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'POND-BEK-001':0x98734f,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'POND-MENERUS-001':0x858f98,'URUG-TANAH-001':0x9b8060,'TUL-TELAPAK-001':0x526b82,'TUL-KOLOM-001':0x526b82,'TUL-MENERUS-001':0x526b82,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -88,7 +88,7 @@ case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.widt
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
 case 'POND-MENERUS-001':return [d.length,d.width,d.thickness];
- case 'POND-PED-001':return [d.width,d.depth,d.height];
+ case 'POND-PED-001':case 'POND-BEK-001':return [d.width,d.depth,d.height];
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 case 'TUL-TELAPAK-001':return [d.width,d.depth,d.height];
@@ -265,6 +265,14 @@ function metadataParts(a,instances){
   var stripLength=Number(d.length),stripWidth=Number(d.width),stripThickness=Number(d.thickness);
   add(stripLength,stripThickness,stripWidth,x,z+stripThickness/2,y,0x858f98,'continuous-footing-concrete-body');
   add(stripLength*.98,Math.max(.008,stripThickness*.025),stripWidth*.98,x,z+stripThickness*.985,y,0xaeb7bd,'continuous-footing-top-seat');
+ }else if(code==='POND-BEK-001'&&w>0&&modelDepth>0&&h>0){
+  // Four removable-looking side panels and corner stakes; this is a learning visual, not a load-rated formwork design.
+  var formT=Math.max(.025,Math.min(.05,Math.min(w,modelDepth)*.04)),stake=Math.max(.035,formT*1.25);
+  add(formT,h,modelDepth,x-w/2-formT/2,z+h/2,y,0x98734f,'foundation-formwork-panel-left');
+  add(formT,h,modelDepth,x+w/2+formT/2,z+h/2,y,0x98734f,'foundation-formwork-panel-right');
+  add(w,h,formT,x,z+h/2,y-modelDepth/2-formT/2,0x87633f,'foundation-formwork-panel-front');
+  add(w,h,formT,x,z+h/2,y+modelDepth/2+formT/2,0x87633f,'foundation-formwork-panel-back');
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(c){add(stake,h+formT,stake,x+c[0]*(w/2+formT+stake/2),z+(h+formT)/2,y+c[1]*(modelDepth/2+formT+stake/2),0x654b35,'foundation-formwork-corner-stake');});
  }else if(code==='POND-PED-001'&&w>0&&modelDepth>0&&h>0){
   // Standalone concrete pedestal body; dimensions are illustrative, not structural sizing.
   var pedBaseH=h*.35,pedNeckW=w*.58,pedNeckD=modelDepth*.58,pedNeckH=h*.65;
