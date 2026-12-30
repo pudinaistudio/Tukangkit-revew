@@ -110,6 +110,7 @@ for(const [code,dimensions,roles] of [
 
 for(const [code,dimensions,roles] of [
  ['POND-MENERUS-001',{length:3,width:.6,thickness:.25},['continuous-footing-concrete-body','continuous-footing-top-seat']],
+ ['POND-PED-001',{width:.45,depth:.45,height:.6},['foundation-pedestal-base','foundation-pedestal-neck','foundation-pedestal-column-seat']],
  ['TUL-MENERUS-001',{length:3,width:.6,depth:.25,mainBarDiameter:.012,crossBarDiameter:.01,spacing:.15,cover:.04},['continuous-footing-longitudinal-bar','continuous-footing-cross-bar']],
  ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},['excavation-bottom','excavation-soil-left','excavation-cut-base']],
  ['BET-KURUS-001',{width:1.4,depth:1.4,height:.05},['lean-concrete-layer','lean-concrete-top-face']],
