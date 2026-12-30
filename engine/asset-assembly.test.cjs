@@ -17,5 +17,21 @@ assert.equal(structuralChain.ok,true,JSON.stringify(structuralChain.errors));
 assert.equal(structuralChain.summary.assetCount,3);
 assert.equal(structuralChain.summary.connectionCount,2);
 assert.equal(structuralChain.warnings.length,3,'all structural reinforcement assets must carry review warnings');
+const foundationPedestalColumn=[
+ {id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{width:1.2,depth:1.2,height:.5}},
+ {id:'pedestal',code:'POND-PED-001',position:{x:0,y:0,z:.5},dimensions:{width:.45,depth:.45,height:.6}},
+ {id:'column',code:'KOL-BET-001',position:{x:0,y:0,z:1.1},dimensions:{width:.25,depth:.25,height:3}}
+];
+const padPedestal={from:'pad',fromPort:'top',to:'pedestal',toPort:'base'};
+const pedestalColumn={from:'pedestal',fromPort:'top',to:'column',toPort:'bottom'};
+let alignedFoundation=window.TukangKitAssetStructure.alignConnection(padPedestal,foundationPedestalColumn);
+assert.equal(alignedFoundation.ok,true,alignedFoundation.reason);
+alignedFoundation=window.TukangKitAssetStructure.alignConnection(pedestalColumn,alignedFoundation.instances);
+assert.equal(alignedFoundation.ok,true,alignedFoundation.reason);
+const assembledFoundation=api.assemble({instances:alignedFoundation.instances,connections:[padPedestal,pedestalColumn]});
+assert.equal(assembledFoundation.ok,true,JSON.stringify(assembledFoundation.errors));
+assert.equal(assembledFoundation.summary.assetCount,3);
+assert.equal(assembledFoundation.summary.connectionCount,2);
+assert.ok(lib.get('POND-PED-001').structural,'pedestal descriptor is exposed through the asset library');
 const stripToWall=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'wall',code:'DIND-BATA-001',position:{x:0,y:0,z:.25},dimensions:{length:3,thickness:.12,height:2.8}}],connections:[{from:'strip',fromPort:'top',to:'wall',toPort:'base'}]});assert.equal(stripToWall.ok,true,JSON.stringify(stripToWall.errors));
 console.log('PASS: asset registry and rigid group transforms, parametric limits, unique IDs, embedded component containment, port compatibility, and structural review warnings.');
