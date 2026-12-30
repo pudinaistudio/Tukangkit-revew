@@ -9,6 +9,16 @@ assert.equal(isInternal('structural-sloof-longitudinal-bar'),true,'sloof longitu
 assert.equal(isInternal('structural-sloof-stirrup-side'),true,'sloof stirrups must be hidden until cutaway inspection');
 assert.equal(isInternal('structural-column-main-bar'),true,'cast-in column reinforcement must remain a cutaway component');
 assert.equal(isInternal('structural-concrete-body'),false,'concrete body must remain visible in normal mode');
+assert.equal(isInternal('footing-mat-bar-x'),true,'footing mat reinforcement must be treated as internal');
+assert.equal(isInternal('footing-mat-bar-y'),true,'cross-direction footing reinforcement must be treated as internal');
+assert.equal(isInternal('column-starter-vertical'),true,'footing starter bars must be treated as internal');
+assert.equal(isInternal('column-starter-anchor'),true,'starter anchorage must be treated as internal');
+assert.equal(isInternal('footing-bottom-rebar-x'),true,'combined footing reinforcement must be treated as internal');
+assert.equal(isInternal('footing-column-starter-bar'),true,'combined footing starter bars must be treated as internal');
+assert.equal(isInternal('continuous-footing-longitudinal-bar'),true,'continuous footing longitudinal reinforcement must be treated as internal');
+assert.equal(isInternal('continuous-footing-cross-bar'),true,'continuous footing cross bars must be treated as internal');
+assert.equal(isInternal('footing-concrete-pad'),false,'footing concrete must remain visible');
+assert.equal(isInternal('footing-pedestal'),false,'pedestal concrete must remain visible');
 assert.equal(isInternal('bedroom-wardrobe'),false,'ordinary furniture must not be treated as internal structure');
 assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55}}))),[1.2,1.2,.55]);
 let footingBars=parts({code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55,barDiameter:.012,spacingX:.15,spacingY:.15},position:{x:0,y:0,z:0}});assert.ok(footingBars.length>=20,'footing rebar asset must render a visible reinforcement cage');assert.ok(footingBars.some(x=>x.role==='footing-mat-bar-x'));assert.ok(footingBars.some(x=>x.role==='footing-mat-bar-y'));assert.equal(footingBars.filter(x=>x.role==='column-starter-vertical').length,4);assert.ok(footingBars.every(x=>x.size.every(n=>n>0)));
