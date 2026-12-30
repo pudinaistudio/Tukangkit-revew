@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const vm = require('node:vm');
 const { getSegments, getShaftSegmentCount, getShaftTwistRadians, getShaftScaleAt, columnShaftLayout, columnShaftSegments } = require('./column-parametrics');
 
@@ -34,3 +35,4 @@ const browserWindow={};
 vm.runInNewContext(fs.readFileSync('engine/column-parametrics.js','utf8'),{window:browserWindow,Number,Math,Object});
 assert.equal(typeof browserWindow.TukangKitColumnParametrics.columnShaftSegments,'function','browser build must expose the tested parametric API');
 assert.equal(browserWindow.TukangKitColumnParametrics.getSegments({crossSection:'octagonal'}),8);
+console.log('Column browser exposure tests passed');
