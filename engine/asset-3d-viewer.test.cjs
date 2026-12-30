@@ -248,7 +248,8 @@ assert.ok(combinedFooting.every(x=>x.size.every(n=>n>0)));
 assert.equal(canPlace({id:'plan-linked-strip',code:'POND-MENERUS-001',sourceObjectId:'plan-strip',dimensions:{length:3,width:.6,thickness:.25},position:{x:1.5,y:1,z:-.3}},[],{x:1.5,y:1,z:-.3}),true);
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
-const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
+// Reuse viewerSource loaded at the top of this test file.
+
 assert.match(viewerSource,/this\.canvas\.style\.touchAction='none'/,'3D canvas must disable browser touch gestures so Android can deliver drag pointers');
 assert.match(viewerSource,/this\._pointerDown=function\(e\)[\s\S]*?var id=self\.pick\(e\.clientX,e\.clientY\)[\s\S]*?self\._drag=\{id:id,lastX:e\.clientX,lastY:e\.clientY,scale:scale,right:right,up:up,pointerId:e\.pointerId,moved:false,origin:/,'drag must begin from the same hit-test used by tap selection');
 assert.match(viewerSource,/setFromMatrixColumn\(self\.camera\.matrixWorld,0\)[\s\S]*?setFromMatrixColumn\(self\.camera\.matrixWorld,1\)/,'drag movement must use camera screen axes projected onto the room floor');
