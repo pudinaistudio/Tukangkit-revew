@@ -126,6 +126,7 @@ function ringBeamAlignment(a,instances){
  var shift=outward*(beamWidth-best.thickness)/2;
  return normalAxis==='x'?{x:shift,y:0}:{x:0,y:shift};
 }
+function isStructuralInternalRole(role){return /^structural-(longitudinal-bar|stirrup-|column-main-bar|column-tie|column-cage-|sloof-|slab-rebar-)/.test(String(role||''));}
 function metadataParts(a,instances){
  var code=a.code,d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
@@ -673,7 +674,7 @@ Viewer.prototype.load=function(instances){
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=finishedMaterial(part);
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
-    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';piece.userData.structuralInternal=/^structural-(longitudinal-bar|stirrup-|column-main-bar|column-tie|slab-rebar-)/.test(String(part.role||''));piece.userData.structuralSolid=part.role==='structural-concrete-body';if(piece.userData.structuralSolid)piece.userData.solidMaterial=m;if(piece.userData.structuralInternal)piece.visible=false;
+    piece.userData.assetCode=a.code;piece.userData.assetId=a.id;piece.userData.baseColor=part.color;piece.userData.componentRole=part.role;piece.userData.geometryShape=part.shape||'box';piece.userData.structuralInternal=isStructuralInternalRole(part.role);piece.userData.structuralSolid=part.role==='structural-concrete-body';if(piece.userData.structuralSolid)piece.userData.solidMaterial=m;if(piece.userData.structuralInternal)piece.visible=false;
     self.group.add(piece);bounds.expandByObject(piece);
    });
    return;
@@ -817,6 +818,6 @@ Viewer.prototype.setCutaway=function(enabled){
 };
 Viewer.prototype.reset=function(){this.wireframe=false;this.cutaway=false;this.setAirflow(false);this.load(this.instances);};
 Viewer.prototype.dispose=function(){this.ready=false;cancelAnimationFrame(this._raf);window.removeEventListener('resize',this._resize);if(this._resizeObserver)this._resizeObserver.disconnect();this.canvas.removeEventListener('pointerdown',this._pointerDown,true);window.removeEventListener('pointermove',this._pointerMove,true);window.removeEventListener('pointerup',this._pointerUp,true);window.removeEventListener('pointercancel',this._pointerCancel,true);this.controls.dispose();this.renderer.dispose();};
-Viewer.metadataParts=metadataParts;Viewer.sizeFor=size;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
+Viewer.isStructuralInternalRole=isStructuralInternalRole;Viewer.metadataParts=metadataParts;Viewer.sizeFor=size;Viewer.footprint=footprint;Viewer.overlapArea=overlapArea;Viewer.roomBounds=roomBounds;Viewer.canPlaceAsset=canPlaceAsset;
 window.TukangKit3DViewer=Viewer;
 })();
