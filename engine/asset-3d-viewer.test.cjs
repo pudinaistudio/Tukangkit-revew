@@ -283,3 +283,7 @@ assert.match(viewerSource,/root\.scale\.set\(targetW\/raw\.x,targetH\/raw\.y,tar
 assert.match(viewerSource,/fallbackMesh\.parent!==viewer\.group/,'late GLB loads must not attach after the fallback instance has been removed');
 assert.match(viewerSource,/viewer\.group\.remove\(fallbackMesh\)/,'successful GLB load must replace the parametric fallback');
 assert.match(viewerSource,/optional GLB is unavailable/,'failed optional GLB loads must preserve parametric fallback');
+
+// Optional GLB instance resources must be disposed on viewer reload, and approved model paths must survive assembly normalization.
+assert.match(viewerSource,/stale\.userData&&stale\.userData\.glbInstance[\s\S]*?window\.PUDIMAXGLB\.disposeClone\(stale\)/,'viewer reload must dispose cloned GLB resources instead of leaking GPU memory');
+assert.match(fs.readFileSync('engine/asset-assembly.js','utf8'),/glbUrl:asset\.glbUrl\|\|null/,'asset assembly must preserve an explicitly assigned local GLB model path');
