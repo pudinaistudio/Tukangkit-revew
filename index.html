@@ -878,7 +878,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 <script src="./engine/plot-geometry.js?v=1.0.1"></script>
 <script src="./engine/room-standards.js?v=0.1.0"></script>
 <script src="./engine/asset-library.js?v=0.6.0"></script>
-<script src="./engine/asset-catalog.js?v=1.4.0"></script>
+<script src="./engine/asset-catalog.js?v=1.8.0"></script>
 <script src="./engine/asset-assembly.js?v=0.2.0"></script>
 <script src="./engine/asset-geometry.js?v=0.1.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -1106,14 +1106,25 @@ var toolbar=document.querySelector('.asset-3d-toolbar');if(toolbar)toolbar.appen
 var pickerGrid=picker.querySelector('.tk-picker-grid'),pickerTitle=picker.querySelector('.tk-picker-inline-head strong');
 var bedroomIcons={'BD-BED-001':'🛏️','BD-MAT-001':'🧺','BD-PIL-001':'🧸','BD-WRD-001':'🗃️','BD-NSD-001':'🗄️','BD-DSK-001':'🖥️','BD-CHR-001':'🪑','BD-MIR-001':'🪞','BD-CRT-001':'🪟','LMP-LED-001':'💡','KIP-PLF-001':'🌀','SKR-LST-001':'🔘','STP-LST-001':'🔌','GRL-VNT-001':'🌬️','PNT-STD-001':'🚪','JND-STD-001':'▧','KOL-BET-001':'▥','BAL-BET-001':'━','POND-SET-001':'▰','TUL-BESI-001':'〰️','PEL-BET-001':'▱','DIND-BATA-001':'🧱','KUS-PNT-001':'🚪','ENG-PNT-001':'⚙️','HND-PNT-001':'🔑','KUS-JND-001':'▤','KCA-JND-001':'🔲','SLF-BET-001':'▰','RNG-BET-001':'▬','ATAP-PEL-001':'⛺'};
 var pickerOpen=false;
-function pickerTile(icon,label,sub,handler){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile tk-picker-icon-only';b.setAttribute('aria-label',label);b.title=label;var i=document.createElement('span');i.className='tk-picker-icon';i.setAttribute('aria-hidden','true');i.textContent=icon;b.appendChild(i);b.addEventListener('click',handler);pickerGrid.appendChild(b);}
+function pickerTile(icon,label,sub,handler,target){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile tk-picker-icon-only';b.setAttribute('aria-label',label);b.title=label;var i=document.createElement('span');i.className='tk-picker-icon';i.setAttribute('aria-hidden','true');i.textContent=icon;b.appendChild(i);b.addEventListener('click',handler);(target||pickerGrid).appendChild(b);}
 function showAssetPicker(){
- pickerTitle.textContent='Pilih aset dari katalog';
+ pickerTitle.textContent='Pilih kelompok aset';
  pickerGrid.replaceChildren();
- var catalog=window.TukangKitAssetCatalog,assets=catalog&&typeof catalog.list==='function'?catalog.list():[];
- var seen=Object.create(null);
- assets.forEach(function(a){if(!a||!a.code||seen[a.code])return;seen[a.code]=true;var icon=bedroomIcons[a.code]||'◻️';pickerTile(icon,a.name||a.code,'Pilih untuk menambahkan '+(a.name||a.code),function(){addAsset(a.code);});});
- if(!assets.length){var empty=document.createElement('p');empty.className='note';empty.textContent='Katalog aset belum tersedia. Muat ulang aplikasi setelah koneksi stabil.';pickerGrid.appendChild(empty);}
+ var catalog=window.TukangKitAssetCatalog,groups=catalog&&typeof catalog.grouped==='function'?catalog.grouped():[];
+ if(groups.length){
+  groups.forEach(function(group,index){
+   var section=document.createElement('details');section.className='tk-picker-group';section.open=index===0;
+   section.style.cssText='width:100%;margin:0 0 9px;border:1px solid var(--line,#cbd2d8);border-radius:10px;background:var(--surface,#fff);overflow:hidden;';
+   var summary=document.createElement('summary');summary.style.cssText='display:flex;align-items:center;gap:9px;padding:12px;font-weight:700;cursor:pointer;list-style:none;';
+   var heading=document.createElement('span');heading.textContent=group.icon+'  '+group.label;var count=document.createElement('small');count.textContent=group.assets.length+' item';count.style.cssText='margin-left:auto;opacity:.7;font-weight:500;';
+   summary.appendChild(heading);summary.appendChild(count);section.appendChild(summary);
+   var tiles=document.createElement('div');tiles.className='tk-picker-group-grid';tiles.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:7px;padding:9px;';
+   group.assets.forEach(function(a){if(!a||!a.code)return;var icon=bedroomIcons[a.code]||group.icon||'◻️';pickerTile(icon,a.name||a.code,'Pilih untuk menambahkan '+(a.name||a.code),function(){addAsset(a.code);},tiles);});
+   section.appendChild(tiles);pickerGrid.appendChild(section);
+  });
+ }else{
+  var empty=document.createElement('p');empty.className='note';empty.textContent='Katalog aset belum tersedia. Muat ulang aplikasi setelah koneksi stabil.';pickerGrid.appendChild(empty);
+ }
 }
 function openAssetPicker(){
  if(!pickerOpen){showAssetPicker();picker.classList.add('open');picker.setAttribute('aria-hidden','false');pickerOpen=true;}
