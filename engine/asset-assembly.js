@@ -71,5 +71,5 @@ function transformAssembly(instances,options){
  });
  return {ok:true,instances:result,rotation:turn,pivot:{x:Number(pivot.x||0),y:Number(pivot.y||0),z:Number(pivot.z||0)},translation:{x:Number(move.x||0),y:Number(move.y||0),z:Number(move.z||0)}};
 }
-window.TukangKitAssetAssembly={version:'0.3.0',assemble:assemble,transformAssembly:transformAssembly};
+window.TukangKitAssetAssembly={version:'0.3.1',assemble:assemble,transformAssembly:transformAssembly};
 })();
