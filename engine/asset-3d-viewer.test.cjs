@@ -1,6 +1,15 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const window={};const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');vm.runInNewContext(viewerSource,{window,Number,Math,Object,Array});
 assert.ok(viewerSource.includes('mobileViewport?1.25:1.6'),'3D renderer must use a lower pixel ratio on mobile to reduce GPU fill cost without disabling antialiasing.');
+const glbLoaderSource=fs.readFileSync('engine/glb-asset-loader.js','utf8');
+assert.ok(glbLoaderSource.includes('new THREE.GLTFLoader()'),'GLB loader must use the same Three.js runtime as the 3D viewer.');
+assert.ok(glbLoaderSource.includes("url.indexOf('..')===-1"),'GLB loader must reject path traversal.');
+assert.ok(glbLoaderSource.includes("url.indexOf('./assets/glb/')===0")||glbLoaderSource.includes("/^\\.\\/assets\\/glb"),'GLB loader must only accept local project GLB assets.');
+assert.ok(glbLoaderSource.includes('pending.has(url)'),'concurrent requests for one GLB must share a pending load.');
+assert.ok(glbLoaderSource.includes('modelCache.has(url)'),'loaded GLB models must be cached.');
+assert.ok(glbLoaderSource.includes('entry.scene.clone(true)'),'each placed GLB instance must receive its own scene clone.');
+assert.ok(glbLoaderSource.includes('disposeClone'),'cloned GLB resources must have an explicit disposal path.');
+
 assert.ok(viewerSource.includes('var geometries=new Set(),materials=new Set(),textures=new Set()'),'viewer disposal must release unique scene geometries, materials, and textures to limit GPU memory retention on mobile.');
 assert.ok(viewerSource.includes('this.renderer.renderLists.dispose'),'viewer disposal must clear Three.js render-list caches before releasing the renderer.');
 const parts=window.TukangKit3DViewer.metadataParts;
