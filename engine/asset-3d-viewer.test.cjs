@@ -287,3 +287,6 @@ assert.match(viewerSource,/optional GLB is unavailable/,'failed optional GLB loa
 // Optional GLB instance resources must be disposed on viewer reload, and approved model paths must survive assembly normalization.
 assert.match(viewerSource,/stale\.userData&&stale\.userData\.glbInstance[\s\S]*?window\.PUDIMAXGLB\.disposeClone\(stale\)/,'viewer reload must dispose cloned GLB resources instead of leaking GPU memory');
 assert.match(fs.readFileSync('engine/asset-assembly.js','utf8'),/glbUrl:asset\.glbUrl\|\|null/,'asset assembly must preserve an explicitly assigned local GLB model path');
+
+assert.match(viewerSource,/glbEligibleCodes=\['BD-BED-001'[\s\S]*?'FURN-TV-001'\]/,'only selected high-detail furniture, appliances and vehicle assets may load optional GLB models');
+assert.match(viewerSource,/glbEligibleCodes\.indexOf\(asset\.code\)<0/,'structural and ordinary procedural assets must remain lightweight and never load GLB models');
