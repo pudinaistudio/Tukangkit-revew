@@ -77,6 +77,6 @@ function columnShaftSegments(node) {
   }
   return result;
 }
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { getSegments, getShaftSegmentCount, getShaftTwistRadians, getShaftScaleAt, columnShaftLayout, columnShaftSegments };
-}
+var api = { getSegments, getShaftSegmentCount, getShaftTwistRadians, getShaftScaleAt, columnShaftLayout, columnShaftSegments };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+if (typeof window !== 'undefined') window.TukangKitColumnParametrics = api;
