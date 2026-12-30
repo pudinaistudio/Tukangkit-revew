@@ -9,7 +9,7 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { reportLoadingFailure } from '$lib/services/deployment';
-  import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, placingEntourageId, elevationWallId, elevationPickMode } from '$lib/stores/project';
+  import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, placingEntourageId, placingColumn, elevationWallId, elevationPickMode } from '$lib/stores/project';
   import { USER_GUIDE_URL } from '$lib/stores/exportNotice';
   import { interchangeProjectName } from '$lib/utils/interchange';
   import { captureProjectName } from '$lib/utils/defaultNames';
@@ -71,13 +71,20 @@
     showUndoHistory = !showUndoHistory;
   }
 
-  // Mobile (< md): BuildPanel becomes an off-canvas drawer toggled by the Tools FAB.
+  // Build tools and structural items always live in one off-canvas drawer on phones and tablets.
+  // The same drawer can be opened from either 2D or 3D, keeping the canvas clear.
   let buildPanelOpen = $state(false);
-  // Close the drawer once the user has picked a tool / item so the canvas is usable
   selectedTool.subscribe(() => { if (buildPanelOpen) buildPanelOpen = false; });
   placingFurnitureId.subscribe((id) => { if (id && buildPanelOpen) buildPanelOpen = false; });
-  // A symbol armed while the select tool is already active changes no tool, so it closes the drawer itself.
   placingEntourageId.subscribe((id) => { if (id && buildPanelOpen) buildPanelOpen = false; });
+  // Native columns are placed on the 2D plan; when armed from the 3D asset drawer,
+  // return to 2D so the user can place the same column that will appear in 3D.
+  placingColumn.subscribe((active) => {
+    if (active) {
+      buildPanelOpen = false;
+      if (mode === '3d') viewMode.set('2d');
+    }
+  });
 
   // iOS capture handoff (?import=CODE → fetch RoomPlan JSON from Firebase Storage inbox)
   let importingCapture = $state(false);
@@ -283,16 +290,13 @@
     <TopBar onToggleLayers={() => showLayers = !showLayers} layersOpen={showLayers} onToggleHistory={toggleHistory} historyOpen={showUndoHistory} onHelp={() => showHelp = !showHelp} />
     <!-- Keep canvas/viewer controls beneath toolbar menus and project dialogs. -->
     <div class="flex flex-1 overflow-hidden isolate">
-      {#if mode === '2d' && !$viewOnly}
-        <!-- Build panel: inline sidebar on md+, off-canvas drawer on phones. Look has nothing to build with. -->
-        {#if buildPanelOpen}
-          <div
-            class="md:hidden fixed inset-x-0 top-12 bottom-0 bg-black/40 z-40"
-            onclick={() => buildPanelOpen = false}
-            aria-hidden="true"
-          ></div>
-        {/if}
-        <div class="h-full max-md:fixed max-md:left-0 max-md:top-12 max-md:bottom-0 max-md:h-auto max-md:z-50 max-md:shadow-2xl max-md:transition-transform max-md:duration-200 {buildPanelOpen ? '' : 'max-md:-translate-x-full'}">
+      {#if !$viewOnly && buildPanelOpen}
+        <div
+          class="fixed inset-0 top-12 bg-black/40 z-40"
+          onclick={() => buildPanelOpen = false}
+          aria-hidden="true"
+        ></div>
+        <div class="fixed left-0 top-12 bottom-0 z-50 h-auto shadow-2xl max-w-[min(82vw,20rem)] transition-transform duration-200 {buildPanelOpen ? '' : '-translate-x-full'}">
           <BuildPanel />
         </div>
       {/if}
@@ -322,16 +326,17 @@
     </div>
   </div>
 
-  <!-- Tools drawer FAB (mobile only) -->
-  {#if mode === '2d' && !$viewOnly}
+  <!-- Asset and tools drawer button: available in both 2D and 3D on touch and desktop layouts. -->
+  {#if !$viewOnly}
     <button
-      class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"
+      class="fixed bottom-4 left-4 min-h-12 px-4 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 active:bg-blue-800 transition-colors z-40 flex items-center gap-2 text-sm font-semibold"
       onclick={() => buildPanelOpen = !buildPanelOpen}
-      title={$t('buildTools.tools')}
-      aria-label={$t('editorPanels.tools')}
+      title="Buka laci alat dan aset"
+      aria-label="Aset dan alat"
       aria-expanded={buildPanelOpen}
     >
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg>
+      <span>Aset</span>
     </button>
   {/if}
 
