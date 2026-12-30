@@ -275,3 +275,11 @@ assert.match(viewerSource,/var sameAsset=mesh\.userData\.assetId===this\.selecte
 assert.match(viewerSource,/var isRoomFloor=a\.id==='room-floor-001'[\s\S]*?new THREE\.PlaneGeometry\(Number\(s\[0\]\),Number\(s\[1\]\)\)[\s\S]*?userData\.componentRole='ceramic-tile-finish'/,'bedroom slab must receive a separate visible ceramic finish');
 
 assert.match(viewerSource,/POND-BEK-001[\s\S]*?foundation-formwork-panel-left[\s\S]*?foundation-formwork-panel-right[\s\S]*?foundation-formwork-panel-front[\s\S]*?foundation-formwork-panel-back[\s\S]*?foundation-formwork-corner-stake/,'foundation formwork must render four sides and corner stakes in 3D');
+
+
+assert.match(viewerSource,/function attachGlbReplacement\(viewer,asset,fallbackMesh\)/,'viewer must integrate optional GLB models into placed asset instances');
+assert.match(viewerSource,/window\.PUDIMAXGLB\.cloneModel\(url\)/,'placed assets must use the shared lazy GLB loader');
+assert.match(viewerSource,/root\.scale\.set\(targetW\/raw\.x,targetH\/raw\.y,targetD\/raw\.z\)/,'GLB models must fit the placed asset dimensions');
+assert.match(viewerSource,/fallbackMesh\.parent!==viewer\.group/,'late GLB loads must not attach after the fallback instance has been removed');
+assert.match(viewerSource,/viewer\.group\.remove\(fallbackMesh\)/,'successful GLB load must replace the parametric fallback');
+assert.match(viewerSource,/optional GLB is unavailable/,'failed optional GLB loads must preserve parametric fallback');
