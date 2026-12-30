@@ -1189,23 +1189,35 @@ var exact={
 var path=exact[code]||d[p]||null;var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.15');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');if(path){path.split(/(?=M)/).forEach(function(part){if(!part.trim())return;var el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',part.trim());svg.appendChild(el);});}else{var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x','12');t.setAttribute('y','15');t.setAttribute('text-anchor','middle');t.setAttribute('font-size','8');t.setAttribute('font-weight','700');var bits=String(code||'?').split('-');var tail=bits.length>1?bits.slice(1).map(function(v){return v==='001'?'':v.slice(0,4);}).join(''):bits[0].slice(0,4);t.textContent=tail.slice(0,7)||String(code||'?').slice(0,4);svg.appendChild(t);}return svg;}
 function pickerTile(icon,label,sub,handler,target,code){var b=document.createElement('button');b.type='button';b.className='tk-picker-tile tk-picker-icon-only';b.setAttribute('aria-label',label);b.title=label;var i=document.createElement('span');i.className='tk-picker-icon';i.setAttribute('aria-hidden','true');i.appendChild(assetIconSvg(code));b.appendChild(i);var n=document.createElement('span');n.className='tk-picker-name';n.textContent=label;b.appendChild(n);b.addEventListener('click',handler);(target||pickerGrid).appendChild(b);}
 function showAssetPicker(){
- pickerTitle.textContent='Pilih kelompok aset';
+ pickerTitle.textContent='Pilih aset';
  pickerGrid.replaceChildren();
  var catalog=window.TukangKitAssetCatalog,groups=catalog&&typeof catalog.grouped==='function'?catalog.grouped():[];
- if(groups.length){
-  groups.forEach(function(group,index){
-   var section=document.createElement('details');section.className='tk-picker-group';section.open=index===0;
-   section.style.cssText='width:100%;margin:0 0 9px;border:1px solid var(--line,#cbd2d8);border-radius:10px;background:var(--surface,#fff);overflow:hidden;';
-   var summary=document.createElement('summary');summary.style.cssText='display:flex;align-items:center;gap:9px;padding:12px;font-weight:700;cursor:pointer;list-style:none;';
-   var heading=document.createElement('span');heading.textContent=group.label;var count=document.createElement('small');count.textContent=group.assets.length+' item';count.style.cssText='margin-left:auto;opacity:.7;font-weight:500;';
-   summary.appendChild(heading);summary.appendChild(count);section.appendChild(summary);
-   var tiles=document.createElement('div');tiles.className='tk-picker-group-grid';tiles.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;padding:9px;';
-   group.assets.forEach(function(a){if(!a||!a.code)return;pickerTile('',a.name||a.code,'Pilih untuk menambahkan '+(a.name||a.code),function(){addAsset(a.code);},tiles,a.code);});
-   section.appendChild(tiles);pickerGrid.appendChild(section);
-  });
- }else{
-  var empty=document.createElement('p');empty.className='note';empty.textContent='Katalog aset belum tersedia. Muat ulang aplikasi setelah koneksi stabil.';pickerGrid.appendChild(empty);
+ var searchWrap=document.createElement('label');searchWrap.style.cssText='display:block;position:sticky;top:0;z-index:2;padding:8px 0 10px;background:var(--surface,#fff);';
+ var searchLabel=document.createElement('span');searchLabel.textContent='Cari nama atau kode aset';searchLabel.style.cssText='display:block;font-size:12px;font-weight:600;margin:0 0 5px;color:var(--muted,#64748b);';
+ var searchInput=document.createElement('input');searchInput.type='search';searchInput.placeholder='Contoh: pondasi, kolom, sofa…';searchInput.autocomplete='off';searchInput.setAttribute('aria-label','Cari nama atau kode aset');searchInput.style.cssText='box-sizing:border-box;width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line,#cbd2d8);border-radius:9px;background:var(--surface,#fff);color:inherit;font:inherit;';
+ searchWrap.appendChild(searchLabel);searchWrap.appendChild(searchInput);pickerGrid.appendChild(searchWrap);
+ var results=document.createElement('p');results.setAttribute('aria-live','polite');results.style.cssText='font-size:12px;opacity:.7;margin:0 0 8px;';pickerGrid.appendChild(results);
+ var content=document.createElement('div');pickerGrid.appendChild(content);
+ function draw(){
+  content.replaceChildren();var query=searchInput.value.trim().toLocaleLowerCase('id-ID'),total=0;
+  if(groups.length){
+   groups.forEach(function(group,index){
+    var matches=group.assets.filter(function(a){return a&&a.code&&(!query||(group.label+' '+a.name+' '+a.code+' '+(a.purpose||'')).toLocaleLowerCase('id-ID').indexOf(query)>=0);});
+    if(!matches.length)return;total+=matches.length;
+    var section=document.createElement('details');section.className='tk-picker-group';section.open=!!query||index===0;
+    section.style.cssText='width:100%;margin:0 0 9px;border:1px solid var(--line,#cbd2d8);border-radius:10px;background:var(--surface,#fff);overflow:hidden;';
+    var summary=document.createElement('summary');summary.style.cssText='display:flex;align-items:center;gap:9px;padding:12px;font-weight:700;cursor:pointer;list-style:none;';
+    var heading=document.createElement('span');heading.textContent=group.label;var count=document.createElement('small');count.textContent=matches.length+' aset';count.style.cssText='margin-left:auto;opacity:.7;font-weight:500;';
+    summary.appendChild(heading);summary.appendChild(count);section.appendChild(summary);
+    var tiles=document.createElement('div');tiles.className='tk-picker-group-grid';tiles.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;padding:9px;';
+    matches.forEach(function(a){pickerTile('',a.name||a.code,'Pilih untuk menambahkan '+(a.name||a.code),function(){addAsset(a.code);},tiles,a.code);});
+    section.appendChild(tiles);content.appendChild(section);
+   });
+  }
+  results.textContent=query?total+' aset cocok dengan pencarian.':total+' aset tersedia dalam '+groups.length+' kelompok.';
+  if(!total){var empty=document.createElement('p');empty.className='note';empty.textContent=query?'Aset tidak ditemukan. Coba nama atau kode lain.':'Katalog aset belum tersedia.';content.appendChild(empty);}
  }
+ searchInput.addEventListener('input',draw);draw();
 }
 function openAssetPicker(){
  if(!pickerOpen){showAssetPicker();picker.classList.add('open');picker.setAttribute('aria-hidden','false');pickerOpen=true;}
