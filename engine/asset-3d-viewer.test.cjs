@@ -109,7 +109,8 @@ for(const [code,dimensions,roles] of [
 
 
 for(const [code,dimensions,roles] of [
- ['POND-MENERUS-001',{length:3,width:.6,thickness:.25},['continuous-footing-concrete-body','continuous-footing-top-seat']],\n ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},['excavation-bottom','excavation-soil-left','excavation-cut-base']],
+ ['POND-MENERUS-001',{length:3,width:.6,thickness:.25},['continuous-footing-concrete-body','continuous-footing-top-seat']],
+ ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},['excavation-bottom','excavation-soil-left','excavation-cut-base']],
  ['BET-KURUS-001',{width:1.4,depth:1.4,height:.05},['lean-concrete-layer','lean-concrete-top-face']],
  ['POND-CAKAR-001',{width:1.2,depth:1.2,height:.35},['footing-concrete-pad','footing-pedestal','footing-bottom-rebar-x','footing-bottom-rebar-y','footing-column-starter-bar']],
  ['URUG-TANAH-001',{width:2,depth:.2,height:2},['backfill-compacted-layer-1','backfill-compacted-layer-2']],
