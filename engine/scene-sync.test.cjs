@@ -65,7 +65,7 @@ assert.match(html, /structuralAsset/,'foundation and reinforcement catalog asset
 assert.match(html, /planW=Number\(d.length\)/,'3D drag must preserve long-axis structural plan footprints');
 assert.match(html, /removeExternalObject/);
 assert.match(html, /updateExternalObject/);
-assert.ok(html.includes('sketch-to-plan.js?v=1.6.1'));
+assert.ok(html.includes('sketch-to-plan.js?v=1.6.2'));
 assert.ok(html.includes('asset-plan-bridge.js?v=0.4.0'));
 assert.match(html, /scene-sync\.js/);
 console.log('TukangKit shared 2D/3D editor sync: all tests passed');
