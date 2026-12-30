@@ -1,0 +1,36 @@
+{
+  "id": "learning-15x8-basic-beams",
+  "name": "Denah 15 x 8 m — Balok Dasar",
+  "category": "Pembelajaran Struktur",
+  "version": 1,
+  "status": "draft-learning-template",
+  "units": "m",
+  "site": {
+    "width": 15,
+    "depth": 8,
+    "area": 120,
+    "front": "sisi lebar 15 m"
+  },
+  "spaces": [
+    { "id": "carport", "name": "Carport", "width": 3, "depth": 5 },
+    { "id": "garden", "name": "Taman kecil", "width": 2.5, "depth": 1.5 },
+    { "id": "living", "name": "Ruang tamu", "width": 3.5, "depth": 4 },
+    { "id": "bathroom", "name": "Kamar mandi", "width": 1.5, "depth": 2.5 },
+    { "id": "kitchen", "name": "Dapur", "width": 3, "depth": 3 }
+  ],
+  "structuralDisplay": {
+    "showColumns": true,
+    "showBeams": true,
+    "showWalls": false,
+    "showRoof": false,
+    "showFurniture": false,
+    "showFoundationDetails": false,
+    "learningOnly": true,
+    "note": "Susunan kolom dan balok pada template ini adalah bahan belajar visual. Dimensi, posisi, bentang, sambungan, tulangan, pondasi, dan kapasitas struktur belum dihitung atau divalidasi untuk konstruksi."
+  },
+  "layoutStatus": "conceptual-room-zones-only",
+  "editorCompatibility": {
+    "intendedViews": ["2D", "3D"],
+    "isometricMode": false
+  }
+}
