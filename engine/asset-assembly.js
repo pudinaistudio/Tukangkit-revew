@@ -18,7 +18,7 @@ function bounds(asset,d,pos,rotation){
 }
 function inside(child,parent){var e=.001;return child.min.x>=parent.min.x-e&&child.min.y>=parent.min.y-e&&child.min.z>=parent.min.z-e&&child.max.x<=parent.max.x+e&&child.max.y<=parent.max.y+e&&child.max.z<=parent.max.z+e;}
 function assemble(input){
- input=input||{};var library=window.TukangKitAssetLibrary,errors=[],warnings=[],instances=Array.isArray(input.instances)?input.instances:[],connections=Array.isArray(input.connections)?input.connections:[],seen=Object.create(null),normalized=[];
+ input=input||{};var library=window.TukangKitAssetLibrary,errors=[],warnings=[],instances=Array.isArray(input.instances)?input.instances:[],connections=Array.isArray(input.connections)?input.connections:[],relations=Array.isArray(input.relations)?input.relations:[],seen=Object.create(null),normalized=[];
  if(!library)return {ok:false,errors:['Pustaka aset belum dimuat.'],warnings:[],instances:[],connections:[]};
  instances.forEach(function(raw,index){
   raw=raw||{};var id=String(raw.id||('asset-'+(index+1))),asset=library.get(raw.code);
@@ -35,10 +35,18 @@ function assemble(input){
   if(v.parentId){var parent=byId[v.parentId];if(!parent){errors.push(v.id+': aset induk '+v.parentId+' tidak ditemukan.');return;}if(!v.embedded)errors.push(v.id+': komponen di dalam aset induk harus ditandai embedded=true.');if(parent&&v._asset&&parent._asset){var childBox=bounds(v._asset,v.dimensions,v.position,v.rotation),parentBox=bounds(parent._asset,parent.dimensions,parent.position,parent.rotation);if(!inside(childBox,parentBox))errors.push(v.id+': komponen internal berada di luar batas '+parent.id+'.');}}
   else if(v.embedded)errors.push(v.id+': komponen embedded wajib memiliki parentId.');
  });
+ relations.forEach(function(r,i){
+  var source=byId[String(r.from||'')],target=byId[String(r.to||'')],type=String(r.type||'');
+  if(!source||!target){errors.push('Relasi komponen '+(i+1)+': aset asal/tujuan tidak ditemukan.');return;}
+  if(type==='temporary-formwork-for'){
+   if(source.code!=='POND-BEK-001'||['POND-SET-001','POND-CAKAR-001','POND-MENERUS-001'].indexOf(target.code)<0)errors.push('Relasi komponen '+(i+1)+': bekisting sementara hanya boleh ditautkan ke badan pondasi beton yang didukung.');
+   if(source.parentId||source.embedded)errors.push('Relasi komponen '+(i+1)+': bekisting sementara tidak boleh ditandai sebagai komponen tertanam.');
+  }else errors.push('Relasi komponen '+(i+1)+': jenis relasi tidak dikenal ('+type+').');
+ });
  connections.forEach(function(c,i){var a=byId[String(c.from||'')],b=byId[String(c.to||'')];if(!a||!b){errors.push('Sambungan '+(i+1)+': aset asal/tujuan tidak ditemukan.');return;}if(window.TukangKitAssetStructure&&typeof window.TukangKitAssetStructure.validateConnection==='function'){var check=window.TukangKitAssetStructure.validateConnection(c,normalized);if(!check.ok)errors.push('Sambungan '+(i+1)+': '+check.reason);return;}var ap=a._asset.ports.find(function(p){return p.id===c.fromPort;}),bp=b._asset.ports.find(function(p){return p.id===c.toPort;});if(!ap||!bp)errors.push('Sambungan '+(i+1)+': port tidak dikenal.');else if(ap.kind!==bp.kind)errors.push('Sambungan '+(i+1)+': tipe port tidak kompatibel ('+ap.kind+' / '+bp.kind+').');});
  normalized.forEach(function(v){if(v.review==='engineer-required')warnings.push(v.id+': aset struktur konseptual; bukan bukti aman dan wajib diverifikasi insinyur struktur.');});
  var output=normalized.map(function(v){var out=Object.assign({},v);delete out._asset;return out;});
- return {ok:errors.length===0,errors:errors,warnings:warnings,instances:output,connections:connections.map(function(c){return Object.assign({},c);}),summary:{assetCount:output.length,embeddedCount:output.filter(function(v){return v.embedded;}).length,connectionCount:connections.length}};
+ return {ok:errors.length===0,errors:errors,warnings:warnings,instances:output,connections:connections.map(function(c){return Object.assign({},c);}),relations:relations.map(function(r){return Object.assign({},r);}),summary:{assetCount:output.length,embeddedCount:output.filter(function(v){return v.embedded;}).length,connectionCount:connections.length,relationCount:relations.length}};
 }
 function transformAssembly(instances,options){
  options=options||{};if(!Array.isArray(instances))return {ok:false,error:'Daftar aset harus berupa array.',instances:[]};
