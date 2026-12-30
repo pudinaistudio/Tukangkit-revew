@@ -88,6 +88,7 @@ case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.widt
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
 case 'POND-MENERUS-001':return [d.length,d.width,d.thickness];
+ case 'POND-PED-001':return [d.width,d.depth,d.height];
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 case 'TUL-TELAPAK-001':return [d.width,d.depth,d.height];
@@ -264,6 +265,12 @@ function metadataParts(a,instances){
   var stripLength=Number(d.length),stripWidth=Number(d.width),stripThickness=Number(d.thickness);
   add(stripLength,stripThickness,stripWidth,x,z+stripThickness/2,y,0x858f98,'continuous-footing-concrete-body');
   add(stripLength*.98,Math.max(.008,stripThickness*.025),stripWidth*.98,x,z+stripThickness*.985,y,0xaeb7bd,'continuous-footing-top-seat');
+ }else if(code==='POND-PED-001'&&w>0&&modelDepth>0&&h>0){
+  // Standalone concrete pedestal body; dimensions are illustrative, not structural sizing.
+  var pedBaseH=h*.35,pedNeckW=w*.58,pedNeckD=modelDepth*.58,pedNeckH=h*.65;
+  add(w,pedBaseH,modelDepth,x,z+pedBaseH/2,y,0x858f98,'foundation-pedestal-base');
+  add(pedNeckW,pedNeckH,pedNeckD,x,z+pedBaseH+pedNeckH/2,y,0x9aa4ab,'foundation-pedestal-neck');
+  add(pedNeckW*.96,Math.max(.008,h*.015),pedNeckD*.96,x,z+h-.004,y,0xb5bec4,'foundation-pedestal-column-seat');
  }else if(code==='POND-BATU-001'&&w>0&&modelDepth>0&&h>0){
   var courses=4,courseH=h/courses;
   for(var pc=0;pc<courses;pc++){var scale=.48+.52*(pc+1)/courses;add(w*scale,courseH*.96,modelDepth*scale,x,z+(pc+.5)*courseH,y,pc%2?0x9b8265:0x89745d,'stone-footing-course-'+(pc+1));}
