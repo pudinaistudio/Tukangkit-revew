@@ -661,6 +661,25 @@ function Viewer(canvas,status){
 Viewer.prototype.setMoveMode=function(enabled){this.moveMode=!!enabled;this._drag=null;this.controls.enabled=true;this.controls.enableRotate=!this.moveMode;this.controls.enablePan=!this.moveMode;this.controls.enableZoom=true;this.renderer.render(this.scene,this.camera);};
 Viewer.prototype.setSnapMode=function(enabled,grid){this.snapEnabled=!!enabled;var value=Number(grid);this.snapGrid=Number.isFinite(value)&&value>=.01&&value<=1?value:.05;this.renderer.render(this.scene,this.camera);return {enabled:this.snapEnabled,grid:this.snapGrid};};
 Viewer.prototype.resize=function(){if(!this.canvas||!this.renderer||!this.camera)return;var rect=this.canvas.getBoundingClientRect(),parent=this.canvas.parentElement,parentRect=parent?parent.getBoundingClientRect():rect,w=Math.floor(rect.width||parentRect.width||0),h=Math.floor(rect.height||this.canvas.clientHeight||390);if(w<1)return;h=Math.max(260,h);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.ready)this.renderer.render(this.scene,this.camera);};
+function attachGlbReplacement(viewer,asset,fallbackMesh){
+ if(!asset||!asset.glbUrl||!window.PUDIMAXGLB||typeof window.PUDIMAXGLB.cloneModel!=='function')return;
+ var url=asset.glbUrl,expected=fallbackMesh.userData.assetId;
+ window.PUDIMAXGLB.cloneModel(url).then(function(result){
+  if(!result||!result.scene||fallbackMesh.parent!==viewer.group){if(result&&result.scene)window.PUDIMAXGLB.disposeClone(result.scene);return;}
+  var root=result.scene,box=new THREE.Box3().setFromObject(root),raw=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  if(!(raw.x>0&&raw.y>0&&raw.z>0)){window.PUDIMAXGLB.disposeClone(root);return;}
+  var target=fallbackMesh.geometry&&fallbackMesh.geometry.parameters;
+  var d=asset.dimensions||{},targetW=Number(d.width)||Number(d.length)||raw.x,targetH=Number(d.height)||Number(d.thickness)||raw.y,targetD=Number(d.depth)||Number(d.width)||raw.z;
+  root.scale.set(targetW/raw.x,targetH/raw.y,targetD/raw.z);
+  root.position.set(fallbackMesh.position.x-center.x*root.scale.x,fallbackMesh.position.y-center.y*root.scale.y,fallbackMesh.position.z-center.z*root.scale.z);
+  root.rotation.copy(fallbackMesh.rotation);
+  root.userData.assetCode=asset.code;root.userData.assetId=expected;root.userData.glbUrl=url;root.userData.glbInstance=true;
+  viewer.group.add(root);viewer.group.remove(fallbackMesh);
+  if(fallbackMesh.geometry)fallbackMesh.geometry.dispose();
+  if(fallbackMesh.material){if(Array.isArray(fallbackMesh.material))fallbackMesh.material.forEach(function(m){m.dispose();});else fallbackMesh.material.dispose();}
+  viewer.renderer.render(viewer.scene,viewer.camera);
+ }).catch(function(){/* Keep the parametric fallback when an optional GLB is unavailable. */});
+}
 Viewer.prototype.load=function(instances){
  this.resize();
  this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length){var stale=this.group.children[0];this.group.remove(stale);if(stale.geometry)stale.geometry.dispose();var materials=[];['material','solidMaterial','wireMaterial','cutawayMaterial','wallOriginalMaterial','cutawayWallMaterial'].forEach(function(key){var value=stale.userData&&stale.userData[key]||stale[key];if(value)(Array.isArray(value)?value:[value]).forEach(function(m){if(m&&materials.indexOf(m)<0)materials.push(m);});});materials.forEach(function(m){m.dispose();});}
@@ -689,7 +708,7 @@ Viewer.prototype.load=function(instances){
   if(a.code==='TUL-BESI-001'){mesh.rotation.x=-Math.PI/2;}
   else {mesh.position.set((Number(p.x)||0),(Number(p.z)||0)+Number(s[2])/2,-(Number(p.y)||0));}
   if([90,180,270].indexOf(Number(a.rotation))>=0)mesh.rotation.y=Number(a.rotation)*Math.PI/180;
-  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','DIND-BATA-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
+  mesh.userData.assetCode=a.code;mesh.userData.assetId=a.id;mesh.userData.baseColor=COLORS[a.code]||0x9ba5aa;attachGlbReplacement(self,a,mesh);mesh.userData.structuralSolid=['POND-SET-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001','DIND-BATA-001','PEL-BET-001','ATAP-PEL-001'].indexOf(a.code)>=0;if(mesh.userData.structuralSolid)mesh.userData.solidMaterial=material;self.group.add(mesh);bounds.expandByObject(mesh);
   if(isRoomFloor){
    var tileMap=tileTexture().clone();tileMap.needsUpdate=true;tileMap.repeat.set(Math.max(1,Number(s[0])/1.2),Math.max(1,Number(s[1])/1.2));
    var tileMat=new THREE.MeshStandardMaterial({color:0xffffff,map:tileMap,bumpMap:tileMap,bumpScale:.0025,roughness:.38,metalness:.01});
