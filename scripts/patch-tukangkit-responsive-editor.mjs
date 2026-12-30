@@ -916,3 +916,31 @@ patch('src/app.css', (source) => {
     ''
   ].join('\n');
 });
+
+
+// Add the shared host asset catalog button to the actual upstream editor built by deploy-pages.yml.
+// This file runs inside vendor/openplan3d-upstream, so the control appears beside Draw Wall in Mesin Baru.
+patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
+  if (source.includes('data-tukangkit-open-assets')) return source;
+  const anchor = "        <h3 class=\"text-xs font-semibold text-gray-400 uppercase mb-2 mt-3\">{$t('buildTools.structure')}</h3>";
+  if (!source.includes(anchor)) throw new Error('BuildPanel STRUCTURE heading anchor not found; asset button was not inserted.');
+  const button = [
+    '        <button',
+    '          type="button"',
+    '          data-tukangkit-open-assets',
+    '          class="w-full flex items-center gap-3 px-3 py-2.5 mt-2 rounded-lg text-sm font-semibold transition-colors bg-blue-50 text-slate-800 ring-1 ring-blue-200 hover:bg-blue-100"',
+    '          aria-label="Buka katalog aset konstruksi"',
+    '          onclick={() => window.parent.postMessage({ type: \'tukangkit-open-asset-picker\' }, \'*\')}',
+    '        >',
+    '          <div class="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center text-blue-700">',
+    '            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>',
+    '          </div>',
+    '          <div class="text-left">',
+    '            <div class="font-medium">Aset</div>',
+    '            <div class="text-xs text-blue-600">Pondasi, pembesian & komponen bangunan</div>',
+    '          </div>',
+    '        </button>',
+    ''
+  ].join('\\n');
+  return source.replace(anchor, button + anchor);
+});
