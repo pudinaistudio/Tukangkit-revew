@@ -162,6 +162,7 @@ assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1})
 moving.position.x=.2;
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(moving,roomAssets,{x:1,y:1}),false,'furniture must not cross the inside wall boundary');
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(wall,roomAssets,{x:2,y:0}),false,'structural walls must never be movable');
+for(const code of ['BATA-MRH-001','HEBEL-001','KERAMIK-LANTAI-001','URUG-PASIR-001','POND-GALIAN-001','BET-KURUS-001']){const fixed={id:'fixed-'+code,code,dimensions:{width:1,depth:.12,height:1},position:{x:2,y:1,z:0}};assert.equal(window.TukangKit3DViewer.canPlaceAsset(fixed,roomAssets,{x:2,y:1}),false,code+' must remain fixed as a construction component');}
 const car={id:'site-car',code:'VEH-CAR-001',dimensions:{width:1.8,depth:4.5,height:1.5},position:{x:6,y:1.5,z:0}};
 assert.equal(window.TukangKit3DViewer.canPlaceAsset(car,[floor,wall,car],{x:5,y:1.5}),true,'site vehicles must be movable outside the room footprint');
 car.position.x=8;
