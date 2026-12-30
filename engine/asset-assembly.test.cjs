@@ -57,4 +57,18 @@ assert.equal(invalidFormworkRelation.ok,false,'concrete must not be misidentifie
 const invalidRelationType=api.assemble({instances:footingPour,relations:[{type:'permanent-structural-joint',from:'form',to:'pad'}]});
 assert.equal(invalidRelationType.ok,false,'unknown relation types must be rejected rather than treated as structural joints');
 const stripToWall=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'wall',code:'DIND-BATA-001',position:{x:0,y:0,z:.25},dimensions:{length:3,thickness:.12,height:2.8}}],connections:[{from:'strip',fromPort:'top',to:'wall',toPort:'base'}]});assert.equal(stripToWall.ok,true,JSON.stringify(stripToWall.errors));
+
+const validFootingCage=api.assemble({instances:[{id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},{id:'cage',code:'TUL-TELAPAK-001',parentId:'pad',embedded:true,position:{x:0,y:0,z:.02},dimensions:{width:.8,depth:.8,height:.2}}]});
+assert.equal(validFootingCage.ok,true,JSON.stringify(validFootingCage.errors),'footing cage must be accepted inside a compatible pad footing');
+const wrongFootingCageHost=api.assemble({instances:[{id:'beam',code:'BAL-BET-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.2,depth:.3}},{id:'cage',code:'TUL-TELAPAK-001',parentId:'beam',embedded:true,position:{x:0,y:0,z:0},dimensions:{width:.1,depth:.1,height:.1}}]});
+assert.equal(wrongFootingCageHost.ok,false,'footing reinforcement must not be embedded in a beam');
+const wrongStripCageHost=api.assemble({instances:[{id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},{id:'cage',code:'TUL-MENERUS-001',parentId:'pad',embedded:true,position:{x:0,y:0,z:0},dimensions:{length:.8,width:.8,depth:.2}}]});
+assert.equal(wrongStripCageHost.ok,false,'continuous footing cage must only be embedded in continuous footing concrete');
+const validSloofCage=api.assemble({instances:[{id:'sloof',code:'SLF-BET-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.2,depth:.25}},{id:'cage',code:'TUL-SLOOF-001',parentId:'sloof',embedded:true,position:{x:0,y:0,z:.03},dimensions:{length:2.8,width:.14,depth:.19}}]});
+assert.equal(validSloofCage.ok,true,JSON.stringify(validSloofCage.errors),'sloof cage must be accepted inside a compatible concrete sloof');
+const validColumnCage=api.assemble({instances:[{id:'column',code:'KOL-BET-001',position:{x:0,y:0,z:0},dimensions:{width:.3,depth:.3,height:3}},{id:'cage',code:'TUL-KOLOM-001',parentId:'column',embedded:true,position:{x:0,y:0,z:0},dimensions:{width:.24,depth:.24,height:2.8}}]});
+assert.equal(validColumnCage.ok,true,JSON.stringify(validColumnCage.errors),'column cage must be accepted inside a compatible concrete column');
+const wrongColumnCageHost=api.assemble({instances:[{id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},{id:'cage',code:'TUL-KOLOM-001',parentId:'pad',embedded:true,position:{x:0,y:0,z:0},dimensions:{width:.2,depth:.2,height:.2}}]});
+assert.equal(wrongColumnCageHost.ok,false,'column cage must not be embedded directly in pad footing concrete');
+
 console.log('PASS: asset registry and rigid group transforms, parametric limits, unique IDs, embedded component containment, port compatibility, and structural review warnings.');
