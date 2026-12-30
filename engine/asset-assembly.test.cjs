@@ -70,5 +70,12 @@ const validColumnCage=api.assemble({instances:[{id:'column',code:'KOL-BET-001',p
 assert.equal(validColumnCage.ok,true,JSON.stringify(validColumnCage.errors),'column cage must be accepted inside a compatible concrete column');
 const wrongColumnCageHost=api.assemble({instances:[{id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},{id:'cage',code:'TUL-KOLOM-001',parentId:'pad',embedded:true,position:{x:0,y:0,z:0},dimensions:{width:.2,depth:.2,height:.2}}]});
 assert.equal(wrongColumnCageHost.ok,false,'column cage must not be embedded directly in pad footing concrete');
+const validContinuousCage=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'cage',code:'TUL-MENERUS-001',parentId:'strip',embedded:true,position:{x:0,y:0,z:.03},dimensions:{length:2.8,width:.45,depth:.16}}]});
+assert.equal(validContinuousCage.ok,true,JSON.stringify(validContinuousCage.errors),'continuous footing reinforcement must fit inside its concrete host');
+const oversizedContinuousCage=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'cage',code:'TUL-MENERUS-001',parentId:'strip',embedded:true,position:{x:0,y:0,z:.03},dimensions:{length:3.2,width:.45,depth:.16}}]});
+assert.equal(oversizedContinuousCage.ok,false,'continuous footing reinforcement outside host length must be rejected');
+const oversizedSloofCage=api.assemble({instances:[{id:'sloof',code:'SLF-BET-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.2,depth:.25}},{id:'cage',code:'TUL-SLOOF-001',parentId:'sloof',embedded:true,position:{x:0,y:0,z:.03},dimensions:{length:3.2,width:.14,depth:.19}}]});
+assert.equal(oversizedSloofCage.ok,false,'sloof reinforcement outside host length must be rejected');
+
 
 console.log('PASS: asset registry and rigid group transforms, parametric limits, unique IDs, embedded component containment, port compatibility, and structural review warnings.');
