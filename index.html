@@ -5,8 +5,6 @@
 <title>TukangKit</title>
 <meta name="claude:search" content="TukangKit adalah aplikasi pertukangan untuk HP. Pengguna memotret bidang kerja, menandai benda acuan seperti kertas A4, lalu mengukur panjang dan luas dari foto. Hasilnya masuk ke kalkulator bahan (keramik, cat, bata, beton) dan ada waterpass, Pythagoras, konversi satuan. Tampilan abu beton dengan aksen biru kapur dan oranye pensil. Mirip aplikasi meteran kamera dan kalkulator RAB.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#DCDDDA;--surface:#EDEEEB;--ink:#1C2430;--mute:#5B6572;--line:#B9BCB8;--blue:#2456D6;--org:#C8571A;--onblue:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1B2026;--surface:#252C34;--ink:#E7E9E6;--mute:#9AA4AF;--line:#39424C;--blue:#6C93FF;--org:#F08A47;--onblue:#101418;color-scheme:dark}}
@@ -14,8 +12,8 @@
 *{box-sizing:border-box}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif;padding-bottom:88px}
-h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,system-ui,sans-serif;padding-bottom:88px}
+h1,h2,h3{font-family:"system-ui","Arial Narrow",sans-serif;margin:0;line-height:1.1}
 h1{font-size:34px;font-weight:700}
 h2{font-size:24px;font-weight:700;margin-bottom:8px}
 header{padding:16px 16px 8px;max-width:640px;margin:0 auto}
@@ -25,7 +23,7 @@ section{display:none}section.on{display:block}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin:12px 0}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
-button{font:600 15px Barlow,sans-serif;padding:10px 14px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
+button{font:600 15px system-ui,sans-serif;padding:10px 14px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
 button.main{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
 button.sel{background:var(--ink);color:var(--bg)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
@@ -34,10 +32,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 canvas{width:100%;height:auto;display:block;border-radius:4px;background:var(--line);touch-action:manipulation}
 .hint{margin:8px 0;color:var(--mute)}
-.big{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--org);margin:6px 0}
+.big{font:700 40px/1 "system-ui",sans-serif;color:var(--org);margin:6px 0}
 table{width:100%;border-collapse:collapse}
 td{padding:8px 0;border-bottom:1px solid var(--line)}
-td:last-child{text-align:right;font:700 20px "Barlow Condensed",sans-serif}
+td:last-child{text-align:right;font:700 20px "system-ui",sans-serif}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;border:0;border-radius:0;min-height:56px;font-size:16px;color:var(--mute)}
 nav button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
@@ -85,7 +83,7 @@ button.danger{border-color:var(--org);color:var(--org)}
 :root{--bg:#E7EAED;--surface:#F5F6F7;--ink:#293640;--mute:#65727D;--line:#BDC6CC;--blue:#49677F;--org:#D28A43;--onblue:#FFFFFF;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#202A32;--surface:#293640;--ink:#EDF1F4;--mute:#9EABB5;--line:#46545F;--blue:#6F91AA;--org:#E0A15A;--onblue:#101820;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#202A32;--surface:#293640;--ink:#EDF1F4;--mute:#9EABB5;--line:#46545F;--blue:#6F91AA;--org:#E0A15A;--onblue:#101820;color-scheme:dark}
-body{background-color:var(--bg);background-image:linear-gradient(rgba(117,105,78,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(117,105,78,.035) 1px,transparent 1px);background-size:24px 24px;font-family:Barlow,system-ui,sans-serif}
+body{background-color:var(--bg);background-image:linear-gradient(rgba(117,105,78,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(117,105,78,.035) 1px,transparent 1px);background-size:24px 24px;font-family:system-ui,system-ui,sans-serif}
 header{padding:22px 18px 16px;border-bottom:3px solid var(--blue);position:relative}
 .brand-kicker{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--org);margin-bottom:3px}
 header h1{font-size:38px;letter-spacing:.3px;color:var(--ink)}
@@ -283,7 +281,7 @@ nav button{flex:1 1 0;min-width:0;font-size:11px;padding:10px 3px}
 /* Dedicated editor shell: reference-inspired hierarchy, without replacing the legacy editor. */
 main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 #denah3d{width:100%;max-width:1480px;margin:0 auto;padding:4px 0 90px}
-#denah3d>h2{min-height:48px;margin:0 0 7px;padding:8px 13px;background:linear-gradient(110deg,#202b32,#35443d);border:1px solid #59675f;border-radius:9px;color:#f4f4eb;font:700 21px/1.2 Barlow,sans-serif;letter-spacing:.3px}
+#denah3d>h2{min-height:48px;margin:0 0 7px;padding:8px 13px;background:linear-gradient(110deg,#202b32,#35443d);border:1px solid #59675f;border-radius:9px;color:#f4f4eb;font:700 21px/1.2 system-ui,sans-serif;letter-spacing:.3px}
 #denah3d>.hint{margin:0 0 8px;padding:0 4px;font-size:11px}
 #denah3d #assetWorkshop{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);grid-auto-flow:row;align-items:start;gap:0 14px;margin:0;padding:12px;background:#e9e8df;border:1px solid #78857b;border-radius:10px;box-shadow:0 5px 18px #18241b18}
 #denah3d #assetWorkshop>h3,#denah3d #assetWorkshop>.hint:first-of-type,#denah3d #assetWorkshop>.tk-3d-primary-actions{grid-column:1/-1}
@@ -1474,7 +1472,7 @@ function update(){
 }
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
-  if(!img){ctx.fillStyle='#8a8f93';ctx.font='20px Barlow,sans-serif';ctx.textAlign='center';ctx.fillText('Foto muncul di sini',cv.width/2,cv.height/2);return}
+  if(!img){ctx.fillStyle='#8a8f93';ctx.font='20px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Foto muncul di sini',cv.width/2,cv.height/2);return}
   ctx.drawImage(img,0,0,cv.width,cv.height);
   const lw=Math.max(2,cv.width/350);
   const dot=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,lw*2.4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=lw/2;ctx.stroke()};
@@ -1483,8 +1481,8 @@ function draw(){
   path(pts,'#E8742A',mode==='area'&&pts.length>2);pts.forEach(p=>dot(p,'#E8742A'));
   if((mode==='len'||mode==='height')&&pts.length===2&&scale){
     const m={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},t=fmt(cameraDistanceCm(pts[0],pts[1],scale))+' cm';
-    ctx.font='700 '+lw*8+'px Barlow,sans-serif';ctx.textAlign='center';ctx.lineWidth=lw*2;ctx.strokeStyle='#fff';ctx.strokeText(t,m.x,m.y-lw*4);ctx.fillStyle='#1C2430';ctx.fillText(t,m.x,m.y-lw*4);
-    ctx.font='700 '+lw*6+'px Barlow,sans-serif';ctx.fillStyle='#2456D6';ctx.fillText('A',pts[0].x+lw*4,pts[0].y-lw*4);ctx.fillText('B',pts[1].x+lw*4,pts[1].y-lw*4);
+    ctx.font='700 '+lw*8+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=lw*2;ctx.strokeStyle='#fff';ctx.strokeText(t,m.x,m.y-lw*4);ctx.fillStyle='#1C2430';ctx.fillText(t,m.x,m.y-lw*4);
+    ctx.font='700 '+lw*6+'px system-ui,sans-serif';ctx.fillStyle='#2456D6';ctx.fillText('A',pts[0].x+lw*4,pts[0].y-lw*4);ctx.fillText('B',pts[1].x+lw*4,pts[1].y-lw*4);
   }
 }
 cv.addEventListener('click',e=>{
@@ -3050,7 +3048,7 @@ main>section:not(#denah3d) .plan-ai-consult{
 main>section:not(#denah3d)>h2{
   padding:10px 13px;border:1px solid #59675f;border-radius:9px;
   background:linear-gradient(110deg,#202b32,#354b5b);color:#f4f4eb;
-  font:700 21px/1.2 Barlow,sans-serif;letter-spacing:.2px;
+  font:700 21px/1.2 system-ui,sans-serif;letter-spacing:.2px;
 }
 main>section:not(#denah3d) h3,
 main>section:not(#denah3d) h4{color:var(--tk-accent-deep)}
