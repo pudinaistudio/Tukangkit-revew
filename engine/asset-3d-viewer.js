@@ -681,7 +681,7 @@ function attachGlbReplacement(viewer,asset,fallbackMesh){
 }
 Viewer.prototype.load=function(instances){
  this.resize();
- this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length){var stale=this.group.children[0];this.group.remove(stale);if(stale.geometry)stale.geometry.dispose();var materials=[];['material','solidMaterial','wireMaterial','cutawayMaterial','wallOriginalMaterial','cutawayWallMaterial'].forEach(function(key){var value=stale.userData&&stale.userData[key]||stale[key];if(value)(Array.isArray(value)?value:[value]).forEach(function(m){if(m&&materials.indexOf(m)<0)materials.push(m);});});materials.forEach(function(m){m.dispose();});}
+ this.airflowEnabled=false;this.airflowGroup=null;this.airflowCurves=[];this.instances=instances||[];while(this.group.children.length){var stale=this.group.children[0];this.group.remove(stale);if(stale.userData&&stale.userData.glbInstance&&window.PUDIMAXGLB&&window.PUDIMAXGLB.disposeClone){window.PUDIMAXGLB.disposeClone(stale);continue;}if(stale.geometry)stale.geometry.dispose();var materials=[];['material','solidMaterial','wireMaterial','cutawayMaterial','wallOriginalMaterial','cutawayWallMaterial'].forEach(function(key){var value=stale.userData&&stale.userData[key]||stale[key];if(value)(Array.isArray(value)?value:[value]).forEach(function(m){if(m&&materials.indexOf(m)<0)materials.push(m);});});materials.forEach(function(m){m.dispose();});}
  var bounds=new THREE.Box3(),self=this;
  this.instances.forEach(function(a){
   var p=a.position||{};
