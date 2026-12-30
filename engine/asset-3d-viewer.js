@@ -33,7 +33,7 @@ function isMovableCeiling(a){
 function isFixedAsset(a){
  if(isMovableCeiling(a))return false;
  var c=String(a.code||'');
- return /^room-/.test(String(a.id||''))||['DIND-BATA-001','KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001','POND-SET-001','PEL-BET-001','ATAP-PEL-001','TUL-BESI-001','PNT-STD-001','JND-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','KUS-JND-001','KCA-JND-001','LMP-LED-001','SKR-LST-001','STP-LST-001','GRL-VNT-001','KIP-PLF-001'].indexOf(c)>=0;
+ return /^room-/.test(String(a.id||''))||['DIND-BATA-001','KOL-BET-001','BAL-BET-001','SLF-BET-001','RNG-BET-001','POND-SET-001','POND-MENERUS-001','POND-PED-001','POND-CAKAR-001','POND-BATU-001','POND-BEK-001','POND-GALIAN-001','BET-KURUS-001','URUG-TANAH-001','TUL-TELAPAK-001','TUL-KOLOM-001','TUL-SLOOF-001','TUL-MENERUS-001','PEL-BET-001','ATAP-PEL-001','TUL-BESI-001','PNT-STD-001','JND-STD-001','KUS-PNT-001','ENG-PNT-001','HND-PNT-001','KUS-JND-001','KCA-JND-001','LMP-LED-001','SKR-LST-001','STP-LST-001','GRL-VNT-001','KIP-PLF-001'].indexOf(c)>=0;
 }
 function roomBounds(instances){
  var floor=(instances||[]).find(function(a){return a.id==='room-floor-001';});
