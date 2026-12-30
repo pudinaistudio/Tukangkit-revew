@@ -61,5 +61,5 @@ function createMesh(code,d,THREE,options){
  if(typeof mesh.position.set==='function')mesh.position.set(Number(options.x)||0,Number(options.y)||0,(Number(options.z)||0)+s.baseOffset);
  return mesh;
 }
-window.TukangKitAssetGeometry={version:'0.2.0',dimensionsFor:dimensionsFor,createGeometry:createGeometry,createMesh:createMesh};
+window.TukangKitAssetGeometry={version:'0.2.1',dimensionsFor:dimensionsFor,createGeometry:createGeometry,createMesh:createMesh};
 })();
