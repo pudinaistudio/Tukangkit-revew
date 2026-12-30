@@ -63,6 +63,8 @@ jobs:
         run: node --check engine/walkthrough-motion.js && node --check engine/walkthrough-stairs.js && node --check engine/walkthrough-viewer.js && node --check engine/walkthrough-ui.js
       - name: Test walkthrough movement and collision
         run: node engine/walkthrough-motion.test.cjs && node engine/walkthrough-stairs.test.cjs && node engine/walkthrough-viewer.test.cjs
+      - name: Test parametric column geometry
+        run: node --check engine/column-parametrics.js && node engine/column-parametrics.test.cjs
       - name: Test 3D viewer component geometry
         run: node engine/asset-3d-viewer.test.cjs
       - name: Test plan-to-3D object bridge
