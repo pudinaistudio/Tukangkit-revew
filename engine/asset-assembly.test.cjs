@@ -82,6 +82,21 @@ const oversizedSloofCage=api.assemble({instances:[{id:'sloof',code:'SLF-BET-001'
 assert.equal(oversizedSloofCage.ok,false,'sloof reinforcement outside host length must be rejected');
 
 
+
+const combinedCakar=[
+ {id:'cakar',code:'POND-CAKAR-001',position:{x:0,y:0,z:0},dimensions:{width:1.2,depth:1.2,height:.35}},
+ {id:'cakar-cage',code:'TUL-TELAPAK-001',parentId:'cakar',embedded:true,position:{x:0,y:0,z:.04},dimensions:{width:.8,depth:.8,height:.25}},
+ {id:'cakar-form',code:'POND-BEK-001',position:{x:0,y:0,z:0},dimensions:{width:1.2,depth:1.2,height:.35}}
+];
+const cakarAssembly=api.assemble({instances:combinedCakar,relations:[{type:'temporary-formwork-for',from:'cakar-form',to:'cakar'}]});
+assert.equal(cakarAssembly.ok,true,JSON.stringify(cakarAssembly.errors),'combined footing-and-pedestal asset must accept its matching reinforcement and temporary formwork');
+assert.equal(cakarAssembly.summary.embeddedCount,1);
+assert.equal(cakarAssembly.summary.relationCount,1);
+const undersizedCakarForm=api.assemble({instances:[combinedCakar[0],combinedCakar[1],Object.assign({},combinedCakar[2],{dimensions:{width:1,depth:1,height:.3}})],relations:[{type:'temporary-formwork-for',from:'cakar-form',to:'cakar'}]});
+assert.equal(undersizedCakarForm.ok,false,'combined cakar formwork must cover the full concrete footprint and height');
+const offsetCakarCage=api.assemble({instances:[combinedCakar[0],Object.assign({},combinedCakar[1],{position:{x:.3,y:0,z:.04}}),combinedCakar[2]],relations:[{type:'temporary-formwork-for',from:'cakar-form',to:'cakar'}]});
+assert.equal(offsetCakarCage.ok,false,'combined cakar reinforcement must remain inside the concrete host');
+
 console.log('PASS: asset registry and rigid group transforms, parametric limits, unique IDs, embedded component containment, port compatibility, and structural review warnings.');
 
 // Integrated pad footing -> pedestal -> column assembly, including separate
