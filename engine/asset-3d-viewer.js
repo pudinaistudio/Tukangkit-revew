@@ -251,10 +251,11 @@ function metadataParts(a,instances){
   for(var iy=0;iy<countY;iy++){var py=-clearY/2+iy*clearY/(countY-1);add(bar,bar,clearX,x+py,z+cover+bar/2,y,0x607f96,'footing-mat-bar-y','rod');}
   var starterOffset=Math.min(w,modelDepth)*.12,starterHeight=Math.max(.12,h-cover),starterCount=4;
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){var bx=x+q[0]*starterOffset,by=y+q[1]*starterOffset;add(bar,starterHeight,bar,bx,z+cover+starterHeight/2,by,0x405d76,'column-starter-vertical','rod');add(Math.max(.08,starterOffset*.9),bar,bar,bx-q[0]*Math.max(.08,starterOffset*.45),z+cover+bar/2,by,0x405d76,'column-starter-anchor','rod');});
- }else if(code==='POND-MENERUS-001'&&w>0&&modelDepth>0&&h>0){
+ }else if(code==='POND-MENERUS-001'&&Number(d.length)>0&&Number(d.width)>0&&Number(d.thickness)>0){
   // Continuous footing strip: one lightweight concrete body with a distinct top seat.
-  add(w,h,modelDepth,x,z+h/2,y,0x858f98,'continuous-footing-concrete-body');
-  add(w*.98,Math.max(.008,h*.025),modelDepth*.98,x,z+h*.985,y,0xaeb7bd,'continuous-footing-top-seat');
+  var stripLength=Number(d.length),stripWidth=Number(d.width),stripThickness=Number(d.thickness);
+  add(stripLength,stripThickness,stripWidth,x,z+stripThickness/2,y,0x858f98,'continuous-footing-concrete-body');
+  add(stripLength*.98,Math.max(.008,stripThickness*.025),stripWidth*.98,x,z+stripThickness*.985,y,0xaeb7bd,'continuous-footing-top-seat');
  }else if(code==='POND-BATU-001'&&w>0&&modelDepth>0&&h>0){
   var courses=4,courseH=h/courses;
   for(var pc=0;pc<courses;pc++){var scale=.48+.52*(pc+1)/courses;add(w*scale,courseH*.96,modelDepth*scale,x,z+(pc+.5)*courseH,y,pc%2?0x9b8265:0x89745d,'stone-footing-course-'+(pc+1));}
