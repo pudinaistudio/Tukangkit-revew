@@ -36,7 +36,12 @@ assert.strictEqual(incompatible.ok,false,'incompatible connector types must not 
 const missing=api.alignConnection({from:'missing',fromPort:'top',to:'mattress',toPort:'underside-support'},assets);
 assert.strictEqual(missing.ok,false,'missing assets must be rejected');
 
-const formwork={id:'formwork',code:'POND-BEK-001',dimensions:{width:1.2,depth:1.2,height:.35},position:{x:0,y:0,z:0},rotation:0};\nassert.strictEqual(api.inspect(formwork).family,'construction.foundation.formwork');\nassert.strictEqual(api.inspect(formwork).connectors.length,0,'formwork is not a structural load-transfer connector');\nassert.ok(api.inspect(formwork).notes.some(n=>n.includes('bukan desain bekisting')),'formwork must carry temporary-works caution');\n\nconst footing={id:'footing',code:'POND-CAKAR-001',dimensions:{width:1.2,depth:1.2,height:.35},position:{x:0,y:0,z:0},rotation:0};
+const formwork={id:'formwork',code:'POND-BEK-001',dimensions:{width:1.2,depth:1.2,height:.35},position:{x:0,y:0,z:0},rotation:0};
+assert.strictEqual(api.inspect(formwork).family,'construction.foundation.formwork');
+assert.strictEqual(api.inspect(formwork).connectors.length,0,'formwork is not a structural load-transfer connector');
+assert.ok(api.inspect(formwork).notes.some(n=>n.includes('bukan desain bekisting')),'formwork must carry temporary-works caution');
+
+const footing={id:'footing',code:'POND-CAKAR-001',dimensions:{width:1.2,depth:1.2,height:.35},position:{x:0,y:0,z:0},rotation:0};
 const column={id:'column',code:'KOL-BET-001',dimensions:{width:.25,depth:.25,height:3},position:{x:0,y:0,z:.35},rotation:0};
 const footingColumn={from:'footing',fromPort:'top',to:'column',toPort:'bottom'};
 assert.strictEqual(api.inspect(footing).family,'structure.foundation.pad-footing-pedestal');
