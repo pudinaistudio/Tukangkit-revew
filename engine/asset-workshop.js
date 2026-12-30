@@ -1,12 +1,16 @@
 (function(){
 'use strict';
-var COLORS={'KOL-BET-001':'#aeb6bd','BAL-BET-001':'#8f9ba5','DIND-BATA-001':'#c98e68','PEL-BET-001':'#b8c0c5','POND-SET-001':'#858f98','PNT-STD-001':'#8b5e3c','JND-STD-001':'#6aa7c8','TUL-BESI-001':'#526b82'};
+var COLORS={'KOL-BET-001':'#aeb6bd','BAL-BET-001':'#8f9ba5','DIND-BATA-001':'#c98e68','PEL-BET-001':'#b8c0c5','POND-SET-001':'#858f98','POND-GALIAN-001':'#9a8064','BET-KURUS-001':'#aab2b8','POND-MENERUS-001':'#7e8993','POND-BEK-001':'#a7835b','POND-PED-001':'#788894','POND-CAKAR-001':'#697b88','TUL-KOLOM-001':'#526b82','TUL-TELAPAK-001':'#526b82','TUL-MENERUS-001':'#526b82','TUL-SLOOF-001':'#526b82','PNT-STD-001':'#8b5e3c','JND-STD-001':'#6aa7c8','TUL-BESI-001':'#526b82'};
 var VIEWS=['iso','top','front','side','inside'];
 function shape(code,d){
  if(code==='KOL-BET-001')return [d.width,d.depth,d.height];
  if(code==='BAL-BET-001')return [d.length,d.width,d.depth];
  if(code==='DIND-BATA-001')return [d.length,d.thickness,d.height];
- if(code==='PEL-BET-001'||code==='POND-SET-001')return [d.length,d.width,d.thickness];
+ if(code==='PEL-BET-001'||code==='POND-SET-001'||code==='ATAP-PEL-001')return [d.length,d.width,d.thickness];
+ if(code==='POND-GALIAN-001'||code==='BET-KURUS-001')return [d.width,d.depth,d.height];
+ if(code==='POND-MENERUS-001')return [d.length,d.width,d.thickness];
+ if(code==='POND-BEK-001'||code==='POND-PED-001'||code==='POND-CAKAR-001'||code==='TUL-KOLOM-001'||code==='TUL-TELAPAK-001')return [d.width,d.depth,d.height];
+ if(code==='TUL-MENERUS-001'||code==='TUL-SLOOF-001')return [d.length,d.width,d.depth];
  if(code==='PNT-STD-001'||code==='JND-STD-001')return [d.width,d.thickness,d.height];
  if(code==='TUL-BESI-001')return [d.length,d.diameter,d.diameter];
  return null;
