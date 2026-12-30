@@ -13,6 +13,7 @@ function dimensionsFor(code,d){
   'POND-SET-001':{x:'length',y:'width',z:'thickness'},
   'POND-GALIAN-001':{x:'width',y:'depth',z:'height'},
   'BET-KURUS-001':{x:'width',y:'depth',z:'height'},
+  'URUG-TANAH-001':{x:'width',y:'depth',z:'height'},
   'POND-MENERUS-001':{x:'length',y:'width',z:'thickness'},
   'POND-BEK-001':{x:'width',y:'depth',z:'height'},
   'POND-PED-001':{x:'width',y:'depth',z:'height'},
