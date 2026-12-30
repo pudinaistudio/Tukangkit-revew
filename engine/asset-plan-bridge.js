@@ -96,66 +96,44 @@ var planObjects=Array.isArray(plan.objects)?plan.objects:[];
   instances.push({id:'window-unit-'+i,code:'JND-STD-001',dimensions:{width:opening.width,height:opening.height,thickness:.06},position:{x:n(w.x),y:n(w.y),z:opening.sill},rotation:edge&&edge.axis==='v'?90:0,sourceObjectId:w.sourceObjectId||null});
  });
  var objectCode={counter:'KITCHEN-COUNTER-001',island:'KITCHEN-ISLAND-001',dishwasher:'KITCHEN-DISHWASHER-001',microwave:'KITCHEN-MICROWAVE-001',bathtub:'BATH-TUB-001',floordrain:'PLUMB-FLOORDRAIN-001',septic:'PLUMB-SEPTIC-001',pump:'PLUMB-PUMP-001',bed:'BD-BED-001',mattress:'BD-MAT-001',pillow:'BD-PIL-001',table:'BD-DSK-001',chair:'BD-CHR-001',closet:'BD-WRD-001',nightstand:'BD-NSD-001',mirror:'BD-MIR-001',curtain:'BD-CRT-001',toilet:'KLOSET-001',sink:'WASTAFEL-001',sofa:'FURN-SOFA-001',fridge:'FURN-FRIDGE-001',stove:'FURN-STOVE-001',car:'VEH-CAR-001',motorcycle:'VEH-MOTO-001',fence:'PAGAR-PANEL-001',tree:'SITE-TREE-001',pool:'SITE-POOL-001',fishpond:'SITE-FISHPOND-001',carport:'SITE-CARPORT-001',gate:'SITE-GATE-001',garden:'SITE-GARDEN-001',stairs:'SITE-STAIR-001',washingmachine:'BATH-WASHER-001',shower:'BATH-SHOWER-001',tv:'FURN-TV-001',lamp:'LMP-LED-001',ceilingfan:'KIP-PLF-001',switch:'SKR-LST-001',socket:'STP-LST-001',vent:'GRL-VNT-001'};
- planObjects.forEach(function(o,i){
-  if(!o||!objectCode[o.kind]){if(o&&['door','window'].indexOf(o.kind)<0)warnings.push('Objek "'+String(o.name||o.kind||'tanpa nama')+'" belum memiliki aset 3D terhubung; tetap dipertahankan pada denah 2D.');return;}
-  var code=objectCode[o.kind],width=Math.max(0,n(o.w)),depth=Math.max(0,n(o.h)),dimensions;
-  if(o.kind==='counter'||o.kind==='island'){dimensions={width:width,depth:depth,height:.9};
-  }else if(o.kind==='dishwasher'){dimensions={width:width,depth:depth,height:.85};
-  }else if(o.kind==='microwave'){dimensions={width:width,depth:depth,height:.3};
-  }else if(o.kind==='bathtub'){dimensions={width:width,depth:depth,height:.55};
-  }else if(o.kind==='floordrain'){dimensions={width:width,depth:depth,height:.015};
-  }else if(o.kind==='septic'){dimensions={width:width,depth:depth,height:1.5};
-  }else if(o.kind==='pump'){dimensions={width:width,depth:depth,height:.4};
-  }else if(o.kind==='bed'){
-   dimensions={width:width,depth:depth,height:.38};
-   if(width<1||width>2.2||depth<1.8||depth>2.4)warnings.push('Ukuran tempat tidur di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
-  }else if(o.kind==='table'){
-   dimensions={width:width,depth:depth,height:.75};
-  }else if(o.kind==='chair'){
-   dimensions={width:width,depth:depth,height:.85};
-  }else if(o.kind==='closet'){
-   dimensions={width:width,depth:depth,height:2};
-  }else if(o.kind==='sofa'){
-   dimensions={width:width,depth:depth,height:.85};
-  }else if(o.kind==='fridge'){
-   dimensions={width:width,depth:depth,height:1.7};
-  }else if(o.kind==='stove'){
-   dimensions={width:width,depth:depth,height:.15};
-  }else if(o.kind==='car'){
-   dimensions={width:width,depth:depth,height:1.5};
-  }else if(o.kind==='motorcycle'){
-   dimensions={width:width,depth:depth,height:1.2};
-  }else if(o.kind==='fence'){
-   dimensions={width:width,depth:.12,height:1.5};
-  }else if(o.kind==='tree'){
-   dimensions={width:Math.max(.5,width),depth:Math.max(.5,depth),height:Math.max(1,Math.min(8,Math.max(width,depth)*1.5))};
-  }else if(o.kind==='pool'||o.kind==='fishpond'){
-   dimensions={width:width,depth:depth,height:o.kind==='pool'?1.2:.8};
-  }else if(o.kind==='carport'){
-   dimensions={width:width,depth:depth,height:2.6};
-  }else if(o.kind==='gate'){
-   dimensions={width:width,depth:Math.max(.08,depth),height:2};
-  }else if(o.kind==='garden'){
-   dimensions={width:width,depth:depth,height:.15};
-  }else if(o.kind==='stairs'){
-   dimensions={width:width,depth:depth,height:Math.max(2.2,Math.min(3.5,depth*.7))};
-  }else if(o.kind==='washingmachine'){
-   dimensions={width:width,depth:depth,height:.85};
-  }else if(o.kind==='shower'){
-   dimensions={width:width,depth:depth,height:2.1};
-  }else if(o.kind==='tv'){
-   dimensions={width:width,depth:Math.max(.08,depth),height:.75};
-  }else if(o.kind==='toilet'){
-   dimensions={width:width,depth:depth,height:.42};
-    if(width<.3||width>.8||depth<.5||depth>1)warnings.push('Ukuran kloset di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
-  }else{
-   dimensions={width:width,depth:depth,height:.18};
-  }
-  if(Number.isFinite(Number(o.height))&&Number(o.height)>0)dimensions.height=Number(o.height);
-  var center=objectCenter(o),rotation=[0,90,180,270].indexOf(Number(o.rotation))>=0?Number(o.rotation):0;
-  instances.push({id:'plan-object-'+i,code:code,dimensions:dimensions,position:{x:center.x,y:center.y,z:0},rotation:rotation,sourceObjectId:o.id||null});
- });
- if(!openings.length)warnings.push('Belum ada bukaan pintu/jendela yang lolos posisi; seluruh dinding ditampilkan utuh.');
+planObjects.forEach(function(o,i){
+ if(!o)return;var code=o.assetCode||objectCode[o.kind];
+ if(!code){if(['door','window'].indexOf(o.kind)<0)warnings.push('Objek "'+String(o.name||o.kind||'tanpa nama')+'" belum memiliki aset 3D terhubung; tetap dipertahankan pada denah 2D.');return;}
+ var width=Math.max(0,n(o.w)),depth=Math.max(0,n(o.h)),dimensions;
+ if(o.assetCode){var libraryAsset=window.TukangKitAssetLibrary&&window.TukangKitAssetLibrary.get(code);if(!libraryAsset){warnings.push('Kode aset '+code+' tidak ditemukan pada pustaka 3D; objek tetap tersimpan pada denah 2D.');return;}dimensions=Object.assign({},o.assetDimensions||{});Object.keys(libraryAsset.dimensions||{}).forEach(function(key){var rule=libraryAsset.dimensions[key];if(!Number.isFinite(Number(dimensions[key])))dimensions[key]=rule.default;});
+ }else if(o.kind==='counter'||o.kind==='island'){dimensions={width:width,depth:depth,height:.9};
+ }else if(o.kind==='dishwasher'){dimensions={width:width,depth:depth,height:.85};
+ }else if(o.kind==='microwave'){dimensions={width:width,depth:depth,height:.3};
+ }else if(o.kind==='bathtub'){dimensions={width:width,depth:depth,height:.55};
+ }else if(o.kind==='floordrain'){dimensions={width:width,depth:depth,height:.015};
+ }else if(o.kind==='septic'){dimensions={width:width,depth:depth,height:1.5};
+ }else if(o.kind==='pump'){dimensions={width:width,depth:depth,height:.4};
+ }else if(o.kind==='bed'){dimensions={width:width,depth:depth,height:.38};if(width<1||width>2.2||depth<1.8||depth>2.4)warnings.push('Ukuran tempat tidur di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
+ }else if(o.kind==='table'){dimensions={width:width,depth:depth,height:.75};
+ }else if(o.kind==='chair'){dimensions={width:width,depth:depth,height:.85};
+ }else if(o.kind==='closet'){dimensions={width:width,depth:depth,height:2};
+ }else if(o.kind==='sofa'){dimensions={width:width,depth:depth,height:.85};
+ }else if(o.kind==='fridge'){dimensions={width:width,depth:depth,height:1.7};
+ }else if(o.kind==='stove'){dimensions={width:width,depth:depth,height:.15};
+ }else if(o.kind==='car'){dimensions={width:width,depth:depth,height:1.5};
+ }else if(o.kind==='motorcycle'){dimensions={width:width,depth:depth,height:1.2};
+ }else if(o.kind==='fence'){dimensions={width:width,depth:.12,height:1.5};
+ }else if(o.kind==='tree'){dimensions={width:Math.max(.5,width),depth:Math.max(.5,depth),height:Math.max(1,Math.min(8,Math.max(width,depth)*1.5))};
+ }else if(o.kind==='pool'||o.kind==='fishpond'){dimensions={width:width,depth:depth,height:o.kind==='pool'?1.2:.8};
+ }else if(o.kind==='carport'){dimensions={width:width,depth:depth,height:2.6};
+ }else if(o.kind==='gate'){dimensions={width:width,depth:Math.max(.08,depth),height:2};
+ }else if(o.kind==='garden'){dimensions={width:width,depth:depth,height:.15};
+ }else if(o.kind==='stairs'){dimensions={width:width,depth:depth,height:Math.max(2.2,Math.min(3.5,depth*.7))};
+ }else if(o.kind==='washingmachine'){dimensions={width:width,depth:depth,height:.85};
+ }else if(o.kind==='shower'){dimensions={width:width,depth:depth,height:2.1};
+ }else if(o.kind==='tv'){dimensions={width:width,depth:Math.max(.08,depth),height:.75};
+ }else if(o.kind==='toilet'){dimensions={width:width,depth:depth,height:.42};if(width<.3||width>.8||depth<.5||depth>1)warnings.push('Ukuran kloset di luar rentang katalog umum; ukuran denah 2D tetap dipertahankan pada model 3D dan perlu pemeriksaan bentuk aset.');
+ }else{dimensions={width:width,depth:depth,height:.18};}
+ if(!o.assetCode&&Number.isFinite(Number(o.height))&&Number(o.height)>0)dimensions.height=Number(o.height);
+ var center=objectCenter(o),rotation=[0,90,180,270].indexOf(Number(o.rotation))>=0?Number(o.rotation):0;
+ instances.push({id:'plan-object-'+i,code:code,dimensions:dimensions,position:{x:center.x,y:center.y,z:Number(o.assetElevation)||0},rotation:rotation,sourceObjectId:o.id||null});
+});
+if(!openings.length)warnings.push('Belum ada bukaan pintu/jendela yang lolos posisi; seluruh dinding ditampilkan utuh.');
  if(wallList.some(function(w){return w.rooms.length>1;}))warnings.push('Dinding bersama antar ruang digabung agar tidak tergambar dua kali.');
  return {ok:errors.length===0,errors:errors,warnings:warnings,instances:instances,connections:[],openings:openings,summary:{roomCount:rooms.length,uniqueWallCount:wallList.length,wallPanelCount:instances.filter(function(a){return a.code==='DIND-BATA-001';}).length,openingCount:openings.length,doorAssetCount:instances.filter(function(a){return a.code==='PNT-STD-001';}).length,windowAssetCount:instances.filter(function(a){return a.code==='JND-STD-001';}).length,objectAssetCount:instances.filter(function(a){return ['BD-BED-001','BD-DSK-001','BD-CHR-001','BD-WRD-001','KLOSET-001','WASTAFEL-001','FURN-SOFA-001','FURN-FRIDGE-001','FURN-STOVE-001','VEH-CAR-001','VEH-MOTO-001','PAGAR-PANEL-001','SITE-TREE-001','SITE-POOL-001','SITE-FISHPOND-001','SITE-CARPORT-001','SITE-GATE-001','SITE-GARDEN-001','SITE-STAIR-001','BATH-WASHER-001','BATH-SHOWER-001','FURN-TV-001','KITCHEN-COUNTER-001','KITCHEN-ISLAND-001','KITCHEN-DISHWASHER-001','KITCHEN-MICROWAVE-001','BATH-TUB-001','PLUMB-FLOORDRAIN-001','PLUMB-SEPTIC-001','PLUMB-PUMP-001'].indexOf(a.code)>=0;}).length,assetCount:instances.length,wallHeight:wallHeight,wallThickness:thickness}};
 }
