@@ -97,6 +97,14 @@ assert.equal(undersizedCakarForm.ok,false,'combined cakar formwork must cover th
 const offsetCakarCage=api.assemble({instances:[combinedCakar[0],Object.assign({},combinedCakar[1],{position:{x:.3,y:0,z:.04}}),combinedCakar[2]],relations:[{type:'temporary-formwork-for',from:'cakar-form',to:'cakar'}]});
 assert.equal(offsetCakarCage.ok,false,'combined cakar reinforcement must remain inside the concrete host');
 
+
+// Plan-origin identity must survive validation so selection, deletion and 3D edits
+// continue to target the same persisted 2D object.
+const linked=api.assemble({instances:[{id:'linked-footing',code:'POND-CAKAR-001',sourceObjectId:'catalog-footing-1',assetGroup:'structure',roomId:'room-main',position:{x:1,y:1,z:-.35}}]});
+assert.equal(linked.ok,true,JSON.stringify(linked.errors));
+assert.equal(linked.instances[0].sourceObjectId,'catalog-footing-1');
+assert.equal(linked.instances[0].assetGroup,'structure');
+assert.equal(linked.instances[0].roomId,'room-main');
 console.log('PASS: asset registry and rigid group transforms, parametric limits, unique IDs, embedded component containment, port compatibility, and structural review warnings.');
 
 // Integrated pad footing -> pedestal -> column assembly, including separate
