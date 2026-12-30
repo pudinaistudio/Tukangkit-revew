@@ -89,8 +89,11 @@ TukangKit must first reach practical parity for the features relevant to Indones
 
 ## Legal and technical guardrails
 
-- Reimplement behaviors and interaction patterns in original TukangKit code.
-- Do not copy source files, UI artwork, model files, textures, fonts or other assets from references unless the exact license and redistribution conditions are separately verified and notices are preserved.
-- A repository's code license does not automatically license bundled assets.
+- Prefer direct reuse or adaptation of proven reference source code when its exact repository revision and license permit redistribution. Do not spend time reimplementing an equivalent feature merely to keep the code original.
+- For MIT-licensed code, retain the upstream copyright and complete license text with the copied or adapted portions, and record source repository, pinned revision, copied paths and local changes.
+- Audit transitive dependencies separately. A project's MIT code license does not automatically license bundled models, textures, fonts, sample content or third-party packages.
+- openPlan3D is already pinned as an isolated upstream submodule at `vendor/openplan3d-upstream`; keep its editor separate from the root TukangKit app and preserve local-only project storage. Cloud sync, Firebase handoffs, analytics, hosted AI and paid endpoints remain disabled unless explicitly approved.
+- Aedifex is MIT-licensed (copyright notices for Pascal Group Inc. and Aedifex Inc.). Its column schema and procedural geometry are useful implementation sources, but its full editor is coupled to React, React Three Fiber and WebGPU. Port only the dependency-light geometry/parametric pieces needed by TukangKit's existing Three.js renderer; do not import its AI services or force a WebGPU-only runtime onto Android.
+- Keep the existing TukangKit data model, Supabase security boundaries, RAB and Mesin Lama intact. Never overwrite existing user projects during migration.
 - Do not claim the app is fully equivalent or problem-free until the matrix is tested and the known gaps are closed.
 - Keep WebGPU-only or desktop-dependent techniques out of the critical Android path unless a compatible fallback exists.
