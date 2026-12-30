@@ -156,4 +156,10 @@ const structuralScene=api.build(structuralPlan,{wallHeight:3});
 assert.equal(structuralScene.ok,true,'structural catalog assets must pass through the plan-to-3D bridge');
 structuralInputs.forEach((v,i)=>{const item=structuralScene.instances.find(x=>x.sourceObjectId==='struct-'+i);assert.ok(item,'3D asset link must preserve plan source id '+v[0]);assert.equal(item.code,v[0]);assert.equal(item.position.z,v[2]);assert.deepEqual(JSON.parse(JSON.stringify(item.dimensions)),v[1]);});
 
+
+// An asset-only project is valid before rooms/walls have been drawn.
+const objectOnly=api.build({rooms:[],objects:[{id:'early-footing',kind:'structuralAsset',assetCode:'POND-SET-001',assetDimensions:{length:1.2,width:1.2,thickness:.3},assetElevation:-.3,x:1,y:1,w:1.2,h:1.2}]});
+assert.equal(objectOnly.ok,true,'structural assets can be placed before room layout');
+assert.ok(objectOnly.instances.some(x=>x.sourceObjectId==='early-footing'&&x.code==='POND-SET-001'));
+
 console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
