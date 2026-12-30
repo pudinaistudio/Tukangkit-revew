@@ -1188,7 +1188,7 @@ function addAsset(code){
   for(var row=0;row<12&&!placement;row++)for(var col=0;col<12&&!placement;col++){
    var px=bounds.x+.12+col*(planWidth+.12),py=bounds.y+.12+row*(planDepth+.12);
    if(px+planWidth>bounds.x+bounds.w+.001||py+planDepth>bounds.y+bounds.h+.001)continue;
-   var occupied=objects.some(function(o){return o.levelId===(plan.rooms[0].levelId||o.levelId)&&px<Number(o.x)+Number(o.w)-.001&&px+planWidth>Number(o.x)+.001&&py<Number(o.y)+Number(o.h)-.001&&py+planDepth>Number(o.y)+.001;});
+   var targetLevel=(planRoom&&planRoom.levelId)||'L1',occupied=objects.some(function(o){return (o.levelId||'L1')===targetLevel&&px<Number(o.x)+Number(o.w)-.001&&px+planWidth>Number(o.x)+.001&&py<Number(o.y)+Number(o.h)-.001&&py+planDepth>Number(o.y)+.001;});
    if(!occupied)placement={x:px,y:py};
   }
   if(!placement)placement={x:bounds.x,y:bounds.y};
