@@ -1,6 +1,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const window={};const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');vm.runInNewContext(viewerSource,{window,Number,Math,Object,Array});
 assert.ok(viewerSource.includes('mobileViewport?1.25:1.6'),'3D renderer must use a lower pixel ratio on mobile to reduce GPU fill cost without disabling antialiasing.');
+assert.ok(viewerSource.includes('var geometries=new Set(),materials=new Set(),textures=new Set()'),'viewer disposal must release unique scene geometries, materials, and textures to limit GPU memory retention on mobile.');
+assert.ok(viewerSource.includes('this.renderer.renderLists.dispose'),'viewer disposal must clear Three.js render-list caches before releasing the renderer.');
 const parts=window.TukangKit3DViewer.metadataParts;
 const canPlace=window.TukangKit3DViewer.canPlaceAsset;
 for(const code of ['POND-SET-001','POND-MENERUS-001','POND-PED-001','POND-CAKAR-001','POND-BATU-001','POND-BEK-001','POND-GALIAN-001','BET-KURUS-001','URUG-TANAH-001','TUL-TELAPAK-001','TUL-KOLOM-001','TUL-SLOOF-001','TUL-MENERUS-001'])assert.equal(canPlace({id:'structural-'+code,code,dimensions:{width:1,depth:1,height:1},position:{x:0,y:0,z:0}},[],{x:0,y:0,z:0}),false,code+' must remain a fixed structural/site component rather than enter the movable furniture drag workflow');
