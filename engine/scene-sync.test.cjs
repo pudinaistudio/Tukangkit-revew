@@ -63,6 +63,7 @@ assert.match(sketch, /tk-open-assets/,'the shared asset drawer must be accessibl
 assert.match(html, /tukangkit:open-asset-picker/,'2D and 3D should open the same asset picker');
 assert.match(html, /structuralAsset/,'foundation and reinforcement catalog assets must enter the shared project model');
 assert.match(html, /planW=Number\(d.length\)/,'3D drag must preserve long-axis structural plan footprints');
+assert.match(html, /rule.key==='depth'&&!target.dimensions.length/,'beam depth must not overwrite its plan footprint depth');
 assert.match(html, /removeExternalObject/);
 assert.match(html, /updateExternalObject/);
 assert.ok(html.includes('sketch-to-plan.js?v=1.6.2'));
