@@ -240,6 +240,10 @@ const combinedFooting=parts({code:'POND-CAKAR-001',dimensions:{width:1.2,depth:1
 assert.ok(combinedFooting.some(x=>x.role==='footing-concrete-pad'));
 assert.ok(combinedFooting.some(x=>x.role==='footing-pedestal'));
 assert.ok(combinedFooting.every(x=>x.size.every(n=>n>0)));
+
+// A structural object linked to the shared plan may be moved in 3D; unlinked
+// room structure remains fixed and cannot be dragged as loose furniture.
+assert.equal(canPlace({id:'plan-linked-strip',code:'POND-MENERUS-001',sourceObjectId:'plan-strip',dimensions:{length:3,width:.6,thickness:.25},position:{x:1.5,y:1,z:-.3}},[],{x:1.5,y:1,z:-.3}),true);
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 const viewerSource=fs.readFileSync('engine/asset-3d-viewer.js','utf8');
