@@ -39,8 +39,16 @@ function assemble(input){
   var source=byId[String(r.from||'')],target=byId[String(r.to||'')],type=String(r.type||'');
   if(!source||!target){errors.push('Relasi komponen '+(i+1)+': aset asal/tujuan tidak ditemukan.');return;}
   if(type==='temporary-formwork-for'){
-   if(source.code!=='POND-BEK-001'||['POND-SET-001','POND-CAKAR-001','POND-MENERUS-001'].indexOf(target.code)<0)errors.push('Relasi komponen '+(i+1)+': bekisting sementara hanya boleh ditautkan ke badan pondasi beton yang didukung.');
+   if(source.code!=='POND-BEK-001'||['POND-SET-001','POND-CAKAR-001'].indexOf(target.code)<0)errors.push('Relasi komponen '+(i+1)+': bekisting sementara saat ini hanya didukung untuk pondasi telapak.');
    if(source.parentId||source.embedded)errors.push('Relasi komponen '+(i+1)+': bekisting sementara tidak boleh ditandai sebagai komponen tertanam.');
+   if(source.code==='POND-BEK-001'&&['POND-SET-001','POND-CAKAR-001'].indexOf(target.code)>=0){
+    var sd=source.dimensions,td=target.dimensions,sp=source.position,tp=target.position,swapS=source.rotation===90||source.rotation===270,swapT=target.rotation===90||target.rotation===270;
+    var sw=swapS?sd.depth:sd.width,sh=swapS?sd.width:sd.depth,tw=target.code==='POND-SET-001'?td.length:td.width,th=target.code==='POND-SET-001'?td.width:td.depth;
+    if(swapT){var tmp=tw;tw=th;th=tmp;}
+    var concreteHeight=target.code==='POND-SET-001'?td.thickness:td.height,eps=.05;
+    if(Math.abs(sp.x-tp.x)>eps||Math.abs(sp.y-tp.y)>eps||Math.abs(sp.z-tp.z)>eps)errors.push('Relasi komponen '+(i+1)+': posisi bekisting harus berpusat dan sejajar dengan dasar pondasi (toleransi 5 cm).');
+    if(sw+eps<tw||sh+eps<th||sd.height+eps<concreteHeight)errors.push('Relasi komponen '+(i+1)+': ukuran bekisting tidak mencakup dimensi badan pondasi.');
+   }
   }else errors.push('Relasi komponen '+(i+1)+': jenis relasi tidak dikenal ('+type+').');
  });
  connections.forEach(function(c,i){var a=byId[String(c.from||'')],b=byId[String(c.to||'')];if(!a||!b){errors.push('Sambungan '+(i+1)+': aset asal/tujuan tidak ditemukan.');return;}if(window.TukangKitAssetStructure&&typeof window.TukangKitAssetStructure.validateConnection==='function'){var check=window.TukangKitAssetStructure.validateConnection(c,normalized);if(!check.ok)errors.push('Sambungan '+(i+1)+': '+check.reason);return;}var ap=a._asset.ports.find(function(p){return p.id===c.fromPort;}),bp=b._asset.ports.find(function(p){return p.id===c.toPort;});if(!ap||!bp)errors.push('Sambungan '+(i+1)+': port tidak dikenal.');else if(ap.kind!==bp.kind)errors.push('Sambungan '+(i+1)+': tipe port tidak kompatibel ('+ap.kind+' / '+bp.kind+').');});
