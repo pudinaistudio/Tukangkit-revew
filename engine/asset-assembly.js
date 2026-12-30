@@ -32,7 +32,7 @@ function assemble(input){
  });
  var byId=Object.create(null);normalized.forEach(function(v){byId[v.id]=v;});
  normalized.forEach(function(v){
-  if(v.parentId){var parent=byId[v.parentId];if(!parent){errors.push(v.id+': aset induk '+v.parentId+' tidak ditemukan.');return;}if(!v.embedded)errors.push(v.id+': komponen di dalam aset induk harus ditandai embedded=true.');if(parent&&v._asset&&parent._asset){var childBox=bounds(v._asset,v.dimensions,v.position,v.rotation),parentBox=bounds(parent._asset,parent.dimensions,parent.position,parent.rotation);if(!inside(childBox,parentBox))errors.push(v.id+': komponen internal berada di luar batas '+parent.id+'.');}}
+  if(v.parentId){var parent=byId[v.parentId];if(!parent){errors.push(v.id+': aset induk '+v.parentId+' tidak ditemukan.');return;}if(!v.embedded)errors.push(v.id+': komponen di dalam aset induk harus ditandai embedded=true.');var allowedHosts={'TUL-TELAPAK-001':['POND-SET-001','POND-CAKAR-001'],'TUL-MENERUS-001':['POND-MENERUS-001'],'TUL-SLOOF-001':['SLF-BET-001'],'TUL-KOLOM-001':['KOL-BET-001','POND-PED-001']};if(parent&&allowedHosts[v.code]&&allowedHosts[v.code].indexOf(parent.code)<0)errors.push(v.id+': jenis tulangan '+v.code+' tidak sesuai untuk induk '+parent.code+'.');if(parent&&v._asset&&parent._asset){var childBox=bounds(v._asset,v.dimensions,v.position,v.rotation),parentBox=bounds(parent._asset,parent.dimensions,parent.position,parent.rotation);if(!inside(childBox,parentBox))errors.push(v.id+': komponen internal berada di luar batas '+parent.id+'.');}}
   else if(v.embedded)errors.push(v.id+': komponen embedded wajib memiliki parentId.');
  });
  relations.forEach(function(r,i){
