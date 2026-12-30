@@ -45,5 +45,38 @@ function list(){
 }
 function get(code){return list().find(function(x){return x.code===String(code||'').trim();})||null;}
 function search(query){var q=String(query||'').trim().toLowerCase();return list().filter(function(a){return !q||[a.code,a.name,a.category,a.material,a.family,a.purpose].join(' ').toLowerCase().indexOf(q)>=0;});}
-window.TukangKitAssetCatalog={version:'1.7.0',list:list,get:get,search:search};
+function groupKey(a){
+ var code=String(a.code||'');
+ if(/^(?:POND-|BET-KURUS-|URUG-)/.test(code))return 'pondasi';
+ if(/^TUL-/.test(code))return 'pembesian';
+ if(/^(?:KOL-|BAL-|SLF-|RNG-|PEL-|ATAP-PEL-)/.test(code))return 'struktur-beton';
+ if(/^(?:BATA-|HEBEL-|DIND-|PNT-|JND-|KUS-|ENG-|HND-|KCA-|GRL-)/.test(code))return 'dinding-bukaan';
+ if(/^(?:GENTENG-|ATAP-)/.test(code))return 'atap';
+ if(/^(?:KERAMIK-)/.test(code))return 'finishing';
+ if(/^(?:PIPA-|ELBOW-|KLOSET-|WASTAFEL-|TOREN-|PLUMB-|BATH-)/.test(code))return 'plumbing';
+ if(/^(?:LMP-|KIP-|SKR-|STP-)/.test(code))return 'elektrikal';
+ if(/^(?:BD-|FURN-|KITCHEN-)/.test(code)||a.category==='furnitur'||a.category==='peralatan-dapur')return 'furnitur';
+ if(/^(?:SITE-|VEH-|PAGAR-)/.test(code)||a.category==='tapak'||a.category==='kendaraan-tapak')return 'tapak';
+ if(a.category==='ventilasi')return 'dinding-bukaan';
+ if(a.category==='sanitasi')return 'plumbing';
+ return 'lainnya';
+}
+var GROUPS=[
+ {key:'pondasi',label:'Pondasi & pekerjaan tanah',icon:'▰'},
+ {key:'pembesian',label:'Pembesian & tulangan',icon:'〰️'},
+ {key:'struktur-beton',label:'Struktur beton',icon:'▥'},
+ {key:'dinding-bukaan',label:'Dinding, pintu & jendela',icon:'🧱'},
+ {key:'atap',label:'Atap',icon:'⛺'},
+ {key:'finishing',label:'Finishing',icon:'◩'},
+ {key:'plumbing',label:'Plumbing & sanitasi',icon:'🚰'},
+ {key:'elektrikal',label:'Elektrikal',icon:'💡'},
+ {key:'furnitur',label:'Furnitur & interior',icon:'🛋️'},
+ {key:'tapak',label:'Tapak & kendaraan',icon:'🚗'},
+ {key:'lainnya',label:'Lainnya',icon:'◻️'}
+];
+function grouped(){
+ var all=list();
+ return GROUPS.map(function(g){return {key:g.key,label:g.label,icon:g.icon,assets:all.filter(function(a){return groupKey(a)===g.key;})};}).filter(function(g){return g.assets.length>0;});
+}
+window.TukangKitAssetCatalog={version:'1.8.0',list:list,get:get,search:search,grouped:grouped};
 })();
