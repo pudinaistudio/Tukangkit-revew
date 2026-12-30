@@ -2,7 +2,7 @@
   "id": "learning-15x8-basic-beams",
   "name": "Denah 15 x 8 m — Balok Dasar",
   "category": "Pembelajaran Struktur",
-  "version": 1,
+  "version": 2,
   "status": "draft-learning-template",
   "units": "m",
   "site": {
@@ -12,11 +12,36 @@
     "front": "sisi lebar 15 m"
   },
   "spaces": [
-    { "id": "carport", "name": "Carport", "width": 3, "depth": 5 },
-    { "id": "garden", "name": "Taman kecil", "width": 2.5, "depth": 1.5 },
-    { "id": "living", "name": "Ruang tamu", "width": 3.5, "depth": 4 },
-    { "id": "bathroom", "name": "Kamar mandi", "width": 1.5, "depth": 2.5 },
-    { "id": "kitchen", "name": "Dapur", "width": 3, "depth": 3 }
+    {
+      "id": "carport",
+      "name": "Carport",
+      "width": 3,
+      "depth": 5
+    },
+    {
+      "id": "garden",
+      "name": "Taman kecil",
+      "width": 2.5,
+      "depth": 1.5
+    },
+    {
+      "id": "living",
+      "name": "Ruang tamu",
+      "width": 3.5,
+      "depth": 4
+    },
+    {
+      "id": "bathroom",
+      "name": "Kamar mandi",
+      "width": 1.5,
+      "depth": 2.5
+    },
+    {
+      "id": "kitchen",
+      "name": "Dapur",
+      "width": 3,
+      "depth": 3
+    }
   ],
   "structuralDisplay": {
     "showColumns": true,
@@ -30,7 +55,673 @@
   },
   "layoutStatus": "conceptual-room-zones-only",
   "editorCompatibility": {
-    "intendedViews": ["2D", "3D"],
+    "intendedViews": [
+      "2D",
+      "3D"
+    ],
     "isometricMode": false
+  },
+  "structuralAssembly": {
+    "type": "TukangKitAssetAssembly",
+    "units": "m",
+    "grid": {
+      "x": [
+        0,
+        5,
+        10,
+        15
+      ],
+      "y": [
+        0,
+        4,
+        8
+      ],
+      "columnCount": 12,
+      "beamCount": 17
+    },
+    "instances": [
+      {
+        "id": "kol-0-0",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-5-0",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-10-0",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-15-0",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 15,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-0-4",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 0,
+          "y": 4,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-5-4",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 5,
+          "y": 4,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-10-4",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 10,
+          "y": 4,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-15-4",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 15,
+          "y": 4,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-0-8",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 0,
+          "y": 8,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-5-8",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 5,
+          "y": 8,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-10-8",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 10,
+          "y": 8,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "kol-15-8",
+        "code": "KOL-BET-001",
+        "position": {
+          "x": 15,
+          "y": 8,
+          "z": 0
+        },
+        "rotation": 0,
+        "dimensions": {
+          "width": 0.25,
+          "depth": 0.25,
+          "height": 3
+        }
+      },
+      {
+        "id": "bal-x-0-0",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 2.5,
+          "y": 0,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-5-0",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 7.5,
+          "y": 0,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-10-0",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 12.5,
+          "y": 0,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-0-4",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 2.5,
+          "y": 4,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-5-4",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 7.5,
+          "y": 4,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-10-4",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 12.5,
+          "y": 4,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-0-8",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 2.5,
+          "y": 8,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-5-8",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 7.5,
+          "y": 8,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-x-10-8",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 12.5,
+          "y": 8,
+          "z": 2.85
+        },
+        "rotation": 0,
+        "dimensions": {
+          "length": 5,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-0-0",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 0,
+          "y": 2,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-0-4",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 0,
+          "y": 6,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-5-0",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 5,
+          "y": 2,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-5-4",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 5,
+          "y": 6,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-10-0",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 10,
+          "y": 2,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-10-4",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 10,
+          "y": 6,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-15-0",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 15,
+          "y": 2,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      },
+      {
+        "id": "bal-y-15-4",
+        "code": "BAL-BET-001",
+        "position": {
+          "x": 15,
+          "y": 6,
+          "z": 2.85
+        },
+        "rotation": 90,
+        "dimensions": {
+          "length": 4,
+          "width": 0.2,
+          "depth": 0.3
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "kol-0-0",
+        "fromPort": "top",
+        "to": "bal-x-0-0",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-5-0",
+        "fromPort": "top",
+        "to": "bal-x-0-0",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-5-0",
+        "fromPort": "top",
+        "to": "bal-x-5-0",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-10-0",
+        "fromPort": "top",
+        "to": "bal-x-5-0",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-10-0",
+        "fromPort": "top",
+        "to": "bal-x-10-0",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-15-0",
+        "fromPort": "top",
+        "to": "bal-x-10-0",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-0-4",
+        "fromPort": "top",
+        "to": "bal-x-0-4",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-5-4",
+        "fromPort": "top",
+        "to": "bal-x-0-4",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-5-4",
+        "fromPort": "top",
+        "to": "bal-x-5-4",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-10-4",
+        "fromPort": "top",
+        "to": "bal-x-5-4",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-10-4",
+        "fromPort": "top",
+        "to": "bal-x-10-4",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-15-4",
+        "fromPort": "top",
+        "to": "bal-x-10-4",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-0-8",
+        "fromPort": "top",
+        "to": "bal-x-0-8",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-5-8",
+        "fromPort": "top",
+        "to": "bal-x-0-8",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-5-8",
+        "fromPort": "top",
+        "to": "bal-x-5-8",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-10-8",
+        "fromPort": "top",
+        "to": "bal-x-5-8",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-10-8",
+        "fromPort": "top",
+        "to": "bal-x-10-8",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-15-8",
+        "fromPort": "top",
+        "to": "bal-x-10-8",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-0-0",
+        "fromPort": "top",
+        "to": "bal-y-0-0",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-0-4",
+        "fromPort": "top",
+        "to": "bal-y-0-0",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-0-4",
+        "fromPort": "top",
+        "to": "bal-y-0-4",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-0-8",
+        "fromPort": "top",
+        "to": "bal-y-0-4",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-5-0",
+        "fromPort": "top",
+        "to": "bal-y-5-0",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-5-4",
+        "fromPort": "top",
+        "to": "bal-y-5-0",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-5-4",
+        "fromPort": "top",
+        "to": "bal-y-5-4",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-5-8",
+        "fromPort": "top",
+        "to": "bal-y-5-4",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-10-0",
+        "fromPort": "top",
+        "to": "bal-y-10-0",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-10-4",
+        "fromPort": "top",
+        "to": "bal-y-10-0",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-10-4",
+        "fromPort": "top",
+        "to": "bal-y-10-4",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-10-8",
+        "fromPort": "top",
+        "to": "bal-y-10-4",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-15-0",
+        "fromPort": "top",
+        "to": "bal-y-15-0",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-15-4",
+        "fromPort": "top",
+        "to": "bal-y-15-0",
+        "toPort": "end"
+      },
+      {
+        "from": "kol-15-4",
+        "fromPort": "top",
+        "to": "bal-y-15-4",
+        "toPort": "start"
+      },
+      {
+        "from": "kol-15-8",
+        "fromPort": "top",
+        "to": "bal-y-15-4",
+        "toPort": "end"
+      }
+    ],
+    "note": "Rangka edukasi 15 x 8 m: 12 kolom konseptual dan 17 balok penghubung pada elevasi atas kolom. Geometri/ukuran default hanya untuk belajar visual, bukan hasil perhitungan struktur."
   }
 }
