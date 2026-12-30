@@ -46,6 +46,12 @@ assert.equal(footingPourResult.ok,true,JSON.stringify(footingPourResult.errors))
 assert.equal(footingPourResult.summary.embeddedCount,1,'footing reinforcement is represented as embedded in the concrete host');
 assert.equal(footingPourResult.summary.relationCount,1,'temporary formwork is tracked as a non-structural relation');
 assert.equal(footingPourResult.relations[0].type,'temporary-formwork-for');
+const undersizedFormwork=api.assemble({instances:[footingPour[0],footingPour[1],Object.assign({},footingPour[2],{dimensions:{width:.8,depth:.8,height:.2}})],relations:[formworkRelation]});
+assert.equal(undersizedFormwork.ok,false,'undersized formwork must not be accepted around a larger footing');
+const offsetFormwork=api.assemble({instances:[footingPour[0],footingPour[1],Object.assign({},footingPour[2],{position:{x:.2,y:0,z:0}})],relations:[formworkRelation]});
+assert.equal(offsetFormwork.ok,false,'misaligned formwork must be rejected');
+const stripFormworkUnsupported=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'form',code:'POND-BEK-001',position:{x:0,y:0,z:0}}],relations:[{type:'temporary-formwork-for',from:'form',to:'strip'}]});
+assert.equal(stripFormworkUnsupported.ok,false,'unsupported strip formwork geometry must not be accepted');
 const invalidFormworkRelation=api.assemble({instances:footingPour,relations:[{type:'temporary-formwork-for',from:'pad',to:'form'}]});
 assert.equal(invalidFormworkRelation.ok,false,'concrete must not be misidentified as temporary formwork');
 const invalidRelationType=api.assemble({instances:footingPour,relations:[{type:'permanent-structural-joint',from:'form',to:'pad'}]});
