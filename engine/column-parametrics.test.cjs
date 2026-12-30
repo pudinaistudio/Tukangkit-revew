@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 const { getSegments, getShaftSegmentCount, getShaftTwistRadians, getShaftScaleAt, columnShaftLayout, columnShaftSegments } = require('./column-parametrics');
 
 assert.equal(getSegments({crossSection:'octagonal'}),8);
