@@ -941,6 +941,6 @@ patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
     '          </div>',
     '        </button>',
     ''
-  ].join('\\n');
+  ].join('\n');
   return source.replace(anchor, button + anchor);
 });
