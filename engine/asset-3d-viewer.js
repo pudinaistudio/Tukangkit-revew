@@ -86,7 +86,8 @@ case 'BD-BED-001':case 'BD-MAT-001':case 'BD-PIL-001':case 'BD-WRD-001':case 'BD
 case 'SITE-TREE-001':case 'SITE-POOL-001':case 'SITE-FISHPOND-001':case 'SITE-CARPORT-001':case 'SITE-GATE-001':case 'SITE-GARDEN-001':case 'SITE-STAIR-001':case 'BATH-WASHER-001':case 'BATH-SHOWER-001':case 'FURN-TV-001':case 'KLOSET-001':case 'WASTAFEL-001':case 'KOL-BET-001':case 'FURN-SOFA-001':case 'FURN-FRIDGE-001':case 'FURN-STOVE-001':case 'VEH-CAR-001':case 'VEH-MOTO-001':case 'PAGAR-PANEL-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.width,d.depth];
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
-case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];\ncase 'POND-MENERUS-001':return [d.length,d.width,d.thickness];
+case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
+case 'POND-MENERUS-001':return [d.length,d.width,d.thickness];
 case 'PNT-STD-001':case 'JND-STD-001':return [d.width,d.thickness,d.height];
 case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 case 'TUL-TELAPAK-001':return [d.width,d.depth,d.height];
