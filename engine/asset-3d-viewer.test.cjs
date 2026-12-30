@@ -223,3 +223,5 @@ assert.match(viewerSource,/Aset siap dipindahkan:[\s\S]*?Geser aktif:[\s\S]*?Pos
 assert.match(viewerSource,/self\.group\.traverse\(function\(o\).*o\.userData\.assetId===self\._drag\.id/,'dragging a nested component must move every part of its parent asset');
 assert.match(viewerSource,/var sameAsset=mesh\.userData\.assetId===this\.selectedId,active=sameAsset/,'selecting any furniture sub-part must highlight the complete parent asset');
 assert.match(viewerSource,/var isRoomFloor=a\.id==='room-floor-001'[\s\S]*?new THREE\.PlaneGeometry\(Number\(s\[0\]\),Number\(s\[1\]\)\)[\s\S]*?userData\.componentRole='ceramic-tile-finish'/,'bedroom slab must receive a separate visible ceramic finish');
+
+assert.match(viewerSource,/POND-BEK-001[\s\S]*?foundation-formwork-panel-left[\s\S]*?foundation-formwork-panel-right[\s\S]*?foundation-formwork-panel-front[\s\S]*?foundation-formwork-panel-back[\s\S]*?foundation-formwork-corner-stake/,'foundation formwork must render four sides and corner stakes in 3D');
