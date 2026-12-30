@@ -121,3 +121,18 @@ assert.equal(integratedColumnResult.summary.connectionCount,3,'concrete support 
 assert.equal(integratedColumnResult.warnings.length,5,'every conceptual structural component must retain an engineer review warning');
 const brokenIntegratedColumn=api.assemble({instances:integratedColumn,connections:integratedConnections.map((c,i)=>i===2?Object.assign({},c,{fromPort:'top'}):c)});
 assert.equal(brokenIntegratedColumn.ok,false,'beam junction port must not substitute for vertical column reinforcement continuation');
+
+const fsTemplate=require('node:fs');
+const learningTemplate=JSON.parse(fsTemplate.readFileSync('templates/denah-15x8-balok-dasar.json','utf8'));
+assert.equal(learningTemplate.site.width,15);
+assert.equal(learningTemplate.site.depth,8);
+assert.equal(learningTemplate.structuralAssembly.instances.filter(x=>x.code==='KOL-BET-001').length,12);
+assert.equal(learningTemplate.structuralAssembly.instances.filter(x=>x.code==='BAL-BET-001').length,17);
+const learningFrame=api.assemble({
+ instances:learningTemplate.structuralAssembly.instances,
+ connections:learningTemplate.structuralAssembly.connections
+});
+assert.equal(learningFrame.ok,true,JSON.stringify(learningFrame.errors),'15 x 8 m learning frame must validate every column-to-beam endpoint');
+assert.equal(learningFrame.summary.assetCount,29);
+assert.equal(learningFrame.summary.connectionCount,34);
+assert.equal(learningFrame.warnings.length,29,'all conceptual columns and beams must retain engineer review warnings');
