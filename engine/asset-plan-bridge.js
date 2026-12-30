@@ -13,7 +13,7 @@ function edgeFor(room,x,y,eps){
 function build(plan,options){
  options=options||{};plan=plan||{};
  var rooms=Array.isArray(plan.rooms)?plan.rooms:[],wallHeight=n(options.wallHeight)||3,thickness=n(options.wallThickness)||.12,errors=[],warnings=[],walls=Object.create(null),openings=[];
- if(!rooms.length)return {ok:false,errors:['Denah belum memiliki ruang untuk dibentuk menjadi aset dinding.'],warnings:[],instances:[],connections:[],openings:[]};
+ if(!rooms.length&&!(Array.isArray(plan.objects)&&plan.objects.length))return {ok:false,errors:['Denah belum memiliki ruang atau aset untuk dibentuk menjadi model 3D.'],warnings:[],instances:[],connections:[],openings:[]};if(!rooms.length)warnings.push('Model hanya berisi aset yang ditempatkan pada lahan; dinding dan ruang belum dibuat.');
  if(wallHeight<.2||wallHeight>6)return {ok:false,errors:['Tinggi dinding harus 0,20–6 m.'],warnings:[],instances:[],connections:[],openings:[]};
  if(thickness<.06||thickness>.3)return {ok:false,errors:['Tebal dinding harus 0,06–0,30 m.'],warnings:[],instances:[],connections:[],openings:[]};
  function addWall(room,side,axis,coordinate,start,end){
