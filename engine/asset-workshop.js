@@ -79,5 +79,5 @@ function starter(){return {instances:[
  {id:'balok-1',code:'BAL-BET-001',dimensions:{length:3,width:.25,depth:.3},position:{x:1.5,y:0,z:3}},
  {id:'dinding-1',code:'DIND-BATA-001',dimensions:{length:3,height:2.7,thickness:.12},position:{x:1.5,y:.35,z:.3}}
  ],connections:[]};}
-window.TukangKitAssetWorkshop={version:'0.2.0',views:VIEWS.slice(),draw:draw,starter:starter};
+window.TukangKitAssetWorkshop={version:'0.2.1',views:VIEWS.slice(),draw:draw,starter:starter};
 })();
