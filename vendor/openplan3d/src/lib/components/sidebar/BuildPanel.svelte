@@ -288,6 +288,20 @@
           </div>
         </button>
 
+        <button
+          class="w-full flex items-center gap-3 px-3 py-2.5 mt-2 rounded-lg text-sm font-semibold transition-colors bg-blue-50 text-slate-800 ring-1 ring-blue-200 hover:bg-blue-100"
+          aria-label="Buka katalog aset konstruksi"
+          onclick={() => window.parent.postMessage({ type: 'tukangkit-open-asset-picker' }, '*')}
+        >
+          <div class="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center text-blue-700">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+          </div>
+          <div class="text-left">
+            <div class="font-medium">Aset</div>
+            <div class="text-xs text-blue-600">Pondasi, pembesian & komponen bangunan</div>
+          </div>
+        </button>
+
         <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t('buildTools.structure')}</h3>
         <button
           class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {isPlacingStair ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
