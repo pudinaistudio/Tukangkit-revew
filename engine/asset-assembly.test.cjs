@@ -35,5 +35,20 @@ assert.equal(assembledFoundation.summary.assetCount,3);
 assert.equal(assembledFoundation.summary.connectionCount,2);
 assert.ok(lib.get('POND-BEK-001'),'foundation formwork asset must be registered');
 assert.ok(lib.get('POND-PED-001').structural,'pedestal descriptor is exposed through the asset library');
+const footingPour=[
+ {id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},
+ {id:'cage',code:'TUL-TELAPAK-001',parentId:'pad',embedded:true,position:{x:0,y:0,z:.05},dimensions:{width:.8,depth:.8,height:.2,barDiameter:.012,spacingX:.15,spacingY:.15}},
+ {id:'form',code:'POND-BEK-001',position:{x:0,y:0,z:0},dimensions:{width:1.2,depth:1.2,height:.35}}
+];
+const formworkRelation={type:'temporary-formwork-for',from:'form',to:'pad'};
+const footingPourResult=api.assemble({instances:footingPour,relations:[formworkRelation]});
+assert.equal(footingPourResult.ok,true,JSON.stringify(footingPourResult.errors));
+assert.equal(footingPourResult.summary.embeddedCount,1,'footing reinforcement is represented as embedded in the concrete host');
+assert.equal(footingPourResult.summary.relationCount,1,'temporary formwork is tracked as a non-structural relation');
+assert.equal(footingPourResult.relations[0].type,'temporary-formwork-for');
+const invalidFormworkRelation=api.assemble({instances:footingPour,relations:[{type:'temporary-formwork-for',from:'pad',to:'form'}]});
+assert.equal(invalidFormworkRelation.ok,false,'concrete must not be misidentified as temporary formwork');
+const invalidRelationType=api.assemble({instances:footingPour,relations:[{type:'permanent-structural-joint',from:'form',to:'pad'}]});
+assert.equal(invalidRelationType.ok,false,'unknown relation types must be rejected rather than treated as structural joints');
 const stripToWall=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'wall',code:'DIND-BATA-001',position:{x:0,y:0,z:.25},dimensions:{length:3,thickness:.12,height:2.8}}],connections:[{from:'strip',fromPort:'top',to:'wall',toPort:'base'}]});assert.equal(stripToWall.ok,true,JSON.stringify(stripToWall.errors));
 console.log('PASS: asset registry and rigid group transforms, parametric limits, unique IDs, embedded component containment, port compatibility, and structural review warnings.');
