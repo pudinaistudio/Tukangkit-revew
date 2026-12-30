@@ -126,7 +126,7 @@ function ringBeamAlignment(a,instances){
  var shift=outward*(beamWidth-best.thickness)/2;
  return normalAxis==='x'?{x:shift,y:0}:{x:0,y:shift};
 }
-function isStructuralInternalRole(role){return /^structural-(longitudinal-bar|stirrup-|column-main-bar|column-tie|column-cage-|sloof-|slab-rebar-)/.test(String(role||''));}
+function isStructuralInternalRole(role){return /^(?:structural-(?:longitudinal-bar|stirrup-|column-main-bar|column-tie|column-cage-|sloof-|slab-rebar-)|footing-(?:mat-bar-|bottom-rebar-|column-starter-)|column-starter-|continuous-footing-(?:longitudinal-bar|cross-bar))/.test(String(role||''));}
 function metadataParts(a,instances){
  var code=a.code,d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
