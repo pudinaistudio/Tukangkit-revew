@@ -2,6 +2,14 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const window={};vm.runInNewContext(fs.readFileSync('engine/asset-3d-viewer.js','utf8'),{window,Number,Math,Object,Array});
 const parts=window.TukangKit3DViewer.metadataParts;
 const sizeFor=window.TukangKit3DViewer.sizeFor;
+const isInternal=window.TukangKit3DViewer.isStructuralInternalRole;
+assert.equal(isInternal('structural-column-cage-main-bar'),true,'column cage longitudinal bars must be hidden until cutaway inspection');
+assert.equal(isInternal('structural-column-cage-tie-front'),true,'column cage ties must be hidden until cutaway inspection');
+assert.equal(isInternal('structural-sloof-longitudinal-bar'),true,'sloof longitudinal bars must be hidden until cutaway inspection');
+assert.equal(isInternal('structural-sloof-stirrup-side'),true,'sloof stirrups must be hidden until cutaway inspection');
+assert.equal(isInternal('structural-column-main-bar'),true,'cast-in column reinforcement must remain a cutaway component');
+assert.equal(isInternal('structural-concrete-body'),false,'concrete body must remain visible in normal mode');
+assert.equal(isInternal('bedroom-wardrobe'),false,'ordinary furniture must not be treated as internal structure');
 assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55}}))),[1.2,1.2,.55]);
 let footingBars=parts({code:'TUL-TELAPAK-001',dimensions:{width:1.2,depth:1.2,height:.55,barDiameter:.012,spacingX:.15,spacingY:.15},position:{x:0,y:0,z:0}});assert.ok(footingBars.length>=20,'footing rebar asset must render a visible reinforcement cage');assert.ok(footingBars.some(x=>x.role==='footing-mat-bar-x'));assert.ok(footingBars.some(x=>x.role==='footing-mat-bar-y'));assert.equal(footingBars.filter(x=>x.role==='column-starter-vertical').length,4);assert.ok(footingBars.every(x=>x.size.every(n=>n>0)));
 assert.deepEqual(JSON.parse(JSON.stringify(sizeFor({code:'TUL-KOLOM-001',dimensions:{width:.25,depth:.25,height:3}}))),[.25,.25,3]);
