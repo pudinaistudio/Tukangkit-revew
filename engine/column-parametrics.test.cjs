@@ -28,3 +28,8 @@ assert.equal(segments.length,6);
 assert.ok(segments.every(s=>s.height>0&&s.scale>=.1&&s.y>=0));
 assert.ok(segments[0].scale>segments[5].scale);
 console.log('Column parametric tests passed');
+
+const browserWindow={};
+vm.runInNewContext(fs.readFileSync('engine/column-parametrics.js','utf8'),{window:browserWindow,Number,Math,Object});
+assert.equal(typeof browserWindow.TukangKitColumnParametrics.columnShaftSegments,'function','browser build must expose the tested parametric API');
+assert.equal(browserWindow.TukangKitColumnParametrics.getSegments({crossSection:'octagonal'}),8);
