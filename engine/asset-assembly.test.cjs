@@ -83,3 +83,26 @@ assert.equal(oversizedSloofCage.ok,false,'sloof reinforcement outside host lengt
 
 
 console.log('PASS: asset registry and rigid group transforms, parametric limits, unique IDs, embedded component containment, port compatibility, and structural review warnings.');
+
+// Integrated pad footing -> pedestal -> column assembly, including separate
+// starter/main reinforcement cages embedded in their respective concrete hosts.
+const integratedColumn=[
+ {id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},
+ {id:'pedestal',code:'POND-PED-001',position:{x:0,y:0,z:.3},dimensions:{width:.45,depth:.45,height:.6}},
+ {id:'column',code:'KOL-BET-001',position:{x:0,y:0,z:.9},dimensions:{width:.3,depth:.3,height:3}},
+ {id:'starter-cage',code:'TUL-KOLOM-001',parentId:'pedestal',embedded:true,position:{x:0,y:0,z:.3},dimensions:{width:.3,depth:.3,height:.6}},
+ {id:'main-column-cage',code:'TUL-KOLOM-001',parentId:'column',embedded:true,position:{x:0,y:0,z:.9},dimensions:{width:.24,depth:.24,height:2.8}}
+];
+const integratedConnections=[
+ {from:'pad',fromPort:'top',to:'pedestal',toPort:'base'},
+ {from:'pedestal',fromPort:'top',to:'column',toPort:'bottom'},
+ {from:'starter-cage',fromPort:'top-column',to:'main-column-cage',toPort:'base'}
+];
+const integratedColumnResult=api.assemble({instances:integratedColumn,connections:integratedConnections});
+assert.equal(integratedColumnResult.ok,true,JSON.stringify(integratedColumnResult.errors));
+assert.equal(integratedColumnResult.summary.assetCount,5);
+assert.equal(integratedColumnResult.summary.embeddedCount,2,'starter and main column cages must remain embedded in their own concrete hosts');
+assert.equal(integratedColumnResult.summary.connectionCount,3,'concrete support chain and vertical reinforcement continuation must all validate');
+assert.equal(integratedColumnResult.warnings.length,5,'every conceptual structural component must retain an engineer review warning');
+const brokenIntegratedColumn=api.assemble({instances:integratedColumn,connections:integratedConnections.map((c,i)=>i===2?Object.assign({},c,{fromPort:'top'}):c)});
+assert.equal(brokenIntegratedColumn.ok,false,'beam junction port must not substitute for vertical column reinforcement continuation');
