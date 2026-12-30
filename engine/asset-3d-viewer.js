@@ -662,7 +662,8 @@ Viewer.prototype.setMoveMode=function(enabled){this.moveMode=!!enabled;this._dra
 Viewer.prototype.setSnapMode=function(enabled,grid){this.snapEnabled=!!enabled;var value=Number(grid);this.snapGrid=Number.isFinite(value)&&value>=.01&&value<=1?value:.05;this.renderer.render(this.scene,this.camera);return {enabled:this.snapEnabled,grid:this.snapGrid};};
 Viewer.prototype.resize=function(){if(!this.canvas||!this.renderer||!this.camera)return;var rect=this.canvas.getBoundingClientRect(),parent=this.canvas.parentElement,parentRect=parent?parent.getBoundingClientRect():rect,w=Math.floor(rect.width||parentRect.width||0),h=Math.floor(rect.height||this.canvas.clientHeight||390);if(w<1)return;h=Math.max(260,h);this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.ready)this.renderer.render(this.scene,this.camera);};
 function attachGlbReplacement(viewer,asset,fallbackMesh){
- if(!asset||!asset.glbUrl||!window.PUDIMAXGLB||typeof window.PUDIMAXGLB.cloneModel!=='function')return;
+ var glbEligibleCodes=['BD-BED-001','BD-WRD-001','BD-DSK-001','BD-CHR-001','BD-NSD-001','BD-MIR-001','FURN-SOFA-001','FURN-FRIDGE-001','FURN-STOVE-001','VEH-CAR-001','VEH-MOTO-001','KLOSET-001','WASTAFEL-001','KIP-PLF-001','BATH-WASHER-001','BATH-SHOWER-001','FURN-TV-001'];
+ if(!asset||glbEligibleCodes.indexOf(asset.code)<0||!asset.glbUrl||!window.PUDIMAXGLB||typeof window.PUDIMAXGLB.cloneModel!=='function')return;
  var url=asset.glbUrl,expected=fallbackMesh.userData.assetId;
  window.PUDIMAXGLB.cloneModel(url).then(function(result){
   if(!result||!result.scene||fallbackMesh.parent!==viewer.group){if(result&&result.scene)window.PUDIMAXGLB.disposeClone(result.scene);return;}
