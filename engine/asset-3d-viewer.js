@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'POND-MENERUS-001':0x858f98,'URUG-TANAH-001':0x9b8060,'TUL-TELAPAK-001':0x526b82,'TUL-KOLOM-001':0x526b82,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
+var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'POND-MENERUS-001':0x858f98,'URUG-TANAH-001':0x9b8060,'TUL-TELAPAK-001':0x526b82,'TUL-KOLOM-001':0x526b82,'TUL-MENERUS-001':0x526b82,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
 function footprint(a){
  var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
@@ -93,6 +93,7 @@ case 'TUL-BESI-001':return [d.length,d.diameter,d.diameter];
 case 'TUL-TELAPAK-001':return [d.width,d.depth,d.height];
 case 'TUL-KOLOM-001':return [d.width,d.depth,d.height];
 case 'TUL-SLOOF-001':return [d.length,d.width,d.depth];
+case 'TUL-MENERUS-001':return [d.length,d.width,d.depth];
 case 'LMP-LED-001':case 'SKR-LST-001':case 'STP-LST-001':case 'GRL-VNT-001':case 'KITCHEN-COUNTER-001':case 'KITCHEN-ISLAND-001':case 'KITCHEN-DISHWASHER-001':case 'KITCHEN-MICROWAVE-001':case 'BATH-TUB-001':case 'PLUMB-FLOORDRAIN-001':case 'PLUMB-SEPTIC-001':case 'PLUMB-PUMP-001':return [d.width,d.depth,d.height];
 default:return null;}}
 function ringBeamAlignment(a,instances){
@@ -251,6 +252,13 @@ function metadataParts(a,instances){
   for(var iy=0;iy<countY;iy++){var py=-clearY/2+iy*clearY/(countY-1);add(bar,bar,clearX,x+py,z+cover+bar/2,y,0x607f96,'footing-mat-bar-y','rod');}
   var starterOffset=Math.min(w,modelDepth)*.12,starterHeight=Math.max(.12,h-cover),starterCount=4;
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){var bx=x+q[0]*starterOffset,by=y+q[1]*starterOffset;add(bar,starterHeight,bar,bx,z+cover+starterHeight/2,by,0x405d76,'column-starter-vertical','rod');add(Math.max(.08,starterOffset*.9),bar,bar,bx-q[0]*Math.max(.08,starterOffset*.45),z+cover+bar/2,by,0x405d76,'column-starter-anchor','rod');});
+ }else if(code==='TUL-MENERUS-001'&&Number(d.length)>0&&Number(d.width)>0&&Number(d.depth)>0){
+  // Educational continuous footing cage: four longitudinal bars and repeated transverse bars.
+  var cageLength=Number(d.length),cageWidth=Number(d.width),cageDepth=Number(d.depth),mainDia=Math.max(.006,Number(d.mainBarDiameter)||.012),crossDia=Math.max(.006,Number(d.crossBarDiameter)||.01),cageCover=Math.max(.02,Number(d.cover)||.04),innerWidth=Math.max(.05,cageWidth-2*cageCover),innerLength=Math.max(.05,cageLength-2*cageCover),barLevel=Math.min(cageDepth*.35,cageCover+mainDia/2),barOffset=Math.max(mainDia,cageWidth/2-cageCover-mainDia/2);
+  [-1,1].forEach(function(side){add(innerLength,mainDia,mainDia,x,z+barLevel,y+side*barOffset,0x526b82,'continuous-footing-longitudinal-bar','rod');});
+  [-1,1].forEach(function(side){add(innerLength,mainDia,mainDia,x,z+cageDepth-cageCover-mainDia/2,y+side*barOffset,0x607f96,'continuous-footing-longitudinal-bar-upper','rod');});
+  var crossCount=Math.max(2,Math.min(160,Math.ceil(innerLength/(Number(d.spacing)||.15))+1));
+  for(var ci=0;ci<crossCount;ci++){var cx=x-innerLength/2+ci*innerLength/(crossCount-1);add(crossDia,crossDia,innerWidth,cx,z+barLevel,y,0x71879a,'continuous-footing-cross-bar','rod');}
  }else if(code==='POND-MENERUS-001'&&Number(d.length)>0&&Number(d.width)>0&&Number(d.thickness)>0){
   // Continuous footing strip: one lightweight concrete body with a distinct top seat.
   var stripLength=Number(d.length),stripWidth=Number(d.width),stripThickness=Number(d.thickness);
