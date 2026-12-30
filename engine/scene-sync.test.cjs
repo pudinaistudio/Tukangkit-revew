@@ -62,6 +62,7 @@ assert.match(html, /planKindsByCode/);
 assert.match(html, /tk-open-assets/,'the shared asset drawer must be accessible from the 2D canvas');
 assert.match(html, /tukangkit:open-asset-picker/,'2D and 3D should open the same asset picker');
 assert.match(html, /structuralAsset/,'foundation and reinforcement catalog assets must enter the shared project model');
+assert.match(html, /planW=Number\(d.length\)/,'3D drag must preserve long-axis structural plan footprints');
 assert.match(html, /removeExternalObject/);
 assert.match(html, /updateExternalObject/);
 assert.ok(html.includes('sketch-to-plan.js?v=1.6.1'));
