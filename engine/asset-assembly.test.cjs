@@ -18,7 +18,7 @@ assert.equal(structuralChain.summary.assetCount,3);
 assert.equal(structuralChain.summary.connectionCount,2);
 assert.equal(structuralChain.warnings.length,3,'all structural reinforcement assets must carry review warnings');
 const foundationPedestalColumn=[
- {id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{width:1.2,depth:1.2,height:.5}},
+ {id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1,width:1,thickness:.3}},
  {id:'pedestal',code:'POND-PED-001',position:{x:0,y:0,z:.5},dimensions:{width:.45,depth:.45,height:.6}},
  {id:'column',code:'KOL-BET-001',position:{x:0,y:0,z:1.1},dimensions:{width:.25,depth:.25,height:3}}
 ];
