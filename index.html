@@ -854,8 +854,8 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 </div>
 
 <section id="denah3d-baru">
-  <h2>Mesin Denah 3D Baru</h2>
-  <p class="hint">Editor 2D/3D generasi baru dalam ruang terpisah. Proyek disimpan lokal di perangkat. Mesin lama tetap tersedia untuk pembanding selama tahap uji.</p>
+  <h2>Denah 2D / 3D</h2>
+  <p class="hint">Editor utama PUDIMAX ARCH berbasis openPlan3D. Gunakan satu ruang kerja untuk membuat dan mengedit denah 2D/3D.</p>
   <div class="card" style="padding:8px">
     <iframe title="Editor Denah 3D generasi baru" src="./denah3d-engine/?v=mobile-editor-refresh-20261228j" loading="eager" allow="fullscreen" style="display:block;width:100%;height:100%;min-height:0;flex:1 1 auto;border:0;border-radius:0;background:#fff"></iframe>
   </div>
@@ -865,7 +865,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
 
 
 <nav aria-label="Navigasi utama">
-  <button data-t="denah3d-baru">Mesin Baru</button>
+  <button data-t="denah3d-baru">Denah 2D/3D</button>
   <button data-t="rab">RAB</button>
   <button class="on" data-t="alat" aria-current="page">☰ Alat</button>
 </nav>
@@ -2903,9 +2903,9 @@ $('#psave').onclick=async()=>{
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id);};
-var planOpenButton=$('planOpen');if(planOpenButton)planOpenButton.addEventListener('click',openPlanEditor);
-var arsitekEditorButton=$('arsitekEditorOpen');if(arsitekEditorButton)arsitekEditorButton.addEventListener('click',function(){show('arsitek');var workspace=document.getElementById('tk-sketch-engine');if(workspace){workspace.scrollIntoView({behavior:'smooth',block:'start'});var sketchCanvas=document.getElementById('tk-sketch-canvas');if(sketchCanvas)setTimeout(function(){sketchCanvas.focus&&sketchCanvas.focus();},250);}else openPlanEditor();});
-window.addEventListener('message',function(event){var frame=document.querySelector('#denah3d-baru iframe');if(!frame||event.source!==frame.contentWindow||!event.data)return;if(event.data.type==='tukangkit-open-asset-picker'){document.dispatchEvent(new CustomEvent('tukangkit:open-asset-picker'));return;}if(event.data.type==='tukangkit-open-ai-architect'){openPlanEditor();$('planAiPanel').hidden=false;$('planAiFab').setAttribute('aria-expanded','true');}});
+var planOpenButton=$('planOpen');if(planOpenButton)planOpenButton.addEventListener('click',function(){show('denah3d-baru');});
+var arsitekEditorButton=$('arsitekEditorOpen');if(arsitekEditorButton)arsitekEditorButton.addEventListener('click',function(){show('denah3d-baru');});
+window.addEventListener('message',function(event){var frame=document.querySelector('#denah3d-baru iframe');if(!frame||event.source!==frame.contentWindow||!event.data)return;if(event.data.type==='tukangkit-open-asset-picker'){document.dispatchEvent(new CustomEvent('tukangkit:open-asset-picker'));return;}if(event.data.type==='tukangkit-open-ai-architect'){show('denah3d-baru');}});
 var fmt=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');};
 var materials=[
  ['Semen Portland 50 kg','zak',110451],['Pasir pasang','m³',301230],['Pasir beton','m³',301230],['Pasir urug (perkiraan)','m³',195000],['Bata merah lokal','buah',602],['Bata ringan AAC','m³',706384],['Besi beton polos (estimasi/kg)','kg',15062],['Kawat bendrat','kg',25103],['Cat tembok interior','kg',45687],['Paku campur','kg',25103],['Mortar perekat hebel 40 kg','zak',85951],['Batu split','m³',421722],['Batu belah pondasi','m³',381558],['Multiplek 9 mm','lembar',135554],['Multiplek 12 mm','lembar',175718],['Beton ready mix K-250','m³',1154715]
@@ -3030,7 +3030,7 @@ $('planUndo').addEventListener('click',function(){if(!undoStack.length)return;re
 $('planClear').addEventListener('click',function(){base=null;marks=[];$('planUpload').value='';paint();savePlanProject(true);});
 $('planExport').addEventListener('click',function(){try{var a=document.createElement('a');a.download='TukangKit-Gambar-Kerja.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();$('planToolHint').textContent='Gambar PNG diunduh. Buka folder Download/Galeri pada HP untuk melihatnya.';}catch(e){$('planToolHint').textContent='Gambar belum dapat disimpan. Periksa izin browser lalu coba lagi.';}});$('planPrint').addEventListener('click',function(){try{var data=canvas.toDataURL('image/png'),win=window.open('','_blank');if(!win){$('planToolHint').textContent='Popup cetak diblokir. Izinkan pop-up untuk TukangKit lalu coba lagi.';return;}win.document.open();win.document.write(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cetak Denah TukangKit</title><style>html,body{margin:0;padding:12px;background:#fff}img{display:block;max-width:100%;height:auto;margin:auto}@media print{body{padding:0}}\n/* Kontrol viewer 3D: ringkas pada mode biasa, panel samping saat layar penuh */\n.asset-3d-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 2px}\n.asset-3d-toolbar button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:5px;font:700 25px/1 system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px #0002}\n.asset-3d-toolbar button:active{background:var(--blue);color:var(--onblue)}\n.asset-3d-toolbar button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}\n.asset-3d-stage:fullscreen .asset-3d-toolbar,.asset-3d-stage.tk-fullscreen .asset-3d-toolbar{position:absolute;z-index:12;right:max(7px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:44px;display:flex;flex-direction:column;gap:7px;margin:0;padding:7px 4px;border:1px solid #82909b88;border-radius:14px;background:rgba(12,20,27,.78);backdrop-filter:blur(8px)}\n.asset-3d-stage:fullscreen .asset-3d-toolbar button,.asset-3d-stage.tk-fullscreen .asset-3d-toolbar button{width:36px;min-width:36px;height:40px;min-height:40px;flex:0 0 40px;padding:3px;font-size:23px;color:#f4f7fa;background:#263541;border:1px solid #71808d;border-radius:9px;touch-action:manipulation}\n.asset-3d-stage:fullscreen .asset-3d-toolbar button[aria-pressed="true"],.asset-3d-stage.tk-fullscreen .asset-3d-toolbar button[aria-pressed="true"]{background:#d9e8dd;color:#17251c;border-color:#d9e8dd}\n.asset-3d-stage:fullscreen #asset3DFullscreen::before,.asset-3d-stage.tk-fullscreen #asset3DFullscreen::before{content:"×";font-size:29px}\n.asset-3d-stage:fullscreen #asset3DFullscreen,.asset-3d-stage.tk-fullscreen #asset3DFullscreen{font-size:0}\n.asset-3d-stage:fullscreen .asset-3d-hint,.asset-3d-stage.tk-fullscreen .asset-3d-hint{position:absolute;left:8px;right:58px;bottom:5px;z-index:5;padding:5px 8px;border-radius:8px;background:#101820b8;color:#f4f7fa;font-size:11px}\n.asset-3d-stage:fullscreen .asset-3d-wrap,.asset-3d-stage.tk-fullscreen .asset-3d-wrap{position:absolute;inset:0}\n.asset-3d-stage:fullscreen .asset-3d-wrap canvas,.asset-3d-stage.tk-fullscreen .asset-3d-wrap canvas{width:100%;height:100%;touch-action:none}\n@media(max-width:390px){.asset-3d-toolbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.asset-3d-toolbar button{min-height:42px;font-size:23px}}\n\n\n/* Area kerja gambar lebih teduh; grid tipis agar mata tidak silau */\n.asset-3d-stage{color-scheme:dark}\n.asset-3d-stage:fullscreen,.asset-3d-stage.tk-fullscreen{background:#171e25}\n.asset-3d-hint{color:#b8c3cd}\n.asset-3d-stage:fullscreen .asset-3d-wrap,.asset-3d-stage.tk-fullscreen .asset-3d-wrap{background-color:#202830;background-image:linear-gradient(rgba(160,174,187,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(160,174,187,.10) 1px,transparent 1px),linear-gradient(rgba(160,174,187,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(160,174,187,.04) 1px,transparent 1px);background-size:40px 40px,40px 40px,8px 8px,8px 8px}\n\n</style>
 <style id="tukangkit-unified-theme">
-/* Tema TukangKit diselaraskan dengan workspace Mesin Baru.
+/* Tema TukangKit diselaraskan dengan workspace utama PUDIMAX ARCH.
    Sengaja tidak menargetkan #denah3d (Mesin Lama) atau isi iframe Mesin Baru. */
 :root{
   --tk-bg:#202830;
