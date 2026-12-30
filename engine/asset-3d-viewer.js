@@ -668,8 +668,7 @@ function attachGlbReplacement(viewer,asset,fallbackMesh){
   if(!result||!result.scene||fallbackMesh.parent!==viewer.group){if(result&&result.scene)window.PUDIMAXGLB.disposeClone(result.scene);return;}
   var root=result.scene,box=new THREE.Box3().setFromObject(root),raw=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
   if(!(raw.x>0&&raw.y>0&&raw.z>0)){window.PUDIMAXGLB.disposeClone(root);return;}
-  var target=fallbackMesh.geometry&&fallbackMesh.geometry.parameters;
-  var d=asset.dimensions||{},targetW=Number(d.width)||Number(d.length)||raw.x,targetH=Number(d.height)||Number(d.thickness)||raw.y,targetD=Number(d.depth)||Number(d.width)||raw.z;
+  var target=fallbackMesh.geometry&&fallbackMesh.geometry.parameters||{},targetW=Number(target.width)||raw.x,targetH=Number(target.height)||raw.y,targetD=Number(target.depth)||raw.z;
   root.scale.set(targetW/raw.x,targetH/raw.y,targetD/raw.z);
   root.position.set(fallbackMesh.position.x-center.x*root.scale.x,fallbackMesh.position.y-center.y*root.scale.y,fallbackMesh.position.z-center.z*root.scale.z);
   root.rotation.copy(fallbackMesh.rotation);
