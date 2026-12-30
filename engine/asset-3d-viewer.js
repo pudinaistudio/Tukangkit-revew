@@ -2,7 +2,7 @@
 'use strict';
 var COLORS={'SITE-TREE-001':0x477b4b,'SITE-POOL-001':0x5ba9c8,'SITE-FISHPOND-001':0x4d9bb1,'SITE-CARPORT-001':0x87949c,'SITE-GATE-001':0x6c7880,'SITE-GARDEN-001':0x62834b,'SITE-STAIR-001':0x9a9b96,'BATH-WASHER-001':0xc5cdd1,'BATH-SHOWER-001':0x8bc8df,'FURN-TV-001':0x313b43,'FURN-SOFA-001':0x8b705c,'FURN-FRIDGE-001':0xb8c2c8,'FURN-STOVE-001':0x4f565c,'VEH-CAR-001':0x647f9a,'VEH-MOTO-001':0x9a4c35,'PAGAR-PANEL-001':0x8a9296,'KLOSET-001':0xf0eee8,'WASTAFEL-001':0xf6f5f0,'KOL-BET-001':0xaeb6bd,'BAL-BET-001':0x8f9ba5,'SLF-BET-001':0x777f86,'RNG-BET-001':0x9aa5ad,'ATAP-PEL-001':0xabb4bb,'DIND-BATA-001':0xc98e68,'PEL-BET-001':0xb8c0c5,'POND-SET-001':0x858f98,'POND-BEK-001':0x98734f,'PNT-STD-001':0x8b5e3c,'JND-STD-001':0x6aa7c8,'TUL-BESI-001':0x526b82,'LMP-LED-001':0xf4d36d,'SKR-LST-001':0xe8e8e2,'STP-LST-001':0xe8e8e2,'GRL-VNT-001':0x87949a,'KITCHEN-COUNTER-001':0x9a795b,'KITCHEN-ISLAND-001':0x9a795b,'KITCHEN-DISHWASHER-001':0xb8c2c8,'KITCHEN-MICROWAVE-001':0x454d55,'BATH-TUB-001':0xe7e8e4,'PLUMB-FLOORDRAIN-001':0x9da7ad,'PLUMB-SEPTIC-001':0x858f98,'PLUMB-PUMP-001':0x687780,'POND-GALIAN-001':0x8c765f,'BET-KURUS-001':0xaeb6bb,'POND-CAKAR-001':0x858f98,'POND-MENERUS-001':0x858f98,'URUG-TANAH-001':0x9b8060,'TUL-TELAPAK-001':0x526b82,'TUL-KOLOM-001':0x526b82,'TUL-MENERUS-001':0x526b82,'POND-BATU-001':0x92785e,'URUG-PASIR-001':0xc9b27b};
 function footprint(a){
- var d=a.dimensions||{},w=Number(d.width)||Number(d.length)||0,dep=Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0,p=a.position||{},height=Number(d.height)||Number(d.diameter)||0,z=Number(p.z)||0;
+ var d=a.dimensions||{},w=Number(d.length)||Number(d.width)||0,dep=Number(d.length)?(Number(d.width)||Number(d.depth)||Number(d.thickness)||0):(Number(d.depth)||Number(d.width)||Number(d.thickness)||Number(d.diameter)||0),p=a.position||{},height=Number(d.height)||Number(d.thickness)||Number(d.depth)||Number(d.diameter)||0,z=Number(p.z)||0;
  if(!(w>0&&dep>0))return null;
  var turn=((Number(a.rotation)||0)%360+360)%360;
  if(turn===90||turn===270){var swap=w;w=dep;dep=swap;}
@@ -51,7 +51,7 @@ function canPlaceAsset(asset,instances,originalPosition){
  // Ceiling/roof panels are independently movable; they do not use floor-level
  // furniture bounds or wall-penetration checks.
  if(isMovableCeiling(asset))return true;
- if(isFixedAsset(asset))return false;
+ if(isFixedAsset(asset)&&!asset.sourceObjectId)return false;
  var candidate=footprint(asset),bounds=isSiteAsset(asset)?null:roomBounds(instances);
  if(!candidate)return true;
  var before=Object.assign({},asset,{position:originalPosition||asset.position}),base=footprint(before),tol=.0001;
