@@ -59,7 +59,7 @@ assert.match(html, /updateExternalObjectPosition\(sourceId/);
 assert.match(html, /cancelExternalEdit/);
 assert.match(sync, /selectSourceObject:function/);
 assert.match(html, /planKindsByCode/);
-assert.match(html, /tk-open-assets/,'the shared asset drawer must be accessible from the 2D canvas');
+assert.match(sketch, /tk-open-assets/,'the shared asset drawer must be accessible from the 2D canvas');
 assert.match(html, /tukangkit:open-asset-picker/,'2D and 3D should open the same asset picker');
 assert.match(html, /structuralAsset/,'foundation and reinforcement catalog assets must enter the shared project model');
 assert.match(html, /planW=Number\(d.length\)/,'3D drag must preserve long-axis structural plan footprints');
