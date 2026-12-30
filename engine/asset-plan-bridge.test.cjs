@@ -134,4 +134,26 @@ for(const [id,x,y,rotation] of [
  assert.equal(asset.rotation,rotation,'2D rotation must carry through without changing the centre: '+id);
  assert.deepEqual(JSON.parse(JSON.stringify(asset.dimensions)),{width:1.6,depth:2,height:.38},'rotation must not silently swap stored footprint dimensions: '+id);
 }
+
+// Structural catalog objects added in 2D must become the same coded 3D assets,
+// retaining dimensions, elevation, and a stable link back to their plan object.
+vm.runInNewContext(fs.readFileSync('engine/asset-library.js','utf8'),{window,Math,Number,String,Object,Array});
+const structuralInputs=[
+ ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},-1],
+ ['BET-KURUS-001',{width:1.4,depth:1.4,height:.05},-.05],
+ ['POND-SET-001',{length:1.2,width:1.2,thickness:.3},-.3],
+ ['POND-MENERUS-001',{length:3,width:.6,thickness:.25},-.3],
+ ['POND-BEK-001',{width:1.2,depth:1.2,height:.35},-.35],
+ ['POND-PED-001',{width:.45,depth:.45,height:.6},0],
+ ['POND-CAKAR-001',{width:1.2,depth:1.2,height:.35},-.35],
+ ['TUL-TELAPAK-001',{width:1.2,depth:1.2,height:.55,barDiameter:.012,spacingX:.15,spacingY:.15},-.35],
+ ['TUL-KOLOM-001',{width:.25,depth:.25,height:2.8,mainBarDiameter:.012,tieDiameter:.008,tieSpacing:.15,cover:.03},-.35],
+ ['TUL-MENERUS-001',{length:3,width:.6,depth:.25,mainBarDiameter:.012,crossBarDiameter:.01,spacing:.15,cover:.04},-.3],
+ ['TUL-SLOOF-001',{length:3,width:.2,depth:.25,mainBarDiameter:.012,tieDiameter:.008,tieSpacing:.15,cover:.03},0]
+];
+const structuralPlan={rooms:[{name:'Ruang uji',x:0,y:0,w:6,h:5}],objects:structuralInputs.map((v,i)=>({id:'struct-'+i,kind:'structuralAsset',assetCode:v[0],assetDimensions:v[1],assetElevation:v[2],x:.1+i*.1,y:.2+i*.1,w:v[1].length||v[1].width,h:v[1].length?v[1].width:(v[1].depth||v[1].width)}))};
+const structuralScene=api.build(structuralPlan,{wallHeight:3});
+assert.equal(structuralScene.ok,true,'structural catalog assets must pass through the plan-to-3D bridge');
+structuralInputs.forEach((v,i)=>{const item=structuralScene.instances.find(x=>x.sourceObjectId==='struct-'+i);assert.ok(item,'3D asset link must preserve plan source id '+v[0]);assert.equal(item.code,v[0]);assert.equal(item.position.z,v[2]);assert.deepEqual(JSON.parse(JSON.stringify(item.dimensions)),v[1]);});
+
 console.log('PASS: plan-to-wall and plan-object 3D bridge, opening geometry, furniture assets, and parametric wall panels.');
