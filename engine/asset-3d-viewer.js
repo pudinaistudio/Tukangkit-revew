@@ -552,7 +552,7 @@ function Viewer(canvas,status){
  this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x252d35);
  this.camera=new THREE.PerspectiveCamera(42,1,.01,1000);
  this.renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:'low-power'});
- this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+ var mobileViewport=(window.innerWidth||1024)<=760;this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobileViewport?1.25:1.6));
  this.renderer.shadowMap.enabled=false;
  this.scene.add(new THREE.HemisphereLight(0xffffff,0x77818b,1.45));
  var light=new THREE.DirectionalLight(0xffffff,1.05);light.position.set(7,12,8);this.scene.add(light);
