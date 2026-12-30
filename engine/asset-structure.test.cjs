@@ -70,4 +70,10 @@ assert.ok(api.inspect(footingCage).notes.some(n=>n.includes('insinyur')),'footin
 assert.ok(api.inspect(columnCage).notes.some(n=>n.includes('insinyur')),'column cage must retain engineering caution');
 assert.ok(api.inspect(sloofCage).notes.some(n=>n.includes('insinyur')),'sloof cage must retain engineering caution');
 
+
+const lowerColumnCage={id:'lower-column-cage',code:'TUL-KOLOM-001',dimensions:{width:.25,depth:.25,height:2.8},position:{x:0,y:0,z:0},rotation:0};
+const upperColumnCage={id:'upper-column-cage',code:'TUL-KOLOM-001',dimensions:{width:.25,depth:.25,height:2.2},position:{x:0,y:0,z:2.8},rotation:0};
+const columnLap={from:'lower-column-cage',fromPort:'top-column',to:'upper-column-cage',toPort:'base'};
+assert.strictEqual(api.validateConnection(columnLap,[lowerColumnCage,upperColumnCage]).ok,true,'vertical column reinforcement cages should expose a dedicated continuation port');
+assert.strictEqual(api.validateConnection({from:'lower-column-cage',fromPort:'top-beam',to:'upper-column-cage',toPort:'base'},[lowerColumnCage,upperColumnCage]).ok,false,'beam junction port must not be used as a vertical column continuation');
 console.log('PASS: structural inspection, compatible connectors, connector distance and suggestions.');
