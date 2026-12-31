@@ -302,27 +302,27 @@ const pudimaxViewerState = `  // PUDIMAX ARCH — rebar inspection mode; default
 
 `;
 await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
-"  // Wall transparency toggle\\n  let wallsTransparent = $state(false);\\n",
+"  // Wall transparency toggle\n  let wallsTransparent = $state(false);\n",
 pudimaxViewerState, "let pudimaxShowRebar");
 
 await replaceExact('src/lib/components/viewer3d/ThreeViewer.svelte',
-"    markSceneDirty();\\n    renderedSignature = signature;\\n  }\\n\\n  function applyWallTransparency() {",
-"    applyPudimaxRebarView(pudimaxShowRebar);\\n    markSceneDirty();\\n    renderedSignature = signature;\\n  }\\n\\n  function applyWallTransparency() {",
+"    markSceneDirty();\n    renderedSignature = signature;\n  }\n\n  function applyWallTransparency() {",
+"    applyPudimaxRebarView(pudimaxShowRebar);\n    markSceneDirty();\n    renderedSignature = signature;\n  }\n\n  function applyWallTransparency() {",
 "applyPudimaxRebarView(pudimaxShowRebar)");
 
 await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
 "    <!-- Edit Mode Toggle (not in Look) -->",
-"    <!-- PUDIMAX ARCH: reinforcement inspection toggle -->\\n" +
-"    <button type=\"button\" data-testid=\"pudimax-rebar-toggle\"\\n" +
-"      onclick={togglePudimaxRebarView}\\n" +
-"      class=\"p-2 rounded-lg transition-colors {pudimaxShowRebar ? 'bg-amber-600 text-white ring-2 ring-amber-300' : 'bg-black/70 text-white hover:bg-black/80'}\"\\n" +
-"      title={pudimaxShowRebar ? 'Tutup beton' : 'Tampilkan tulangan'}\\n" +
-"      aria-label={pudimaxShowRebar ? 'Tutup beton' : 'Tampilkan tulangan'}\\n" +
-"      aria-pressed={pudimaxShowRebar}>\\n" +
-"      <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">\\n" +
-"        <path d=\"M4 5h16M4 12h16M4 19h16M7 3v18M17 3v18\"/>\\n" +
-"      </svg>\\n" +
-"    </button>\\n\\n",
+"    <!-- PUDIMAX ARCH: reinforcement inspection toggle -->\n" +
+"    <button type=\"button\" data-testid=\"pudimax-rebar-toggle\"\n" +
+"      onclick={togglePudimaxRebarView}\n" +
+"      class=\"p-2 rounded-lg transition-colors {pudimaxShowRebar ? 'bg-amber-600 text-white ring-2 ring-amber-300' : 'bg-black/70 text-white hover:bg-black/80'}\"\n" +
+"      title={pudimaxShowRebar ? 'Tutup beton' : 'Tampilkan tulangan'}\n" +
+"      aria-label={pudimaxShowRebar ? 'Tutup beton' : 'Tampilkan tulangan'}\n" +
+"      aria-pressed={pudimaxShowRebar}>\n" +
+"      <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">\n" +
+"        <path d=\"M4 5h16M4 12h16M4 19h16M7 3v18M17 3v18\"/>\n" +
+"      </svg>\n" +
+"    </button>\n\n",
 "pudimax-rebar-toggle");
 
 
