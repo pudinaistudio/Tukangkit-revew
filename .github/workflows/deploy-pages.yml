@@ -162,6 +162,18 @@ jobs:
             await editorFrame.mouse.click(canvasBox.x + canvasBox.width * 0.52, canvasBox.y + canvasBox.height * 0.52);
             await expect(editorFrame.getByText(/Placing:/i)).toHaveCount(0, { timeout: 10000 });
             console.log('PASS: Native Objects asset can be placed on the 2D canvas.');
+            // The PUDIMAX ARCH construction additions must be searchable and placeable in the native Objects catalog.
+            await objectSearch.fill('Kolom Beton');
+            const concreteColumnCard = buildDrawer.locator('[data-object-card]').first();
+            await expect(concreteColumnCard).toBeVisible();
+            await expect(concreteColumnCard).toContainText('Kolom Beton');
+            await concreteColumnCard.click();
+            await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
+            const columnCanvasBox = await planCanvas.boundingBox();
+            if (!columnCanvasBox) throw new Error('Construction asset placement canvas is unavailable.');
+            await editorFrame.mouse.click(columnCanvasBox.x + columnCanvasBox.width * 0.42, columnCanvasBox.y + columnCanvasBox.height * 0.42);
+            await expect(editorFrame.getByText(/Placing:/i)).toHaveCount(0, { timeout: 10000 });
+            console.log('PASS: Native Kolom Beton construction asset is searchable and placeable.');
 
             // Switch to 3D and back to 2D to guard the shared editor mode workflow.
             await page.getByRole('button', { name: '3D', exact: true }).click();
