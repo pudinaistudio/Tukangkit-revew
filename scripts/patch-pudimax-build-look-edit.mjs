@@ -4,38 +4,39 @@ import path from 'node:path';
 const file = path.join(process.cwd(), 'src/lib/components/sidebar/BuildPanel.svelte');
 let source = await readFile(file, 'utf8');
 
-if (!source.includes("import { viewOnly, setEditorMode } from '$lib/stores/viewOnly';")) {
-  const marker = "  import ObjectsPanel from './objects/ObjectsPanel.svelte';\n";
-  if (!source.includes(marker)) throw new Error('Look/Edit import marker missing in BuildPanel.svelte');
-  source = source.replace(marker, marker + "  import { viewOnly, setEditorMode } from '$lib/stores/viewOnly';\n");
+// The Look/Edit switch belongs in the persistent editor toolbar, not in place of
+// the asset drawer. Remove the earlier Build-panel insertion if this patch is
+// ever applied to a source tree that already contains it.
+source = source.replace("  import { viewOnly, setEditorMode } from '$lib/stores/viewOnly';\\n", '');
+const oldModeStart = source.indexOf('        <button\\n          type="button"\\n          data-tk-build-edit-mode');
+if (oldModeStart >= 0) {
+  const oldModeEnd = source.indexOf('        </button>\\n', oldModeStart);
+  if (oldModeEnd < 0) throw new Error('Obsolete Build-panel Look/Edit button is incomplete');
+  source = source.slice(0, oldModeStart) + source.slice(oldModeEnd + '        </button>\\n'.length);
 }
 
-const guard = 'data-tk-build-edit-mode';
-if (!source.includes(guard)) {
-  const marker = '        {#if largeImageWarning}\n';
-  if (!source.includes(marker)) throw new Error('Import Tampilan insertion point missing in BuildPanel.svelte');
-  const button = `        <button
+// Put the real native Objects catalog one tap below Draw Wall in BUILD.
+const shortcutMarker = 'data-tk-open-assets';
+if (!source.includes(shortcutMarker)) {
+  const anchor = '        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t(\'buildTools.structure\')}</h3>';
+  if (!source.includes(anchor)) throw new Error('Draw Wall / Structure insertion point missing in BuildPanel.svelte');
+  const shortcut = `        <button
           type="button"
-          data-tk-build-edit-mode
-          aria-label={$viewOnly ? 'Aktifkan pengeditan' : 'Aktifkan mode lihat'}
+          data-tk-open-assets
+          aria-label="Buka katalog aset"
           class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:bg-gray-50 text-gray-700"
-          onclick={() => setEditorMode($viewOnly ? 'edit' : 'look')}
+          onclick={() => activeTab = 'objects'}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center">
-            {#if $viewOnly}
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-            {:else}
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-            {/if}
-          </div>
+          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center text-lg" aria-hidden="true">▦</div>
           <div class="text-left">
-            <div class="font-medium">{$viewOnly ? 'Enable editing' : 'Mode lihat'}</div>
-            <div class="text-xs text-gray-400">{$viewOnly ? 'Aktifkan alat untuk mengubah denah' : 'Geser tampilan tanpa mengubah objek'}</div>
+            <div class="font-medium">Aset</div>
+            <div class="text-xs text-gray-400">Pilih dan tempatkan aset pada denah 2D</div>
           </div>
         </button>
+
 `;
-  source = source.replace(marker, button + marker);
+  source = source.replace(anchor, shortcut + anchor);
 }
 
 await writeFile(file, source);
-console.log('Added the shared Look/Edit mode control directly below Import Tampilan in Build.');
+console.log('BUILD now opens the native asset catalog from an Aset shortcut below Draw Wall; Look/Edit stays in the persistent toolbar.');
