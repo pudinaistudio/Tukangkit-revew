@@ -48,6 +48,9 @@ jobs:
       - name: Add PUDIMAX ARCH native building component catalog
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-building-components.mjs
+      - name: Add PUDIMAX ARCH Look/Edit control under Import Tampilan
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-build-look-edit.mjs
       - name: Verify the two-storey template is present
         working-directory: vendor/openplan3d-upstream
         run: |
@@ -138,13 +141,17 @@ jobs:
             await initialToolsToggle.waitFor({ state: 'visible', timeout: 10000 });
             await initialToolsToggle.click();
             await expect(page.locator('[data-tk-build-drawer]')).toHaveAttribute('data-open', 'true');
-            // Look/Edit is a top-bar switch; assert edit mode before opening the drawer.
+            // The Build panel must expose the same shared Look/Edit mode directly below Import Tampilan.
             const lookSwitch = editorFrame.locator('[data-testid="look-edit"]');
             await expect(lookSwitch).toBeVisible();
-            if (await lookSwitch.getAttribute('aria-checked') === 'true') await lookSwitch.click();
+            if (await lookSwitch.getAttribute('aria-checked') === 'false') await lookSwitch.click();
+            await expect(lookSwitch).toHaveAttribute('aria-checked', 'true');
+            const buildDrawer = editorFrame.locator('[data-tk-build-drawer]');
+            const buildEditMode = buildDrawer.locator('[data-tk-build-edit-mode]');
+            await expect(buildEditMode).toBeVisible();
+            await buildEditMode.click();
             await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
             // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
-            const buildDrawer = editorFrame.locator('[data-tk-build-drawer]');
             const objectsTab = buildDrawer.locator('button').filter({ hasText: /Objects|Objek/i }).last();
             await expect(objectsTab).toBeVisible();
             await objectsTab.click();
