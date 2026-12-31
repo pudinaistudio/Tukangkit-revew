@@ -34,7 +34,7 @@ if (!source.includes('data-tk-open-assets')) {
         </button>
 
 `;
-  source = source.replace(anchor, shortcut + anchor);
+  source = source.replace(anchor, anchor + newline + shortcut);
 }
 
 await writeFile(file, source);
