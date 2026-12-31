@@ -2401,7 +2401,7 @@ $('#gok').onclick=async()=>{
     if(gmode==='reg')masuk=await auth.register($('#gn').value,$('#ge').value,$('#gp').value);
     else await auth.login($('#ge').value,$('#gp').value);
     if(!masuk){$('#gerr').textContent='Akun dibuat. Buka email Anda, ketuk tautan konfirmasi, lalu masuk.';setGMode('login')}
-    else{$('#gp').value='';gate(false);await loadPlan();await loadP();renderP();renderA()}
+    else{$('#gp').value='';gate(false);await loadPlan();await loadP();renderP();renderA();window.dispatchEvent(new Event('tukangkit:account-ready'))}
   }catch(x){$('#gerr').textContent=typeof x==='string'?x:'Akun tidak bisa diproses. Coba lagi.'}
   b.disabled=false;
 };
@@ -2419,7 +2419,7 @@ function renderA(){
 function renderP(){
   const l=$('#plist');
   if(!session){l.innerHTML='<div class="card"><p>Masuk untuk menyimpan dan membuka proyek.</p><button class="main" id="pgo">Masuk atau daftar</button></div>';$('#pgo').onclick=()=>gate(true);$('#plimit').textContent='';return}
-  l.innerHTML=plist.length?plist.map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p class="note">'+esc(p.kind)+', '+esc(p.date)+'</p><table>'+p.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+(p.total?'<div class="big">'+esc(rp(p.total))+'</div>':'')+'<button data-export-project="'+esc(p.id)+'">Ekspor JSON</button> <button data-duplicate="'+esc(p.id)+'">Duplikasi</button> <button data-rename="'+esc(p.id)+'">Ganti nama</button> <button class="danger" data-id="'+esc(p.id)+'">Hapus</button></div>').join(''):'<div class="card"><p>Belum ada proyek. Buat denah atau simpan hasil hitungan dari tab Hitung.</p></div>';
+  l.innerHTML=plist.length?plist.map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p class="note">'+esc(p.kind)+', '+esc(p.date)+'</p><table>'+p.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table>'+(p.total?'<div class="big">'+esc(rp(p.total))+'</div>':'')+'<button data-open-editor="'+esc(p.id)+'">Buka denah 2D/3D</button> <button data-export-project="'+esc(p.id)+'">Ekspor JSON</button> <button data-duplicate="'+esc(p.id)+'">Duplikasi</button> <button data-rename="'+esc(p.id)+'">Ganti nama</button> <button class="danger" data-id="'+esc(p.id)+'">Hapus</button></div>').join(''):'<div class="card"><p>Belum ada proyek. Buat denah atau simpan hasil hitungan dari tab Hitung.</p></div>';
   l.querySelectorAll('[data-export-project]').forEach(b=>b.onclick=()=>{
     const p=plist.find(x=>x.id===b.dataset.exportProject);if(!p)return;
     try{
@@ -2939,6 +2939,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
      });
    }
  });
+ window.addEventListener('tukangkit:account-ready',function(){if(editorReady)void prepareEditor().catch(function(e){status(typeof e==='string'?e:'Proyek akun belum dapat dimuat.');});});
  var projectList=document.getElementById('plist');
  if(projectList)projectList.addEventListener('click',function(event){
    var button=event.target.closest('[data-open-editor]');
