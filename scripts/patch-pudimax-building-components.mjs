@@ -81,4 +81,44 @@ await replaceExact('tests/object-taxonomy.test.ts',
 "expect(idsOf('general')).toHaveLength(196);",
 "expect(idsOf('general')).toHaveLength(203);",
 "toHaveLength(203)");
-console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, and taxonomy.');
+
+await insertBefore('src/lib/components/sidebar/BuildPanel.svelte',
+"  import ObjectsPanel from './objects/ObjectsPanel.svelte';\n",
+"  import { furnitureCatalog } from '$lib/utils/furnitureCatalog';\n" +
+"  import { furnitureName } from '$lib/i18n/furnitureNames';\n" +
+"  import { locale } from '$lib/i18n';\n" +
+"  import { noteRecentFurniture } from '$lib/stores/objectShelf';\n" +
+"  import FurnitureThumbnail from './FurnitureThumbnail.svelte';\n",
+"import { furnitureCatalog }");
+await insertBefore('src/lib/components/sidebar/BuildPanel.svelte',
+"  function setTool(tool: Tool) {\n",
+"  const pudimaxBuildingComponents = furnitureCatalog.filter(item => ['concrete_column', 'concrete_beam', 'sloof_beam', 'ring_beam', 'pad_footing', 'strip_footing', 'concrete_slab'].includes(item.id));\n" +
+"  function placePudimaxBuildingComponent(item: (typeof pudimaxBuildingComponents)[number]) {\n" +
+"    selectedTool.set('furniture');\n" +
+"    placingFurnitureId.set(item.id);\n" +
+"    noteRecentFurniture(item.id);\n" +
+"  }\n\n",
+"function placePudimaxBuildingComponent");
+await insertBefore('src/lib/components/sidebar/BuildPanel.svelte',
+"        <hr class=\"my-3 border-gray-200\" />\n\n        <h3 class=\"text-xs font-semibold text-gray-400 uppercase mb-2\">{$t('roomChoices.templates')}</h3>",
+"        <section class=\"mt-3 pt-3 border-t border-gray-200 space-y-2\" data-tk-building-components>\n" +
+"          <h3 class=\"text-xs font-semibold text-gray-500 uppercase\">Komponen Bangunan</h3>\n" +
+"          <p class=\"text-[11px] text-gray-400\">Pilih komponen, lalu ketuk denah untuk menempatkannya.</p>\n" +
+"          <div class=\"grid grid-cols-2 gap-2\">\n" +
+"            {#each pudimaxBuildingComponents as item (item.id)}\n" +
+"              <button type=\"button\" data-tk-structure-card={item.id}\n" +
+"                class=\"flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentTool === 'furniture' ? 'border-gray-100 hover:border-blue-300 hover:bg-blue-50' : 'border-gray-100 hover:border-blue-300 hover:bg-blue-50'}\"\n" +
+"                onclick={() => placePudimaxBuildingComponent(item)}\n" +
+"                draggable=\"true\" ondragstart={(e) => { e.dataTransfer?.setData('application/o3d-type', 'furniture'); e.dataTransfer?.setData('application/o3d-id', item.id); }}>\n" +
+"                <div class=\"w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center p-1\">\n" +
+"                  <FurnitureThumbnail catalogId={item.id} name={item.name} color={item.color} />\n" +
+"                </div>\n" +
+"                <span class=\"text-[11px] font-medium text-gray-700 text-center\">{furnitureName(item.id, $locale)}</span>\n" +
+"                <span class=\"text-[9px] text-gray-400\">{item.width} × {item.depth} × {item.height} cm</span>\n" +
+"              </button>\n" +
+"            {/each}\n" +
+"          </div>\n" +
+"        </section>\n\n",
+"data-tk-building-components");
+
+console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, taxonomy, and a direct Rooms placement shelf.');
