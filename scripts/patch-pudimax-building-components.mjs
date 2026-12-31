@@ -349,4 +349,20 @@ await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
 "pudimax-rebar-toggle");
 
 
+
+ // PUDIMAX ARCH — Finished Floor Level datum: FFL is ±0.00 cm.
+ // Building components receive sensible initial vertical positions relative to this datum.
+ await replaceExact('src/lib/utils/furnitureElevation.ts',
+ "export function placedFurnitureY(item: Pick<FurnitureItem, 'catalogId' | 'customModelId' | 'height' | 'scale' | 'elevation'>): number {\\n  return FURNITURE_FLOOR_OFFSET + furnitureElevation(item);\\n}",
+ "export function placedFurnitureY(item: Pick<FurnitureItem, 'catalogId' | 'customModelId' | 'height' | 'scale' | 'elevation'>): number {\\n  if (!item.customModelId) {\\n    const structuralBaseY: Record<string, number> = {\\n      pad_footing: -75,       // top of pedestal ≈ -30 cm\\n      strip_footing: -90,     // top ≈ -45 cm\\n      concrete_column: -30,   // starts at footing pedestal top\\n      sloof_beam: -40,         // below finished floor\\n      concrete_beam: 250,      // initial upper beam level\\n      ring_beam: 260,          // initial ring-beam level\\n      concrete_slab: 0,        // slab starts at FFL ±0.00\\n    };\\n    if (Object.prototype.hasOwnProperty.call(structuralBaseY, item.catalogId)) return structuralBaseY[item.catalogId];\\n  }\\n  return FURNITURE_FLOOR_OFFSET + furnitureElevation(item);\\n}",
+ "const structuralBaseY: Record<string, number>");
+ await replaceExact('src/lib/components/viewer3d/ThreeViewer.svelte',
+ "sceneGround.position.y = Math.min(0, ...entries.map(entry => entry.yOffset)) - 1;",
+ "sceneGround.position.y = Math.min(0, ...entries.map(entry => entry.yOffset)) - 15;",
+ "Math.min(0, ...entries.map(entry => entry.yOffset)) - 15");
+ await replaceExact('src/lib/components/viewer3d/ThreeViewer.svelte',
+ "sceneGround.position.y = -1;",
+ "sceneGround.position.y = -15;",
+ "sceneGround.position.y = -15");
+
 console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, taxonomy, and a direct Rooms placement shelf.');
