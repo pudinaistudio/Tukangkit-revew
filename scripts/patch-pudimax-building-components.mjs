@@ -386,6 +386,8 @@ await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
     texture.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
     sprite.scale.set(145, 36, 1);
+    // Datum labels are visual-only and must never intercept object selection or dragging.
+    sprite.raycast = () => {};
     return sprite;
   }
   function buildPudimaxElevationMarkers() {
@@ -405,6 +407,8 @@ await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
       ]);
       const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.98 }));
       line.renderOrder = 999;
+      // Reference lines are visual-only: exclude them from Three.js picking/raycast tests.
+      line.raycast = () => {};
       group.add(line);
     };
     makeLine(floorY, 0x22c55e);
