@@ -17,9 +17,9 @@ No duplicate editor source snapshot is maintained under this directory. The full
 - Latest workflow run is tracked at https://github.com/pudinaistudio/Tukangkit-revew/actions/runs/52087705317 .
 
 ## Integration boundary
-- Keep this engine isolated from the existing TukangKit 2D/3D engine.
-- Do not overwrite root `index.html`, existing project storage, or RAB.
-- Do not enable Firebase/cloud sync, Google authentication, hosted AI, or paid endpoints.
-- Do not publish or mount the new editor in the production UI until the build passes and the local-storage/export bridge and mobile interactions are reviewed.
-- The upstream app is a full SvelteKit project, not a standalone component; its full dependency graph and static model assets must be retained.
-- No production `main` changes have been made by this port branch.
+- The pinned OpenPlan3D app is the primary Denah 2D/3D editor mounted from `denah3d-engine/` in the production app.
+- The removed legacy canvas denah editor must not be reintroduced. Other `engine/` modules remain only while the root app still references them.
+- Project account sync uses the existing Supabase `projek` table and adds the editor project under `data.openPlan3D`, preserving other fields. OpenPlan3D IndexedDB remains the offline/local fallback.
+- Do not enable Firebase, Google authentication, hosted AI, or paid endpoints. No new paid infrastructure is required by this bridge.
+- Keep the complete upstream SvelteKit dependency graph and static model assets in the pinned submodule; do not copy only selected source files.
+- Production deployment and browser smoke tests are run by `.github/workflows/deploy-pages.yml`.
