@@ -11,7 +11,7 @@ var META={
 
  'POND-GALIAN-001':{family:'STR-GAL',stage:'Pekerjaan tanah',purpose:'Membuka ruang kerja pondasi di dalam tanah',parts:['Bidang potongan tanah','Dasar galian','Sisi galian'],requiredData:['Lebar','Panjang','Kedalaman','Jenis tanah','Muka air tanah'],inspection:'Kedalaman, stabilitas dinding galian, air tanah, dan keselamatan kerja wajib diperiksa di lokasi.'},
  'BET-KURUS-001':{family:'STR-LKR',stage:'Lapisan dasar pondasi',purpose:'Menyediakan alas kerja rata di bawah pondasi',parts:['Lapisan beton kurus','Permukaan atas'],requiredData:['Lebar','Panjang','Tebal','Mutu beton'],inspection:'Tebal dan mutu mengikuti gambar kerja serta kondisi dasar galian.'},
- 'POND-MENERUS-001':{family:'STR-PMN',stage:'Pondasi menerus',purpose:'Memperlihatkan jalur pondasi beton menerus sebagai tumpuan dinding',parts:['Badan pondasi menerus','Permukaan dudukan dinding'],requiredData:['Panjang','Lebar','Tebal','Kedalaman dasar','Data tanah','Beban dinding','Detail tulangan'],inspection:'Model geometri edukasi; dimensi, tulangan, kedalaman, mutu beton, daya dukung tanah, dan detail sambungan wajib dihitung serta diverifikasi insinyur.'},
+ 'POND-MENERUS-001':{family:'STR-PMN',stage:'Batu Pondasi',purpose:'Menampilkan tumpukan batu kali bermortar sebagai pondasi menerus di bawah jalur dinding',parts:['Susunan batu kali lapisan bawah','Susunan batu kali lapisan tengah','Susunan batu kali lapisan atas'],requiredData:['Panjang','Lebar','Tinggi','Kondisi tanah','Beban dinding'],inspection:'Model visual batu kali; ukuran, kedalaman, kemiringan sisi, mutu material, dan kesesuaian tanah wajib ditentukan dari desain serta kondisi lapangan.'},
  'POND-BEK-001':{family:'STR-BEK-PND',stage:'Bekisting pondasi',purpose:'Memperlihatkan empat panel sisi dan patok penahan sebelum pengecoran pondasi',parts:['Panel sisi kiri','Panel sisi kanan','Panel sisi depan','Panel sisi belakang','Patok sudut ilustratif'],requiredData:['Lebar','Kedalaman','Tinggi panel','Jenis panel','Sistem pengaku'],inspection:'Visual edukasi, bukan desain bekisting siap pakai. Ketebalan panel, jarak pengaku, tekanan beton segar, kestabilan, dan keselamatan kerja wajib ditentukan oleh metode kerja yang kompeten.'},
  'POND-PED-001':{family:'STR-PED',stage:'Pedestal pondasi',purpose:'Memperlihatkan badan pedestal sebagai transisi visual antara telapak pondasi dan kolom',parts:['Badan pedestal bawah','Leher pedestal atas','Bidang dudukan kolom'],requiredData:['Lebar','Kedalaman','Tinggi','Dimensi telapak','Beban kolom','Tulangan dan penyaluran hasil desain'],inspection:'Model visual saja; dimensi, tulangan, geser, punching, penyaluran, mutu beton, dan sambungan wajib dihitung serta diverifikasi insinyur.'},
   'SET-POND-001':{family:'STR-SET-PND',stage:'Set struktur pondasi',purpose:'Satu objek gabungan telapak, pedestal dan tulangan',parts:['Beton telapak','Pedestal beton','Anyaman tulangan'],requiredData:['Lebar','Kedalaman','Tinggi','Data tanah','Beban kolom'],inspection:'Visual gabungan; ukuran dan detail tulangan wajib mengikuti perhitungan insinyur.'},
@@ -52,9 +52,9 @@ function search(query){var q=String(query||'').trim().toLowerCase();return list(
 function groupKey(a){
  var code=String(a.code||'');
  // Keep the requested foundation drawer focused on the three core assets plus their combined set.
- if(['POND-BATU-001','POND-CAKAR-001','TUL-TELAPAK-001','SET-POND-001'].indexOf(code)>=0)return 'pondasi';
+ if(['POND-MENERUS-001','POND-CAKAR-001','TUL-TELAPAK-001','SET-POND-001'].indexOf(code)>=0)return 'pondasi';
  if(['POND-GALIAN-001','BET-KURUS-001','URUG-PASIR-001','URUG-TANAH-001'].indexOf(code)>=0)return 'pekerjaan-tanah';
- if(['POND-MENERUS-001','POND-PED-001','POND-SET-001'].indexOf(code)>=0)return 'struktur-beton';
+ if(['POND-PED-001','POND-SET-001'].indexOf(code)>=0)return 'struktur-beton';
  if(/^TUL-/.test(code))return 'pembesian';
  if(/^(?:KOL-|BAL-|SLF-|RNG-|PEL-|ATAP-PEL-|SET-KOL-|SET-SLF-|SET-RNG-)/.test(code))return 'struktur-beton';
  if(/^(?:BATA-|HEBEL-|DIND-|PNT-|JND-|KUS-|ENG-|HND-|KCA-|GRL-)/.test(code))return 'dinding-bukaan';
