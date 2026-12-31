@@ -39,7 +39,7 @@ assert.ok(!html.includes('TukangKitGetPlanSnapshot')&&!html.includes('TukangKitR
 assert.ok(source.includes('function loadProject(input)')&&source.includes('state.constructionWorkflow=input.constructionWorkflow'),'cloud restore must validate and restore the full plot, rooms, objects, utilities and construction workflow');
 
 assert.ok(html.includes('assets:assets')&&html.includes('forms:formState')&&html.includes('assetRab:rabState'),'cloud project must include 3D instances, calculator form values and editable asset RAB choices');
-assert.ok(html.includes('restoreProjectFormState(data.forms)')&&html.includes('TukangKitAssetEditorBridge.setInstances(data.assets)'),'account project records retain their form and asset data for future migration');
+assert.ok(html.includes('Object.assign({},currentData,{version:1,plan:snapshot,sketch:sketch,assets:assets,forms:formState,assetRab:rabState,assetRabProjectName:rabProjectName})'),'saving a project must preserve existing account data and attach the editor snapshot without deleting unrelated project fields');
 
 assert.ok(html.includes("el.type==='checkbox'||el.type==='radio')?'change':'input"),'restored checkbox and radio controls must trigger their change handlers');
 
