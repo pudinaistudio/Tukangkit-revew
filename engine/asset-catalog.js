@@ -51,7 +51,10 @@ function get(code){return list().find(function(x){return x.code===String(code||'
 function search(query){var q=String(query||'').trim().toLowerCase();return list().filter(function(a){return !q||[a.code,a.name,a.category,a.material,a.family,a.purpose].join(' ').toLowerCase().indexOf(q)>=0;});}
 function groupKey(a){
  var code=String(a.code||'');
- if(/^(?:POND-|BET-KURUS-|URUG-|SET-POND-)/.test(code))return 'pondasi';
+ // Keep the requested foundation drawer focused on the three core assets plus their combined set.
+ if(['POND-BATU-001','POND-CAKAR-001','TUL-TELAPAK-001','SET-POND-001'].indexOf(code)>=0)return 'pondasi';
+ if(['POND-GALIAN-001','BET-KURUS-001','URUG-PASIR-001','URUG-TANAH-001'].indexOf(code)>=0)return 'pekerjaan-tanah';
+ if(['POND-MENERUS-001','POND-PED-001','POND-SET-001'].indexOf(code)>=0)return 'struktur-beton';
  if(/^TUL-/.test(code))return 'pembesian';
  if(/^(?:KOL-|BAL-|SLF-|RNG-|PEL-|ATAP-PEL-|SET-KOL-|SET-SLF-|SET-RNG-)/.test(code))return 'struktur-beton';
  if(/^(?:BATA-|HEBEL-|DIND-|PNT-|JND-|KUS-|ENG-|HND-|KCA-|GRL-)/.test(code))return 'dinding-bukaan';
@@ -66,7 +69,8 @@ function groupKey(a){
  return 'lainnya';
 }
 var GROUPS=[
- {key:'pondasi',label:'Pondasi & pekerjaan tanah',icon:'▰'},
+ {key:'pondasi',label:'Pondasi',icon:'▰'},
+ {key:'pekerjaan-tanah',label:'Pekerjaan tanah',icon:'⛏'},
  {key:'pembesian',label:'Pembesian & tulangan',icon:'〰️'},
  {key:'struktur-beton',label:'Struktur beton',icon:'▥'},
  {key:'dinding-bukaan',label:'Dinding, pintu & jendela',icon:'🧱'},
