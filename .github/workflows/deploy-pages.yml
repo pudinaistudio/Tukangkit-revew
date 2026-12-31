@@ -135,18 +135,19 @@ jobs:
             await initialToolsToggle.waitFor({ state: 'visible', timeout: 10000 });
             await initialToolsToggle.click();
             await expect(page.locator('[data-tk-build-drawer]')).toHaveAttribute('data-open', 'true');
-            // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
-            const objectsTab = editorFrame.getByRole('button').filter({ hasText: /Objects|Objek/i }).last();
-            await expect(objectsTab).toBeVisible();
-            await objectsTab.click();
-            const objectSearch = editorFrame.getByRole('textbox').first();
-            await expect(objectSearch).toBeVisible();
-            const referenceAsset = editorFrame.locator('[data-object-card]').first();
-            await expect(referenceAsset).toBeVisible();
-            await expect(editorFrame.locator('[data-tukangkit-open-assets]')).toHaveCount(0);
-            // Turn off Look (view-only) so placement is an actual editable action.
+            // Turn off Look (view-only) before opening the native catalog; changing editor mode can rebuild the drawer.
             const lookSwitch = editorFrame.getByRole('switch', { name: /Look: view only/i });
             if (await lookSwitch.count()) await lookSwitch.click();
+            // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
+            const buildDrawer = editorFrame.locator('[data-tk-build-drawer]');
+            const objectsTab = buildDrawer.getByRole('button').filter({ hasText: /Objects|Objek/i }).last();
+            await expect(objectsTab).toBeVisible();
+            await objectsTab.click();
+            const objectSearch = buildDrawer.getByRole('textbox').first();
+            await expect(objectSearch).toBeVisible();
+            const referenceAsset = buildDrawer.locator('[data-object-card]').first();
+            await expect(referenceAsset).toBeVisible({ timeout: 15000 });
+            await expect(editorFrame.locator('[data-tukangkit-open-assets]')).toHaveCount(0);
             await referenceAsset.click();
             await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
             console.log('PASS: Native openPlan3D Objects catalog loads and arms an asset in edit mode.');
