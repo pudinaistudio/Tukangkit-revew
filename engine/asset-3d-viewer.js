@@ -291,7 +291,8 @@ function metadataParts(a,instances){
      add(rockL,rockH,rockW,rockX,z+(pc+.5)*courseH,rockY,rockColors[seed],'stone-kali-lapisan-'+(pc+1),'rock',[((seed%3)-1)*.10,((seed%4)-1.5)*.09,((seed%2)-.5)*.08]);
     }
    }
-  }else if(code==='POND-SET-001'&&w>0&&modelDepth>0&&h>0){
+  }
+ }else if(code==='POND-SET-001'&&w>0&&modelDepth>0&&h>0){
   // Legacy standalone pad rendered as a real stepped footing rather than a plain box.
   var legacyToe=h*.46,legacyMid=h*.32,legacyTop=h*.22;
   add(w,legacyToe,modelDepth,x,z+legacyToe/2,y,0x858f98,'structural-concrete-body');
