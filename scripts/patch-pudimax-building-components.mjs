@@ -69,20 +69,19 @@ function createBuildingComponent(group: THREE.Group, w: number, d: number, h: nu
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
     mesh.renderOrder = 4; group.add(mesh);
   };
-  const loop = (cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, radius: number) => {
-    const x0=cx-sx/2, x1=cx+sx/2, y0=cy-sy/2, y1=cy+sy/2, z0=cz-sz/2, z1=cz+sz/2;
-    rod(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x1,y0,z0),radius,tieSteel);
-    rod(new THREE.Vector3(x1,y0,z0),new THREE.Vector3(x1,y1,z0),radius,tieSteel);
-    rod(new THREE.Vector3(x1,y1,z0),new THREE.Vector3(x0,y1,z0),radius,tieSteel);
-    rod(new THREE.Vector3(x0,y1,z0),new THREE.Vector3(x0,y0,z0),radius,tieSteel);
-    rod(new THREE.Vector3(x0,y0,z1),new THREE.Vector3(x1,y0,z1),radius,tieSteel);
-    rod(new THREE.Vector3(x1,y0,z1),new THREE.Vector3(x1,y1,z1),radius,tieSteel);
-    rod(new THREE.Vector3(x1,y1,z1),new THREE.Vector3(x0,y1,z1),radius,tieSteel);
-    rod(new THREE.Vector3(x0,y1,z1),new THREE.Vector3(x0,y0,z1),radius,tieSteel);
-    rod(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x0,y0,z1),radius,tieSteel);
-    rod(new THREE.Vector3(x1,y0,z0),new THREE.Vector3(x1,y0,z1),radius,tieSteel);
-    rod(new THREE.Vector3(x1,y1,z0),new THREE.Vector3(x1,y1,z1),radius,tieSteel);
-    rod(new THREE.Vector3(x0,y1,z0),new THREE.Vector3(x0,y1,z1),radius,tieSteel);
+  const stirrupXZ = (y: number, sx: number, sz: number, radius: number) => {
+    const x0=-sx/2,x1=sx/2,z0=-sz/2,z1=sz/2;
+    rod(new THREE.Vector3(x0,y,z0),new THREE.Vector3(x1,y,z0),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y,z0),new THREE.Vector3(x1,y,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y,z1),new THREE.Vector3(x0,y,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x0,y,z1),new THREE.Vector3(x0,y,z0),radius,tieSteel);
+  };
+  const stirrupXY = (z: number, sx: number, sy: number, radius: number) => {
+    const x0=-sx/2,x1=sx/2,y0=sy/2,y1=sy/2;
+    rod(new THREE.Vector3(x0,cover,z),new THREE.Vector3(x1,cover,z),radius,tieSteel);
+    rod(new THREE.Vector3(x1,cover,z),new THREE.Vector3(x1,h-cover,z),radius,tieSteel);
+    rod(new THREE.Vector3(x1,h-cover,z),new THREE.Vector3(x0,h-cover,z),radius,tieSteel);
+    rod(new THREE.Vector3(x0,h-cover,z),new THREE.Vector3(x0,cover,z),radius,tieSteel);
   };
   const cover = Math.max(2.5, Math.min(w, d, h) * 0.10);
   const barR = Math.max(1.2, Math.min(w, d, h) * 0.012);
@@ -91,13 +90,13 @@ function createBuildingComponent(group: THREE.Group, w: number, d: number, h: nu
     const xs=[-w/2+cover+barR,w/2-cover-barR], zs=[-d/2+cover+barR,d/2-cover-barR];
     for (const x of xs) for (const z of zs) rod(new THREE.Vector3(x,-Math.min(10,h*.08),z),new THREE.Vector3(x,h+Math.min(10,h*.08),z),barR);
     const step=Math.max(12,Math.min(22,h/8));
-    for(let y=cover;y<h-cover;y+=step) loop(0,y,0,Math.max(1,w-2*cover),Math.max(1,d-2*cover),Math.max(1,Math.min(w,d)*.02),Math.max(.8,barR*.58));
+    for(let y=cover;y<h-cover;y+=step) stirrupXZ(y,Math.max(1,w-2*cover),Math.max(1,d-2*cover),Math.max(.8,barR*.58));
   } else if (kind === 'beam') {
     addBox(w,h,d,0,h/2,0);
     const xOffsets=[-w/2+cover+barR,w/2-cover-barR], yOffsets=[cover+barR,h-cover-barR];
     for(const x of xOffsets) for(const y of yOffsets) rod(new THREE.Vector3(x,y,-d/2-12),new THREE.Vector3(x,y,d/2+12),barR);
     const step=Math.max(12,Math.min(22,d/10));
-    for(let z=-d/2+cover;z<=d/2-cover;z+=step) loop(0,h/2,z,Math.max(1,w-2*cover),Math.max(1,h-2*cover),Math.max(1,barR*2),Math.max(.8,barR*.58));
+    for(let z=-d/2+cover;z<=d/2-cover;z+=step) stirrupXY(z,Math.max(1,w-2*cover),Math.max(1,h-2*cover),Math.max(.8,barR*.58));
   } else if (kind === 'pad') {
     addBox(w,h*.28,d,0,h*.14,0);
     addBox(w*.38,h*.72,d*.38,0,h*.64,0,edge);
