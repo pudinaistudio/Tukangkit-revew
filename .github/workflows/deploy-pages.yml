@@ -206,7 +206,8 @@ jobs:
                 panelDiagnostics.content.width < 300 || !panelDiagnostics.text.trim()) {
               throw new Error('Android 2D BuildPanel content is collapsed or clipped: ' + JSON.stringify(panelDiagnostics));
             }
-            await expect(panelRoot.getByRole('button').filter({ hasText: /General|Umum/i }).first()).toBeVisible();
+            // The upstream panel uses its own Draw/Rooms/Objects tabs; there is no General tab.
+            await expect(panelRoot.getByRole('button').filter({ hasText: /Objects|Objek/i }).first()).toBeVisible();
             console.log('PASS: Android 2D panel is open and the native Objects catalog is available: ' + JSON.stringify(panelDiagnostics));
             let drawerBox = await toolsDrawer.boundingBox();
             if (!drawerBox || drawerBox.width < 380 || drawerBox.height < 300 || drawerBox.y < 0 || drawerBox.y + drawerBox.height > 844) throw new Error('Android portrait tools drawer does not fit the phone viewport.');
