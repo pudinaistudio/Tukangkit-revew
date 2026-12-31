@@ -2844,7 +2844,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
  'use strict';
  var frame=document.querySelector('#denah3d-baru iframe');
  if(!frame)return;
- var editorReady=false,editorSaveQueue=Promise.resolve(),editorLoadRequest=0;
+ var editorReady=false,editorSaveQueue=Promise.resolve(),editorLoadRequest=0,activeEditorHostId=null;
  var lastLoadedRequest='',lastSavedRevision=0;
  var statusNode=document.getElementById('projectTransferStatus');
  function status(message){if(statusNode)statusNode.textContent=message;}
@@ -2856,6 +2856,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
  function postLoad(project,rowId){
    if(!editorReady)return false;
    lastSavedRevision=0;
+   activeEditorHostId=rowId?String(rowId):null;
    var requestId='tk-'+(++editorLoadRequest);
    var message={type:'openplan3d',version:1,kind:'load',requestId:requestId,project:project,settings:{theme:'system'},done:true};
    if(rowId)message.id=String(rowId);
@@ -2933,7 +2934,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
      return;
    }
    if(m.kind==='changed'||m.kind==='done'){
-     if(!Number.isFinite(m.revision)||m.revision<=lastSavedRevision||!m.project)return;
+     if((m.id||null)!==activeEditorHostId||!Number.isFinite(m.revision)||m.revision<=lastSavedRevision||!m.project)return;
      lastSavedRevision=m.revision;
      editorSaveQueue=editorSaveQueue.then(function(){return persistEditorProject(m);}).catch(function(e){
        status((typeof e==='string'?e:'Sinkronisasi akun gagal.')+' Denah lokal tidak dihapus.');
