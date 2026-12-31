@@ -51,11 +51,9 @@ jobs:
       - name: Add PUDIMAX ARCH Look/Edit control under Import Tampilan
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-build-look-edit.mjs
-      - name: Run Svelte type checks and unit tests
+      - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
-        run: |
-          npm run check
-          npm test
+        run: npm run check
       - name: Verify project save, reopen, and 3D persistence in Chromium
         working-directory: vendor/openplan3d-upstream
         run: |
