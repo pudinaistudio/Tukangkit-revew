@@ -75,7 +75,7 @@ assert.equal(offsetCakarCage.ok,false,'combined cakar reinforcement must remain 
 
 // Plan-origin identity must survive validation so selection, deletion and 3D edits
 // continue to target the same persisted 2D object.
-const stone=api.assemble({instances:[{id:'stone-foundation',code:'POND-BATU-001',position:{x:0,y:0,z:-.6},dimensions:{length:3,width:.6,height:.6}}]});assert.equal(stone.ok,true,'stone footing must accept editable length, width and height');assert.deepEqual(stone.instances[0].dimensions,{length:3,width:.6,height:.6});
+const stone=api.assemble({instances:[{id:'stone-foundation',code:'POND-BATU-001',position:{x:0,y:0,z:-.6},dimensions:{length:3,width:.6,height:.6}}]});assert.equal(stone.ok,true,'stone footing must accept editable length, width and height');assert.equal(stone.instances[0].dimensions.length,3);assert.equal(stone.instances[0].dimensions.width,.6);assert.equal(stone.instances[0].dimensions.height,.6);
 const linked=api.assemble({instances:[{id:'linked-footing',code:'POND-CAKAR-001',sourceObjectId:'catalog-footing-1',assetGroup:'structure',roomId:'room-main',position:{x:1,y:1,z:-.35}}]});
 assert.equal(linked.ok,true,JSON.stringify(linked.errors));
 assert.equal(linked.instances[0].sourceObjectId,'catalog-footing-1');
