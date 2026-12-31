@@ -85,6 +85,7 @@ function size(a){var d=a.dimensions||{};switch(a.code){
 case 'BD-BED-001':case 'BD-MAT-001':case 'BD-PIL-001':case 'BD-WRD-001':case 'BD-NSD-001':case 'BD-DSK-001':case 'BD-CHR-001':case 'BD-MIR-001':case 'BD-CRT-001':return [d.width,d.depth,d.height];
 case 'SITE-TREE-001':case 'SITE-POOL-001':case 'SITE-FISHPOND-001':case 'SITE-CARPORT-001':case 'SITE-GATE-001':case 'SITE-GARDEN-001':case 'SITE-STAIR-001':case 'BATH-WASHER-001':case 'BATH-SHOWER-001':case 'FURN-TV-001':case 'KLOSET-001':case 'WASTAFEL-001':case 'KOL-BET-001':case 'FURN-SOFA-001':case 'FURN-FRIDGE-001':case 'FURN-STOVE-001':case 'VEH-CAR-001':case 'VEH-MOTO-001':case 'PAGAR-PANEL-001':return [d.width,d.depth,d.height];
 case 'BAL-BET-001':case 'SLF-BET-001':case 'RNG-BET-001':return [d.length,d.width,d.depth];
+ case 'POND-BATU-001':return [d.length,d.width,d.height];
 case 'DIND-BATA-001':return [d.length,d.thickness,d.height];
 case 'PEL-BET-001':case 'POND-SET-001':case 'ATAP-PEL-001':return [d.length,d.width,d.thickness];
 case 'POND-MENERUS-001':return [d.length,d.width,d.thickness];
@@ -275,19 +276,22 @@ function metadataParts(a,instances){
   add(w*.82,pedNeckH,modelDepth*.82,x,z+pedBaseH+pedNeckH/2,y,0x929ca3,'structural-concrete-body');
   add(pedNeckW,capH,pedNeckD,x,z+h-capH/2,y,0xaeb7bd,'structural-concrete-body');
   add(pedNeckW*.96,Math.max(.008,h*.012),pedNeckD*.96,x,z+h-.004,y,0xc4cbd0,'foundation-pedestal-column-seat');
-}else if(code==='POND-BATU-001'&&w>0&&modelDepth>0&&h>0){
-  // Three simple staggered courses; each stone remains individually recognizable.
-  var courses=3,courseH=h/courses,rockColors=[0x827c72,0x9b9182,0x6f716e,0xa69a88];
-  for(var pc=0;pc<courses;pc++){
-   var taper=.72+.28*(pc+.5)/courses,rowW=w*taper,rowD=modelDepth*taper;
-   for(var rx=0;rx<2;rx++)for(var ry=0;ry<2;ry++){
-    var seed=(rx*3+ry*2+pc)%rockColors.length;
-    var rockW=rowW*.47,rockD=rowD*.47,rockH=courseH*.82;
-    var rockX=x-rowW/2+(rx+.5)*rowW/2,rockY=y-rowD/2+(ry+.5)*rowD/2;
-    add(rockW,rockH,rockD,rockX,z+(pc+.5)*courseH,rockY,rockColors[seed],'stone-footing-course-'+(pc+1),'rock',[((seed%3)-1)*.08,((seed%3)-1)*.07,0]);
+}else if(code==='POND-BATU-001'){
+  // Tumpukan batu kali tidak beraturan dalam massa persegi panjang.
+  var stoneLength=Number(d.length)||w,stoneWidth=Number(d.width)||modelDepth,stoneHeight=Number(d.height)||h;
+  if(stoneLength>0&&stoneWidth>0&&stoneHeight>0){
+   var courses=3,courseH=stoneHeight/courses,rockColors=[0x77736b,0x91897b,0x686b68,0xa49a89,0x827d73];
+   for(var pc=0;pc<courses;pc++){
+    var taper=.90+.10*(pc+.5)/courses,rowL=stoneLength*taper,rowW=stoneWidth*taper;
+    var countL=Math.max(2,Math.min(18,Math.ceil(stoneLength/.34))),countW=Math.max(2,Math.min(8,Math.ceil(stoneWidth/.32)));
+    for(var rx=0;rx<countL;rx++)for(var ry=0;ry<countW;ry++){
+     var seed=(rx*7+ry*3+pc*2)%rockColors.length,cellL=rowL/countL,cellW=rowW/countW;
+     var rockL=cellL*(.88+((seed%3)*.035)),rockW=cellW*(.86+((seed%2)*.06)),rockH=courseH*(.78+((seed%3)*.045));
+     var offset=(pc%2)*cellL*.22,rockX=x-rowL/2+(rx+.5)*cellL+offset,rockY=y-rowW/2+(ry+.5)*cellW;
+     add(rockL,rockH,rockW,rockX,z+(pc+.5)*courseH,rockY,rockColors[seed],'stone-kali-lapisan-'+(pc+1),'rock',[((seed%3)-1)*.10,((seed%4)-1.5)*.09,((seed%2)-.5)*.08]);
+    }
    }
-  }
-}else if(code==='POND-SET-001'&&w>0&&modelDepth>0&&h>0){
+  }else if(code==='POND-SET-001'&&w>0&&modelDepth>0&&h>0){
   // Legacy standalone pad rendered as a real stepped footing rather than a plain box.
   var legacyToe=h*.46,legacyMid=h*.32,legacyTop=h*.22;
   add(w,legacyToe,modelDepth,x,z+legacyToe/2,y,0x858f98,'structural-concrete-body');
@@ -723,7 +727,7 @@ Viewer.prototype.load=function(instances){
   var special=metadataParts(a,self.instances);
   if(special.length){
    special.forEach(function(part){
-    var g;if(part.shape==='fan-blade'){var bladeShape=new THREE.Shape(),root=part.size[0]*.075,tip=part.size[0]*.49;bladeShape.moveTo(root,-part.size[0]*.045);bladeShape.quadraticCurveTo(part.size[0]*.22,-part.size[0]*.085,tip,-part.size[0]*.025);bladeShape.quadraticCurveTo(part.size[0]*.535,0,tip,part.size[0]*.035);bladeShape.quadraticCurveTo(part.size[0]*.34,part.size[0]*.075,root,part.size[0]*.045);bladeShape.closePath();g=new THREE.ExtrudeGeometry(bladeShape,{depth:part.size[1],bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:part.size[1]*.18,bevelThickness:part.size[1]*.18,curveSegments:8});g.translate(0,0,-part.size[1]/2);g.rotateX(-Math.PI/2);}else if(part.shape==='rod'){var axis=part.size.indexOf(Math.max.apply(Math,part.size)),cross=part.size.filter(function(v,i){return i!==axis;}),radius=Math.max(.002,Math.min(cross[0],cross[1])/2),length=part.size[axis];g=new THREE.CylinderGeometry(radius,radius,length,12);if(axis===0)g.rotateZ(Math.PI/2);else if(axis===2)g.rotateX(Math.PI/2);}else if(part.shape==='rock'){g=new THREE.SphereGeometry(1,10,8);g.scale(part.size[0]/2,part.size[1]/2,part.size[2]/2);}else if(part.shape==='cylinder'){g=new THREE.CylinderGeometry(Math.max(part.size[0],part.size[2])/2,Math.max(part.size[0],part.size[2])/2,part.size[1],16);}else g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
+    var g;if(part.shape==='fan-blade'){var bladeShape=new THREE.Shape(),root=part.size[0]*.075,tip=part.size[0]*.49;bladeShape.moveTo(root,-part.size[0]*.045);bladeShape.quadraticCurveTo(part.size[0]*.22,-part.size[0]*.085,tip,-part.size[0]*.025);bladeShape.quadraticCurveTo(part.size[0]*.535,0,tip,part.size[0]*.035);bladeShape.quadraticCurveTo(part.size[0]*.34,part.size[0]*.075,root,part.size[0]*.045);bladeShape.closePath();g=new THREE.ExtrudeGeometry(bladeShape,{depth:part.size[1],bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:part.size[1]*.18,bevelThickness:part.size[1]*.18,curveSegments:8});g.translate(0,0,-part.size[1]/2);g.rotateX(-Math.PI/2);}else if(part.shape==='rod'){var axis=part.size.indexOf(Math.max.apply(Math,part.size)),cross=part.size.filter(function(v,i){return i!==axis;}),radius=Math.max(.002,Math.min(cross[0],cross[1])/2),length=part.size[axis];g=new THREE.CylinderGeometry(radius,radius,length,12);if(axis===0)g.rotateZ(Math.PI/2);else if(axis===2)g.rotateX(Math.PI/2);}else if(part.shape==='rock'){g=new THREE.DodecahedronGeometry(1,0);g.scale(part.size[0]/2,part.size[1]/2,part.size[2]/2);}else if(part.shape==='cylinder'){g=new THREE.CylinderGeometry(Math.max(part.size[0],part.size[2])/2,Math.max(part.size[0],part.size[2])/2,part.size[1],16);}else g=new THREE.BoxGeometry(part.size[0],part.size[1],part.size[2]);
     if(part.rotation&&part.rotation.some(function(v){return v!==0;})){g.rotateX(part.rotation[0]);g.rotateY(part.rotation[1]);g.rotateZ(part.rotation[2]);}
     var m=finishedMaterial(part);
     var piece=new THREE.Mesh(g,m);piece.position.set(part.position[0],part.position[1],part.position[2]);
