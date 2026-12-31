@@ -72,15 +72,15 @@ await insertBefore('src/lib/utils/furnitureIcons.ts', "  sofa: drawSofa,\n",
 await replaceExact('tests/set-objects.test.ts',
 "expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(196);",
 "expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);",
-"toHaveLength(203)");
+"expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);");
 await replaceExact('tests/set-objects.test.ts',
 "expect(furnitureCatalog).toHaveLength(262);",
 "expect(furnitureCatalog).toHaveLength(269);",
-"toHaveLength(269)");
+"expect(furnitureCatalog).toHaveLength(269);");
 await replaceExact('tests/object-taxonomy.test.ts',
 "expect(idsOf('general')).toHaveLength(196);",
 "expect(idsOf('general')).toHaveLength(203);",
-"toHaveLength(203)");
+"expect(idsOf('general')).toHaveLength(203);");
 
 await insertBefore('src/lib/components/sidebar/BuildPanel.svelte',
 "  import ObjectsPanel from './objects/ObjectsPanel.svelte';\n",
@@ -120,5 +120,22 @@ await insertBefore('src/lib/components/sidebar/BuildPanel.svelte',
 "          </div>\n" +
 "        </section>\n\n",
 "data-tk-building-components");
+
+
+const structuralNames = {
+  de: { concrete_column: 'Betonstütze', concrete_beam: 'Betonträger', sloof_beam: 'Fundamentbalken', ring_beam: 'Ringbalken', pad_footing: 'Einzelfundament', strip_footing: 'Streifenfundament', concrete_slab: 'Betonplatte' },
+  es: { concrete_column: 'Columna de hormigón', concrete_beam: 'Viga de hormigón', sloof_beam: 'Viga de cimentación', ring_beam: 'Viga de coronación', pad_footing: 'Zapata aislada', strip_footing: 'Cimentación corrida', concrete_slab: 'Losa de hormigón' },
+  fr: { concrete_column: 'Poteau en béton', concrete_beam: 'Poutre en béton', sloof_beam: 'Longrine', ring_beam: 'Chaînage périphérique', pad_footing: 'Semelle isolée', strip_footing: 'Semelle filante', concrete_slab: 'Dalle en béton' },
+  ja: { concrete_column: 'コンクリート柱', concrete_beam: 'コンクリート梁', sloof_beam: '基礎梁', ring_beam: 'リング梁', pad_footing: '独立基礎', strip_footing: '布基礎', concrete_slab: 'コンクリートスラブ' },
+  ko: { concrete_column: '콘크리트 기둥', concrete_beam: '콘크리트 보', sloof_beam: '기초보', ring_beam: '테두리보', pad_footing: '독립기초', strip_footing: '줄기초', concrete_slab: '콘크리트 슬래브' },
+  pt: { concrete_column: 'Pilar de concreto', concrete_beam: 'Viga de concreto', sloof_beam: 'Viga baldrame', ring_beam: 'Viga de respaldo', pad_footing: 'Sapata isolada', strip_footing: 'Sapata corrida', concrete_slab: 'Laje de concreto' },
+  zh: { concrete_column: '混凝土柱', concrete_beam: '混凝土梁', sloof_beam: '地梁', ring_beam: '圈梁', pad_footing: '独立基础', strip_footing: '条形基础', concrete_slab: '混凝土楼板' },
+};
+for (const [language, names] of Object.entries(structuralNames)) {
+  const file = path.join(root, 'src/lib/i18n/furniture', language + '.json');
+  const dictionary = JSON.parse(await readFile(file, 'utf8'));
+  Object.assign(dictionary, names);
+  await writeFile(file, JSON.stringify(dictionary, null, 2) + '\\n');
+}
 
 console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, taxonomy, and a direct Rooms placement shelf.');
