@@ -208,16 +208,16 @@ jobs:
             // Construction components are also directly accessible under Rooms, immediately after room presets.
             const roomsTab = buildDrawer.locator('button').filter({ hasText: /Rooms|Ruangan/i }).last();
             await roomsTab.evaluate((el) => el.click());
-            const roomStructureCard = buildDrawer.locator('[data-tk-structure-card="concrete_column"]');
+            const roomStructureCard = buildDrawer.locator('[data-tk-structure-card="concrete_beam"]');
             await expect(roomStructureCard).toBeVisible();
-            await expect(roomStructureCard).toContainText('Kolom Beton');
-            await roomStructureCard.evaluate((el) => el.click());
-            await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
+            await expect(roomStructureCard).toContainText('Balok Beton');
+            await roomStructureCard.click();
+            await expect(editorFrame.locator('[data-live-announcer]')).toContainText(/Placing: Balok Beton/i, { timeout: 10000 });
             const roomColumnCanvasBox = await planCanvas.boundingBox();
             if (!roomColumnCanvasBox) throw new Error('Rooms construction placement canvas is unavailable.');
             await editorFrame.mouse.click(roomColumnCanvasBox.x + roomColumnCanvasBox.width * 0.58, roomColumnCanvasBox.y + roomColumnCanvasBox.height * 0.58);
-            await expect(editorFrame.getByText(/Placing:/i)).toHaveCount(0, { timeout: 10000 });
-            console.log('PASS: Kolom Beton is directly available and placeable from Rooms below room presets.');
+            await expect(editorFrame.locator('[data-live-announcer]')).toContainText(/Balok Beton added/i, { timeout: 10000 });
+            console.log('PASS: Balok Beton is directly available and placeable from Rooms below room presets.');
 
             // Switch to 3D and back to 2D to guard the shared editor mode workflow.
             await page.getByRole('button', { name: '3D', exact: true }).click();
