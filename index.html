@@ -2619,6 +2619,7 @@ $('#psave').onclick=async()=>{
   else showGatePanel('auth');
   if(session){await loadPlan();await loadP()}
   renderP();renderA();priceCalc();
+  if(session)window.dispatchEvent(new Event('tukangkit:account-ready'));
 })();
 </script>
 
