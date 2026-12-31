@@ -14,6 +14,8 @@ assert.ok(html.includes("kind:'load'") && html.includes("kind==='changed'"), 'Ed
 assert.ok(html.includes('openPlan3D:project'), 'Denah editor harus disimpan di data proyek akun tanpa menimpa data lama.');
 assert.ok(html.includes('data-open-editor='), 'Daftar proyek harus menyediakan aksi membuka denah di editor.');
 assert.ok(html.includes('tk_openplan3d_project'), 'Proyek terakhir harus dapat dipulihkan setelah halaman dibuka kembali.');
+assert.ok(html.includes("activeEditorHostId") && html.includes("(m.id||null)!==activeEditorHostId"), 'Pesan terlambat dari proyek sebelumnya tidak boleh menimpa proyek yang sedang dibuka.');
+assert.ok(html.includes("tukangkit:account-ready"), 'Editor harus memulihkan proyek setelah sesi akun dimuat atau login.');
 assert.ok(!html.includes('id="planEditor"') && !html.includes('planCanvas') && !html.includes('openPlanEditor'), 'Editor kanvas lama harus tetap tidak tersedia.');
 assert.ok(html.includes("show('denah3d-baru')"), 'Tombol utama harus membuka editor 2D/3D baru.');
 
