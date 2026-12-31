@@ -156,11 +156,15 @@ jobs:
             await expect(buildEditMode).toBeVisible();
             await buildEditMode.click();
             await expect(lookSwitch).toHaveAttribute('aria-checked', 'true');
-            // Look mode hides editing panels by design. Return to Edit with the always-visible toolbar switch.
-            await lookSwitch.focus();
-            await page.keyboard.press('Space');
-            await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
-            await expect(buildDrawer.locator('[data-tk-build-edit-mode]')).toBeVisible();
+            // Look removes the editing drawer from the layout. Wait for its transition to finish,
+            // then use the persistent toolbar control exactly as a user would tap it.
+            await expect(buildDrawer).toHaveCount(0);
+            await page.waitForTimeout(350);
+            const persistentLookSwitch = page.locator('[data-testid="look-edit"]');
+            await expect(persistentLookSwitch).toBeVisible();
+            await persistentLookSwitch.click();
+            await expect(persistentLookSwitch).toHaveAttribute('aria-checked', 'false');
+            await expect(page.locator('[data-tk-build-edit-mode]')).toBeVisible();
             await expect(buildDrawer.locator('[data-tk-build-edit-mode]')).toContainText('Mode lihat');
             // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
             const objectsTab = buildDrawer.locator('button').filter({ hasText: /Objects|Objek/i }).last();
