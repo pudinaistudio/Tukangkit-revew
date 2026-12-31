@@ -26,4 +26,4 @@ The upstream application is not a single drop-in JavaScript file: it contains Sv
 
 ## Current state
 
-This repository builds and publishes the pinned upstream editor from the `vendor/openplan3d-upstream` submodule. The `vendor/openplan3d/` directory keeps only license and attribution documentation; duplicate source copies are intentionally not retained.
+The pinned upstream editor is built from `vendor/openplan3d-upstream` and published under `denah3d-engine/`, embedded as the primary Denah 2D/3D workspace. The host page uses the upstream embed protocol with strict same-origin and iframe-source checks to synchronize projects with the existing Supabase account store. Browser IndexedDB remains the local fallback. The `vendor/openplan3d/` directory keeps only license and attribution documentation; duplicate source copies are intentionally not retained.
