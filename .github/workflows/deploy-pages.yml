@@ -122,12 +122,19 @@ jobs:
             if (failures.length) throw new Error(failures.join('\\n'));
             console.log('PASS: History Project opens as a drawer and closes correctly.');
 
-            // Create Project enters the editor from the library's empty state.
+            // Enter the editor at a real Android phone viewport, not a desktop viewport.
+            await page.setViewportSize({ width: 393, height: 844 });
             await page.getByRole('button', { name: 'Create Project', exact: true }).click();
             // The isolated static app is already the openPlan3D editor; test it directly (no host iframe).
             const editorFrame = page;
             await editorFrame.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
-            await page.waitForTimeout(1500);
+            await page.waitForTimeout(1200);
+            // Open the native 2D tools bottom sheet before reaching its Objects tab.
+            await page.getByRole('button', { name: '2D', exact: true }).click();
+            const initialToolsToggle = page.locator('[data-tk-2d-tools-toggle]');
+            await initialToolsToggle.waitFor({ state: 'visible', timeout: 10000 });
+            await initialToolsToggle.click();
+            await expect(page.locator('[data-tk-build-drawer]')).toHaveAttribute('data-open', 'true');
             // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
             const objectsTab = editorFrame.getByRole('button').filter({ hasText: /Objects|Objek/i }).last();
             await expect(objectsTab).toBeVisible();
