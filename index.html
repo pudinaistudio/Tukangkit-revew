@@ -2771,7 +2771,7 @@ $('#psave').onclick=async()=>{
 var $=function(id){return document.getElementById(id);};
 var planOpenButton=$('planOpen');if(planOpenButton)planOpenButton.addEventListener('click',function(){show('denah3d-baru');});
 var arsitekEditorButton=$('arsitekEditorOpen');if(arsitekEditorButton)arsitekEditorButton.addEventListener('click',function(){show('denah3d-baru');});
-window.addEventListener('message',function(event){var frame=document.querySelector('#denah3d-baru iframe');if(!frame||event.source!==frame.contentWindow||!event.data)return;if(event.data.type==='tukangkit-open-asset-picker'){document.dispatchEvent(new CustomEvent('tukangkit:open-asset-picker'));return;}if(event.data.type==='tukangkit-open-ai-architect'){show('denah3d-baru');}});
+window.addEventListener('message',function(event){var frame=document.querySelector('#denah3d-baru iframe');if(!frame||event.source!==frame.contentWindow||!event.data)return;if(event.data.type==='tukangkit-open-ai-architect'){show('denah3d-baru');}});
 var fmt=function(n){return 'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');};
 var materials=[
  ['Semen Portland 50 kg','zak',110451],['Pasir pasang','m³',301230],['Pasir beton','m³',301230],['Pasir urug (perkiraan)','m³',195000],['Bata merah lokal','buah',602],['Bata ringan AAC','m³',706384],['Besi beton polos (estimasi/kg)','kg',15062],['Kawat bendrat','kg',25103],['Cat tembok interior','kg',45687],['Paku campur','kg',25103],['Mortar perekat hebel 40 kg','zak',85951],['Batu split','m³',421722],['Batu belah pondasi','m³',381558],['Multiplek 9 mm','lembar',135554],['Multiplek 12 mm','lembar',175718],['Beton ready mix K-250','m³',1154715]
@@ -2919,7 +2919,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
  window.addEventListener('message',function(event){
    if(event.origin!==location.origin||event.source!==frame.contentWindow||!event.data||typeof event.data!=='object')return;
    var m=event.data;
-   if(m.type==='tukangkit-open-asset-picker'){document.dispatchEvent(new CustomEvent('tukangkit:open-asset-picker'));return;}
+   
    if(m.type==='tukangkit-open-ai-architect'){show('denah3d-baru');return;}
    if(m.type!=='openplan3d'||m.version!==1)return;
    if(m.kind==='ready'){
