@@ -55,7 +55,7 @@ jobs:
         working-directory: vendor/openplan3d-upstream
         run: |
           npm run check
-          npm test -- tests/furniture-names.test.ts tests/set-objects.test.ts tests/object-taxonomy.test.ts
+          npm test -- tests/furniture-names.test.ts tests/set-objects.test.ts tests/object-taxonomy.test.ts tests/editor2d-drag-drop.test.ts tests/placement-arming.test.ts tests/furniture-plan-bounds.test.ts tests/furniture-stacking.test.ts tests/column-plan-geometry.test.ts tests/column-geometry.test.ts
       - name: Verify project save, reopen, and 3D persistence in Chromium
         working-directory: vendor/openplan3d-upstream
         run: |
