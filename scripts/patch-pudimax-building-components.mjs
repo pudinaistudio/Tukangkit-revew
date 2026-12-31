@@ -248,7 +248,7 @@ await insertBefore('src/lib/utils/viewerEditing.ts',
 "      const dx=other.position.x-position.x, dy=other.position.y-position.y; offer(other.position, Math.hypot(dx,dy));\\n" +
 "    }\\n" +
 "    if (ownBeam && otherColumn) {\\n" +
-"      for (const end of ends) offer({ x: end.x + other.position.x - end.x, y: end.y + other.position.y - end.y }, Math.hypot(end.x-other.position.x,end.y-other.position.y));\\n" +
+"      for (const end of ends) offer({ x: position.x + other.position.x - end.x, y: position.y + other.position.y - end.y }, Math.hypot(end.x-other.position.x,end.y-other.position.y));\\n" +
 "    }\\n" +
 "    if (ownColumn && otherBeam) {\\n" +
 "      const a=other.rotation*Math.PI/180, vx=Math.sin(a), vy=Math.cos(a), len=otherSize.depth/2;\\n" +
