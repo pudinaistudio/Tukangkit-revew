@@ -449,3 +449,57 @@ if (!objectsPanel.includes("id: 'foundation'")) {
   }
   writeFileSync(objectsPanelFile, objectsPanel);
 }
+
+
+/* PUDIMAX ARCH: move the Projects navigation from the top bar into the Build panel's Import row. */
+const projectNavTopBarFile = 'src/lib/components/toolbar/TopBar.svelte';
+let projectNavTopBar = readFileSync(projectNavTopBarFile, 'utf8');
+const projectNavBlock = `  <!-- Back to Projects (an embedded editor has no library: docs/embedding-v1.md) -->
+  {#if !$embedUi.active}<a
+    href={resolve('/')}
+    class="flex shrink-0 items-center gap-1 text-white/70 hover:text-white text-sm transition-colors"
+    title={$t('projectToolbar.back')}
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    <span class="hidden sm:inline xl:max-[1439px]:sr-only">{$t('projectToolbar.projects')}</span>
+  </a>
+
+  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>{/if}
+
+`;
+if (projectNavTopBar.includes(projectNavBlock)) {
+  projectNavTopBar = projectNavTopBar.replace(projectNavBlock, '');
+} else if (projectNavTopBar.includes('data-pudimax-project-nav-moved')) {
+  // Already relocated by this patch.
+} else {
+  throw new Error('TopBar Projects navigation block not found; refusing to remove an unknown control');
+}
+writeFileSync(projectNavTopBarFile, projectNavTopBar);
+
+const projectNavBuildPanelFile = 'src/lib/components/sidebar/BuildPanel.svelte';
+let projectNavBuildPanel = readFileSync(projectNavBuildPanelFile, 'utf8');
+if (!projectNavBuildPanel.includes("import { resolve } from '$app/paths';")) {
+  const importAnchor = "  import { t } from '$lib/i18n';";
+  if (!projectNavBuildPanel.includes(importAnchor)) throw new Error('BuildPanel import insertion point not found');
+  projectNavBuildPanel = projectNavBuildPanel.replace(importAnchor, importAnchor + "\n  import { resolve } from '$app/paths';");
+}
+if (!projectNavBuildPanel.includes('data-pudimax-project-nav-moved')) {
+  const importHeading = '        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t(\'buildTools.import\')}</h3>';
+  if (!projectNavBuildPanel.includes(importHeading)) throw new Error('BuildPanel Import section heading not found');
+  projectNavBuildPanel = projectNavBuildPanel.replace(importHeading, importHeading + `
+        {#if !isEmbedded()}
+          <a
+            data-pudimax-project-nav-moved
+            href={resolve('/')}
+            title={$t('projectToolbar.back')}
+            class="mb-2 flex min-h-10 w-full items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span>{$t('projectToolbar.projects')}</span>
+          </a>
+        {/if}`);
+}
+if (!projectNavBuildPanel.includes('data-pudimax-project-nav-moved')) {
+  throw new Error('PUDIMAX ARCH Projects navigation relocation failed');
+}
+writeFileSync(projectNavBuildPanelFile, projectNavBuildPanel);
