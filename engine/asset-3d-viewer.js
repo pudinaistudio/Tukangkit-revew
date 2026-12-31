@@ -275,7 +275,7 @@ function metadataParts(a,instances){
     add(rockL,rockH,rockW,rockX,z+(pc+.5)*courseH,rockY,rockColors[seed],'stone-kali-lapisan-'+(pc+1),'rock',[((seed%3)-1)*.10,((seed%4)-1.5)*.09,((seed%2)-.5)*.08]);
    }
   }
- }else if(code==='POND-PED-001'&&w>0}else if(code==='POND-PED-001'&&w>0&&modelDepth>0&&h>0){
+ }else if(code==='POND-PED-001'&&w>0&&modelDepth>0&&h>0){
   // Reinforced-concrete pedestal: wider footing neck, tapered shoulder and column bearing face.
   var pedBaseH=h*.30,pedNeckW=w*.62,pedNeckD=modelDepth*.62,pedNeckH=h*.58,capH=h*.12;
   add(w,pedBaseH,modelDepth,x,z+pedBaseH/2,y,0x858f98,'structural-concrete-body');
