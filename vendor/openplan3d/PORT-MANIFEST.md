@@ -8,12 +8,7 @@
 ## Import method
 The complete upstream repository is pinned as a Git submodule at `vendor/openplan3d-upstream` through the root `.gitmodules` file. This is the authoritative complete source tree and avoids an incomplete manual copy of hundreds of files and binary furniture assets.
 
-A small reviewed snapshot of the core editor files is also kept under `vendor/openplan3d/` for traceability:
-- Editor route, 2D canvas, 3D viewer, model types, project store and app CSS.
-- Main toolbar, build/properties/element panels and selected editor support components.
-- Project services, local datastore, settings, import/export helpers and localization modules.
-- Package metadata, Vite/TypeScript configuration, isolated Svelte configuration and app shell.
-- MIT LICENSE and UPSTREAM attribution notes.
+No duplicate editor source snapshot is maintained under this directory. The full pinned submodule is the single source of truth; keeping a second copy created stale, unused files and made it unclear which source was built. This directory retains only the MIT license, this manifest, and upstream attribution notes.
 
 ## Build verification
 - Workflow: `.github/workflows/denah3d-port-check.yml`
