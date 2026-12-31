@@ -101,14 +101,37 @@ function createBuildingComponent(group: THREE.Group, w: number, d: number, h: nu
     const step=Math.max(12,Math.min(22,d/10));
     for(let z=-d/2+cover;z<=d/2-cover;z+=step) stirrupXY(z,Math.max(1,w-2*cover),Math.max(1,h-2*cover),Math.max(.8,barR*.58));
   } else if (kind === 'pad') {
-    addBox(w,h*.28,d,0,h*.14,0);
-    addBox(w*.38,h*.72,d*.38,0,h*.64,0,edge);
-    const y=Math.max(cover, h*.28*.18);
+    const baseH=h*.28;
+    addBox(w,baseH,d,0,baseH/2,0);
+    addBox(w*.38,h*.72,d*.38,0,baseH+h*.72/2,0);
+    const lowerY=Math.max(cover+barR,baseH*.34);
+    const upperY=lowerY+barR*2.2;
     const nX=Math.max(3,Math.min(12,Math.floor(w/22))), nZ=Math.max(3,Math.min(12,Math.floor(d/22)));
-    for(let i=0;i<nX;i++){const x=-w/2+cover+i*(w-2*cover)/(nX-1);rod(new THREE.Vector3(x,y,-d/2+cover),new THREE.Vector3(x,y,d/2-cover),barR);}
-    for(let i=0;i<nZ;i++){const z=-d/2+cover+i*(d-2*cover)/(nZ-1);rod(new THREE.Vector3(-w/2+cover,y,z),new THREE.Vector3(w/2-cover,y,z),barR);}
+    const gridX:number[]=[], gridZ:number[]=[];
+    for(let i=0;i<nX;i++) gridX.push(-w/2+cover+i*(w-2*cover)/(nX-1));
+    for(let i=0;i<nZ;i++) gridZ.push(-d/2+cover+i*(d-2*cover)/(nZ-1));
+    // Bottom mat: two crossing directions at separate elevations, giving the cage real depth.
+    for(const x of gridX) rod(new THREE.Vector3(x,lowerY,-d/2+cover),new THREE.Vector3(x,lowerY,d/2-cover),barR);
+    for(const z of gridZ) rod(new THREE.Vector3(-w/2+cover,upperY,z),new THREE.Vector3(w/2-cover,upperY,z),barR);
+    // Concrete cover blocks lift the lowest bars clear of the footing's underside.
+    const spacerSize=Math.max(5,Math.min(8,w*.07));
+    const spacerH=Math.max(2,lowerY-barR);
+    const supportXs=[-w*.30,0,w*.30], supportZs=[-d*.30,0,d*.30];
+    for(const x of supportXs) for(const z of supportZs) {
+      const spacer=new THREE.Mesh(new THREE.BoxGeometry(spacerSize,spacerH,spacerSize),edge);
+      spacer.position.set(x,spacerH/2,z);
+      spacer.userData.pudimaxRole='detail';
+      spacer.renderOrder=3;
+      group.add(spacer);
+    }
     const starterW=w*.38*.30, starterD=d*.38*.30, starterH=Math.max(18,h*.65);
-    for(const x of [-starterW,starterW]) for(const z of [-starterD,starterD]) rod(new THREE.Vector3(x,h*.22,z),new THREE.Vector3(x,h*.28+starterH,z),barR);
+    const hookY=Math.max(cover+barR,lowerY+barR*2.2);
+    const hookLength=Math.max(12,Math.min(w,d)*.14);
+    for(const x of [-starterW,starterW]) for(const z of [-starterD,starterD]) {
+      // Starter bars rise from hooked anchorage legs and continue into the column pedestal.
+      rod(new THREE.Vector3(x,hookY,z),new THREE.Vector3(x,baseH+starterH,z),barR);
+      rod(new THREE.Vector3(x,hookY,z),new THREE.Vector3(x-Math.sign(x)*hookLength,hookY,z),barR);
+    }
   } else if (kind === 'strip') {
     const stonePalette = ['#77766f', '#8b8980', '#a19b8d', '#686d6b', '#aaa18f', '#817b70'];
     const across = Math.max(2, Math.ceil(w / 22)), along = Math.max(4, Math.ceil(d / 28)), courses = 3;
