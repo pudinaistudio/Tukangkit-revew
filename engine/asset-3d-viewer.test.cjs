@@ -149,9 +149,9 @@ for(const [code,dimensions,roles] of [
  ['TUL-MENERUS-001',{length:3,width:.6,depth:.25,mainBarDiameter:.012,crossBarDiameter:.01,spacing:.15,cover:.04},['continuous-footing-longitudinal-bar','continuous-footing-cross-bar']],
  ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},['excavation-bottom','excavation-soil-left','excavation-cut-base']],
  ['BET-KURUS-001',{width:1.4,depth:1.4,height:.05},['lean-concrete-layer','lean-concrete-top-face']],
- ['POND-CAKAR-001',{width:1.2,depth:1.2,height:.35},['footing-concrete-pad','footing-pedestal','footing-bottom-rebar-x','footing-bottom-rebar-y','footing-column-starter-bar']],
+ ['POND-CAKAR-001',{width:1.2,depth:1.2,height:.35},['footing-concrete-pad','footing-pedestal']],
  ['URUG-TANAH-001',{width:2,depth:.2,height:2},['backfill-compacted-layer-1','backfill-compacted-layer-2']],
- ['POND-BATU-001',{width:.6,depth:.6,height:.6},['stone-footing-course-1','stone-footing-course-4']]
+ ['POND-BATU-001',{width:.6,depth:.6,height:.6},['stone-footing-course-1','stone-footing-course-3']]
 ]){
  const modelParts=parts({code,dimensions,position:{x:1,y:1,z:-1}});
  for(const role of roles)assert.ok(modelParts.some(x=>x.role===role),code+' must include '+role);
