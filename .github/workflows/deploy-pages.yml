@@ -124,8 +124,8 @@ jobs:
 
             // Create Project enters the editor from the library's empty state.
             await page.getByRole('button', { name: 'Create Project', exact: true }).click();
-            await page.locator('#planOpen').click();
-            const editorFrame = page.frameLocator('iframe[title="Editor Denah 2D dan 3D PUDIMAX ARCH"]');
+            // The isolated static app is already the openPlan3D editor; test it directly (no host iframe).
+            const editorFrame = page;
             await editorFrame.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
             await page.waitForTimeout(1500);
             // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
