@@ -30,7 +30,7 @@ const catalogAdd =
 "  { id: 'sloof_beam', name: 'Sloof Beton', category: 'Structures', icon: '▬', color: '#78716c', width: 20, depth: 300, height: 25 },\n" +
 "  { id: 'ring_beam', name: 'Ring Balok', category: 'Structures', icon: '▬', color: '#a8a29e', width: 15, depth: 300, height: 20 },\n" +
 "  { id: 'pad_footing', name: 'Pondasi Telapak', category: 'Structures', icon: '▣', color: '#a1a1aa', width: 100, depth: 100, height: 45 },\n" +
-"  { id: 'strip_footing', name: 'Pondasi Menerus', category: 'Structures', icon: '▤', color: '#a1a1aa', width: 60, depth: 300, height: 45 },\n" +
+"  { id: 'strip_footing', name: 'Batu Pondasi', category: 'Structures', icon: '▤', color: '#8b8174', width: 60, depth: 300, height: 45 },\n" +
 "  { id: 'concrete_slab', name: 'Pelat Beton', category: 'Structures', icon: '▱', color: '#9ca3af', width: 300, depth: 300, height: 12 },\n";
 await insertBefore('src/lib/utils/furnitureCatalog.ts',
 "  { id: 'raised_bed', name: 'Raised Bed', category: 'Structures', icon: '🌱', color: '#7B5B3A', width: 180, depth: 90, height: 40 },\n",
@@ -62,7 +62,31 @@ const modelHelper =
 "  if (kind === 'column') { add(w * 0.82, h * 0.88, d * 0.82, h * 0.5); add(w, h * 0.06, d, h * 0.03, edge); add(w, h * 0.06, d, h * 0.97, edge); }\n" +
 "  else if (kind === 'beam') { add(w, h, d, h * 0.5); add(w * 0.9, Math.max(0.5, h * 0.035), d * 0.96, h * 0.5, edge); }\n" +
 "  else if (kind === 'pad') { add(w, h * 0.28, d, h * 0.14); add(w * 0.38, h * 0.72, d * 0.38, h * 0.64, edge); }\n" +
-"  else if (kind === 'strip') { add(w, h * 0.42, d, h * 0.21); add(w * 0.62, h * 0.58, d * 0.96, h * 0.71, edge); }\n" +
+"  else if (kind === 'strip') {
+    // Batu Pondasi: irregular river stones in a compact rectangular masonry bed.
+    const stonePalette = ['#77766f', '#8b8980', '#a19b8d', '#686d6b', '#aaa18f', '#817b70'];
+    const across = Math.max(2, Math.ceil(w / 22));
+    const along = Math.max(4, Math.ceil(d / 28));
+    const courses = 3;
+    const cellW = w / across;
+    const cellD = d / along;
+    const courseH = h / courses;
+    for (let course = 0; course < courses; course++) {
+      for (let row = 0; row < along; row++) {
+        for (let col = 0; col < across; col++) {
+          const seed = (course * 37 + row * 17 + col * 13) % 11;
+          const jitterX = ((seed % 3) - 1) * cellW * 0.07;
+          const jitterZ = (((seed * 3) % 3) - 1) * cellD * 0.07;
+          const stoneMaterial = createMaterial(stonePalette[(seed + row + col) % stonePalette.length], 0.96, 0);
+          const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), stoneMaterial);
+          stone.scale.set(cellW * (0.49 + (seed % 3) * 0.035), courseH * 0.62, cellD * (0.47 + ((seed + 1) % 3) * 0.035));
+          stone.position.set(-w / 2 + cellW * (col + 0.5) + jitterX, courseH * (course + 0.5), -d / 2 + cellD * (row + 0.5) + jitterZ);
+          stone.rotation.set((seed % 4) * 0.08, (seed % 7) * 0.19, ((seed % 3) - 1) * 0.09);
+          group.add(stone);
+        }
+      }
+    }
+  }\n" +
 "  else { add(w, h, d, h * 0.5); add(w * 0.94, Math.max(0.2, h * 0.08), d * 0.94, h * 0.54, edge); }\n" +
 "}\n\n";
 await insertBefore('src/lib/utils/furnitureModels3d.ts', "// Living Room furniture\n", modelHelper, "function createBuildingComponent");
@@ -70,7 +94,7 @@ const iconHelpers =
 "const drawStructuralColumn: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.strokeRect(-w*0.25, -d*0.25, w*0.5, d*0.5); };\n" +
 "const drawStructuralBeam: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.beginPath(); ctx.moveTo(-w*0.35, 0); ctx.lineTo(w*0.35, 0); ctx.stroke(); };\n" +
 "const drawPadFooting: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.strokeRect(-w*0.3, -d*0.3, w*0.6, d*0.6); ctx.strokeRect(-w*0.12, -d*0.12, w*0.24, d*0.24); };\n" +
-"const drawStripFooting: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.beginPath(); ctx.moveTo(-w*0.28, -d*0.45); ctx.lineTo(-w*0.28, d*0.45); ctx.moveTo(w*0.28, -d*0.45); ctx.lineTo(w*0.28, d*0.45); ctx.stroke(); };\n" +
+"const drawStripFooting: DrawFn = (ctx, w, d) => { ctx.fillStyle = '#8b8174'; ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); const rows = Math.max(3, Math.floor(d/18)); const cols = Math.max(2, Math.floor(w/18)); for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) { const cx=-w/2+(x+.5)*w/cols+(y%2?w/(cols*4):0); const cy=-d/2+(y+.5)*d/rows; ctx.beginPath(); ctx.ellipse(cx,cy,w/cols*.42,d/rows*.38,((x+y)%3)*.12,0,Math.PI*2); ctx.fillStyle=['#77766f','#a19b8d','#686d6b','#aaa18f'][(x*3+y)%4]; ctx.fill(); ctx.stroke(); } };\n" +
 "const drawConcreteSlab: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.beginPath(); ctx.moveTo(-w*0.4, 0); ctx.lineTo(w*0.4, 0); ctx.moveTo(0, -d*0.4); ctx.lineTo(0, d*0.4); ctx.stroke(); };\n\n";
 await insertBefore('src/lib/utils/furnitureIcons.ts', "/** Registry mapping catalogId → custom draw function */\n", iconHelpers, "const drawStructuralColumn");
 await insertBefore('src/lib/utils/furnitureIcons.ts', "  sofa: drawSofa,\n",
