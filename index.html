@@ -386,6 +386,20 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
   }
 }
 </style>
+<style>
+#pudimax-project-history{position:fixed;z-index:10050;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;font:600 13px/1.35 system-ui,sans-serif}
+#pudimax-project-history-toggle{min-height:36px;padding:7px 11px;border:1px solid #82909c;border-radius:8px;background:#202b35;color:#f5f7f9;box-shadow:0 2px 8px #0005}
+#pudimax-project-history-panel{position:absolute;top:42px;left:0;width:min(310px,calc(100vw - 20px));max-height:min(70vh,560px);overflow:auto;padding:12px;border:1px solid #65727e;border-radius:12px;background:#202b35;color:#f4f6f8;box-shadow:0 8px 28px #0008}
+#pudimax-project-history-panel[hidden]{display:none}
+#pudimax-project-history-panel .pah-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+#pudimax-project-history-panel button{min-height:36px;padding:7px 9px;border:1px solid #667684;border-radius:7px;background:#2d3b47;color:#f4f6f8;font-size:12px}
+#pudimax-project-history-panel .pah-note{margin:7px 0;color:#b8c5cf;font-size:12px}
+#pudimax-project-history-list{display:grid;gap:7px;margin:10px 0}
+#pudimax-project-history-list .pah-project{display:block;width:100%;text-align:left;background:#293844}
+#pudimax-project-history-list .pah-project strong{display:block;overflow-wrap:anywhere}
+#pudimax-project-history-list .pah-project small{display:block;margin-top:3px;color:#c0ccd5;font-weight:400}
+#pudimax-project-history-all{width:100%;background:#40576a!important}
+</style>
 </head>
 <body>
 <header>
@@ -724,6 +738,15 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
  </div></div></div>
 
 <section id="denah3d-baru">
+  <div id="pudimax-project-history" aria-label="Project history">
+    <button id="pudimax-project-history-toggle" type="button" aria-expanded="false">☰ Project</button>
+    <div id="pudimax-project-history-panel" hidden>
+      <div class="pah-head"><strong>History Project</strong><button type="button" id="pudimax-project-history-close" aria-label="Tutup">×</button></div>
+      <p class="pah-note">Buka kembali denah yang pernah disimpan di akun.</p>
+      <div id="pudimax-project-history-list" aria-live="polite"><p>Memuat proyek...</p></div>
+      <button type="button" id="pudimax-project-history-all">Lihat semua proyek</button>
+    </div>
+  </div>
   <h2>Denah 2D / 3D</h2>
   <p class="hint">Editor utama PUDIMAX ARCH berbasis openPlan3D. Gunakan satu ruang kerja untuk membuat dan mengedit denah 2D/3D.</p>
   <div class="card" style="padding:8px">
@@ -2960,6 +2983,40 @@ $('rabPrint').addEventListener('click',function(){window.print();});
      status('Membuka proyek '+project.name+' di editor 2D/3D...');
    }
  });
+})();
+</script>
+<script>
+(function(){
+ 'use strict';
+ const root=document.getElementById('pudimax-project-history');
+ if(!root)return;
+ const panel=document.getElementById('pudimax-project-history-panel');
+ const list=document.getElementById('pudimax-project-history-list');
+ const toggle=document.getElementById('pudimax-project-history-toggle');
+ function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}
+ function render(){
+   const source=document.querySelectorAll('#plist [data-open-editor]');
+   list.replaceChildren();
+   if(!source.length){const p=document.createElement('p');p.textContent='Belum ada proyek tersimpan. Masuk ke akun untuk melihat History Project.';list.append(p);return;}
+   source.forEach(function(original){
+     const card=original.closest('.card');
+     const name=card&&card.querySelector('h3');
+     const meta=card&&card.querySelector('.note');
+     const b=document.createElement('button');b.type='button';b.className='pah-project';
+     const strong=document.createElement('strong');strong.textContent=name?name.textContent.trim():'Denah tersimpan';
+     const small=document.createElement('small');small.textContent=meta?meta.textContent.trim():'Proyek akun';
+     b.append(strong,small);
+     b.addEventListener('click',function(){close();original.click();});
+     list.append(b);
+   });
+ }
+ toggle.addEventListener('click',function(){const open=panel.hidden;panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)render();});
+ document.getElementById('pudimax-project-history-close').addEventListener('click',close);
+ document.getElementById('pudimax-project-history-all').addEventListener('click',function(){close();if(typeof show==='function')show('proyek');});
+ const target=document.getElementById('plist');
+ if(target)new MutationObserver(render).observe(target,{childList:true,subtree:true});
+ window.addEventListener('tukangkit:account-ready',render);
+ render();
 })();
 </script>
 </body>
