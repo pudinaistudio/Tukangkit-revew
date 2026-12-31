@@ -135,7 +135,7 @@ for (const [language, names] of Object.entries(structuralNames)) {
   const file = path.join(root, 'src/lib/i18n/furniture', language + '.json');
   const dictionary = JSON.parse(await readFile(file, 'utf8'));
   Object.assign(dictionary, names);
-  await writeFile(file, JSON.stringify(dictionary, null, 2) + '\\n');
+  await writeFile(file, JSON.stringify(dictionary, null, 2) + '\n');
 }
 
 console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, taxonomy, and a direct Rooms placement shelf.');
