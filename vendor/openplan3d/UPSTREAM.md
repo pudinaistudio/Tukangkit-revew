@@ -26,4 +26,4 @@ The upstream application is not a single drop-in JavaScript file: it contains Sv
 
 ## Current state
 
-This branch contains the upstream license and porting boundary only. It is not yet the imported editor and must not be merged or deployed as a completed feature.
+This repository builds and publishes the pinned upstream editor from the `vendor/openplan3d-upstream` submodule. The `vendor/openplan3d/` directory keeps only license and attribution documentation; duplicate source copies are intentionally not retained.
