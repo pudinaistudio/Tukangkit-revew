@@ -350,7 +350,86 @@ await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
 
 
 
- // PUDIMAX ARCH — Finished Floor Level datum: FFL is ±0.00 cm.
+ 
+  // PUDIMAX ARCH — visible FFL and exterior-ground reference markers in 3D.
+  const pudimaxElevationMarkers = `  let pudimaxElevationMarkersVisible = $state(true);
+  let pudimaxElevationMarkerGroup: THREE.Group | null = null;
+  function pudimaxElevationLabel(text: string, color: string): THREE.Sprite {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.beginPath(); ctx.roundRect(8, 8, 496, 112, 20); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 66);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
+    sprite.scale.set(145, 36, 1);
+    return sprite;
+  }
+  function buildPudimaxElevationMarkers() {
+    if (!wallGroup) return;
+    if (pudimaxElevationMarkerGroup) pudimaxElevationMarkerGroup.removeFromParent();
+    const group = new THREE.Group();
+    group.name = 'PUDIMAX_ELEVATION_DATUM_MARKERS';
+    const bounds = new THREE.Box3().setFromObject(wallGroup);
+    const minX = bounds.isEmpty() ? -500 : bounds.min.x - 120;
+    const maxX = bounds.isEmpty() ? 500 : bounds.max.x + 120;
+    const frontZ = bounds.isEmpty() ? 0 : bounds.min.z - 100;
+    const floorY = activeFloorElevation;
+    const groundY = floorY - 15;
+    const makeLine = (y: number, color: number) => {
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(minX, y, frontZ), new THREE.Vector3(maxX, y, frontZ)
+      ]);
+      const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.98 }));
+      line.renderOrder = 999;
+      group.add(line);
+    };
+    makeLine(floorY, 0x22c55e);
+    makeLine(groundY, 0xa16207);
+    const ffl = pudimaxElevationLabel('FFL  ±0.00', '#22c55e');
+    ffl.position.set(minX + 100, floorY + 22, frontZ);
+    const ground = pudimaxElevationLabel('TANAH  -0.15', '#d97706');
+    ground.position.set(minX + 100, groundY - 22, frontZ);
+    group.add(ffl, ground);
+    group.visible = pudimaxElevationMarkersVisible;
+    wallGroup.add(group);
+    pudimaxElevationMarkerGroup = group;
+  }
+  function togglePudimaxElevationMarkers() {
+    pudimaxElevationMarkersVisible = !pudimaxElevationMarkersVisible;
+    if (pudimaxElevationMarkerGroup) pudimaxElevationMarkerGroup.visible = pudimaxElevationMarkersVisible;
+    if (sceneGround) sceneGround.visible = pudimaxElevationMarkersVisible;
+    markSceneDirty();
+  }
+
+`;
+  await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
+    "  // PUDIMAX ARCH — rebar inspection mode; default is solid concrete.",
+    pudimaxElevationMarkers, "PUDIMAX_ELEVATION_DATUM_MARKERS");
+
+  await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
+    "    // Fit the orbit camera only for a new project, floor or stacking choice, so edits, Undo/Redo,",
+    "    buildPudimaxElevationMarkers();\n",
+    "buildPudimaxElevationMarkers();");
+
+  await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
+    "    <!-- Edit Mode Toggle (not in Look) -->",
+    "    <!-- PUDIMAX ARCH: elevation datum and ground visibility -->\n" +
+    "    <button type=\"button\" data-testid=\"pudimax-elevation-toggle\" onclick={togglePudimaxElevationMarkers}\n" +
+    "      class=\"p-2 rounded-lg transition-colors {pudimaxElevationMarkersVisible ? 'bg-emerald-700 text-white ring-2 ring-emerald-300' : 'bg-black/70 text-white hover:bg-black/80'}\"\n" +
+    "      title={pudimaxElevationMarkersVisible ? 'Sembunyikan patokan elevasi dan tanah' : 'Tampilkan patokan elevasi dan tanah'}\"\n" +
+    "      aria-label=\"Tampilkan atau sembunyikan patokan elevasi\" aria-pressed={pudimaxElevationMarkersVisible}>\n" +
+    "      <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">\n" +
+    "        <path d=\"M3 6h18M3 12h18M3 18h18M7 3v18M17 3v18\"/><path d=\"M10 9l2 3 2-3\"/>\n" +
+    "      </svg>\n" +
+    "    </button>\n\n",
+    "pudimax-elevation-toggle");
+
+// PUDIMAX ARCH — Finished Floor Level datum: FFL is ±0.00 cm.
  // Building components receive sensible initial vertical positions relative to this datum.
  await replaceExact('src/lib/utils/furnitureElevation.ts',
  "export function placedFurnitureY(item: Pick<FurnitureItem, 'catalogId' | 'customModelId' | 'height' | 'scale' | 'elevation'>): number {\n  return FURNITURE_FLOOR_OFFSET + furnitureElevation(item);\n}",
