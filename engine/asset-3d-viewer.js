@@ -132,6 +132,44 @@ function metadataParts(a,instances){
  var code=a.code,d=a.dimensions||{},p=a.position||{},w=Number(d.width)||0,h=Number(d.height)||0,t=Number(d.thickness)||.03;
  var x=Number(p.x)||0,y=-(Number(p.y)||0),z=Number(p.z)||0,parts=[];
  function add(sx,sy,sz,px,py,pz,color,role,shape,rotation){if(sx>0&&sy>0&&sz>0)parts.push({size:[sx,sy,sz],position:[px,py,pz],color:color,role:role,shape:shape||'box',rotation:rotation||[0,0,0]});}
+
+ // Parametric structural concrete and reinforcement cages. Dimensions are model inputs;
+ // this geometry is a visual coordination aid, not a structural design calculation.
+ var concreteCode=['POND-SET-001','POND-CAKAR-001','POND-PED-001','POND-MENERUS-001','KOL-BET-001','SLF-BET-001','BAL-BET-001','RNG-BET-001'];
+ if(concreteCode.indexOf(code)>=0){
+  var cw=Number(d.width)||Number(d.length)||0,cd=Number(d.depth)||Number(d.width)||0,ch=Number(d.height)||Number(d.thickness)||Number(d.depth)||0;
+  if(code==='BAL-BET-001'||code==='SLF-BET-001'||code==='RNG-BET-001'){cw=Number(d.length)||0;cd=Number(d.width)||0;ch=Number(d.depth)||0;}
+  if(code==='POND-SET-001'){cw=Number(d.length)||0;cd=Number(d.width)||0;ch=Number(d.thickness)||0;}
+  if(cw>0&&cd>0&&ch>0)add(cw,ch,cd,x,z+ch/2,y,0xaeb8bf,'structural-concrete-body');
+ }else if(code==='TUL-TELAPAK-001'&&w>0&&Number(d.depth)>0&&h>0){
+  var fw=w,fd=Number(d.depth),fh=h,fc=Number(d.cover)||.04,fdia=Number(d.barDiameter)||.012,fx=Math.max(.08,Number(d.spacingX)||.15),fy=Math.max(.08,Number(d.spacingY)||.15);
+  var fz=z+Math.min(fh*.28,Math.max(fc,fdia*2)),fminX=x-fw/2+fc,fmaxX=x+fw/2-fc,fminZ=y-fd/2+fc,fmaxZ=y+fd/2-fc;
+  for(var bx=fminX;bx<=fmaxX+.0001;bx+=fx)add(fd-2*fc,fdia,fdia,x,z+fz,y,0x536f87,'footing-mat-bar-x','rod');
+  for(var by=fminZ;by<=fmaxZ+.0001;by+=fy)add(fdia,fdia,fw-2*fc,x,z+fz,by,0x536f87,'footing-mat-bar-y','rod');
+  var starterCount=4,starterLen=Math.max(.2,Math.min(fh*.8,.7));
+  for(var fsx of [-1,1])for(var fsy of [-1,1])add(fdia,starterLen,fdia,x+fsx*Math.min(fw*.16,fw/2-fc),z+fz+starterLen/2,y+fsy*Math.min(fd*.16,fd/2-fc),0x536f87,'column-starter-bar','rod');
+ }else if(code==='TUL-KOLOM-001'&&w>0&&Number(d.depth)>0&&h>0){
+  var kw=w,kd=Number(d.depth),kh=h,kcover=Number(d.cover)||.03,kbar=Number(d.mainBarDiameter)||.012,ktie=Number(d.tieDiameter)||.008,kspace=Math.max(.08,Number(d.tieSpacing)||.15);
+  var kx=kw/2-kcover-kbar,kz=kd/2-kcover-kbar;
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){add(kbar,kh-2*kcover,kbar,x+q[0]*kx,z+kcover+(kh-2*kcover)/2,y+q[1]*kz,0x536f87,'column-main-bar','rod');});
+  for(var ky=z+kcover;ky<=z+kh-kcover+.0001;ky+=kspace){
+   add(kw-2*kcover,ktie,ktie,x,ky,y-kd/2+kcover,0x718b9d,'column-tie');
+   add(kw-2*kcover,ktie,ktie,x,ky,y+kd/2-kcover,0x718b9d,'column-tie');
+   add(ktie,ktie,kd-2*kcover,x-kw/2+kcover,ky,y,0x718b9d,'column-tie');
+   add(ktie,ktie,kd-2*kcover,x+kw/2-kcover,ky,y,0x718b9d,'column-tie');
+  }
+ }else if((code==='TUL-SLOOF-001'||code==='TUL-MENERUS-001')&&Number(d.length)>0&&w>0&&h>0){
+  var bl=Number(d.length),bw=w,bh=h,bc=Number(d.cover)||.03,bd=Number(d.mainBarDiameter)||Number(d.crossBarDiameter)||.012,bst=Math.max(.08,Number(d.tieSpacing)||Number(d.spacing)||.15);
+  var bx0=x-bl/2+bc,bx1=x+bl/2-bc,bz0=y-bw/2+bc,bz1=y+bw/2-bc,by0=z+bc,by1=z+bh-bc;
+  [[bz0,by0],[bz1,by0],[bz0,by1],[bz1,by1]].forEach(function(q){add(bl-2*bc,bd,bd,x,(q[1]),q[0],0x536f87,code==='TUL-MENERUS-001'?'continuous-footing-longitudinal-bar':'structural-longitudinal-bar','rod');});
+  var stirrupRole=code==='TUL-MENERUS-001'?'continuous-footing-cross-bar':'structural-stirrup-loop',sd=Number(d.tieDiameter)||.008;
+  for(var sx=bx0;sx<=bx1+.0001;sx+=bst){
+   add(sd,bh-2*bc,sd,sx,z+bh/2,y-bw/2+bc,0x718b9d,stirrupRole,'rod');
+   add(sd,bh-2*bc,sd,sx,z+bh/2,y+bw/2-bc,0x718b9d,stirrupRole,'rod');
+   add(sd,sd,bw-2*bc,sx,z+bc,y,0x718b9d,stirrupRole,'rod');
+   add(sd,sd,bw-2*bc,sx,z+bh-bc,y,0x718b9d,stirrupRole,'rod');
+  }
+ }
  if(a.code==='KUS-PNT-001'&&w>0&&h>0){
   var rail=Math.max(.035,Math.min(t,.09));
   add(rail,h,rail,x-w/2+rail/2,z+h/2,y-.035,0x795438,'door-frame-left');
