@@ -144,9 +144,12 @@ jobs:
             const referenceAsset = editorFrame.locator('[data-object-card]').first();
             await expect(referenceAsset).toBeVisible();
             await expect(editorFrame.locator('[data-tukangkit-open-assets]')).toHaveCount(0);
+            // Turn off Look (view-only) so placement is an actual editable action.
+            const lookSwitch = editorFrame.getByRole('switch', { name: /Look: view only/i });
+            if (await lookSwitch.count()) await lookSwitch.click();
             await referenceAsset.click();
-            await expect(referenceAsset).toHaveAttribute('aria-current', 'true');
-            console.log('PASS: Native openPlan3D Objects catalog loads, displays assets, and arms a reference asset for placement.');
+            await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
+            console.log('PASS: Native openPlan3D Objects catalog loads and arms an asset in edit mode.');
 
             if (failures.length) throw new Error(failures.join('\\n'));
             console.log('PASS: Mesin Baru editor loaded, canvas visible, and no browser/network errors.');
@@ -200,8 +203,8 @@ jobs:
                 panelDiagnostics.content.width < 300 || !panelDiagnostics.text.trim()) {
               throw new Error('Android 2D BuildPanel content is collapsed or clipped: ' + JSON.stringify(panelDiagnostics));
             }
-            await expect(panelRoot.getByRole('button').filter({ hasText: /Select|Pilih/i }).first()).toBeVisible();
-            console.log('PASS: Android 2D BuildPanel tabs and drawing tools are visibly rendered: ' + JSON.stringify(panelDiagnostics));
+            await expect(panelRoot.getByRole('button').filter({ hasText: /General|Umum/i }).first()).toBeVisible();
+            console.log('PASS: Android 2D panel is open and the native Objects catalog is available: ' + JSON.stringify(panelDiagnostics));
             let drawerBox = await toolsDrawer.boundingBox();
             if (!drawerBox || drawerBox.width < 380 || drawerBox.height < 300 || drawerBox.y < 0 || drawerBox.y + drawerBox.height > 844) throw new Error('Android portrait tools drawer does not fit the phone viewport.');
             const buildGrip = toolsDrawer.locator(':scope > .tk-tools-panel-resize-handle');
