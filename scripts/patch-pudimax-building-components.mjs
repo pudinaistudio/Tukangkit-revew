@@ -224,4 +224,52 @@ if (!i18nSource.includes(safeTranslate)) {
   i18nSource = i18nSource.replace(unsafeTranslate, safeTranslate);
   await writeFile(i18nFile, i18nSource);
 }
+
+await insertBefore('src/lib/utils/viewerEditing.ts',
+"function draggedFurniture(item: FurnitureItem, handle: GizmoHandle, result: GizmoResult, furniture: readonly FurnitureItem[]): FurnitureItem {\\n",
+"function pudimaxStructuralSnap(item: FurnitureItem, position: Point, rotation: number, furniture: readonly FurnitureItem[]): Point {\\n" +
+"  const structural = new Set(['concrete_column', 'concrete_beam', 'sloof_beam', 'ring_beam', 'pad_footing', 'strip_footing']);\\n" +
+"  if (!structural.has(item.catalogId)) return position;\\n" +
+"  const size = (entry: FurnitureItem) => { const def = getFurnitureSize(entry); return { width: entry.width ?? def.width, depth: entry.depth ?? def.depth }; };\\n" +
+"  const own = size(item), ownBeam = ['concrete_beam','sloof_beam','ring_beam'].includes(item.catalogId);\\n" +
+"  const ownColumn = item.catalogId === 'concrete_column';\\n" +
+"  const ownFooting = ['pad_footing','strip_footing'].includes(item.catalogId);\\n" +
+"  const angle = rotation * Math.PI / 180, ux = Math.sin(angle), uy = Math.cos(angle);\\n" +
+"  const half = (ownBeam ? own.depth : own.width) / 2;\\n" +
+"  const ends = ownBeam ? [{ x: position.x - ux*half, y: position.y - uy*half }, { x: position.x + ux*half, y: position.y + uy*half }] : [];\\n" +
+"  let best: { point: Point; distance: number } | null = null;\\n" +
+"  const offer = (point: Point, distance: number) => { if (distance <= 28 && (!best || distance < best.distance)) best = { point, distance }; };\\n" +
+"  for (const other of furniture) {\\n" +
+"    if (other.id === item.id || !structural.has(other.catalogId)) continue;\\n" +
+"    const otherSize = size(other), otherBeam = ['concrete_beam','sloof_beam','ring_beam'].includes(other.catalogId);\\n" +
+"    const otherColumn = other.catalogId === 'concrete_column';\\n" +
+"    const otherFooting = ['pad_footing','strip_footing'].includes(other.catalogId);\\n" +
+"    if ((ownFooting && otherColumn) || (ownColumn && otherFooting)) {\\n" +
+"      const dx=other.position.x-position.x, dy=other.position.y-position.y; offer(other.position, Math.hypot(dx,dy));\\n" +
+"    }\\n" +
+"    if (ownBeam && otherColumn) {\\n" +
+"      for (const end of ends) offer({ x: end.x + other.position.x - end.x, y: end.y + other.position.y - end.y }, Math.hypot(end.x-other.position.x,end.y-other.position.y));\\n" +
+"    }\\n" +
+"    if (ownColumn && otherBeam) {\\n" +
+"      const a=other.rotation*Math.PI/180, vx=Math.sin(a), vy=Math.cos(a), len=otherSize.depth/2;\\n" +
+"      for (const sign of [-1,1]) { const end={x:other.position.x+vx*len*sign,y:other.position.y+vy*len*sign}; offer(end,Math.hypot(end.x-position.x,end.y-position.y)); }\\n" +
+"    }\\n" +
+"    if (ownBeam && otherBeam) {\\n" +
+"      const a=other.rotation*Math.PI/180, vx=Math.sin(a), vy=Math.cos(a), len=otherSize.depth/2;\\n" +
+"      const otherEnds=[{x:other.position.x-vx*len,y:other.position.y-vy*len},{x:other.position.x+vx*len,y:other.position.y+vy*len}];\\n" +
+"      for (const end of ends) for (const target of otherEnds) offer({x:position.x+target.x-end.x,y:position.y+target.y-end.y},Math.hypot(end.x-target.x,end.y-target.y));\\n" +
+"    }\\n" +
+"  }\\n" +
+"  return best?.point ?? position;\\n" +
+"}\\n\\n",
+"function pudimaxStructuralSnap");
+await replaceExact('src/lib/utils/viewerEditing.ts',
+"import { furnitureElevation } from './furnitureElevation';\\n",
+"import { furnitureElevation } from './furnitureElevation';\\nimport { getFurnitureSize } from './furnitureCatalog';\\n",
+"import { getFurnitureSize }");
+await replaceExact('src/lib/utils/viewerEditing.ts',
+"  return { ...item, rotation: result.rotation, ...(handle === 'move' ? { position: result.position } : {}) };",
+"  return { ...item, rotation: result.rotation, ...(handle === 'move' ? { position: pudimaxStructuralSnap(item, result.position, result.rotation, furniture) } : {}) };",
+"pudimaxStructuralSnap(item, result.position");
+
 console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, taxonomy, and a direct Rooms placement shelf.');
