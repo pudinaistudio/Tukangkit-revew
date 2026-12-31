@@ -237,8 +237,8 @@ await insertBefore('src/lib/utils/viewerEditing.ts',
 "  const angle = rotation * Math.PI / 180, ux = Math.sin(angle), uy = Math.cos(angle);\\n" +
 "  const half = (ownBeam ? own.depth : own.width) / 2;\\n" +
 "  const ends = ownBeam ? [{ x: position.x - ux*half, y: position.y - uy*half }, { x: position.x + ux*half, y: position.y + uy*half }] : [];\\n" +
-"  let best: { point: Point; distance: number } | null = null;\\n" +
-"  const offer = (point: Point, distance: number) => { if (distance <= 28 && (!best || distance < best.distance)) best = { point, distance }; };\\n" +
+"  const best: { value: { point: Point; distance: number } | null } = { value: null };\\n" +
+"  const offer = (point: Point, distance: number) => { if (distance <= 28 && (!best.value || distance < best.value.distance)) best.value = { point, distance }; };\\n" +
 "  for (const other of furniture) {\\n" +
 "    if (other.id === item.id || !structural.has(other.catalogId)) continue;\\n" +
 "    const otherSize = size(other), otherBeam = ['concrete_beam','sloof_beam','ring_beam'].includes(other.catalogId);\\n" +
@@ -260,7 +260,7 @@ await insertBefore('src/lib/utils/viewerEditing.ts',
 "      for (const end of ends) for (const target of otherEnds) offer({x:position.x+target.x-end.x,y:position.y+target.y-end.y},Math.hypot(end.x-target.x,end.y-target.y));\\n" +
 "    }\\n" +
 "  }\\n" +
-"  return best?.point ?? position;\\n" +
+"  return best.value ? best.value.point : position;\\n" +
 "}\\n\\n",
 "function pudimaxStructuralSnap");
 await replaceExact('src/lib/utils/viewerEditing.ts',
