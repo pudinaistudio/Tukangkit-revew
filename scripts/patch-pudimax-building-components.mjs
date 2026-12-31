@@ -1,13 +1,20 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 const root = process.cwd();
-async function patch(file, marker, insertion, guard) {
+async function insertBefore(file, marker, insertion, guard) {
   const full = path.join(root, file);
   const source = await readFile(full, 'utf8');
   if (source.includes(guard)) return;
   const at = source.indexOf(marker);
-  if (at < 0) throw new Error('PUDIMAX ARCH patch marker missing: ' + file + ' / ' + marker);
+  if (at < 0) throw new Error('PUDIMAX ARCH insert marker missing: ' + file + ' / ' + marker);
   await writeFile(full, source.slice(0, at) + insertion + source.slice(at));
+}
+async function replaceExact(file, from, to, guard) {
+  const full = path.join(root, file);
+  const source = await readFile(full, 'utf8');
+  if (source.includes(guard)) return;
+  if (!source.includes(from)) throw new Error('PUDIMAX ARCH replacement marker missing: ' + file + ' / ' + from);
+  await writeFile(full, source.replace(from, to));
 }
 const catalogAdd =
 "  // PUDIMAX ARCH — editable visual components; dimensions are not structural design values.\n" +
@@ -18,14 +25,14 @@ const catalogAdd =
 "  { id: 'pad_footing', name: 'Pondasi Telapak', category: 'Structures', icon: '▣', color: '#a1a1aa', width: 100, depth: 100, height: 45 },\n" +
 "  { id: 'strip_footing', name: 'Pondasi Menerus', category: 'Structures', icon: '▤', color: '#a1a1aa', width: 60, depth: 300, height: 45 },\n" +
 "  { id: 'concrete_slab', name: 'Pelat Beton', category: 'Structures', icon: '▱', color: '#9ca3af', width: 300, depth: 300, height: 12 },\n";
-await patch('src/lib/utils/furnitureCatalog.ts',
+await insertBefore('src/lib/utils/furnitureCatalog.ts',
 "  { id: 'raised_bed', name: 'Raised Bed', category: 'Structures', icon: '🌱', color: '#7B5B3A', width: 180, depth: 90, height: 40 },\n",
 catalogAdd, "id: 'concrete_column'");
-await patch('src/lib/utils/objectTaxonomy.ts',
+await replaceExact('src/lib/utils/objectTaxonomy.ts',
 "    'garage_door_single', 'garage_door_double', ...planters] },\n",
 "    'garage_door_single', 'garage_door_double', ...planters, 'concrete_column', 'concrete_beam', 'sloof_beam', 'ring_beam', 'pad_footing', 'strip_footing', 'concrete_slab'] },\n",
 "'concrete_column'");
-await patch('src/lib/utils/objectTaxonomy.ts',
+await insertBefore('src/lib/utils/objectTaxonomy.ts',
 "  { id: 'pool', label: 'catalogCategories.poolSpa', furniture: [...pools, 'lounger', 'umbrella', 'deck_patio'] },\n",
 "  { id: 'building-components', label: 'catalogCategories.structures', furniture: ['concrete_column', 'concrete_beam', 'sloof_beam', 'ring_beam', 'pad_footing', 'strip_footing', 'concrete_slab'] },\n",
 "'building-components'");
@@ -35,7 +42,7 @@ const modelCases =
 "    case 'pad_footing':\n      createBuildingComponent(group, w, d, h, color, 'pad');\n      break;\n" +
 "    case 'strip_footing':\n      createBuildingComponent(group, w, d, h, color, 'strip');\n      break;\n" +
 "    case 'concrete_slab':\n      createBuildingComponent(group, w, d, h, color, 'slab');\n      break;\n";
-await patch('src/lib/utils/furnitureModels3d.ts', "    default:\n      // Fallback to simple box\n", modelCases, "createBuildingComponent(group, w, d, h, color, 'column')");
+await insertBefore('src/lib/utils/furnitureModels3d.ts', "    default:\n      // Fallback to simple box\n", modelCases, "createBuildingComponent(group, w, d, h, color, 'column')");
 const modelHelper =
 "// PUDIMAX ARCH structural primitives: light procedural geometry, no external model downloads.\n" +
 "function createBuildingComponent(group: THREE.Group, w: number, d: number, h: number, color: string, kind: 'column' | 'beam' | 'pad' | 'strip' | 'slab'): void {\n" +
@@ -51,18 +58,27 @@ const modelHelper =
 "  else if (kind === 'strip') { add(w, h * 0.42, d, h * 0.21); add(w * 0.62, h * 0.58, d * 0.96, h * 0.71, edge); }\n" +
 "  else { add(w, h, d, h * 0.5); add(w * 0.94, Math.max(0.2, h * 0.08), d * 0.94, h * 0.54, edge); }\n" +
 "}\n\n";
-await patch('src/lib/utils/furnitureModels3d.ts', "// Living Room furniture\n", modelHelper, "function createBuildingComponent");
+await insertBefore('src/lib/utils/furnitureModels3d.ts', "// Living Room furniture\n", modelHelper, "function createBuildingComponent");
 const iconHelpers =
 "const drawStructuralColumn: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.strokeRect(-w*0.25, -d*0.25, w*0.5, d*0.5); };\n" +
 "const drawStructuralBeam: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.beginPath(); ctx.moveTo(-w*0.35, 0); ctx.lineTo(w*0.35, 0); ctx.stroke(); };\n" +
 "const drawPadFooting: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.strokeRect(-w*0.3, -d*0.3, w*0.6, d*0.6); ctx.strokeRect(-w*0.12, -d*0.12, w*0.24, d*0.24); };\n" +
 "const drawStripFooting: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.beginPath(); ctx.moveTo(-w*0.28, -d*0.45); ctx.lineTo(-w*0.28, d*0.45); ctx.moveTo(w*0.28, -d*0.45); ctx.lineTo(w*0.28, d*0.45); ctx.stroke(); };\n" +
 "const drawConcreteSlab: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.beginPath(); ctx.moveTo(-w*0.4, 0); ctx.lineTo(w*0.4, 0); ctx.moveTo(0, -d*0.4); ctx.lineTo(0, d*0.4); ctx.stroke(); };\n\n";
-await patch('src/lib/utils/furnitureIcons.ts', "/** Registry mapping catalogId → custom draw function */\n", iconHelpers, "const drawStructuralColumn");
-await patch('src/lib/utils/furnitureIcons.ts', "  sofa: drawSofa,\n",
-"  concrete_column: drawStructuralColumn,\n  concrete_beam: drawStructuralBeam,\n  sloof_beam: drawStructuralBeam,\n  ring_beam: drawStructuralBeam,\n  pad_footing: drawPadFooting,\n  strip_footing: drawStripFooting,\n  concrete_slab: drawConcreteSlab,\n  sofa: drawSofa,\n",
+await insertBefore('src/lib/utils/furnitureIcons.ts', "/** Registry mapping catalogId → custom draw function */\n", iconHelpers, "const drawStructuralColumn");
+await insertBefore('src/lib/utils/furnitureIcons.ts', "  sofa: drawSofa,\n",
+"  concrete_column: drawStructuralColumn,\n  concrete_beam: drawStructuralBeam,\n  sloof_beam: drawStructuralBeam,\n  ring_beam: drawStructuralBeam,\n  pad_footing: drawPadFooting,\n  strip_footing: drawStripFooting,\n  concrete_slab: drawConcreteSlab,\n",
 "  concrete_column: drawStructuralColumn,");
-await patch('tests/set-objects.test.ts', "expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(196);", "expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);", "toHaveLength(203)");
-await patch('tests/set-objects.test.ts', "expect(furnitureCatalog).toHaveLength(262);", "expect(furnitureCatalog).toHaveLength(269);", "toHaveLength(269)");
-await patch('tests/object-taxonomy.test.ts', "expect(idsOf('general')).toHaveLength(196);", "expect(idsOf('general')).toHaveLength(203);", "toHaveLength(203)");
-console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural geometry, and catalog taxonomy.');
+await replaceExact('tests/set-objects.test.ts',
+"expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(196);",
+"expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);",
+"toHaveLength(203)");
+await replaceExact('tests/set-objects.test.ts',
+"expect(furnitureCatalog).toHaveLength(262);",
+"expect(furnitureCatalog).toHaveLength(269);",
+"toHaveLength(269)");
+await replaceExact('tests/object-taxonomy.test.ts',
+"expect(idsOf('general')).toHaveLength(196);",
+"expect(idsOf('general')).toHaveLength(203);",
+"toHaveLength(203)");
+console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, and taxonomy.');
