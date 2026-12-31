@@ -157,7 +157,8 @@ jobs:
             await buildEditMode.click();
             await expect(lookSwitch).toHaveAttribute('aria-checked', 'true');
             // Look mode hides editing panels by design. Return to Edit with the always-visible toolbar switch.
-            await lookSwitch.click();
+            await lookSwitch.focus();
+            await page.keyboard.press('Space');
             await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
             await expect(buildDrawer.locator('[data-tk-build-edit-mode]')).toBeVisible();
             await expect(buildDrawer.locator('[data-tk-build-edit-mode]')).toContainText('Mode lihat');
