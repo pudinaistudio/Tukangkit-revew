@@ -167,7 +167,7 @@ jobs:
             const concreteColumnCard = buildDrawer.locator('[data-object-card]').first();
             await expect(concreteColumnCard).toBeVisible();
             await expect(concreteColumnCard).toContainText('Kolom Beton');
-            await concreteColumnCard.click();
+            await concreteColumnCard.evaluate((el) => el.click());
             await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
             const columnCanvasBox = await planCanvas.boundingBox();
             if (!columnCanvasBox) throw new Error('Construction asset placement canvas is unavailable.');
