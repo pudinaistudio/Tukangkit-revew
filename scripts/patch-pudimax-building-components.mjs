@@ -50,45 +50,46 @@ const modelCases =
 "    case 'strip_footing':\n      createBuildingComponent(group, w, d, h, color, 'strip');\n      break;\n" +
 "    case 'concrete_slab':\n      createBuildingComponent(group, w, d, h, color, 'slab');\n      break;\n";
 await insertBefore('src/lib/utils/furnitureModels3d.ts', "    default:\n      // Fallback to simple box\n", modelCases, "createBuildingComponent(group, w, d, h, color, 'column')");
-const modelHelper =
-"// PUDIMAX ARCH structural primitives: light procedural geometry, no external model downloads.\n" +
-"function createBuildingComponent(group: THREE.Group, w: number, d: number, h: number, color: string, kind: 'column' | 'beam' | 'pad' | 'strip' | 'slab'): void {\n" +
-"  const concrete = createMaterial(color, 0.92, 0);\n" +
-"  const edge = createMaterial('#737b83', 0.9, 0);\n" +
-"  const add = (sx: number, sy: number, sz: number, y: number, material = concrete) => {\n" +
-"    const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.1, sx), Math.max(0.1, sy), Math.max(0.1, sz)), material);\n" +
-"    mesh.position.set(0, y, 0); group.add(mesh);\n" +
-"  };\n" +
-"  if (kind === 'column') { add(w * 0.82, h * 0.88, d * 0.82, h * 0.5); add(w, h * 0.06, d, h * 0.03, edge); add(w, h * 0.06, d, h * 0.97, edge); }\n" +
-"  else if (kind === 'beam') { add(w, h, d, h * 0.5); add(w * 0.9, Math.max(0.5, h * 0.035), d * 0.96, h * 0.5, edge); }\n" +
-"  else if (kind === 'pad') { add(w, h * 0.28, d, h * 0.14); add(w * 0.38, h * 0.72, d * 0.38, h * 0.64, edge); }\n" +
-"  else if (kind === 'strip') {\\n" +
-"    // Batu Pondasi: irregular river stones in a compact rectangular masonry bed.\\n" +
-"    const stonePalette = ['#77766f', '#8b8980', '#a19b8d', '#686d6b', '#aaa18f', '#817b70'];\\n" +
-"    const across = Math.max(2, Math.ceil(w / 22));\\n" +
-"    const along = Math.max(4, Math.ceil(d / 28));\\n" +
-"    const courses = 3;\\n" +
-"    const cellW = w / across;\\n" +
-"    const cellD = d / along;\\n" +
-"    const courseH = h / courses;\\n" +
-"    for (let course = 0; course < courses; course++) {\\n" +
-"      for (let row = 0; row < along; row++) {\\n" +
-"        for (let col = 0; col < across; col++) {\\n" +
-"          const seed = (course * 37 + row * 17 + col * 13) % 11;\\n" +
-"          const jitterX = ((seed % 3) - 1) * cellW * 0.07;\\n" +
-"          const jitterZ = (((seed * 3) % 3) - 1) * cellD * 0.07;\\n" +
-"          const stoneMaterial = createMaterial(stonePalette[(seed + row + col) % stonePalette.length], 0.96, 0);\\n" +
-"          const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), stoneMaterial);\\n" +
-"          stone.scale.set(cellW * (0.49 + (seed % 3) * 0.035), courseH * 0.62, cellD * (0.47 + ((seed + 1) % 3) * 0.035));\\n" +
-"          stone.position.set(-w / 2 + cellW * (col + 0.5) + jitterX, courseH * (course + 0.5), -d / 2 + cellD * (row + 0.5) + jitterZ);\\n" +
-"          stone.rotation.set((seed % 4) * 0.08, (seed % 7) * 0.19, ((seed % 3) - 1) * 0.09);\\n" +
-"          group.add(stone);\\n" +
-"        }\\n" +
-"      }\\n" +
-"    }\\n" +
-"  }\\n"
-"  else { add(w, h, d, h * 0.5); add(w * 0.94, Math.max(0.2, h * 0.08), d * 0.94, h * 0.54, edge); }\n" +
-"}\n\n";
+const modelHelper = `// PUDIMAX ARCH structural primitives: light procedural geometry, no external model downloads.
+function createBuildingComponent(group: THREE.Group, w: number, d: number, h: number, color: string, kind: 'column' | 'beam' | 'pad' | 'strip' | 'slab'): void {
+  const concrete = createMaterial(color, 0.92, 0);
+  const edge = createMaterial('#737b83', 0.9, 0);
+  const add = (sx: number, sy: number, sz: number, y: number, material = concrete) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.1, sx), Math.max(0.1, sy), Math.max(0.1, sz)), material);
+    mesh.position.set(0, y, 0); group.add(mesh);
+  };
+  if (kind === 'column') { add(w * 0.82, h * 0.88, d * 0.82, h * 0.5); add(w, h * 0.06, d, h * 0.03, edge); add(w, h * 0.06, d, h * 0.97, edge); }
+  else if (kind === 'beam') { add(w, h, d, h * 0.5); add(w * 0.9, Math.max(0.5, h * 0.035), d * 0.96, h * 0.5, edge); }
+  else if (kind === 'pad') { add(w, h * 0.28, d, h * 0.14); add(w * 0.38, h * 0.72, d * 0.38, h * 0.64, edge); }
+  else if (kind === 'strip') {
+    // Batu Pondasi: irregular river stones in a compact rectangular masonry bed.
+    const stonePalette = ['#77766f', '#8b8980', '#a19b8d', '#686d6b', '#aaa18f', '#817b70'];
+    const across = Math.max(2, Math.ceil(w / 22));
+    const along = Math.max(4, Math.ceil(d / 28));
+    const courses = 3;
+    const cellW = w / across;
+    const cellD = d / along;
+    const courseH = h / courses;
+    for (let course = 0; course < courses; course++) {
+      for (let row = 0; row < along; row++) {
+        for (let col = 0; col < across; col++) {
+          const seed = (course * 37 + row * 17 + col * 13) % 11;
+          const jitterX = ((seed % 3) - 1) * cellW * 0.07;
+          const jitterZ = (((seed * 3) % 3) - 1) * cellD * 0.07;
+          const stoneMaterial = createMaterial(stonePalette[(seed + row + col) % stonePalette.length], 0.96, 0);
+          const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), stoneMaterial);
+          stone.scale.set(cellW * (0.49 + (seed % 3) * 0.035), courseH * 0.62, cellD * (0.47 + ((seed + 1) % 3) * 0.035));
+          stone.position.set(-w / 2 + cellW * (col + 0.5) + jitterX, courseH * (course + 0.5), -d / 2 + cellD * (row + 0.5) + jitterZ);
+          stone.rotation.set((seed % 4) * 0.08, (seed % 7) * 0.19, ((seed % 3) - 1) * 0.09);
+          group.add(stone);
+        }
+      }
+    }
+  }
+  else { add(w, h, d, h * 0.5); add(w * 0.94, Math.max(0.2, h * 0.08), d * 0.94, h * 0.54, edge); }
+}
+
+`;
 await insertBefore('src/lib/utils/furnitureModels3d.ts', "// Living Room furniture\n", modelHelper, "function createBuildingComponent");
 const iconHelpers =
 "const drawStructuralColumn: DrawFn = (ctx, w, d) => { ctx.fillRect(-w/2, -d/2, w, d); ctx.strokeRect(-w/2, -d/2, w, d); ctx.strokeRect(-w*0.25, -d*0.25, w*0.5, d*0.5); };\n" +
