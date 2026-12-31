@@ -2944,7 +2944,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
      });
    }
  });
- window.addEventListener('tukangkit:account-ready',function(){if(editorReady&&!editorLoaded)void prepareEditor().catch(function(e){status(typeof e==='string'?e:'Proyek akun belum dapat dimuat.');});else if(editorLoaded&&!currentPlanProjectId)status('Akun aktif. Denah yang sedang terbuka tetap aman; tekan Simpan di editor untuk mulai menyinkronkannya ke akun.');});
+ window.addEventListener('tukangkit:account-ready',function(){if(editorReady&&!editorLoaded)void prepareEditor().catch(function(e){status(typeof e==='string'?e:'Proyek akun belum dapat dimuat.');});else if(editorLoaded&&!currentPlanProjectId)status('Akun aktif. Denah yang sedang terbuka tetap aman; tekan Selesai/Done di editor agar denah saat ini mulai disinkronkan ke akun.');});
  var projectList=document.getElementById('plist');
  if(projectList)projectList.addEventListener('click',function(event){
    var button=event.target.closest('[data-open-editor]');
