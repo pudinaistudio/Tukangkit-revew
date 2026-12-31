@@ -144,8 +144,8 @@ function metadataParts(a,instances){
  }else if(code==='TUL-TELAPAK-001'&&w>0&&Number(d.depth)>0&&h>0){
   var fw=w,fd=Number(d.depth),fh=h,fc=Number(d.cover)||.04,fdia=Number(d.barDiameter)||.012,fx=Math.max(.08,Number(d.spacingX)||.15),fy=Math.max(.08,Number(d.spacingY)||.15);
   var fz=z+Math.min(fh*.28,Math.max(fc,fdia*2)),fminX=x-fw/2+fc,fmaxX=x+fw/2-fc,fminZ=y-fd/2+fc,fmaxZ=y+fd/2-fc;
-  for(var bx=fminX;bx<=fmaxX+.0001;bx+=fx)add(fd-2*fc,fdia,fdia,x,z+fz,y,0x536f87,'footing-mat-bar-x','rod');
-  for(var by=fminZ;by<=fmaxZ+.0001;by+=fy)add(fdia,fdia,fw-2*fc,x,z+fz,by,0x536f87,'footing-mat-bar-y','rod');
+  for(var by=fminZ;by<=fmaxZ+.0001;by+=fy)add(fw-2*fc,fdia,fdia,x,z+fz,by,0x536f87,'footing-mat-bar-x','rod');
+  for(var bx=fminX;bx<=fmaxX+.0001;bx+=fx)add(fdia,fdia,fd-2*fc,bx,z+fz,y,0x536f87,'footing-mat-bar-y','rod');
   var starterCount=4,starterLen=Math.max(.2,Math.min(fh*.8,.7));
   for(var fsx of [-1,1])for(var fsy of [-1,1])add(fdia,starterLen,fdia,x+fsx*Math.min(fw*.16,fw/2-fc),z+fz+starterLen/2,y+fsy*Math.min(fd*.16,fd/2-fc),0x536f87,'column-starter-bar','rod');
  }else if(code==='TUL-KOLOM-001'&&w>0&&Number(d.depth)>0&&h>0){
