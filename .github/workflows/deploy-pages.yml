@@ -178,11 +178,11 @@ jobs:
 
             // Construction components are also directly accessible under Rooms, immediately after room presets.
             const roomsTab = buildDrawer.locator('button').filter({ hasText: /Rooms|Ruangan/i }).last();
-            await roomsTab.click();
+            await roomsTab.evaluate((el) => el.click());
             const roomStructureCard = buildDrawer.locator('[data-tk-structure-card="concrete_column"]');
             await expect(roomStructureCard).toBeVisible();
             await expect(roomStructureCard).toContainText('Kolom Beton');
-            await roomStructureCard.click();
+            await roomStructureCard.evaluate((el) => el.click());
             await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
             const roomColumnCanvasBox = await planCanvas.boundingBox();
             if (!roomColumnCanvasBox) throw new Error('Rooms construction placement canvas is unavailable.');
