@@ -149,4 +149,18 @@ for (const [language, names] of Object.entries(structuralNames)) {
   await writeFile(file, JSON.stringify(dictionary, null, 2) + '\n');
 }
 
+// A malformed or not-yet-translated dynamic catalog label must not crash the entire Objects panel.
+const i18nFile = path.join(root, 'src/lib/i18n/index.ts');
+let i18nSource = await readFile(i18nFile, 'utf8');
+const unsafeTranslate = `  return (packs[language]?.dictionary[key] ?? en[key]).replace(/\\{(\\w+)\\}/g, (token, name) =>
+    Object.hasOwn(variables, name) ? String(variables[name]) : token);`;
+const safeTranslate = `  const template = typeof key === 'string' ? (packs[language]?.dictionary[key] ?? en[key]) : undefined;
+  const safeTemplate = typeof template === 'string' ? template : (typeof key === 'string' ? key : '');
+  return safeTemplate.replace(/\\{(\\w+)\\}/g, (token, name) =>
+    Object.hasOwn(variables, name) ? String(variables[name]) : token);`;
+if (!i18nSource.includes(safeTranslate)) {
+  if (!i18nSource.includes(unsafeTranslate)) throw new Error('PUDIMAX ARCH safe translation fallback marker missing');
+  i18nSource = i18nSource.replace(unsafeTranslate, safeTranslate);
+  await writeFile(i18nFile, i18nSource);
+}
 console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, taxonomy, and a direct Rooms placement shelf.');
