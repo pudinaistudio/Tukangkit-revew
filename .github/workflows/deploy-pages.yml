@@ -59,7 +59,7 @@ jobs:
         run: |
           npm run build
           npx playwright install chromium
-          npm run test:browser -- tests/browser/project-opening.spec.ts --project=chromium --grep "same-ID imports preserve pending edits and reopen as separate copies at 390px"
+          npm run test:browser -- tests/browser/project-opening.spec.ts tests/browser/furniture-handle-resize-properties.spec.ts tests/browser/rotated-furniture-placement.spec.ts --project=chromium --grep "same-ID imports preserve pending edits and reopen as separate copies at 390px|Properties width follows an edge-handle resize|furniture placement at"
       - name: Verify the two-storey template is present
         working-directory: vendor/openplan3d-upstream
         run: |
