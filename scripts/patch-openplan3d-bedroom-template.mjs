@@ -491,6 +491,7 @@ if (!projectNavBuildPanel.includes('data-pudimax-project-nav-moved')) {
           <a
             data-pudimax-project-nav-moved
             href={resolve('/')}
+            aria-label="Back to Projects"
             title={$t('projectToolbar.back')}
             class="mb-2 flex min-h-10 w-full items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
           >
