@@ -151,7 +151,7 @@ for(const [code,dimensions,roles] of [
  ['BET-KURUS-001',{width:1.4,depth:1.4,height:.05},['lean-concrete-layer','lean-concrete-top-face']],
  ['POND-CAKAR-001',{width:1.2,depth:1.2,height:.35},['footing-concrete-pad','footing-pedestal']],
  ['URUG-TANAH-001',{width:2,depth:.2,height:2},['backfill-compacted-layer-1','backfill-compacted-layer-2']],
- ['POND-BATU-001',{width:.6,depth:.6,height:.6},['stone-footing-course-1','stone-footing-course-3']]
+ ['POND-BATU-001',{length:3,width:.6,height:.6},['stone-kali-lapisan-1','stone-kali-lapisan-3']]
 ]){
  const modelParts=parts({code,dimensions,position:{x:1,y:1,z:-1}});
  for(const role of roles)assert.ok(modelParts.some(x=>x.role===role),code+' must include '+role);
