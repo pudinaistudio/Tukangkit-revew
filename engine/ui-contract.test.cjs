@@ -8,6 +8,12 @@ const html = fs.readFileSync('index.html', 'utf8');
 assert.ok(html.includes('id="denah3d-baru"'), 'Workspace 2D/3D utama harus tersedia.');
 assert.ok(html.includes('Editor Denah 2D dan 3D PUDIMAX ARCH'), 'Iframe editor harus memiliki judul aksesibel.');
 assert.ok(html.includes('src="./denah3d-engine/'), 'Workspace harus memuat hasil build editor OpenPlan3D yang terisolasi.');
+assert.ok(html.includes('?embed=1&'), 'Editor harus memakai kanal embed resmi untuk sinkronisasi host.');
+assert.ok(html.includes("event.origin!==location.origin") && html.includes('event.source!==frame.contentWindow'), 'Pesan editor harus memeriksa origin dan sumber iframe.');
+assert.ok(html.includes("kind:'load'") && html.includes("kind==='changed'"), 'Editor harus mendukung pemuatan dan sinkronisasi proyek.');
+assert.ok(html.includes('openPlan3D:project'), 'Denah editor harus disimpan di data proyek akun tanpa menimpa data lama.');
+assert.ok(html.includes('data-open-editor='), 'Daftar proyek harus menyediakan aksi membuka denah di editor.');
+assert.ok(html.includes('tk_openplan3d_project'), 'Proyek terakhir harus dapat dipulihkan setelah halaman dibuka kembali.');
 assert.ok(!html.includes('id="planEditor"') && !html.includes('planCanvas') && !html.includes('openPlanEditor'), 'Editor kanvas lama harus tetap tidak tersedia.');
 assert.ok(html.includes("show('denah3d-baru')"), 'Tombol utama harus membuka editor 2D/3D baru.');
 
