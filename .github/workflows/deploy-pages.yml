@@ -152,7 +152,22 @@ jobs:
             await expect(editorFrame.locator('[data-tukangkit-open-assets]')).toHaveCount(0);
             await referenceAsset.click();
             await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
-            console.log('PASS: Native openPlan3D Objects catalog loads and arms an asset in edit mode.');
+            // Place the armed asset onto the actual 2D canvas and verify placement mode ends.
+            const planCanvas = editorFrame.locator('canvas').first();
+            const canvasBox = await planCanvas.boundingBox();
+            if (!canvasBox || canvasBox.width < 120 || canvasBox.height < 120) throw new Error('The 2D plan canvas is not large enough to place an asset.');
+            await editorFrame.mouse.click(canvasBox.x + canvasBox.width * 0.52, canvasBox.y + canvasBox.height * 0.52);
+            await expect(editorFrame.getByText(/Placing:/i)).toHaveCount(0, { timeout: 10000 });
+            console.log('PASS: Native Objects asset can be placed on the 2D canvas.');
+
+            // Switch to 3D and back to 2D to guard the shared editor mode workflow.
+            await page.getByRole('button', { name: '3D', exact: true }).click();
+            await page.waitForTimeout(500);
+            await expect(editorFrame.locator('canvas').first()).toBeVisible();
+            await page.getByRole('button', { name: '2D', exact: true }).click();
+            await page.waitForTimeout(300);
+            await expect(editorFrame.locator('canvas').first()).toBeVisible();
+            console.log('PASS: Editor switches from 2D to 3D and back after placing an asset.');
 
             if (failures.length) throw new Error(failures.join('\\n'));
             console.log('PASS: Mesin Baru editor loaded, canvas visible, and no browser/network errors.');
