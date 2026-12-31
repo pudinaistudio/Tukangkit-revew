@@ -916,15 +916,3 @@ patch('src/app.css', (source) => {
     ''
   ].join('\n');
 });
-
-
-// Ensure the editor uses openPlan3D's native Objects catalog only.
-// Remove the former host-picker shortcut if an earlier patch left it in the upstream source.
-patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
-  const start = source.indexOf('        <button\\n          type="button"\\n          data-tukangkit-open-assets');
-  if (start < 0) return source;
-  const endMarker = '        </button>\\n';
-  const end = source.indexOf(endMarker, start);
-  if (end < 0) throw new Error('Legacy host asset button closing tag not found');
-  return source.slice(0, start) + source.slice(end + endMarker.length);
-});
