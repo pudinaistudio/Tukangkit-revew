@@ -270,8 +270,27 @@ await insertBefore('src/lib/utils/viewerEditing.ts',
 "    const otherSize = size(other), otherBeam = ['concrete_beam','sloof_beam','ring_beam'].includes(other.catalogId);\n" +
 "    const otherColumn = other.catalogId === 'concrete_column';\n" +
 "    const otherFooting = ['pad_footing','strip_footing'].includes(other.catalogId);\n" +
-"    if ((ownFooting && otherColumn) || (ownColumn && otherFooting)) {\n" +
-"      const dx=other.position.x-position.x, dy=other.position.y-position.y; offer(other.position, Math.hypot(dx,dy));\n" +
+"    if (ownFooting && otherColumn) {\n" +
+"      if (item.catalogId === 'pad_footing') {\n" +
+"        const dx=other.position.x-position.x, dy=other.position.y-position.y;\n" +
+"        offer(other.position, Math.hypot(dx,dy));\n" +
+"      } else {\n" +
+"        // A strip footing is a continuous run: align its centerline to the column, not its midpoint.\n" +
+"        const a=rotation*Math.PI/180, vx=Math.sin(a), vy=Math.cos(a);\n" +
+"        const along=(other.position.x-position.x)*vx+(other.position.y-position.y)*vy;\n" +
+"        const nearest={x:position.x+vx*along,y:position.y+vy*along};\n" +
+"        offer({x:position.x+other.position.x-nearest.x,y:position.y+other.position.y-nearest.y},Math.hypot(nearest.x-other.position.x,nearest.y-other.position.y));\n" +
+"      }\n" +
+"    }\n" +
+"    if (ownColumn && otherFooting) {\n" +
+"      if (other.catalogId === 'pad_footing') {\n" +
+"        const dx=other.position.x-position.x, dy=other.position.y-position.y; offer(other.position, Math.hypot(dx,dy));\n" +
+"      } else {\n" +
+"        const a=other.rotation*Math.PI/180, vx=Math.sin(a), vy=Math.cos(a);\n" +
+"        const along=(position.x-other.position.x)*vx+(position.y-other.position.y)*vy;\n" +
+"        const nearest={x:other.position.x+vx*along,y:other.position.y+vy*along};\n" +
+"        offer(nearest,Math.hypot(nearest.x-position.x,nearest.y-position.y));\n" +
+"      }\n" +
 "    }\n" +
 "    if (ownBeam && otherColumn) {\n" +
 "      for (const end of ends) offer({ x: position.x + other.position.x - end.x, y: position.y + other.position.y - end.y }, Math.hypot(end.x-other.position.x,end.y-other.position.y));\n" +
