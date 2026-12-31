@@ -38,4 +38,19 @@ if (!source.includes('data-tk-open-assets')) {
 }
 
 await writeFile(file, source);
-console.log('BUILD now opens the native asset catalog from an Aset shortcut below Draw Wall; Look/Edit remains in the persistent toolbar.');
+
+// GitHub Pages serves the editor as a static SPA fallback, not as a server route.
+// A client-side SvelteKit goto('/editor') requests route data that the static host
+// cannot provide; load the fallback document directly so the editor boots at its URL.
+const libraryPage = path.join(process.cwd(), 'src/routes/+page.svelte');
+let librarySource = await readFile(libraryPage, 'utf8');
+const clientNavigation = "      goto(resolve(`/editor?id=${encodeURIComponent(project.id)}`));";
+const staticNavigation = "      window.location.assign(resolve(`/editor?id=${encodeURIComponent(project.id)}`));";
+if (!librarySource.includes(staticNavigation)) {
+  if (!librarySource.includes(clientNavigation)) {
+    throw new Error('PUDIMAX ARCH static editor navigation marker missing in src/routes/+page.svelte');
+  }
+  librarySource = librarySource.replace(clientNavigation, staticNavigation);
+  await writeFile(libraryPage, librarySource);
+}
+console.log('BUILD keeps the native asset drawer and loads the editor through the GitHub Pages static fallback.');
