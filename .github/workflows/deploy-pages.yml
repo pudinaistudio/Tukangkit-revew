@@ -148,12 +148,14 @@ jobs:
             // The Build panel must expose the same shared Look/Edit mode directly below Import Tampilan.
             const lookSwitch = editorFrame.getByRole('switch', { name: 'Look: view only' });
             await expect(lookSwitch).toBeVisible();
-            await expect(lookSwitch).toHaveAttribute('aria-checked', 'true');
+            // The upstream editor starts in Edit (aria-checked=false); the panel control must switch it to Look.
+            await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
             const buildDrawer = editorFrame.locator('[data-tk-build-drawer]');
             const buildEditMode = buildDrawer.locator('[data-tk-build-edit-mode]');
             await expect(buildEditMode).toBeVisible();
             await buildEditMode.click();
-            await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
+            await expect(lookSwitch).toHaveAttribute('aria-checked', 'true');
+            await expect(buildDrawer.locator('[data-tk-build-edit-mode]')).toContainText('Enable editing');
             // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
             const objectsTab = buildDrawer.locator('button').filter({ hasText: /Objects|Objek/i }).last();
             await expect(objectsTab).toBeVisible();
