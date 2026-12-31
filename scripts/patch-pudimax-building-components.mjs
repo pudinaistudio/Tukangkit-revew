@@ -421,7 +421,7 @@ await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
     "    <!-- PUDIMAX ARCH: elevation datum and ground visibility -->\n" +
     "    <button type=\"button\" data-testid=\"pudimax-elevation-toggle\" onclick={togglePudimaxElevationMarkers}\n" +
     "      class=\"p-2 rounded-lg transition-colors {pudimaxElevationMarkersVisible ? 'bg-emerald-700 text-white ring-2 ring-emerald-300' : 'bg-black/70 text-white hover:bg-black/80'}\"\n" +
-    "      title={pudimaxElevationMarkersVisible ? 'Sembunyikan patokan elevasi dan tanah' : 'Tampilkan patokan elevasi dan tanah'}\"\n" +
+    "      title={pudimaxElevationMarkersVisible ? 'Sembunyikan patokan elevasi dan tanah' : 'Tampilkan patokan elevasi dan tanah'}\n" +
     "      aria-label=\"Tampilkan atau sembunyikan patokan elevasi\" aria-pressed={pudimaxElevationMarkersVisible}>\n" +
     "      <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">\n" +
     "        <path d=\"M3 6h18M3 12h18M3 18h18M7 3v18M17 3v18\"/><path d=\"M10 9l2 3 2-3\"/>\n" +
