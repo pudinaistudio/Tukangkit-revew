@@ -822,8 +822,8 @@ const fmt=n=>isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:2}):'�
 (function(){
 var preview=document.getElementById('assetWorkshopPreview'),build=document.getElementById('assetRoomBuild'),canvas=document.getElementById('assetWorkshopCanvas'),status=document.getElementById('assetWorkshopStatus'),threeCanvas=document.getElementById('asset3DCanvas'),threeStatus=document.getElementById('asset3DStatus'),componentList=document.getElementById('asset3DComponents'),componentDetail=document.getElementById('asset3DDetail'),roomSummary=document.getElementById('asset3DRoomSummary'),viewer=null,cutaway=false,selectedAssetId=null;
 if(!canvas||!status||!window.TukangKitAssetWorkshop||!window.TukangKitAssetAssembly)return;
-var activeInstances=[],activeWarnings=[],activeLabel='',activeView='top';
-window.TukangKitAssetEditorBridge={getInstances:function(){return activeInstances.slice();},setInstances:function(v){activeInstances=v;},getLocalWorkspaceState:function(){var input=document.getElementById('assetRabProjectName');return {assets:activeInstances.slice(),assetRab:JSON.parse(JSON.stringify(assetRabSelections||{})),assetRabProjectName:input?input.value.trim():''};},restoreLocalWorkspace:function(state){state=state||{};if(Array.isArray(state.assets))activeInstances=state.assets;if(state.assetRab&&typeof state.assetRab==='object'&&!Array.isArray(state.assetRab))assetRabSelections=JSON.parse(JSON.stringify(state.assetRab));var input=document.getElementById('assetRabProjectName');if(input&&typeof state.assetRabProjectName==='string')input.value=state.assetRabProjectName;assetRabLoadedProject=input?input.value.trim():'';selectedAssetId=null;renderComponentList();renderAssetRab(activeInstances);if(viewer){viewer.load(activeInstances);viewer.select(null);}renderView(activeView);},getSelectedId:function(){return selectedAssetId;},setSelectedId:function(v){selectedAssetId=v;},refresh:function(){renderComponentList();var picked=activeInstances.find(function(x){return x.id===selectedAssetId;});if(picked)renderComponentDetail(picked);else {if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';var sizeEditor=document.getElementById('asset3DSizeEditor');if(sizeEditor)sizeEditor.replaceChildren();}renderAssetRab(activeInstances);if(viewer){viewer.load(activeInstances);viewer.select(selectedAssetId);}renderView(activeView);}};
+var activeInstances=[],activeConnections=[],activeWarnings=[],activeLabel='',activeView='top';
+window.TukangKitAssetEditorBridge={getInstances:function(){return activeInstances.slice();},setInstances:function(v){activeInstances=v;},getLocalWorkspaceState:function(){var input=document.getElementById('assetRabProjectName');return {assets:activeInstances.slice(),connections:activeConnections.slice(),assetRab:JSON.parse(JSON.stringify(assetRabSelections||{})),assetRabProjectName:input?input.value.trim():''};},restoreLocalWorkspace:function(state){state=state||{};if(Array.isArray(state.assets))activeInstances=state.assets;if(Array.isArray(state.connections))activeConnections=state.connections;if(state.assetRab&&typeof state.assetRab==='object'&&!Array.isArray(state.assetRab))assetRabSelections=JSON.parse(JSON.stringify(state.assetRab));var input=document.getElementById('assetRabProjectName');if(input&&typeof state.assetRabProjectName==='string')input.value=state.assetRabProjectName;assetRabLoadedProject=input?input.value.trim():'';selectedAssetId=null;renderComponentList();renderAssetRab(activeInstances);if(viewer){viewer.load(activeInstances);viewer.select(null);}renderView(activeView);},getSelectedId:function(){return selectedAssetId;},setSelectedId:function(v){selectedAssetId=v;},refresh:function(){renderComponentList();var picked=activeInstances.find(function(x){return x.id===selectedAssetId;});if(picked)renderComponentDetail(picked);else {if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';var sizeEditor=document.getElementById('asset3DSizeEditor');if(sizeEditor)sizeEditor.replaceChildren();}renderAssetRab(activeInstances);if(viewer){viewer.load(activeInstances);viewer.select(selectedAssetId);}renderView(activeView);}};
 var viewNames={iso:'3D isometrik',top:'tampak atas',front:'tampak depan',side:'tampak samping',inside:'tampilan dalam'};
 function renderView(view){
  if(!activeInstances.length){status.textContent='Buat ruangan uji atau tampilkan aset terlebih dahulu.';return;}
@@ -855,7 +855,40 @@ function renderComponentDetail(asset){
  if(meta&&meta.parts.length)html+='<p><b>Bagian/komponen (daftar spesifikasi; tidak semuanya sudah menjadi model 3D terpisah):</b></p><ul>'+meta.parts.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
  if(meta&&meta.requiredData.length)html+='<p><b>Data yang masih perlu dilengkapi:</b> '+meta.requiredData.join(', ')+'.</p>';
  if(meta&&meta.inspection)html+='<p><b>Catatan pemeriksaan:</b> '+meta.inspection+'</p>';
- componentDetail.innerHTML=html;if(window.TukangKitRenderSizeEditor)window.TukangKitRenderSizeEditor(asset);
+ componentDetail.innerHTML=html;
+ if(structural&&structural.connectors&&structural.connectors.length&&activeInstances.length>1){
+  var connectButton=document.createElement('button');connectButton.type='button';connectButton.className='main';connectButton.textContent='Sambungkan ke elemen terdekat';connectButton.addEventListener('click',function(){connectSelectedStructuralAsset(asset.id);});componentDetail.appendChild(connectButton);
+  var connectionNote=document.createElement('p');connectionNote.className='note';connectionNote.textContent='Penyelarasan otomatis menggeser aset pasangan hingga titik sambung bertemu. Periksa kembali detail desain struktur.';componentDetail.appendChild(connectionNote);
+ }
+ if(window.TukangKitRenderSizeEditor)window.TukangKitRenderSizeEditor(asset);
+}
+function connectSelectedStructuralAsset(sourceId){
+ var source=activeInstances.find(function(a){return a.id===sourceId;}),api=window.TukangKitAssetStructure;
+ if(!source||!api||typeof api.alignConnection!=='function'){if(threeStatus)threeStatus.textContent='Mesin sambungan struktur belum siap.';return;}
+ var sourceInfo=api.inspect(source),best=null;
+ if(!sourceInfo||!sourceInfo.connectors||!sourceInfo.connectors.length){if(threeStatus)threeStatus.textContent='Aset ini belum memiliki titik sambung.';return;}
+ activeInstances.forEach(function(target){
+  if(target.id===sourceId)return;
+  var targetInfo=api.inspect(target);if(!targetInfo||!targetInfo.connectors)return;
+  sourceInfo.connectors.forEach(function(aPort){
+   targetInfo.connectors.forEach(function(bPort){
+    if(!Array.isArray(aPort.accepts)||!Array.isArray(bPort.accepts)||aPort.accepts.indexOf(bPort.kind)<0||bPort.accepts.indexOf(aPort.kind)<0)return;
+    var connection={from:sourceId,fromPort:aPort.id,to:target.id,toPort:bPort.id};
+    if(activeConnections.some(function(c){return c.from===connection.from&&c.fromPort===connection.fromPort&&c.to===connection.to&&c.toPort===connection.toPort;}))return;
+    var aligned=api.alignConnection(connection,activeInstances,{maxDistance:1.5,tolerance:.025});
+    if(aligned.ok&&(!best||aligned.beforeDistance<best.aligned.beforeDistance))best={connection:connection,aligned:aligned,target:target};
+   });
+  });
+ });
+ if(!best){if(threeStatus)threeStatus.textContent='Tidak ada titik sambung kompatibel dalam jarak 1,5 m. Periksa posisi dan jenis aset.';return;}
+ var nextConnections=activeConnections.concat([best.connection]);
+ var checked=window.TukangKitAssetAssembly.assemble({instances:best.aligned.instances,connections:nextConnections});
+ if(!checked.ok){if(threeStatus)threeStatus.textContent='Sambungan ditolak: '+checked.errors.join(' ');return;}
+ activeInstances=checked.instances;activeConnections=checked.connections;
+ var bridge=window.TukangKitAssetEditorBridge;if(bridge)bridge.setInstances(activeInstances);
+ if(bridge)bridge.setSelectedId(sourceId);
+ if(bridge)bridge.refresh();
+ if(threeStatus)threeStatus.textContent='Sambungan '+source.name+' ↔ '+best.target.name+' berhasil disejajarkan dan lolos pemeriksaan port. Jarak titik sambung 0 cm; detail tulangan tetap perlu pemeriksaan insinyur.';
 }
 function renderComponentList(){
  if(!componentList)return;
@@ -953,6 +986,7 @@ function renderAssetRab(instances){
  result.rows.forEach(function(item){if(item.review){var note=document.createElement('p');note.className='note';note.textContent=item.itemCode+': '+item.review;host.appendChild(note);}});
 }
 function showScene(scene,label){
+ activeConnections=Array.isArray(scene.connections)?scene.connections.slice():[];scene=Object.assign({},scene,{connections:activeConnections});
  var checked=window.TukangKitAssetAssembly.assemble(scene);
  if(!checked.ok){status.textContent='Pemeriksaan aset gagal: '+checked.errors.join(' ');return;}
  activeInstances=checked.instances;renderAssetRab(activeInstances);activeWarnings=(scene.warnings||[]).concat(checked.warnings||[]);activeLabel=label+' ('+checked.instances.length+' aset)';selectedAssetId=null;renderComponentList();if(componentDetail)componentDetail.textContent='Pilih salah satu komponen pada daftar untuk melihat ukuran dan penjelasan lengkap.';if(roomSummary){var r=scene.room||{},s=scene.summary||{},op=scene.openings||[];roomSummary.textContent=(r.width&&r.depth?'Ukuran ruang: '+fmtM(r.width)+' × '+fmtM(r.depth)+' • Luas '+Number(r.area||0).toLocaleString('id-ID')+' m². ':'')+(r.height?'Tinggi dinding: '+fmtM(r.height)+'. ':'')+(r.wallThickness?'Tebal dinding: '+fmtM(r.wallThickness)+'. ':'')+(r.floorThickness?'Tebal lantai: '+fmtM(r.floorThickness)+'. ':'')+'Panel dinding: '+(s.wallPanelCount||activeInstances.filter(function(a){return a.code==='DIND-BATA-001';}).length)+'. Bukaan: '+op.length+'. '+op.map(function(o){return (o.kind==='door'?'Pintu':'Jendela')+' '+fmtM(o.width)+' lebar × '+fmtM(o.height)+' tinggi';}).join('; ')+'.';}
@@ -1192,7 +1226,7 @@ function addAsset(code){
  var n=current.length,position={x:((n%4)-1.5)*.55,y:(Math.floor(n/4)%4)*.55,z:0};
  if(code==='LMP-LED-001'||code==='KIP-PLF-001')position.z=2.55;
  var sameCount=current.filter(function(a){return a.code===code;}).length;var group=window.TukangKitBedroomAssetGroups&&window.TukangKitBedroomAssetGroups.groupFor(code);var candidate=current.concat([{id:id,code:code,dimensions:dimensions,position:position,rotation:0,assetGroup:group||undefined,roomId:group?'bedroom':undefined}]);
- var checked=window.TukangKitAssetAssembly.assemble({instances:candidate,connections:[]});
+ var checked=window.TukangKitAssetAssembly.assemble({instances:candidate,connections:activeConnections});
  if(!checked.ok){var reason='Item belum dapat ditambahkan: '+(checked.errors||['pemeriksaan aset gagal.']).join(' ');if(selectedLabel)selectedLabel.textContent=reason;var status=document.getElementById('asset3DStatus');if(status)status.textContent=reason;return false;}
  if(group)checked.instances.forEach(function(a){var g=window.TukangKitBedroomAssetGroups.groupFor(a.code);if(g){a.assetGroup=g;a.roomId='bedroom';}});bridge.setInstances(checked.instances);bridge.setSelectedId(id);refreshScene();
  if(selectedLabel)selectedLabel.textContent=raw.name+' berhasil ditambahkan ke model. '+checked.instances.length+' aset terpasang.';
@@ -1204,7 +1238,7 @@ var toolbarDelete=document.getElementById('asset3DDelete');
 function syncDeleteButtons(enabled){if(deleteButton)deleteButton.disabled=!enabled;if(toolbarDelete)toolbarDelete.disabled=!enabled;}
 function deleteSelectedAsset(){
  var bridge=window.TukangKitAssetEditorBridge;if(!bridge)return;var selectedId=bridge.getSelectedId(),current=bridge.getInstances()||[];if(!selectedId){if(selectedLabel)selectedLabel.textContent='Pilih item pada model 3D atau daftar komponen terlebih dahulu.';return;}
- var target=current.find(function(x){return x.id===selectedId;});if(!target){syncDeleteButtons(false);return;}if(target.sourceObjectId){var planEngine=window.TukangKitSketchEngine,removed=planEngine&&planEngine.removeExternalObject?planEngine.removeExternalObject(target.sourceObjectId):null;if(removed&&removed.ok){bridge.setSelectedId(null);syncDeleteButtons(false);if(selectedLabel)selectedLabel.textContent=target.name+' dihapus dari denah dan model 3D.';var linkedStatus=document.getElementById('asset3DStatus');if(linkedStatus)linkedStatus.textContent=target.name+' dihapus dari denah bersama.';return;}}
+ var target=current.find(function(x){return x.id===selectedId;});if(!target){syncDeleteButtons(false);return;}activeConnections=activeConnections.filter(function(c){return c.from!==selectedId&&c.to!==selectedId;});if(target.sourceObjectId){var planEngine=window.TukangKitSketchEngine,removed=planEngine&&planEngine.removeExternalObject?planEngine.removeExternalObject(target.sourceObjectId):null;if(removed&&removed.ok){bridge.setSelectedId(null);syncDeleteButtons(false);if(selectedLabel)selectedLabel.textContent=target.name+' dihapus dari denah dan model 3D.';var linkedStatus=document.getElementById('asset3DStatus');if(linkedStatus)linkedStatus.textContent=target.name+' dihapus dari denah bersama.';return;}}
  bridge.setInstances(current.filter(function(x){return x.id!==selectedId;}));bridge.setSelectedId(null);refreshScene();syncDeleteButtons(false);
  if(selectedLabel)selectedLabel.textContent=target.name+' dihapus dari model. Aset katalog tetap tersedia.';
  var status=document.getElementById('asset3DStatus');if(status)status.textContent=target.name+' dihapus dari model.';
