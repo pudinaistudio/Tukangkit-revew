@@ -727,7 +727,7 @@ main:has(#denah3d.on){width:100%;max-width:none;padding:8px 12px 92px}
   <h2>Denah 2D / 3D</h2>
   <p class="hint">Editor utama PUDIMAX ARCH berbasis openPlan3D. Gunakan satu ruang kerja untuk membuat dan mengedit denah 2D/3D.</p>
   <div class="card" style="padding:8px">
-    <iframe title="Editor Denah 2D dan 3D PUDIMAX ARCH" src="./denah3d-engine/?v=mobile-editor-refresh-20261228j" loading="eager" allow="fullscreen" style="display:block;width:100%;height:calc(100dvh - 205px);min-height:360px;flex:1 1 auto;border:0;border-radius:0;background:#fff"></iframe>
+    <iframe title="Editor Denah 2D dan 3D PUDIMAX ARCH" src="./denah3d-engine/?embed=1&v=mobile-editor-refresh-20261231a" loading="eager" allow="fullscreen" style="display:block;width:100%;height:calc(100dvh - 205px);min-height:360px;flex:1 1 auto;border:0;border-radius:0;background:#fff"></iframe>
   </div>
   <p class="note">Catatan uji: pastikan editor dapat dibuka, membuat denah, memilih/menggeser objek, berpindah tampilan 2D/3D, menyimpan dan membuka kembali proyek di HP.</p>
 </section>
@@ -2836,6 +2836,124 @@ $('rabSave').addEventListener('click',function(){
  try{localStorage.setItem('tukangkit_rab_latest',JSON.stringify(data));$('rabStatus').textContent='RAB bahan, material, tukang, dan kenek tersimpan di perangkat ini.';}catch(e){$('rabStatus').textContent='Penyimpanan gagal. Periksa ruang penyimpanan browser.';}
 });
 $('rabPrint').addEventListener('click',function(){window.print();});
+})();
+</script>
+<script>
+/* PUDIMAX ARCH: secure OpenPlan3D ↔ account-project bridge. IndexedDB remains the editor's offline fallback. */
+(function(){
+ 'use strict';
+ var frame=document.querySelector('#denah3d-baru iframe');
+ if(!frame)return;
+ var editorReady=false,editorSaveQueue=Promise.resolve(),editorLoadRequest=0;
+ var lastLoadedRequest='',lastSavedRevision=0;
+ var statusNode=document.getElementById('projectTransferStatus');
+ function status(message){if(statusNode)statusNode.textContent=message;}
+ function newEditorProject(name){
+   var uid=function(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));};
+   var floorId=uid(),now=new Date().toISOString();
+   return {id:uid(),name:name||'Denah Baru',floors:[{id:floorId,name:'Lantai 1',level:0,walls:[],rooms:[],doors:[],windows:[],furniture:[],stairs:[],columns:[],guides:[],measurements:[],annotations:[],textAnnotations:[],groups:[]}],activeFloorId:floorId,createdAt:now,updatedAt:now};
+ }
+ function postLoad(project,rowId){
+   if(!editorReady)return false;
+   var requestId='tk-'+(++editorLoadRequest);
+   var message={type:'openplan3d',version:1,kind:'load',requestId:requestId,project:project,settings:{theme:'system'},done:true};
+   if(rowId)message.id=String(rowId);
+   frame.contentWindow.postMessage(message,location.origin);
+   lastLoadedRequest=requestId;
+   return true;
+ }
+ async function prepareEditor(){
+   if(!editorReady)return;
+   var project=null,rowId=null;
+   if(session){
+     var remembered=store.get('tk_openplan3d_project');
+     if(!currentPlanProjectId&&remembered)currentPlanProjectId=remembered;
+     if(!plist.length)await loadP();
+     var saved=currentPlanProjectId?plist.find(function(p){return p.id===currentPlanProjectId;}):null;
+     if(saved){
+       rowId=saved.id;
+       project=saved.data&&saved.data.openPlan3D&&typeof saved.data.openPlan3D==='object'?saved.data.openPlan3D:null;
+     }else if(currentPlanProjectId){
+       currentPlanProjectId=null;
+       store.set('tk_openplan3d_project','');
+     }
+   }
+   if(!project)project=newEditorProject('Denah Baru');
+   postLoad(project,rowId);
+   status(rowId?'Proyek akun dimuat ke editor.':'Editor siap. Perubahan akan tersimpan otomatis di perangkat'+(session?' dan akun.':'. Masuk akun untuk sinkronisasi.'));
+ }
+ async function persistEditorProject(message){
+   if(!session)return;
+   var project=message.project;
+   if(!project||typeof project!=='object'||Array.isArray(project)||typeof project.name!=='string'||!Array.isArray(project.floors))return;
+   var raw=JSON.stringify(project);
+   if(raw.length>5500000){status('Denah terlalu besar untuk sinkronisasi akun. Cadangan lokal editor tetap tersedia.');return;}
+   var token=await fresh();
+   if(!token){status('Sesi akun berakhir. Denah tetap tersimpan di perangkat; masuk kembali untuk sinkronisasi.');return;}
+   var existing=currentPlanProjectId?plist.find(function(p){return p.id===currentPlanProjectId;}):null;
+   if(!existing&&plan.paket==='gratis'&&plist.length>=(plan.batas_proyek??FREE_LIMIT)){
+     status('Batas proyek akun tercapai. Denah tetap tersimpan lokal; hapus proyek lama atau tingkatkan paket.');
+     return;
+   }
+   var oldData=existing&&existing.data&&typeof existing.data==='object'?existing.data:{};
+   var data=Object.assign({},oldData,{openPlan3D:project});
+   var body={nama:project.name.trim().slice(0,120)||'Denah tanpa nama',jenis:'Denah 2D/3D',baris:existing&&Array.isArray(existing.rows)&&existing.rows.length?existing.rows:[['Denah 2D/3D','Tersimpan otomatis']],total:existing?existing.total:0,data:data,diubah:new Date().toISOString()};
+   if(existing){
+     await api('/rest/v1/projek?id=eq.'+encodeURIComponent(existing.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)},token);
+     existing.name=body.nama;existing.kind=body.jenis;existing.data=data;existing.updated=body.diubah;
+   }else{
+     var inserted=await api('/rest/v1/projek?select=id',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)},token);
+     if(!Array.isArray(inserted)||!inserted[0]||!inserted[0].id)throw'Proyek belum mendapat ID dari server.';
+     currentPlanProjectId=inserted[0].id;
+     store.set('tk_openplan3d_project',currentPlanProjectId);
+     plist.unshift({id:currentPlanProjectId,name:body.nama,kind:body.jenis,date:new Date().toLocaleDateString('id-ID'),rows:body.baris,total:body.total,data:data,updated:body.diubah});
+   }
+   store.set('tk_openplan3d_project',currentPlanProjectId||'');
+   status('Denah berhasil disinkronkan ke akun. Penyimpanan lokal tetap aktif sebagai cadangan.');
+ }
+ window.addEventListener('message',function(event){
+   if(event.origin!==location.origin||event.source!==frame.contentWindow||!event.data||typeof event.data!=='object')return;
+   var m=event.data;
+   if(m.type==='tukangkit-open-asset-picker'){document.dispatchEvent(new CustomEvent('tukangkit:open-asset-picker'));return;}
+   if(m.type==='tukangkit-open-ai-architect'){show('denah3d-baru');return;}
+   if(m.type!=='openplan3d'||m.version!==1)return;
+   if(m.kind==='ready'){
+     editorReady=true;
+     lastSavedRevision=0;
+     void prepareEditor().catch(function(e){status(typeof e==='string'?e:'Editor belum dapat memuat proyek akun. Coba muat ulang editor.');});
+     return;
+   }
+   if(m.kind==='loaded'){
+     if(m.requestId===lastLoadedRequest)status('Proyek berhasil dibuka. Perubahan akan disimpan otomatis.');
+     return;
+   }
+   if(m.kind==='error'){
+     status('Editor menolak data proyek ('+String(m.code||'error')+'). Data akun tidak diubah.');
+     return;
+   }
+   if(m.kind==='changed'||m.kind==='done'){
+     if(!Number.isFinite(m.revision)||m.revision<=lastSavedRevision||!m.project)return;
+     lastSavedRevision=m.revision;
+     editorSaveQueue=editorSaveQueue.then(function(){return persistEditorProject(m);}).catch(function(e){
+       status((typeof e==='string'?e:'Sinkronisasi akun gagal.')+' Denah lokal tidak dihapus.');
+     });
+   }
+ });
+ var projectList=document.getElementById('plist');
+ if(projectList)projectList.addEventListener('click',function(event){
+   var button=event.target.closest('[data-open-editor]');
+   if(!button)return;
+   var id=button.getAttribute('data-open-editor');
+   var project=plist.find(function(p){return p.id===id;});
+   if(!project)return;
+   currentPlanProjectId=id;store.set('tk_openplan3d_project',id);
+   show('denah3d-baru');
+   if(editorReady){
+     var data=project.data&&project.data.openPlan3D;
+     postLoad(data&&typeof data==='object'?data:newEditorProject(project.name),id);
+     status('Membuka proyek '+project.name+' di editor 2D/3D...');
+   }
+ });
 })();
 </script>
 </body>
