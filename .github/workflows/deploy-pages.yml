@@ -135,12 +135,14 @@ jobs:
             await initialToolsToggle.waitFor({ state: 'visible', timeout: 10000 });
             await initialToolsToggle.click();
             await expect(page.locator('[data-tk-build-drawer]')).toHaveAttribute('data-open', 'true');
-            // Turn off Look (view-only) before opening the native catalog; changing editor mode can rebuild the drawer.
-            const lookSwitch = editorFrame.getByRole('switch', { name: /Look: view only/i });
-            if (await lookSwitch.count()) await lookSwitch.click();
+            // Look/Edit is a top-bar switch; assert edit mode before opening the drawer.
+            const lookSwitch = editorFrame.locator('[data-testid="look-edit"]');
+            await expect(lookSwitch).toBeVisible();
+            if (await lookSwitch.getAttribute('aria-checked') === 'true') await lookSwitch.click();
+            await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
             // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
             const buildDrawer = editorFrame.locator('[data-tk-build-drawer]');
-            const objectsTab = buildDrawer.getByRole('button').filter({ hasText: /Objects|Objek/i }).last();
+            const objectsTab = buildDrawer.locator('button').filter({ hasText: /Objects|Objek/i }).last();
             await expect(objectsTab).toBeVisible();
             await objectsTab.click();
             const objectSearch = buildDrawer.getByRole('textbox').first();
