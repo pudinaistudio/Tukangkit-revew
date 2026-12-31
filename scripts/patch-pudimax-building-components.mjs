@@ -77,7 +77,7 @@ function createBuildingComponent(group: THREE.Group, w: number, d: number, h: nu
     rod(new THREE.Vector3(x0,y,z1),new THREE.Vector3(x0,y,z0),radius,tieSteel);
   };
   const stirrupXY = (z: number, sx: number, sy: number, radius: number) => {
-    const x0=-sx/2,x1=sx/2,y0=sy/2,y1=sy/2;
+    const x0=-sx/2,x1=sx/2;
     rod(new THREE.Vector3(x0,cover,z),new THREE.Vector3(x1,cover,z),radius,tieSteel);
     rod(new THREE.Vector3(x1,cover,z),new THREE.Vector3(x1,h-cover,z),radius,tieSteel);
     rod(new THREE.Vector3(x1,h-cover,z),new THREE.Vector3(x0,h-cover,z),radius,tieSteel);
