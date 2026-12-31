@@ -52,12 +52,14 @@ const modelCases =
 await insertBefore('src/lib/utils/furnitureModels3d.ts', "    default:\n      // Fallback to simple box\n", modelCases, "createBuildingComponent(group, w, d, h, color, 'column')");
 const modelHelper = `// PUDIMAX ARCH — parametric reinforced-concrete visuals. Dimensions remain editable; reinforcement is illustrative only.
 function createBuildingComponent(group: THREE.Group, w: number, d: number, h: number, color: string, kind: 'column' | 'beam' | 'pad' | 'strip' | 'slab'): void {
-  const concrete = new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, transparent: true, opacity: 0.38, depthWrite: false });
+  const concrete = new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, transparent: false, opacity: 1, depthWrite: true });
   const edge = createMaterial('#737b83', 0.9, 0);
   const steel = new THREE.MeshStandardMaterial({ color: '#526f86', roughness: 0.34, metalness: 0.82 });
   const tieSteel = new THREE.MeshStandardMaterial({ color: '#9a6b36', roughness: 0.38, metalness: 0.78 });
+  group.userData.pudimaxBuildingComponent = kind;
   const addBox = (sx: number, sy: number, sz: number, x: number, y: number, z: number, material = concrete) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.1, sx), Math.max(0.1, sy), Math.max(0.1, sz)), material);
+    mesh.userData.pudimaxRole = material === concrete ? 'concrete' : 'detail';
     mesh.position.set(x, y, z); mesh.renderOrder = material === concrete ? 2 : 3; group.add(mesh);
   };
   const rod = (start: THREE.Vector3, end: THREE.Vector3, radius: number, material = steel) => {
@@ -67,6 +69,7 @@ function createBuildingComponent(group: THREE.Group, w: number, d: number, h: nu
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 8), material);
     mesh.position.copy(start).add(end).multiplyScalar(0.5);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+    mesh.userData.pudimaxRole = 'rebar'; mesh.visible = false;
     mesh.renderOrder = 4; group.add(mesh);
   };
   const stirrupXZ = (y: number, sx: number, sz: number, radius: number) => {
@@ -271,5 +274,56 @@ await replaceExact('src/lib/utils/viewerEditing.ts',
 "  return { ...item, rotation: result.rotation, ...(handle === 'move' ? { position: result.position } : {}) };",
 "  return { ...item, rotation: result.rotation, ...(handle === 'move' ? { position: pudimaxStructuralSnap(item, result.position, result.rotation, furniture) } : {}) };",
 "pudimaxStructuralSnap(item, result.position");
+
+
+const pudimaxViewerState = `  // PUDIMAX ARCH — rebar inspection mode; default is solid concrete.
+  let pudimaxShowRebar = $state(false);
+  function applyPudimaxRebarView(show: boolean) {
+    if (!scene) return;
+    scene.traverse((object) => {
+      const role = object.userData?.pudimaxRole;
+      if (role === 'rebar') object.visible = show;
+      if (role === 'concrete' && object instanceof THREE.Mesh) {
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) {
+          material.transparent = show;
+          material.opacity = show ? 0.38 : 1;
+          material.depthWrite = !show;
+          material.needsUpdate = true;
+        }
+      }
+    });
+    markSceneDirty();
+  }
+  function togglePudimaxRebarView() {
+    pudimaxShowRebar = !pudimaxShowRebar;
+    applyPudimaxRebarView(pudimaxShowRebar);
+  }
+
+`;
+await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
+"  // Wall transparency toggle\\n  let wallsTransparent = $state(false);\\n",
+pudimaxViewerState, "let pudimaxShowRebar");
+
+await replaceExact('src/lib/components/viewer3d/ThreeViewer.svelte',
+"    markSceneDirty();\\n    renderedSignature = signature;\\n  }\\n\\n  function applyWallTransparency() {",
+"    applyPudimaxRebarView(pudimaxShowRebar);\\n    markSceneDirty();\\n    renderedSignature = signature;\\n  }\\n\\n  function applyWallTransparency() {",
+"applyPudimaxRebarView(pudimaxShowRebar)");
+
+await insertBefore('src/lib/components/viewer3d/ThreeViewer.svelte',
+"    <!-- Edit Mode Toggle (not in Look) -->",
+"    <!-- PUDIMAX ARCH: reinforcement inspection toggle -->\\n" +
+"    <button type=\"button\" data-testid=\"pudimax-rebar-toggle\"\\n" +
+"      onclick={togglePudimaxRebarView}\\n" +
+"      class=\"p-2 rounded-lg transition-colors {pudimaxShowRebar ? 'bg-amber-600 text-white ring-2 ring-amber-300' : 'bg-black/70 text-white hover:bg-black/80'}\"\\n" +
+"      title={pudimaxShowRebar ? 'Tutup beton' : 'Tampilkan tulangan'}\\n" +
+"      aria-label={pudimaxShowRebar ? 'Tutup beton' : 'Tampilkan tulangan'}\\n" +
+"      aria-pressed={pudimaxShowRebar}>\\n" +
+"      <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\">\\n" +
+"        <path d=\"M4 5h16M4 12h16M4 19h16M7 3v18M17 3v18\"/>\\n" +
+"      </svg>\\n" +
+"    </button>\\n\\n",
+"pudimax-rebar-toggle");
+
 
 console.log('Added seven native PUDIMAX ARCH building assets with 2D symbols, 3D procedural models, taxonomy, and a direct Rooms placement shelf.');
