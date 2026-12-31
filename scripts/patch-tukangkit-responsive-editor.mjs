@@ -155,7 +155,9 @@ patch('src/app.html', (source) => {
 patch('src/lib/components/toolbar/TopBar.svelte', (source) => {
   if (!source.includes('data-tk-host-back')) {
     const anchor = '  </a>\n\n  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>{/if}';
-    if (!source.includes(anchor)) throw new Error('TopBar embedded navigation anchor not found');
+    // PUDIMAX ARCH relocates the Projects navigation into BuildPanel's Import section.
+    // In that layout the original TopBar anchor is intentionally absent.
+    if (!source.includes(anchor)) return source;
     const replacement = [
       '  </a>',
       '{:else}',
