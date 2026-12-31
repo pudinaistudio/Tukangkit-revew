@@ -142,7 +142,7 @@ jobs:
             await initialToolsToggle.click();
             await expect(page.locator('[data-tk-build-drawer]')).toHaveAttribute('data-open', 'true');
             // Open the Build tab first; the panel defaults to Draw in the native editor.
-            const buildTab = editorFrame.locator('[data-tk-build-drawer]').getByRole('button').filter({ hasText: /Build|Bangun/i }).first();
+            const buildTab = editorFrame.locator('[data-tk-build-drawer] button[title="Build"]');
             await expect(buildTab).toBeVisible();
             await buildTab.click();
             // The Build panel must expose the same shared Look/Edit mode directly below Import Tampilan.
