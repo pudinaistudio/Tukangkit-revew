@@ -233,11 +233,27 @@ jobs:
             await new Promise(resolve => server.close(resolve));
           }
           NODE
-      - name: Upload complete TukangKit site
+      - name: Stage only the public PUDIMAX ARCH app
+        run: |
+          rm -rf site
+          mkdir -p site
+          cp index.html site/index.html
+          cp -R engine site/engine
+          find site/engine -type f \\( -name '*.test.*' -o -name '*.cjs' \\) -delete
+          cp -R denah3d-engine site/denah3d-engine
+          test -s site/index.html
+          test -s site/engine/design-engine.js
+          test -s site/engine/scene-sync.js
+          test -s site/denah3d-engine/index.html
+          if find site -type f \\( -name '*.test.*' -o -name '*.cjs' \\) | grep -q .; then
+            echo 'Test-only files must not be published.' >&2
+            exit 1
+          fi
+      - name: Upload public PUDIMAX ARCH site only
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: .
+          path: site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
