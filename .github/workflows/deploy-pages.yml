@@ -369,6 +369,9 @@ jobs:
             console.error('FAIL: ' + error.message);
             console.error('Page title: ' + await page.title().catch(() => 'unavailable'));
             console.error('Visible text: ' + (await page.locator('body').innerText().catch(() => 'unavailable')).slice(0, 1500));
+            console.error('Current URL: ' + page.url());
+            console.error('Browser diagnostics: ' + JSON.stringify(failures, null, 2));
+            console.error('Script diagnostics: ' + JSON.stringify(await page.locator('script').evaluateAll(nodes => nodes.map(n => ({src:n.src,type:n.type}))), null, 2));
             throw error;
           } finally {
             await browser.close();
