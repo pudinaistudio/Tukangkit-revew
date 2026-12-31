@@ -146,9 +146,8 @@ jobs:
             await expect(buildTab).toBeVisible();
             await buildTab.click();
             // The Build panel must expose the same shared Look/Edit mode directly below Import Tampilan.
-            const lookSwitch = editorFrame.locator('[data-testid="look-edit"]');
+            const lookSwitch = editorFrame.getByRole('switch', { name: 'Look: view only' });
             await expect(lookSwitch).toBeVisible();
-            if (await lookSwitch.getAttribute('aria-checked') === 'false') await lookSwitch.click();
             await expect(lookSwitch).toHaveAttribute('aria-checked', 'true');
             const buildDrawer = editorFrame.locator('[data-tk-build-drawer]');
             const buildEditMode = buildDrawer.locator('[data-tk-build-edit-mode]');
