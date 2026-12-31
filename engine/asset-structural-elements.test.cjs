@@ -4,7 +4,7 @@ vm.runInNewContext(fs.readFileSync('engine/asset-library.js','utf8'),context);
 vm.runInNewContext(fs.readFileSync('engine/asset-structure.js','utf8'),context);
 vm.runInNewContext(fs.readFileSync('engine/asset-rab-bridge.js','utf8'),context);
 const lib=context.window.TukangKitAssetLibrary,api=context.window.TukangKitAssetStructure,rab=context.window.TukangKitAssetRabBridge;
-['POND-SET-001','KOL-BET-001','SLF-BET-001','DIND-BATA-001','RNG-BET-001','ATAP-PEL-001','TUL-BESI-001'].forEach(code=>{assert.ok(lib.get(code),code+' must exist in asset library');assert.ok(api.descriptor(code),code+' must have structural breakdown');});
+['POND-SET-001','POND-BATU-001','KOL-BET-001','SLF-BET-001','DIND-BATA-001','RNG-BET-001','ATAP-PEL-001','TUL-BESI-001'].forEach(code=>{assert.ok(lib.get(code),code+' must exist in asset library');assert.ok(api.descriptor(code),code+' must have structural breakdown');});
 const footing={id:'f1',code:'POND-SET-001',dimensions:{length:.6,width:.6,thickness:.2},position:{x:1,y:1,z:-.2}};
 const column={id:'c1',code:'KOL-BET-001',dimensions:{width:.2,depth:.2,height:2.8},position:{x:1,y:1,z:0}};
 const ring={id:'r1',code:'RNG-BET-001',dimensions:{length:2,width:.2,depth:.2},position:{x:2,y:1,z:2.7}};
