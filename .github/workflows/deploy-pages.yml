@@ -239,7 +239,7 @@ jobs:
               ['sloof_beam', 'Sloof Beton'],
               ['ring_beam', 'Ring Balok'],
               ['pad_footing', 'Pondasi Telapak'],
-              ['strip_footing', 'Pondasi Menerus'],
+              ['strip_footing', 'Batu Pondasi'],
               ['concrete_slab', 'Pelat Beton'],
             ];
             for (let i = 0; i < remainingStructureAssets.length; i++) {
