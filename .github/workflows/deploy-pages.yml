@@ -206,8 +206,11 @@ jobs:
 
 
             // Construction components are also directly accessible under Rooms, immediately after room presets.
-            const roomsTab = buildDrawer.locator('button').filter({ hasText: /Rooms|Ruangan/i }).last();
-            await roomsTab.evaluate((el) => el.click());
+            // Selecting an asset intentionally closes the mobile drawer; reopen it for the next category.
+            await page.locator('[data-tk-2d-tools-toggle]').click();
+            await expect(buildDrawer).toBeVisible();
+            const roomsTab = buildDrawer.locator('button[title="Rooms"]');
+            await roomsTab.click();
             const roomStructureCard = buildDrawer.locator('[data-tk-structure-card="concrete_beam"]');
             await expect(roomStructureCard).toBeVisible();
             await expect(roomStructureCard).toContainText('Balok Beton');
