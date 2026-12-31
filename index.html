@@ -2855,6 +2855,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
  }
  function postLoad(project,rowId){
    if(!editorReady)return false;
+   lastSavedRevision=0;
    var requestId='tk-'+(++editorLoadRequest);
    var message={type:'openplan3d',version:1,kind:'load',requestId:requestId,project:project,settings:{theme:'system'},done:true};
    if(rowId)message.id=String(rowId);
