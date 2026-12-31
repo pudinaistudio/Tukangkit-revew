@@ -76,15 +76,22 @@ await insertBefore('src/lib/utils/furnitureIcons.ts', "/** Registry mapping cata
 await insertBefore('src/lib/utils/furnitureIcons.ts', "  sofa: drawSofa,\n",
 "  concrete_column: drawStructuralColumn,\n  concrete_beam: drawStructuralBeam,\n  sloof_beam: drawStructuralBeam,\n  ring_beam: drawStructuralBeam,\n  pad_footing: drawPadFooting,\n  strip_footing: drawStripFooting,\n  concrete_slab: drawConcreteSlab,\n",
 "  concrete_column: drawStructuralColumn,");
-await replaceIfPresent('tests/set-objects.test.ts',
-"expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(196);",
-"expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);");
-await replaceIfPresent('tests/set-objects.test.ts',
-"expect(furnitureCatalog).toHaveLength(262);",
-"expect(furnitureCatalog).toHaveLength(269);");
-await replaceIfPresent('tests/object-taxonomy.test.ts',
-"expect(idsOf('general')).toHaveLength(196);",
-"expect(idsOf('general')).toHaveLength(203);");
+const setObjectsTest = path.join(root, 'tests/set-objects.test.ts');
+let setObjectsSource = await readFile(setObjectsTest, 'utf8');
+setObjectsSource = setObjectsSource
+  .replace('expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(196);', 'expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);')
+  .replace('expect(furnitureCatalog).toHaveLength(262);', 'expect(furnitureCatalog).toHaveLength(269);')
+  .replace('new Set(furnitureCatalog.map(item => item.id)).size).toBe(262);', 'new Set(furnitureCatalog.map(item => item.id)).size).toBe(269);');
+if (setObjectsSource.includes('expect(furnitureCatalog).toHaveLength(262);') ||
+    setObjectsSource.includes('new Set(furnitureCatalog.map(item => item.id)).size).toBe(262);')) {
+  throw new Error('PUDIMAX ARCH set-objects catalog counts were not updated');
+}
+await writeFile(setObjectsTest, setObjectsSource);
+const taxonomyTest = path.join(root, 'tests/object-taxonomy.test.ts');
+let taxonomySource = await readFile(taxonomyTest, 'utf8');
+taxonomySource = taxonomySource.replace("expect(idsOf('general')).toHaveLength(196);", "expect(idsOf('general')).toHaveLength(203);");
+await writeFile(taxonomyTest, taxonomySource);
+console.log('Updated catalog regression counts for seven PUDIMAX ARCH building components.');
 
 await insertBefore('src/lib/components/sidebar/BuildPanel.svelte',
 "  import ObjectsPanel from './objects/ObjectsPanel.svelte';\n",
