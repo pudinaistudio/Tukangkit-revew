@@ -50,43 +50,80 @@ const modelCases =
 "    case 'strip_footing':\n      createBuildingComponent(group, w, d, h, color, 'strip');\n      break;\n" +
 "    case 'concrete_slab':\n      createBuildingComponent(group, w, d, h, color, 'slab');\n      break;\n";
 await insertBefore('src/lib/utils/furnitureModels3d.ts', "    default:\n      // Fallback to simple box\n", modelCases, "createBuildingComponent(group, w, d, h, color, 'column')");
-const modelHelper = `// PUDIMAX ARCH structural primitives: light procedural geometry, no external model downloads.
+const modelHelper = `// PUDIMAX ARCH — parametric reinforced-concrete visuals. Dimensions remain editable; reinforcement is illustrative only.
 function createBuildingComponent(group: THREE.Group, w: number, d: number, h: number, color: string, kind: 'column' | 'beam' | 'pad' | 'strip' | 'slab'): void {
-  const concrete = createMaterial(color, 0.92, 0);
+  const concrete = new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, transparent: true, opacity: 0.38, depthWrite: false });
   const edge = createMaterial('#737b83', 0.9, 0);
-  const add = (sx: number, sy: number, sz: number, y: number, material = concrete) => {
+  const steel = new THREE.MeshStandardMaterial({ color: '#526f86', roughness: 0.34, metalness: 0.82 });
+  const tieSteel = new THREE.MeshStandardMaterial({ color: '#9a6b36', roughness: 0.38, metalness: 0.78 });
+  const addBox = (sx: number, sy: number, sz: number, x: number, y: number, z: number, material = concrete) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.1, sx), Math.max(0.1, sy), Math.max(0.1, sz)), material);
-    mesh.position.set(0, y, 0); group.add(mesh);
+    mesh.position.set(x, y, z); mesh.renderOrder = material === concrete ? 2 : 3; group.add(mesh);
   };
-  if (kind === 'column') { add(w * 0.82, h * 0.88, d * 0.82, h * 0.5); add(w, h * 0.06, d, h * 0.03, edge); add(w, h * 0.06, d, h * 0.97, edge); }
-  else if (kind === 'beam') { add(w, h, d, h * 0.5); add(w * 0.9, Math.max(0.5, h * 0.035), d * 0.96, h * 0.5, edge); }
-  else if (kind === 'pad') { add(w, h * 0.28, d, h * 0.14); add(w * 0.38, h * 0.72, d * 0.38, h * 0.64, edge); }
-  else if (kind === 'strip') {
-    // Batu Pondasi: irregular river stones in a compact rectangular masonry bed.
+  const rod = (start: THREE.Vector3, end: THREE.Vector3, radius: number, material = steel) => {
+    const delta = new THREE.Vector3().subVectors(end, start);
+    const length = delta.length();
+    if (length <= 0.1) return;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 8), material);
+    mesh.position.copy(start).add(end).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+    mesh.renderOrder = 4; group.add(mesh);
+  };
+  const loop = (cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, radius: number) => {
+    const x0=cx-sx/2, x1=cx+sx/2, y0=cy-sy/2, y1=cy+sy/2, z0=cz-sz/2, z1=cz+sz/2;
+    rod(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x1,y0,z0),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y0,z0),new THREE.Vector3(x1,y1,z0),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y1,z0),new THREE.Vector3(x0,y1,z0),radius,tieSteel);
+    rod(new THREE.Vector3(x0,y1,z0),new THREE.Vector3(x0,y0,z0),radius,tieSteel);
+    rod(new THREE.Vector3(x0,y0,z1),new THREE.Vector3(x1,y0,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y0,z1),new THREE.Vector3(x1,y1,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y1,z1),new THREE.Vector3(x0,y1,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x0,y1,z1),new THREE.Vector3(x0,y0,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x0,y0,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y0,z0),new THREE.Vector3(x1,y0,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x1,y1,z0),new THREE.Vector3(x1,y1,z1),radius,tieSteel);
+    rod(new THREE.Vector3(x0,y1,z0),new THREE.Vector3(x0,y1,z1),radius,tieSteel);
+  };
+  const cover = Math.max(2.5, Math.min(w, d, h) * 0.10);
+  const barR = Math.max(1.2, Math.min(w, d, h) * 0.012);
+  if (kind === 'column') {
+    addBox(w, h, d, 0, h/2, 0);
+    const xs=[-w/2+cover+barR,w/2-cover-barR], zs=[-d/2+cover+barR,d/2-cover-barR];
+    for (const x of xs) for (const z of zs) rod(new THREE.Vector3(x,-Math.min(10,h*.08),z),new THREE.Vector3(x,h+Math.min(10,h*.08),z),barR);
+    const step=Math.max(12,Math.min(22,h/8));
+    for(let y=cover;y<h-cover;y+=step) loop(0,y,0,Math.max(1,w-2*cover),Math.max(1,d-2*cover),Math.max(1,Math.min(w,d)*.02),Math.max(.8,barR*.58));
+  } else if (kind === 'beam') {
+    addBox(w,h,d,0,h/2,0);
+    const xOffsets=[-w/2+cover+barR,w/2-cover-barR], yOffsets=[cover+barR,h-cover-barR];
+    for(const x of xOffsets) for(const y of yOffsets) rod(new THREE.Vector3(x,y,-d/2-12),new THREE.Vector3(x,y,d/2+12),barR);
+    const step=Math.max(12,Math.min(22,d/10));
+    for(let z=-d/2+cover;z<=d/2-cover;z+=step) loop(0,h/2,z,Math.max(1,w-2*cover),Math.max(1,h-2*cover),Math.max(1,barR*2),Math.max(.8,barR*.58));
+  } else if (kind === 'pad') {
+    addBox(w,h*.28,d,0,h*.14,0);
+    addBox(w*.38,h*.72,d*.38,0,h*.64,0,edge);
+    const y=Math.max(cover, h*.28*.18);
+    const nX=Math.max(3,Math.min(12,Math.floor(w/22))), nZ=Math.max(3,Math.min(12,Math.floor(d/22)));
+    for(let i=0;i<nX;i++){const x=-w/2+cover+i*(w-2*cover)/(nX-1);rod(new THREE.Vector3(x,y,-d/2+cover),new THREE.Vector3(x,y,d/2-cover),barR);}
+    for(let i=0;i<nZ;i++){const z=-d/2+cover+i*(d-2*cover)/(nZ-1);rod(new THREE.Vector3(-w/2+cover,y,z),new THREE.Vector3(w/2-cover,y,z),barR);}
+    const starterW=w*.38*.30, starterD=d*.38*.30, starterH=Math.max(18,h*.65);
+    for(const x of [-starterW,starterW]) for(const z of [-starterD,starterD]) rod(new THREE.Vector3(x,h*.22,z),new THREE.Vector3(x,h*.28+starterH,z),barR);
+  } else if (kind === 'strip') {
     const stonePalette = ['#77766f', '#8b8980', '#a19b8d', '#686d6b', '#aaa18f', '#817b70'];
-    const across = Math.max(2, Math.ceil(w / 22));
-    const along = Math.max(4, Math.ceil(d / 28));
-    const courses = 3;
-    const cellW = w / across;
-    const cellD = d / along;
-    const courseH = h / courses;
-    for (let course = 0; course < courses; course++) {
-      for (let row = 0; row < along; row++) {
-        for (let col = 0; col < across; col++) {
-          const seed = (course * 37 + row * 17 + col * 13) % 11;
-          const jitterX = ((seed % 3) - 1) * cellW * 0.07;
-          const jitterZ = (((seed * 3) % 3) - 1) * cellD * 0.07;
-          const stoneMaterial = createMaterial(stonePalette[(seed + row + col) % stonePalette.length], 0.96, 0);
-          const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), stoneMaterial);
-          stone.scale.set(cellW * (0.49 + (seed % 3) * 0.035), courseH * 0.62, cellD * (0.47 + ((seed + 1) % 3) * 0.035));
-          stone.position.set(-w / 2 + cellW * (col + 0.5) + jitterX, courseH * (course + 0.5), -d / 2 + cellD * (row + 0.5) + jitterZ);
-          stone.rotation.set((seed % 4) * 0.08, (seed % 7) * 0.19, ((seed % 3) - 1) * 0.09);
-          group.add(stone);
-        }
-      }
+    const across = Math.max(2, Math.ceil(w / 22)), along = Math.max(4, Math.ceil(d / 28)), courses = 3;
+    const cellW = w / across, cellD = d / along, courseH = h / courses;
+    for (let course = 0; course < courses; course++) for (let row = 0; row < along; row++) for (let col = 0; col < across; col++) {
+      const seed = (course * 37 + row * 17 + col * 13) % 11;
+      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 0), createMaterial(stonePalette[(seed + row + col) % stonePalette.length], 0.96, 0));
+      stone.scale.set(cellW * (0.49 + (seed % 3) * 0.035), courseH * 0.62, cellD * (0.47 + ((seed + 1) % 3) * 0.035));
+      stone.position.set(-w/2+cellW*(col+.5)+((seed%3)-1)*cellW*.07,courseH*(course+.5),-d/2+cellD*(row+.5)+(((seed*3)%3)-1)*cellD*.07);
+      group.add(stone);
     }
+  } else {
+    addBox(w,h,d,0,h/2,0);
+    const y=Math.max(2.5,h*.22), nX=Math.max(3,Math.min(16,Math.floor(w/28))), nZ=Math.max(3,Math.min(16,Math.floor(d/28)));
+    for(let i=0;i<nX;i++){const x=-w/2+cover+i*(w-2*cover)/(nX-1);rod(new THREE.Vector3(x,y,-d/2+cover),new THREE.Vector3(x,y,d/2-cover),barR);}
+    for(let i=0;i<nZ;i++){const z=-d/2+cover+i*(d-2*cover)/(nZ-1);rod(new THREE.Vector3(-w/2+cover,y,z),new THREE.Vector3(w/2-cover,y,z),barR);}
   }
-  else { add(w, h, d, h * 0.5); add(w * 0.94, Math.max(0.2, h * 0.08), d * 0.94, h * 0.54, edge); }
 }
 
 `;
