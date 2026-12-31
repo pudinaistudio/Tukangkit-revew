@@ -45,6 +45,9 @@ jobs:
       - name: Add TukangKit responsive editor layouts
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-tukangkit-responsive-editor.mjs
+      - name: Add PUDIMAX ARCH native building component catalog
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-building-components.mjs
       - name: Verify the two-storey template is present
         working-directory: vendor/openplan3d-upstream
         run: |
