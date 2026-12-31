@@ -262,28 +262,74 @@ function metadataParts(a,instances){
   var crossCount=Math.max(2,Math.min(160,Math.ceil(innerLength/(Number(d.spacing)||.15))+1));
   for(var ci=0;ci<crossCount;ci++){var cx=x-innerLength/2+ci*innerLength/(crossCount-1);add(crossDia,crossDia,innerWidth,cx,z+barLevel,y,0x71879a,'continuous-footing-cross-bar','rod');}
  }else if(code==='POND-MENERUS-001'&&Number(d.length)>0&&Number(d.width)>0&&Number(d.thickness)>0){
-  // Continuous footing strip: one lightweight concrete body with a distinct top seat.
-  var stripLength=Number(d.length),stripWidth=Number(d.width),stripThickness=Number(d.thickness);
-  add(stripLength,stripThickness,stripWidth,x,z+stripThickness/2,y,0x858f98,'continuous-footing-concrete-body');
-  add(stripLength*.98,Math.max(.008,stripThickness*.025),stripWidth*.98,x,z+stripThickness*.985,y,0xaeb7bd,'continuous-footing-top-seat');
- }else if(code==='POND-BEK-001'&&w>0&&modelDepth>0&&h>0){
-  // Four removable-looking side panels and corner stakes; this is a learning visual, not a load-rated formwork design.
-  var formT=Math.max(.025,Math.min(.05,Math.min(w,modelDepth)*.04)),stake=Math.max(.035,formT*1.25);
+  // Tapered continuous footing: broad bearing toe, sloped-looking stepped shoulders and wall seat.
+  var stripLength=Number(d.length),stripWidth=Number(d.width),stripH=Number(d.thickness);
+  var lowerH=stripH*.42,middleH=stripH*.34,upperH=stripH*.24;
+  add(stripLength,lowerH,stripWidth,x,z+lowerH/2,y,0x858f98,'structural-concrete-body');
+  add(stripLength*.94,middleH,stripWidth*.72,x,z+lowerH+middleH/2,y,0x929ca3,'structural-concrete-body');
+  add(stripLength*.90,upperH,stripWidth*.42,x,z+lowerH+middleH+upperH/2,y,0xaeb7bd,'structural-concrete-body');
+  add(stripLength*.92,Math.max(.008,stripH*.018),stripWidth*.40,x,z+stripH-.004,y,0xc4cbd0,'continuous-footing-top-seat');
+}else if(code==='POND-BEK-001'&&w>0&&modelDepth>0&&h>0){
+  // Timber formwork with board joints, corner stakes and diagonal braces.
+  var formT=Math.max(.025,Math.min(.05,Math.min(w,modelDepth)*.04)),stake=Math.max(.035,formT*1.25),boardH=h/Math.max(2,Math.ceil(h/.18));
   add(formT,h,modelDepth,x-w/2-formT/2,z+h/2,y,0x98734f,'foundation-formwork-panel-left');
   add(formT,h,modelDepth,x+w/2+formT/2,z+h/2,y,0x98734f,'foundation-formwork-panel-right');
   add(w,h,formT,x,z+h/2,y-modelDepth/2-formT/2,0x87633f,'foundation-formwork-panel-front');
   add(w,h,formT,x,z+h/2,y+modelDepth/2+formT/2,0x87633f,'foundation-formwork-panel-back');
-  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(c){add(stake,h+formT,stake,x+c[0]*(w/2+formT+stake/2),z+(h+formT)/2,y+c[1]*(modelDepth/2+formT+stake/2),0x654b35,'foundation-formwork-corner-stake');});
- }else if(code==='POND-PED-001'&&w>0&&modelDepth>0&&h>0){
-  // Standalone concrete pedestal body; dimensions are illustrative, not structural sizing.
-  var pedBaseH=h*.35,pedNeckW=w*.58,pedNeckD=modelDepth*.58,pedNeckH=h*.65;
-  add(w,pedBaseH,modelDepth,x,z+pedBaseH/2,y,0x858f98,'foundation-pedestal-base');
-  add(pedNeckW,pedNeckH,pedNeckD,x,z+pedBaseH+pedNeckH/2,y,0x9aa4ab,'foundation-pedestal-neck');
-  add(pedNeckW*.96,Math.max(.008,h*.015),pedNeckD*.96,x,z+h-.004,y,0xb5bec4,'foundation-pedestal-column-seat');
- }else if(code==='POND-BATU-001'&&w>0&&modelDepth>0&&h>0){
-  var courses=5,courseH=h/courses,rockColors=[0x827c72,0x9b9182,0x6f716e,0xa69a88,0x898276];for(var pc=0;pc<courses;pc++){var taper=.58+.42*(pc+1)/courses,rowW=w*taper,rowD=modelDepth*taper,across=Math.max(2,Math.floor(rowW/Math.max(.12,w*.23))),along=Math.max(2,Math.floor(rowD/Math.max(.12,modelDepth*.23)));for(var rx=0;rx<across;rx++)for(var ry=0;ry<along;ry++){var jitterX=((rx*7+pc*3)%5-2)*w*.012,jitterY=((ry*5+pc*2)%5-2)*modelDepth*.012,rockW=rowW/across*.88,rockD=rowD/along*.88,rockH=courseH*(.78+((rx+ry+pc)%3)*.06);add(rockW,rockH,rockD,x-rowW/2+(rx+.5)*rowW/across+jitterX,z+(pc+.5)*courseH,y-rowD/2+(ry+.5)*rowD/along+jitterY,rockColors[(rx+ry*2+pc)%rockColors.length],'stone-footing-course-'+(pc+1),'rock',[((rx+pc)%3-1)*.06,((ry+pc)%3-1)*.08,((rx+ry)%3-1)*.05]);}}add(w*.34,.045,modelDepth*.34,x,z+h+.022,y,0x777f83,'stone-footing-top-seat');
- }else if(code==='SET-POND-001'&&w>0&&modelDepth>0&&h>0){var ph=h*.42,pw=w*.34,pd=modelDepth*.34,bd=Math.max(.009,Math.min(w,modelDepth)*.014),cv=.04;add(w,ph,modelDepth,x,z+ph/2,y,0x858f98,'structural-concrete-body');add(pw,h-ph,pd,x,z+ph+(h-ph)/2,y,0x9aa4ab,'structural-concrete-body');for(var f=-w/2+cv;f<=w/2-cv+.001;f+=.16)add(w-2*cv,bd,bd,x,z+cv+bd/2,y+f,0x526b82,'footing-mat-bar-x','rod');for(var g=-modelDepth/2+cv;g<=modelDepth/2-cv+.001;g+=.16)add(bd,bd,modelDepth-2*cv,x+g,z+cv+bd/2,y,0x526b82,'footing-mat-bar-y','rod');
- }else if(code==='SET-KOL-001'&&w>0&&modelDepth>0&&h>0){add(w,h,modelDepth,x,z+h/2,y,0xaeb6bd,'structural-concrete-body');var cv=Math.min(w,modelDepth)*.12,bar=Math.min(w,modelDepth)*.07,tie=Math.max(.006,bar*.55);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){add(bar,h*.9,bar,x+q[0]*(w/2-cv),z+h/2,y+q[1]*(modelDepth/2-cv),0x526b82,'structural-column-main-bar','rod');});for(var k=0;k<Math.min(40,Math.ceil(h/.18));k++){var lev=z+cv+(h-2*cv)*k/Math.max(1,Math.min(40,Math.ceil(h/.18))-1);add(w-2*cv,tie,tie,x,lev,y-modelDepth/2+cv,0x526b82,'structural-column-tie','rod');add(w-2*cv,tie,tie,x,lev,y+modelDepth/2-cv,0x526b82,'structural-column-tie','rod');}
+  for(var fb=1;fb<Math.ceil(h/.18);fb++){
+   var seamZ=z+fb*boardH;
+   add(formT*.35,.008,modelDepth+.012,x-w/2-formT/2,seamZ,y,0x60472f,'formwork-board-joint');
+   add(formT*.35,.008,modelDepth+.012,x+w/2+formT/2,seamZ,y,0x60472f,'formwork-board-joint');
+   add(w+.012,.008,formT*.35,x,seamZ,y-modelDepth/2-formT/2,0x60472f,'formwork-board-joint');
+   add(w+.012,.008,formT*.35,x,seamZ,y+modelDepth/2+formT/2,0x60472f,'formwork-board-joint');
+  }
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(c){
+   var sx=x+c[0]*(w/2+formT+stake/2),sy=y+c[1]*(modelDepth/2+formT+stake/2);
+   add(stake,h+formT,stake,sx,z+(h+formT)/2,sy,0x654b35,'foundation-formwork-corner-stake');
+   add(stake*1.4,h*.72,stake*.55,x+c[0]*(w/2+formT*.7),z+h*.42,y+c[1]*(modelDepth/2+formT*.7),0x795638,'formwork-diagonal-brace','rod',[0,0,c[0]*c[1]*.28]);
+  });
+}else if(code==='POND-PED-001'&&w>0&&modelDepth>0&&h>0){
+  // Reinforced-concrete pedestal: wider footing neck, tapered shoulder and column bearing face.
+  var pedBaseH=h*.30,pedNeckW=w*.62,pedNeckD=modelDepth*.62,pedNeckH=h*.58,capH=h*.12;
+  add(w,pedBaseH,modelDepth,x,z+pedBaseH/2,y,0x858f98,'structural-concrete-body');
+  add(w*.82,pedNeckH,modelDepth*.82,x,z+pedBaseH+pedNeckH/2,y,0x929ca3,'structural-concrete-body');
+  add(pedNeckW,capH,pedNeckD,x,z+h-capH/2,y,0xaeb7bd,'structural-concrete-body');
+  add(pedNeckW*.96,Math.max(.008,h*.012),pedNeckD*.96,x,z+h-.004,y,0xc4cbd0,'foundation-pedestal-column-seat');
+}else if(code==='POND-BATU-001'&&w>0&&modelDepth>0&&h>0){
+  // Interlocking irregular river stones with staggered courses and mortar visible in joints.
+  var courses=Math.max(3,Math.min(7,Math.ceil(h/.14))),courseH=h/courses,rockColors=[0x827c72,0x9b9182,0x6f716e,0xa69a88,0x898276,0x77756e];
+  for(var pc=0;pc<courses;pc++){
+   var taper=.62+.38*(pc+.5)/courses,rowW=w*taper,rowD=modelDepth*taper;
+   var across=Math.max(2,Math.ceil(rowW/Math.max(.13,w*.24))),along=Math.max(2,Math.ceil(rowD/Math.max(.13,modelDepth*.24)));
+   for(var rx=0;rx<across;rx++)for(var ry=0;ry<along;ry++){
+    var stagger=(pc%2)*.5,seed=(rx*13+ry*7+pc*11)%9;
+    var jitterX=((seed%3)-1)*w*.035,jitterY=(((seed*2)%3)-1)*modelDepth*.035;
+    var rockW=rowW/across*(.92+(seed%3)*.035),rockD=rowD/along*(.92+((seed+1)%3)*.035),rockH=courseH*(.82+(seed%4)*.045);
+    var rockX=x-rowW/2+(rx+.5+stagger)*rowW/across+jitterX,rockY=y-rowD/2+(ry+.5)*rowD/along+jitterY;
+    add(rockW,rockH,rockD,rockX,z+(pc+.5)*courseH,rockY,rockColors[(rx+ry*2+pc)%rockColors.length],'stone-footing-irregular-course-'+(pc+1),'rock',[((seed%5)-2)*.12,((seed%7)-3)*.10,((seed%3)-1)*.10]);
+   }
+  }
+  add(w*.32,.05,modelDepth*.32,x,z+h+.025,y,0x777f83,'stone-footing-top-seat');
+}else if(code==='POND-SET-001'&&w>0&&modelDepth>0&&h>0){
+  // Legacy standalone pad rendered as a real stepped footing rather than a plain box.
+  var legacyToe=h*.46,legacyMid=h*.32,legacyTop=h*.22;
+  add(w,legacyToe,modelDepth,x,z+legacyToe/2,y,0x858f98,'structural-concrete-body');
+  add(w*.78,legacyMid,modelDepth*.78,x,z+legacyToe+legacyMid/2,y,0x929ca3,'structural-concrete-body');
+  add(w*.42,legacyTop,modelDepth*.42,x,z+legacyToe+legacyMid+legacyTop/2,y,0xaeb7bd,'structural-concrete-body');
+}else if(code==='SET-POND-001'&&w>0&&modelDepth>0&&h>0){
+  // Combined footing set: stepped concrete pad, pedestal, reinforcement mat and starter bars.
+  var ph=h*.40,pw=w*.34,pd=modelDepth*.34,bd=Math.max(.009,Math.min(w,modelDepth)*.014),cv=Math.max(.035,Math.min(w,modelDepth)*.045);
+  add(w,ph*.55,modelDepth,x,z+ph*.275,y,0x858f98,'structural-concrete-body');
+  add(w*.88,ph*.45,modelDepth*.88,x,z+ph*.775,y,0x929ca3,'structural-concrete-body');
+  add(pw,h-ph,pd,x,z+ph+(h-ph)/2,y,0xa0a9af,'structural-concrete-body');
+  for(var f=-w/2+cv;f<=w/2-cv+.001;f+=Math.max(.10,w/7))add(w-2*cv,bd,bd,x,z+cv+bd/2,y+f,0x526b82,'footing-mat-bar-x','rod');
+  for(var g=-modelDepth/2+cv;g<=modelDepth/2-cv+.001;g+=Math.max(.10,modelDepth/7))add(bd,bd,modelDepth-2*cv,x+g,z+cv+bd/2,y,0x607f96,'footing-mat-bar-y','rod');
+  var starter=Math.max(.01,Math.min(w,modelDepth)*.018),starterOffset=Math.min(pw,pd)*.34,starterH=Math.max(.12,h-ph*.5);
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){
+   var bx=x+q[0]*starterOffset,by=y+q[1]*starterOffset;
+   add(starter,starterH,starter,bx,z+ph+starterH/2,by,0x405d76,'column-starter-vertical','rod');
+  });
+}else if(code==='SET-KOL-001'&&w>0&&modelDepth>0&&h>0){add(w,h,modelDepth,x,z+h/2,y,0xaeb6bd,'structural-concrete-body');var cv=Math.min(w,modelDepth)*.12,bar=Math.min(w,modelDepth)*.07,tie=Math.max(.006,bar*.55);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){add(bar,h*.9,bar,x+q[0]*(w/2-cv),z+h/2,y+q[1]*(modelDepth/2-cv),0x526b82,'structural-column-main-bar','rod');});for(var k=0;k<Math.min(40,Math.ceil(h/.18));k++){var lev=z+cv+(h-2*cv)*k/Math.max(1,Math.min(40,Math.ceil(h/.18))-1);add(w-2*cv,tie,tie,x,lev,y-modelDepth/2+cv,0x526b82,'structural-column-tie','rod');add(w-2*cv,tie,tie,x,lev,y+modelDepth/2-cv,0x526b82,'structural-column-tie','rod');}
  }else if((code==='SET-SLF-001'||code==='SET-RNG-001')&&Number(d.length)>0&&w>0&&modelDepth>0){var L=Number(d.length),B=w,D=modelDepth,cv=Math.min(B,D)*.12,bar=Math.min(B,D)*.07,tie=Math.max(.006,bar*.55);add(L,D,B,x,z+D/2,y,code==='SET-SLF-001'?0x777f86:0x9aa5ad,'structural-concrete-body');[-1,1].forEach(function(q){add(L*.9,bar,bar,x,z+D/2+q*(D/2-cv),y+B/2-cv,0x526b82,'structural-longitudinal-bar','rod');add(L*.9,bar,bar,x,z+D/2+q*(D/2-cv),y-B/2+cv,0x526b82,'structural-longitudinal-bar','rod');});for(var si=0;si<Math.min(60,Math.ceil(L/.18));si++){var along=x-L/2+cv+(L-2*cv)*si/Math.max(1,Math.min(60,Math.ceil(L/.18))-1);add(tie,D-2*cv,tie,along,z+D/2,y-B/2+cv,0x526b82,'structural-stirrup-side','rod');add(tie,D-2*cv,tie,along,z+D/2,y+B/2-cv,0x526b82,'structural-stirrup-side','rod');}
  }else if(code==='POND-CAKAR-001'&&w>0&&modelDepth>0&&h>0){
   var padT=h*.30,pedW=w*.30,pedD=modelDepth*.30,cover=Math.max(.025,Math.min(w,modelDepth)*.045),barD=Math.max(.012,Math.min(w,modelDepth)*.018);
