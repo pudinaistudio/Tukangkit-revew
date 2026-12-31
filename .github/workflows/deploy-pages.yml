@@ -58,6 +58,7 @@ jobs:
         working-directory: vendor/openplan3d-upstream
         run: |
           npm run build
+          npx playwright install chromium
           npm run test:browser -- tests/browser/project-opening.spec.ts --project=chromium --grep "same-ID imports preserve pending edits and reopen as separate copies at 390px"
       - name: Verify the two-storey template is present
         working-directory: vendor/openplan3d-upstream
