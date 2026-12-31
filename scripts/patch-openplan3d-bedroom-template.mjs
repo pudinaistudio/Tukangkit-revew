@@ -416,6 +416,27 @@ html, body, #svelte {
   writeFileSync(appCssFile, appCss);
 }
 
+/* PUDIMAX ARCH: add real native catalog entries before exposing the dedicated shelf. */
+const foundationCatalogFile = 'src/lib/utils/furnitureCatalog.ts';
+let foundationCatalog = readFileSync(foundationCatalogFile, 'utf8');
+if (!foundationCatalog.includes("id: 'pad_footing'")) {
+  const structureAnchor = '  // Structures\n';
+  if (!foundationCatalog.includes(structureAnchor)) throw new Error('Furniture Structures catalog anchor not found');
+  foundationCatalog = foundationCatalog.replace(structureAnchor, structureAnchor +
+    "  { id: 'pad_footing', name: 'Pad Footing', category: 'Structures', icon: '▰', color: '#9ca3af', width: 120, depth: 120, height: 30 },\n" +
+    "  { id: 'strip_footing', name: 'Strip Footing', category: 'Structures', icon: '▬', color: '#9ca3af', width: 200, depth: 50, height: 30 },\n");
+  writeFileSync(foundationCatalogFile, foundationCatalog);
+}
+const foundationTaxonomyFile = 'src/lib/utils/objectTaxonomy.ts';
+let foundationTaxonomy = readFileSync(foundationTaxonomyFile, 'utf8');
+if (!foundationTaxonomy.includes("'pad_footing'")) {
+  const structuresAnchor = "  { id: 'structures', label: 'catalogCategories.structures', furniture: ['pergola', 'gazebo', 'shed', 'greenhouse', 'greenhouse_small', 'trellis', 'arbor', 'deck_patio',\n    'garage_door_single', 'garage_door_double', ...planters] },";
+  if (!foundationTaxonomy.includes(structuresAnchor)) throw new Error('Object structures taxonomy anchor not found');
+  foundationTaxonomy = foundationTaxonomy.replace(structuresAnchor,
+    "  { id: 'structures', label: 'catalogCategories.structures', furniture: ['pad_footing', 'strip_footing', 'pergola', 'gazebo', 'shed', 'greenhouse', 'greenhouse_small', 'trellis', 'arbor', 'deck_patio',\n    'garage_door_single', 'garage_door_double', ...planters] },");
+  writeFileSync(foundationTaxonomyFile, foundationTaxonomy);
+}
+
 /* PUDIMAX ARCH: a dedicated foundation shelf beside My Items in the native Objects panel. */
 const objectsPanelFile = 'src/lib/components/sidebar/objects/ObjectsPanel.svelte';
 let objectsPanel = readFileSync(objectsPanelFile, 'utf8');
@@ -468,9 +489,13 @@ const projectNavBlock = `  <!-- Back to Projects (an embedded editor has no libr
 
 `;
 if (projectNavTopBar.includes(projectNavBlock)) {
-  projectNavTopBar = projectNavTopBar.replace(projectNavBlock, '');
-} else if (projectNavTopBar.includes('data-pudimax-project-nav-moved')) {
-  // Already relocated by this patch.
+  const mobileProjectNavBlock = projectNavBlock
+    .replace("href={resolve('/')}", "data-pudimax-project-nav-mobile\n    href={resolve('/')}")
+    .replace('class="flex shrink-0', 'class="flex sm:hidden shrink-0')
+    .replace("title={$t('projectToolbar.back')}", "aria-label=\"Back to Projects\"\n    title={$t('projectToolbar.back')}");
+  projectNavTopBar = projectNavTopBar.replace(projectNavBlock, mobileProjectNavBlock);
+} else if (projectNavTopBar.includes('data-pudimax-project-nav-mobile')) {
+  // Mobile fallback is already in place.
 } else {
   throw new Error('TopBar Projects navigation block not found; refusing to remove an unknown control');
 }
@@ -491,9 +516,8 @@ if (!projectNavBuildPanel.includes('data-pudimax-project-nav-moved')) {
           <a
             data-pudimax-project-nav-moved
             href={resolve('/')}
-            aria-label="Back to Projects"
             title={$t('projectToolbar.back')}
-            class="mb-2 flex min-h-10 w-full items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            class="mb-2 hidden min-h-10 w-full items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:flex"
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             <span>{$t('projectToolbar.projects')}</span>
