@@ -16,6 +16,13 @@ async function replaceExact(file, from, to, guard) {
   if (!source.includes(from)) throw new Error('PUDIMAX ARCH replacement marker missing: ' + file + ' / ' + from);
   await writeFile(full, source.replace(from, to));
 }
+async function replaceIfPresent(file, from, to) {
+  const full = path.join(root, file);
+  const source = await readFile(full, 'utf8');
+  if (source.includes(to)) return;
+  if (!source.includes(from)) throw new Error('PUDIMAX ARCH test count marker missing: ' + file + ' / ' + from);
+  await writeFile(full, source.replace(from, to));
+}
 const catalogAdd =
 "  // PUDIMAX ARCH — editable visual components; dimensions are not structural design values.\n" +
 "  { id: 'concrete_column', name: 'Kolom Beton', category: 'Structures', icon: '▥', color: '#9ca3af', width: 25, depth: 25, height: 300 },\n" +
@@ -69,17 +76,14 @@ await insertBefore('src/lib/utils/furnitureIcons.ts', "/** Registry mapping cata
 await insertBefore('src/lib/utils/furnitureIcons.ts', "  sofa: drawSofa,\n",
 "  concrete_column: drawStructuralColumn,\n  concrete_beam: drawStructuralBeam,\n  sloof_beam: drawStructuralBeam,\n  ring_beam: drawStructuralBeam,\n  pad_footing: drawPadFooting,\n  strip_footing: drawStripFooting,\n  concrete_slab: drawConcreteSlab,\n",
 "  concrete_column: drawStructuralColumn,");
-await replaceExact('tests/set-objects.test.ts',
+await replaceIfPresent('tests/set-objects.test.ts',
 "expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(196);",
-"expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);",
 "expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(203);");
-await replaceExact('tests/set-objects.test.ts',
+await replaceIfPresent('tests/set-objects.test.ts',
 "expect(furnitureCatalog).toHaveLength(262);",
-"expect(furnitureCatalog).toHaveLength(269);",
 "expect(furnitureCatalog).toHaveLength(269);");
-await replaceExact('tests/object-taxonomy.test.ts',
+await replaceIfPresent('tests/object-taxonomy.test.ts',
 "expect(idsOf('general')).toHaveLength(196);",
-"expect(idsOf('general')).toHaveLength(203);",
 "expect(idsOf('general')).toHaveLength(203);");
 
 await insertBefore('src/lib/components/sidebar/BuildPanel.svelte',
