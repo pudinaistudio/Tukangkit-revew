@@ -163,10 +163,8 @@ jobs:
             await expect(assetShortcut).toBeVisible();
             await expect(assetShortcut).toContainText('Aset');
             await assetShortcut.click();
-            const objectSearch = buildDrawer.locator('input[aria-label]').first();
-            await expect(objectSearch).toBeVisible();
-            const referenceAsset = buildDrawer.locator('[data-object-card]').first();
-            await expect(referenceAsset).toBeVisible({ timeout: 15000 });
+            await expect(buildDrawer.locator('input[aria-label]').first()).toBeVisible();
+            await expect(buildDrawer.locator('[data-object-card]').first()).toBeVisible({ timeout: 15000 });
 
             // Look/Edit remains a separate persistent toolbar control and must not replace Aset.
             const persistentLookSwitch = page.locator('[data-testid="look-edit"]');
