@@ -2845,7 +2845,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
  'use strict';
  var frame=document.querySelector('#denah3d-baru iframe');
  if(!frame)return;
- var editorReady=false,editorSaveQueue=Promise.resolve(),editorLoadRequest=0,activeEditorHostId=null;
+ var editorReady=false,editorLoaded=false,editorSaveQueue=Promise.resolve(),editorLoadRequest=0,activeEditorHostId=null;
  var lastLoadedRequest='',lastSavedRevision=0;
  var statusNode=document.getElementById('projectTransferStatus');
  function status(message){if(statusNode)statusNode.textContent=message;}
@@ -2858,6 +2858,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
    if(!editorReady)return false;
    lastSavedRevision=0;
    activeEditorHostId=rowId?String(rowId):null;
+   editorLoaded=false;
    var requestId='tk-'+(++editorLoadRequest);
    var message={type:'openplan3d',version:1,kind:'load',requestId:requestId,project:project,settings:{theme:'system'},done:true};
    if(rowId)message.id=String(rowId);
@@ -2912,6 +2913,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
      plist.unshift({id:currentPlanProjectId,name:body.nama,kind:body.jenis,date:new Date().toLocaleDateString('id-ID'),rows:body.baris,total:body.total,data:data,updated:body.diubah});
    }
    store.set('tk_openplan3d_project',currentPlanProjectId||'');
+   renderP();renderA();
    status('Denah berhasil disinkronkan ke akun. Penyimpanan lokal tetap aktif sebagai cadangan.');
  }
  window.addEventListener('message',function(event){
@@ -2927,7 +2929,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
      return;
    }
    if(m.kind==='loaded'){
-     if(m.requestId===lastLoadedRequest)status('Proyek berhasil dibuka. Perubahan akan disimpan otomatis.');
+     if(m.requestId===lastLoadedRequest){editorLoaded=true;status('Proyek berhasil dibuka. Perubahan akan disimpan otomatis.');}
      return;
    }
    if(m.kind==='error'){
@@ -2942,7 +2944,7 @@ $('rabPrint').addEventListener('click',function(){window.print();});
      });
    }
  });
- window.addEventListener('tukangkit:account-ready',function(){if(editorReady)void prepareEditor().catch(function(e){status(typeof e==='string'?e:'Proyek akun belum dapat dimuat.');});});
+ window.addEventListener('tukangkit:account-ready',function(){if(editorReady&&!editorLoaded)void prepareEditor().catch(function(e){status(typeof e==='string'?e:'Proyek akun belum dapat dimuat.');});else if(editorLoaded&&!currentPlanProjectId)status('Akun aktif. Denah yang sedang terbuka tetap aman; tekan Simpan di editor untuk mulai menyinkronkannya ke akun.');});
  var projectList=document.getElementById('plist');
  if(projectList)projectList.addEventListener('click',function(event){
    var button=event.target.closest('[data-open-editor]');
