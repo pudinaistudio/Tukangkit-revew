@@ -124,8 +124,22 @@ jobs:
 
             // Create Project enters the editor from the library's empty state.
             await page.getByRole('button', { name: 'Create Project', exact: true }).click();
-            await page.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
+            const editorFrame = page.frameLocator('iframe[title="Editor Denah 2D dan 3D PUDIMAX ARCH"]');
+            await editorFrame.locator('canvas').first().waitFor({ state: 'visible', timeout: 60000 });
             await page.waitForTimeout(1500);
+            // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
+            const objectsTab = editorFrame.getByRole('button').filter({ hasText: /Objects|Objek/i }).last();
+            await expect(objectsTab).toBeVisible();
+            await objectsTab.click();
+            const objectSearch = editorFrame.getByRole('textbox').first();
+            await expect(objectSearch).toBeVisible();
+            const referenceAsset = editorFrame.locator('[data-object-card]').first();
+            await expect(referenceAsset).toBeVisible();
+            await expect(editorFrame.locator('[data-tukangkit-open-assets]')).toHaveCount(0);
+            await referenceAsset.click();
+            await expect(referenceAsset).toHaveAttribute('aria-current', 'true');
+            console.log('PASS: Native openPlan3D Objects catalog loads, displays assets, and arms a reference asset for placement.');
+
             if (failures.length) throw new Error(failures.join('\\n'));
             console.log('PASS: Mesin Baru editor loaded, canvas visible, and no browser/network errors.');
 
