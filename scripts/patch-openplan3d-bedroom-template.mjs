@@ -426,7 +426,7 @@ if (!objectsPanel.includes("id: 'foundation'")) {
   );
   objectsPanel = objectsPanel.replace(
     "    { id: 'mine', label: 'objectBrowse.mine' },",
-    "    { id: 'mine', label: 'objectBrowse.mine' },\n    { id: 'foundation', label: 'Aset Pondasi' },"
+    "    { id: 'mine', label: 'objectBrowse.mine' },\n    { id: 'foundation', label: 'Aset Pondasi' as any },"
   );
   objectsPanel = objectsPanel.replace(
     "  const grouping = $derived(session.view === 'mine' ? null : session.view);",
