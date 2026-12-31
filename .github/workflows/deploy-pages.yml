@@ -239,13 +239,13 @@ jobs:
           mkdir -p site
           cp index.html site/index.html
           cp -R engine site/engine
-          find site/engine -type f \\( -name '*.test.*' -o -name '*.cjs' \\) -delete
+          find site/engine -type f \( -name '*.test.*' -o -name '*.cjs' \) -delete
           cp -R denah3d-engine site/denah3d-engine
           test -s site/index.html
           test -s site/engine/design-engine.js
           test -s site/engine/scene-sync.js
           test -s site/denah3d-engine/index.html
-          if find site -type f \\( -name '*.test.*' -o -name '*.cjs' \\) | grep -q .; then
+          if find site -type f \( -name '*.test.*' -o -name '*.cjs' \) | grep -q .; then
             echo 'Test-only files must not be published.' >&2
             exit 1
           fi
