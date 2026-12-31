@@ -35,7 +35,7 @@ assert.equal(assembledFoundation.summary.assetCount,3);
 assert.equal(assembledFoundation.summary.connectionCount,2);
 
 assert.ok(lib.get('POND-PED-001').structural,'pedestal descriptor is exposed through the asset library');
-const stripToWall=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'wall',code:'DIND-BATA-001',position:{x:0,y:0,z:.25},dimensions:{length:3,thickness:.12,height:2.8}}],connections:[{from:'strip',fromPort:'top',to:'wall',toPort:'base'}]});assert.equal(stripToWall.ok,true,JSON.stringify(stripToWall.errors));
+const stripToWall=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,height:.6}},{id:'wall',code:'DIND-BATA-001',position:{x:0,y:0,z:.6},dimensions:{length:3,thickness:.12,height:2.8}}],connections:[{from:'strip',fromPort:'top',to:'wall',toPort:'base'}]});assert.equal(stripToWall.ok,true,JSON.stringify(stripToWall.errors));
 
 const validFootingCage=api.assemble({instances:[{id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},{id:'cage',code:'TUL-TELAPAK-001',parentId:'pad',embedded:true,position:{x:0,y:0,z:.02},dimensions:{width:.8,depth:.8,height:.2}}]});
 assert.equal(validFootingCage.ok,true,JSON.stringify(validFootingCage.errors),'footing cage must be accepted inside a compatible pad footing');
@@ -53,7 +53,7 @@ const oversizedPedestalCage=api.assemble({instances:[{id:'pedestal',code:'POND-P
 assert.equal(oversizedPedestalCage.ok,false,'column starter cage extending beyond pedestal bounds must be rejected');
 const wrongColumnCageHost=api.assemble({instances:[{id:'pad',code:'POND-SET-001',position:{x:0,y:0,z:0},dimensions:{length:1.2,width:1.2,thickness:.3}},{id:'cage',code:'TUL-KOLOM-001',parentId:'pad',embedded:true,position:{x:0,y:0,z:0},dimensions:{width:.2,depth:.2,height:.2}}]});
 assert.equal(wrongColumnCageHost.ok,false,'column cage must not be embedded directly in pad footing concrete');
-const validContinuousCage=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'cage',code:'TUL-MENERUS-001',parentId:'strip',embedded:true,position:{x:0,y:0,z:.03},dimensions:{length:2.8,width:.45,depth:.16}}]});
+const validContinuousCage=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,height:.6}},{id:'cage',code:'TUL-MENERUS-001',parentId:'strip',embedded:true,position:{x:0,y:0,z:.03},dimensions:{length:2.8,width:.45,depth:.16}}]});
 assert.equal(validContinuousCage.ok,true,JSON.stringify(validContinuousCage.errors),'continuous footing reinforcement must fit inside its concrete host');
 const oversizedContinuousCage=api.assemble({instances:[{id:'strip',code:'POND-MENERUS-001',position:{x:0,y:0,z:0},dimensions:{length:3,width:.6,thickness:.25}},{id:'cage',code:'TUL-MENERUS-001',parentId:'strip',embedded:true,position:{x:0,y:0,z:.03},dimensions:{length:3.2,width:.45,depth:.16}}]});
 assert.equal(oversizedContinuousCage.ok,false,'continuous footing reinforcement outside host length must be rejected');
@@ -75,7 +75,7 @@ assert.equal(offsetCakarCage.ok,false,'combined cakar reinforcement must remain 
 
 // Plan-origin identity must survive validation so selection, deletion and 3D edits
 // continue to target the same persisted 2D object.
-const stone=api.assemble({instances:[{id:'stone-foundation',code:'POND-BATU-001',position:{x:0,y:0,z:-.6},dimensions:{length:3,width:.6,height:.6}}]});assert.equal(stone.ok,true,'stone footing must accept editable length, width and height');assert.equal(stone.instances[0].dimensions.length,3);assert.equal(stone.instances[0].dimensions.width,.6);assert.equal(stone.instances[0].dimensions.height,.6);
+const stone=api.assemble({instances:[{id:'stone-foundation',code:'POND-MENERUS-001',position:{x:0,y:0,z:-.6},dimensions:{length:3,width:.6,height:.6}}]});assert.equal(stone.ok,true,'Batu Pondasi must accept editable length, width and height');assert.equal(stone.instances[0].dimensions.length,3);assert.equal(stone.instances[0].dimensions.width,.6);assert.equal(stone.instances[0].dimensions.height,.6);
 const linked=api.assemble({instances:[{id:'linked-footing',code:'POND-CAKAR-001',sourceObjectId:'catalog-footing-1',assetGroup:'structure',roomId:'room-main',position:{x:1,y:1,z:-.35}}]});
 assert.equal(linked.ok,true,JSON.stringify(linked.errors));
 assert.equal(linked.instances[0].sourceObjectId,'catalog-footing-1');

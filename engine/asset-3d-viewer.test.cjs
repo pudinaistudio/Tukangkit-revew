@@ -13,10 +13,10 @@ assert.ok(glbLoaderSource.includes('disposeClone'),'cloned GLB resources must ha
 assert.ok(viewerSource.includes('var geometries=new Set(),materials=new Set(),textures=new Set()'),'viewer disposal must release unique scene geometries, materials, and textures to limit GPU memory retention on mobile.');
 assert.ok(viewerSource.includes('this.renderer.renderLists.dispose'),'viewer disposal must clear Three.js render-list caches before releasing the renderer.');
 const parts=window.TukangKit3DViewer.metadataParts;
-const stoneParts=parts({code:'POND-BATU-001',dimensions:{length:3,width:.6,height:.6},position:{x:0,y:0,z:0}});assert.ok(stoneParts.length>=12,'stone foundation must use individually recognizable stones');assert.ok(stoneParts.every(x=>x.shape==='rock'||x.role==='stone-footing-top-seat'),'stone foundation must not be represented as stacked slabs');
+const stoneParts=parts({code:'POND-MENERUS-001',dimensions:{length:3,width:.6,height:.6},position:{x:0,y:0,z:0}});assert.ok(stoneParts.length>=12,'stone foundation must use individually recognizable stones');assert.ok(stoneParts.every(x=>x.shape==='rock'||x.role==='stone-footing-top-seat'),'stone foundation must not be represented as stacked slabs');
 for(const [code,dims,roles] of [['SET-POND-001',{width:1.2,depth:1.2,height:.65},['combined-concrete-footing-base','combined-rebar-x','combined-rebar-y','combined-concrete-pedestal','combined-column-starter']],['SET-KOL-001',{width:.25,depth:.25,height:3},['structural-concrete-body','structural-column-main-bar','structural-column-tie']],['SET-SLF-001',{length:3,width:.2,depth:.25},['structural-concrete-body','structural-longitudinal-bar','structural-stirrup-side']],['SET-RNG-001',{length:3,width:.2,depth:.2},['structural-concrete-body','structural-longitudinal-bar','structural-stirrup-side']]]){const model=parts({code,dimensions:dims,position:{x:0,y:0,z:0}});for(const role of roles)assert.ok(model.some(x=>x.role===role),code+' must include '+role);}
 const canPlace=window.TukangKit3DViewer.canPlaceAsset;
-for(const code of ['POND-SET-001','POND-MENERUS-001','POND-PED-001','POND-CAKAR-001','POND-BATU-001','POND-GALIAN-001','BET-KURUS-001','URUG-TANAH-001','TUL-TELAPAK-001','TUL-KOLOM-001','TUL-SLOOF-001','TUL-MENERUS-001'])assert.equal(canPlace({id:'structural-'+code,code,dimensions:{width:1,depth:1,height:1},position:{x:0,y:0,z:0}},[],{x:0,y:0,z:0}),false,code+' must remain a fixed structural/site component rather than enter the movable furniture drag workflow');
+for(const code of ['POND-SET-001','POND-MENERUS-001','POND-PED-001','POND-CAKAR-001','POND-GALIAN-001','BET-KURUS-001','URUG-TANAH-001','TUL-TELAPAK-001','TUL-KOLOM-001','TUL-SLOOF-001','TUL-MENERUS-001'])assert.equal(canPlace({id:'structural-'+code,code,dimensions:{width:1,depth:1,height:1},position:{x:0,y:0,z:0}},[],{x:0,y:0,z:0}),false,code+' must remain a fixed structural/site component rather than enter the movable furniture drag workflow');
 const sizeFor=window.TukangKit3DViewer.sizeFor;
 const isInternal=window.TukangKit3DViewer.isStructuralInternalRole;
 assert.equal(isInternal('structural-column-cage-main-bar'),true,'column cage longitudinal bars must be hidden until cutaway inspection');
@@ -144,14 +144,13 @@ for(const [code,dimensions,roles] of [
 
 
 for(const [code,dimensions,roles] of [
- ['POND-MENERUS-001',{length:3,width:.6,thickness:.25},['structural-concrete-body','continuous-footing-top-seat']],
+ ['POND-MENERUS-001',{length:3,width:.6,height:.6},['stone-kali-lapisan-1','stone-kali-lapisan-3']],
  ['POND-PED-001',{width:.45,depth:.45,height:.6},['structural-concrete-body','foundation-pedestal-column-seat']],
  ['TUL-MENERUS-001',{length:3,width:.6,depth:.25,mainBarDiameter:.012,crossBarDiameter:.01,spacing:.15,cover:.04},['continuous-footing-longitudinal-bar','continuous-footing-cross-bar']],
  ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},['excavation-bottom','excavation-soil-left','excavation-cut-base']],
  ['BET-KURUS-001',{width:1.4,depth:1.4,height:.05},['lean-concrete-layer','lean-concrete-top-face']],
  ['POND-CAKAR-001',{width:1.2,depth:1.2,height:.35},['footing-concrete-pad','footing-pedestal']],
  ['URUG-TANAH-001',{width:2,depth:.2,height:2},['backfill-compacted-layer-1','backfill-compacted-layer-2']],
- ['POND-BATU-001',{length:3,width:.6,height:.6},['stone-kali-lapisan-1','stone-kali-lapisan-3']]
 ]){
  const modelParts=parts({code,dimensions,position:{x:1,y:1,z:-1}});
  for(const role of roles)assert.ok(modelParts.some(x=>x.role===role),code+' must include '+role);
@@ -258,7 +257,7 @@ assert.ok(combinedFooting.every(x=>x.size.every(n=>n>0)));
 
 // A structural object linked to the shared plan may be moved in 3D; unlinked
 // room structure remains fixed and cannot be dragged as loose furniture.
-assert.equal(canPlace({id:'plan-linked-strip',code:'POND-MENERUS-001',sourceObjectId:'plan-strip',dimensions:{length:3,width:.6,thickness:.25},position:{x:1.5,y:1,z:-.3}},[],{x:1.5,y:1,z:-.3}),true);
+assert.equal(canPlace({id:'plan-linked-strip',code:'POND-MENERUS-001',sourceObjectId:'plan-strip',dimensions:{length:3,width:.6,height:.6},position:{x:1.5,y:1,z:-.6}},[],{x:1.5,y:1,z:-.3}),true);
 console.log('PASS: 3D metadata geometry for openings, furniture and inspectable structural reinforcement.');
 // Regression: the bedroom floor is rendered through metadataParts, so load() must add its ceramic finish before returning.
 // Reuse viewerSource loaded at the top of this test file.
