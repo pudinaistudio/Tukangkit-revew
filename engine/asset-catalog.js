@@ -51,9 +51,9 @@ function get(code){return list().find(function(x){return x.code===String(code||'
 function search(query){var q=String(query||'').trim().toLowerCase();return list().filter(function(a){return !q||[a.code,a.name,a.category,a.material,a.family,a.purpose].join(' ').toLowerCase().indexOf(q)>=0;});}
 function groupKey(a){
  var code=String(a.code||'');
- if(/^(?:POND-|BET-KURUS-|URUG-|SET-POND-)/.test(code)return 'pondasi';
+ if(/^(?:POND-|BET-KURUS-|URUG-|SET-POND-)/.test(code))return 'pondasi';
  if(/^TUL-/.test(code))return 'pembesian';
- if(/^(?:KOL-|BAL-|SLF-|RNG-|PEL-|ATAP-PEL-|SET-KOL-|SET-SLF-|SET-RNG-)/.test(code)return 'struktur-beton';
+ if(/^(?:KOL-|BAL-|SLF-|RNG-|PEL-|ATAP-PEL-|SET-KOL-|SET-SLF-|SET-RNG-)/.test(code))return 'struktur-beton';
  if(/^(?:BATA-|HEBEL-|DIND-|PNT-|JND-|KUS-|ENG-|HND-|KCA-|GRL-)/.test(code))return 'dinding-bukaan';
  if(/^(?:GENTENG-|ATAP-)/.test(code))return 'atap';
  if(/^(?:KERAMIK-)/.test(code))return 'finishing';
