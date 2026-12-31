@@ -233,6 +233,31 @@ jobs:
             await expect(editorFrame.locator('[data-live-announcer]')).toContainText(/Balok Beton added/i, { timeout: 10000 });
             console.log('PASS: Balok Beton is directly available and placeable from Rooms below room presets.');
 
+            // Exercise every remaining structural asset through the same real touch-first placement path.
+            const remainingStructureAssets = [
+              ['sloof_beam', 'Sloof Beton'],
+              ['ring_beam', 'Ring Balok'],
+              ['pad_footing', 'Pondasi Telapak'],
+              ['strip_footing', 'Pondasi Menerus'],
+              ['concrete_slab', 'Pelat Beton'],
+            ];
+            for (let i = 0; i < remainingStructureAssets.length; i++) {
+              const [id, label] = remainingStructureAssets[i];
+              await page.locator('[data-tk-2d-tools-toggle]').click();
+              await expect(buildDrawer).toBeVisible();
+              await roomsTab.click();
+              const card = buildDrawer.locator('[data-tk-structure-card="' + id + '"]');
+              await card.scrollIntoViewIfNeeded();
+              await expect(card).toBeVisible();
+              await card.click();
+              await expect(editorFrame.locator('[data-live-announcer]')).toContainText(new RegExp('Placing: ' + label), { timeout: 10000 });
+              const placementBox = await planCanvas.boundingBox();
+              if (!placementBox) throw new Error('Placement canvas is unavailable for ' + label);
+              await editorFrame.mouse.click(placementBox.x + placementBox.width * (0.22 + i * 0.12), placementBox.y + placementBox.height * (0.34 + i * 0.06));
+              await expect(editorFrame.locator('[data-live-announcer]')).toContainText(new RegExp(label + ' added'), { timeout: 10000 });
+            }
+            console.log('PASS: All seven native PUDIMAX ARCH building assets are placeable from Objects or Rooms.');
+
             // Switch to 3D and back to 2D to guard the shared editor mode workflow.
             await page.getByRole('button', { name: '3D', exact: true }).click();
             await page.waitForTimeout(500);
