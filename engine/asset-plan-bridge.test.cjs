@@ -142,7 +142,7 @@ const structuralInputs=[
  ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},-1],
  ['BET-KURUS-001',{width:1.4,depth:1.4,height:.05},-.05],
  ['POND-SET-001',{length:1.2,width:1.2,thickness:.3},-.3],
- ['POND-MENERUS-001',{length:3,width:.6,thickness:.25},-.3],
+ ['POND-MENERUS-001',{length:3,width:.6,height:.6},-.6],
  
  ['POND-PED-001',{width:.45,depth:.45,height:.6},0],
  ['POND-CAKAR-001',{width:1.2,depth:1.2,height:.35},-.35],
