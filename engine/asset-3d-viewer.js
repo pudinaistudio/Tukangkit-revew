@@ -294,17 +294,30 @@ function metadataParts(a,instances){
   add(w*.78,legacyMid,modelDepth*.78,x,z+legacyToe+legacyMid/2,y,0x929ca3,'structural-concrete-body');
   add(w*.42,legacyTop,modelDepth*.42,x,z+legacyToe+legacyMid+legacyTop/2,y,0xaeb7bd,'structural-concrete-body');
 }else if(code==='SET-POND-001'&&w>0&&modelDepth>0&&h>0){
-  // Combined footing set: stepped concrete pad, pedestal, reinforcement mat and starter bars.
-  var ph=h*.40,pw=w*.34,pd=modelDepth*.34,bd=Math.max(.009,Math.min(w,modelDepth)*.014),cv=Math.max(.035,Math.min(w,modelDepth)*.045);
-  add(w,ph*.55,modelDepth,x,z+ph*.275,y,0x858f98,'structural-concrete-body');
-  add(w*.88,ph*.45,modelDepth*.88,x,z+ph*.775,y,0x929ca3,'structural-concrete-body');
-  add(pw,h-ph,pd,x,z+ph+(h-ph)/2,y,0xa0a9af,'structural-concrete-body');
-  for(var f=-w/2+cv;f<=w/2-cv+.001;f+=Math.max(.10,w/7))add(w-2*cv,bd,bd,x,z+cv+bd/2,y+f,0x526b82,'footing-mat-bar-x','rod');
-  for(var g=-modelDepth/2+cv;g<=modelDepth/2-cv+.001;g+=Math.max(.10,modelDepth/7))add(bd,bd,modelDepth-2*cv,x+g,z+cv+bd/2,y,0x607f96,'footing-mat-bar-y','rod');
-  var starter=Math.max(.01,Math.min(w,modelDepth)*.018),starterOffset=Math.min(pw,pd)*.34,starterH=Math.max(.12,h-ph*.5);
+  // Combined visual cutaway: stone footing, concrete pad/pedestal, visible rebar mat and column starters.
+  var stoneH=h*.24,concreteH=h*.34,pedH=h-stoneH-concreteH;
+  var stoneColors=[0x827c72,0x9b9182,0x6f716e,0xa69a88];
+  for(var sr=0;sr<2;sr++)for(var sc=0;sc<2;sc++){
+   var si=(sr*3+sc)%stoneColors.length;
+   add(w*.47,stoneH*.88,modelDepth*.47,x-w*.25+(sc*w*.5),z+stoneH*.5,y-modelDepth*.25+(sr*modelDepth*.5),stoneColors[si],'combined-stone-footing','rock',[0,(si-1)*.045,0]);
+  }
+  var padZ=z+stoneH,padT=concreteH*.46,wallT=Math.max(.07,Math.min(w,modelDepth)*.12),wallH=concreteH-padT;
+  // Open-front concrete cutaway keeps the reinforcement easy to see.
+  add(w,padT,modelDepth,x,padZ+padT/2,y,0x929ca3,'combined-concrete-footing-base');
+  add(wallT,wallH,modelDepth,x-w/2+wallT/2,padZ+padT+wallH/2,y,0x9aa5ad,'combined-concrete-cutaway-side');
+  add(wallT,wallH,modelDepth,x+w/2-wallT/2,padZ+padT+wallH/2,y,0x9aa5ad,'combined-concrete-cutaway-side');
+  add(w-wallT*2,wallH,wallT,x,padZ+padT+wallH/2,y+modelDepth/2-wallT/2,0xa7b0b6,'combined-concrete-cutaway-back');
+  var bar=Math.max(.014,Math.min(w,modelDepth)*.018),innerW=w-2*wallT,innerD=modelDepth-2*wallT,matZ=padZ+padT+bar;
+  for(var bi=0;bi<4;bi++){
+   var bx=-innerW*.42+bi*innerW*.28,by=-innerD*.42+bi*innerD*.28;
+   add(innerD,bar,bar,x,matZ,y+bx,0x526b82,'combined-rebar-x','rod');
+   add(bar,bar,innerW,x+by,matZ,y,0x607f96,'combined-rebar-y','rod');
+  }
+  var pedW=w*.34,pedD=modelDepth*.34,pedX=x,pedY=y+modelDepth*.22;
+  add(pedW,pedH,pedD,pedX,padZ+concreteH+pedH/2,pedY,0xb0b8be,'combined-concrete-pedestal');
+  var starter=Math.max(.014,bar),starterOffset=Math.min(pedW,pedD)*.27,starterH=pedH+concreteH*.62;
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){
-   var bx=x+q[0]*starterOffset,by=y+q[1]*starterOffset;
-   add(starter,starterH,starter,bx,z+ph+starterH/2,by,0x405d76,'column-starter-vertical','rod');
+   add(starter,starterH,starter,pedX+q[0]*starterOffset,padZ+padT+starterH/2,pedY+q[1]*starterOffset,0x405d76,'combined-column-starter','rod');
   });
 }else if(code==='SET-KOL-001'&&w>0&&modelDepth>0&&h>0){add(w,h,modelDepth,x,z+h/2,y,0xaeb6bd,'structural-concrete-body');var cv=Math.min(w,modelDepth)*.12,bar=Math.min(w,modelDepth)*.07,tie=Math.max(.006,bar*.55);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){add(bar,h*.9,bar,x+q[0]*(w/2-cv),z+h/2,y+q[1]*(modelDepth/2-cv),0x526b82,'structural-column-main-bar','rod');});for(var k=0;k<Math.min(40,Math.ceil(h/.18));k++){var lev=z+cv+(h-2*cv)*k/Math.max(1,Math.min(40,Math.ceil(h/.18))-1);add(w-2*cv,tie,tie,x,lev,y-modelDepth/2+cv,0x526b82,'structural-column-tie','rod');add(w-2*cv,tie,tie,x,lev,y+modelDepth/2-cv,0x526b82,'structural-column-tie','rod');}
  }else if((code==='SET-SLF-001'||code==='SET-RNG-001')&&Number(d.length)>0&&w>0&&modelDepth>0){var L=Number(d.length),B=w,D=modelDepth,cv=Math.min(B,D)*.12,bar=Math.min(B,D)*.07,tie=Math.max(.006,bar*.55);add(L,D,B,x,z+D/2,y,code==='SET-SLF-001'?0x777f86:0x9aa5ad,'structural-concrete-body');[-1,1].forEach(function(q){add(L*.9,bar,bar,x,z+D/2+q*(D/2-cv),y+B/2-cv,0x526b82,'structural-longitudinal-bar','rod');add(L*.9,bar,bar,x,z+D/2+q*(D/2-cv),y-B/2+cv,0x526b82,'structural-longitudinal-bar','rod');});for(var si=0;si<Math.min(60,Math.ceil(L/.18));si++){var along=x-L/2+cv+(L-2*cv)*si/Math.max(1,Math.min(60,Math.ceil(L/.18))-1);add(tie,D-2*cv,tie,along,z+D/2,y-B/2+cv,0x526b82,'structural-stirrup-side','rod');add(tie,D-2*cv,tie,along,z+D/2,y+B/2-cv,0x526b82,'structural-stirrup-side','rod');}
