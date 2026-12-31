@@ -5,9 +5,9 @@ const file = path.join(process.cwd(), 'src/lib/components/sidebar/BuildPanel.sve
 let source = await readFile(file, 'utf8');
 
 // Look/Edit stays in the persistent editor toolbar; it must not replace the asset drawer.
-source = source.replace(/^\\s*import \\{ viewOnly, setEditorMode \} from '\\$lib\\/stores\\/viewOnly';\\r?\\n/m, '');
-const oldModeMarker = 'data-tk-build-edit-mode';
-const oldModeAt = source.indexOf(oldModeMarker);
+const newline = String.fromCharCode(10);
+source = source.replace("  import { viewOnly, setEditorMode } from '$lib/stores/viewOnly';" + newline, '');
+const oldModeAt = source.indexOf('data-tk-build-edit-mode');
 if (oldModeAt >= 0) {
   const oldModeStart = source.lastIndexOf('<button', oldModeAt);
   const oldModeClose = source.indexOf('</button>', oldModeAt);
