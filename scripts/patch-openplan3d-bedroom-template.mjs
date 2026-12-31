@@ -415,3 +415,37 @@ html, body, #svelte {
 `;
   writeFileSync(appCssFile, appCss);
 }
+
+/* PUDIMAX ARCH: a dedicated foundation shelf beside My Items in the native Objects panel. */
+const objectsPanelFile = 'src/lib/components/sidebar/objects/ObjectsPanel.svelte';
+let objectsPanel = readFileSync(objectsPanelFile, 'utf8');
+if (!objectsPanel.includes("id: 'foundation'")) {
+  objectsPanel = objectsPanel.replace(
+    "type View = ObjectGrouping | 'mine';",
+    "type View = ObjectGrouping | 'mine' | 'foundation';"
+  );
+  objectsPanel = objectsPanel.replace(
+    "    { id: 'mine', label: 'objectBrowse.mine' },",
+    "    { id: 'mine', label: 'objectBrowse.mine' },\n    { id: 'foundation', label: 'Aset Pondasi' },"
+  );
+  objectsPanel = objectsPanel.replace(
+    "  const grouping = $derived(session.view === 'mine' ? null : session.view);",
+    "  const grouping = $derived(session.view === 'mine' || session.view === 'foundation' ? null : session.view);\n  const foundationItems = $derived(known(['pad_footing', 'strip_footing']));"
+  );
+  objectsPanel = objectsPanel.replace(
+    "{:else}\n        <section aria-labelledby=\"objects-favorites\">",
+    "{:else if session.view === 'foundation'}\n        <section aria-labelledby=\"objects-foundation\">\n          <h3 id=\"objects-foundation\" class=\"{sectionTitle} mb-1.5\">Aset Pondasi</h3>\n          <p class=\"text-xs text-gray-500 mb-2\">Komponen pondasi yang dapat dipilih dan ditempatkan pada denah.</p>\n          {#if foundationItems.length}\n            <div class=\"grid grid-cols-2 gap-2\">\n              {#each foundationItems as item (item.id)}{@render card(item, false, '')}{/each}\n            </div>\n          {:else}\n            <p class=\"text-xs text-gray-500\">Aset pondasi belum tersedia.</p>\n          {/if}\n        </section>\n      {:else}\n        <section aria-labelledby=\"objects-favorites\">"
+  );
+  objectsPanel = objectsPanel.replace(
+    "class=\"flex gap-1 {session.view === 'mine' ? 'opacity-50' : ''}\"",
+    "class=\"flex gap-1 {session.view === 'mine' || session.view === 'foundation' ? 'opacity-50' : ''}\""
+  );
+  objectsPanel = objectsPanel.replace(
+    "onclick={() => { session.set = id; if (session.view === 'mine') session.view = 'kind'; }}",
+    "onclick={() => { session.set = id; if (session.view === 'mine' || session.view === 'foundation') session.view = 'kind'; }}"
+  );
+  if (!objectsPanel.includes("id: 'foundation'") || !objectsPanel.includes("objects-foundation")) {
+    throw new Error('PUDIMAX ARCH foundation shelf insertion failed');
+  }
+  writeFileSync(objectsPanelFile, objectsPanel);
+}
