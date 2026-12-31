@@ -167,10 +167,17 @@ jobs:
             await expect(page.locator('[data-tk-build-edit-mode]')).toBeVisible();
             await expect(buildDrawer.locator('[data-tk-build-edit-mode]')).toContainText('Mode lihat');
             // Verify the real openPlan3D Objects tab, not the retired host-side asset picker.
-            const objectsTab = buildDrawer.locator('button').filter({ hasText: /Objects|Objek/i }).last();
+            // Re-open the phone tools drawer if the responsive editor closed it while Look was active.
+            if (!(await buildDrawer.isVisible().catch(() => false))) {
+              await page.locator('[data-tk-2d-tools-toggle]').click();
+            }
+            await expect(buildDrawer).toBeVisible();
+            await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
+            const objectsTab = buildDrawer.locator('button[title="Objects"]');
             await expect(objectsTab).toBeVisible();
             await objectsTab.click();
-            const objectSearch = buildDrawer.getByRole('textbox').first();
+            await expect(lookSwitch).toHaveAttribute('aria-checked', 'false');
+            const objectSearch = buildDrawer.locator('input[aria-label]').first();
             await expect(objectSearch).toBeVisible();
             const referenceAsset = buildDrawer.locator('[data-object-card]').first();
             await expect(referenceAsset).toBeVisible({ timeout: 15000 });
