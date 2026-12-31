@@ -18,19 +18,19 @@ assert.ok(html.includes('data-duplicate=') && html.includes('data-rename='), 'Pe
 assert.ok(html.includes('data:data'), 'Data proyek yang sudah tersimpan harus tetap dipertahankan saat dibaca.');
 
 // Every local script referenced by the app must exist in the repository.
-const localScripts = Array.from(html.matchAll(/<script\\b[^>]*src="([^"]+)"[^>]*>/gi))
+const localScripts = Array.from(html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*>/gi))
   .map(match => match[1])
   .filter(src => src.startsWith('./'));
 for (const src of localScripts) {
-  const path = src.split('?')[0].replace(/^\\.\\//, '');
+  const path = src.split('?')[0].replace(/^\.\//, '');
   assert.ok(fs.existsSync(path), 'File script lokal tidak ditemukan: ' + path);
 }
 
 // Inline JavaScript must remain syntactically valid.
-const inlineScripts = Array.from(html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi));
+const inlineScripts = Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi));
 let checked = 0;
 for (const match of inlineScripts) {
-  if (/\\bsrc\\s*=/.test(match[1])) continue;
+  if (/\bsrc\s*=/.test(match[1])) continue;
   const code = match[2].trim();
   if (!code) continue;
   new vm.Script(code, { filename: 'index.html:inline-' + (++checked) });
@@ -39,22 +39,22 @@ assert.ok(checked > 0, 'Harus ada skrip inline yang diperiksa.');
 
 // All main navigation and shortcut targets must resolve to real sections.
 const sectionIds = new Set(
-  Array.from(html.matchAll(/<section\\b[^>]*\\bid=["']([^"']+)["'][^>]*>/gi), match => match[1])
+  Array.from(html.matchAll(/<section\b[^>]*\bid=["']([^"']+)["'][^>]*>/gi), match => match[1])
 );
-const navButtons = Array.from(html.matchAll(/<button\\b([^>]*\\bdata-t=["']([^"']+)["'][^>]*)>([\\s\\S]*?)<\\/button>/gi));
+const navButtons = Array.from(html.matchAll(/<button\b([^>]*\bdata-t=["']([^"']+)["'][^>]*)>([\s\S]*?)<\/button>/gi));
 assert.ok(navButtons.length >= 3, 'Navigasi utama harus menyediakan tab inti.');
 for (const match of navButtons) {
   assert.ok(sectionIds.has(match[2]), 'Tujuan navigasi tidak memiliki section: ' + match[2]);
   assert.ok(match[3].replace(/<[^>]*>/g, '').trim(), 'Tombol navigasi harus memiliki nama yang terlihat.');
 }
-const goControls = Array.from(html.matchAll(/<[^>]+\\bdata-go=["']([^"']+)["'][^>]*>/gi), match => match[1]);
+const goControls = Array.from(html.matchAll(/<[^>]+\bdata-go=["']([^"']+)["'][^>]*>/gi), match => match[1]);
 for (const target of goControls) assert.ok(sectionIds.has(target), 'Tujuan pintasan data-go tidak ditemukan: ' + target);
 
 // Every button must have a visible or explicit accessible name.
-const allButtons = Array.from(html.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button>/gi));
+const allButtons = Array.from(html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi));
 for (const match of allButtons) {
-  const visibleName = match[2].replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim();
-  const hasAccessibleName = visibleName || /\\baria-label=["'][^"']+["']|\\btitle=["'][^"']+["']/i.test(match[1]);
+  const visibleName = match[2].replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const hasAccessibleName = visibleName || /\baria-label=["'][^"']+["']|\btitle=["'][^"']+["']/i.test(match[1]);
   assert.ok(hasAccessibleName, 'Tombol tanpa nama aksesibel: ' + match[0].slice(0, 180));
 }
 
