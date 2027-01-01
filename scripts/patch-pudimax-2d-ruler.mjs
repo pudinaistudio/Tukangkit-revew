@@ -191,7 +191,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
     </svg>
   {/if}
 {/if}
-\`);
+`);
 
 patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
   const importAnchor = "import ObjectsPanel from './objects/ObjectsPanel.svelte';";
