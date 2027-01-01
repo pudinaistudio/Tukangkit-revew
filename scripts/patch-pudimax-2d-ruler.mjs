@@ -88,14 +88,14 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
   function screenPath(points: Point[], kind: 'straight' | 'curve') {
     const p = points.map(v => ed.worldToScreen(v.x,v.y));
     if (p.length < 2) return '';
-    if (kind === 'straight' || p.length === 2) return \`M \${p[0].x} \${p[0].y} L \${p[p.length-1].x} \${p[p.length-1].y}\`;
+    if (kind === 'straight' || p.length === 2) return 'M ' + p[0].x + ' ' + p[0].y + ' L ' + p[p.length-1].x + ' ' + p[p.length-1].y;
     // Catmull-Rom converted to cubic Bezier: a smooth editable curve through every placed point.
-    let d = \`M \${p[0].x} \${p[0].y}\`;
+    let d = 'M ' + p[0].x + ' ' + p[0].y;
     for(let i=0;i<p.length-1;i++) {
       const a=p[Math.max(0,i-1)], b=p[i], c=p[i+1], z=p[Math.min(p.length-1,i+2)];
       const c1={x:b.x+(c.x-a.x)/6,y:b.y+(c.y-a.y)/6};
       const c2={x:c.x-(z.x-b.x)/6,y:c.y-(z.y-b.y)/6};
-      d += \` C \${c1.x} \${c1.y}, \${c2.x} \${c2.y}, \${c.x} \${c.y}\`;
+      d += ' C ' + c1.x + ' ' + c1.y + ', ' + c2.x + ' ' + c2.y + ', ' + c.x + ' ' + c.y;
     }
     return d;
   }
