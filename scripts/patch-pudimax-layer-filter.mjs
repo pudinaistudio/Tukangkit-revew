@@ -139,7 +139,7 @@ await patch('src/lib/utils/editor2d/drawPlan.ts', source => {
     out = out.replace(from, to);
   }
   const structuralLayerMarker = "  if (ed.layerVis.walls && pudimaxFilterAllows('walls')) {";
-  const structuralLayerBlock = "  // Structural components such as sloof are rendered first so walls remain visually on top in 2D.\\n  if (ed.showFurniture) {\\n    for (const fi of byElevation(floor.furniture)) {\\n      if (!isPudimaxStructuralFurniture(fi)) continue;\\n      const selected = isSelected(fi.id);\\n      if (selected && ed.draggingFurnitureId === fi.id) drawAlignmentGuides(ed, fi);\\n      drawFurniture(ed, fi, selected);\\n    }\\n  }\\n\\n";
+  const structuralLayerBlock = "  // Structural components such as sloof are rendered first so walls remain visually on top in 2D.\n  if (ed.showFurniture) {\n    for (const fi of byElevation(floor.furniture)) {\n      if (!isPudimaxStructuralFurniture(fi)) continue;\n      const selected = isSelected(fi.id);\n      if (selected && ed.draggingFurnitureId === fi.id) drawAlignmentGuides(ed, fi);\n      drawFurniture(ed, fi, selected);\n    }\n  }\n\n";
   if (!out.includes("Structural components such as sloof are rendered first")) {
     if (!out.includes(structuralLayerMarker)) throw new Error('Wall render-order anchor missing');
     out = out.replace(structuralLayerMarker, structuralLayerBlock + structuralLayerMarker);
