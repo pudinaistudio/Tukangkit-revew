@@ -51,6 +51,9 @@ jobs:
       - name: Add PUDIMAX ARCH Look/Edit control under Import Tampilan
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-build-look-edit.mjs
+      - name: Add PUDIMAX ARCH 2D-only ruler tool
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-2d-ruler.mjs
       - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
         run: |
