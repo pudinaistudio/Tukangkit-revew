@@ -20,6 +20,8 @@ async function insert(file, marker, value, guard) {
 
 const helper = await readFile(path.join(root, '../../scripts/pudimax-wall-structural-support.ts'), 'utf8');
 await writeFile(path.join(root, 'src/lib/utils/wallStructuralSupport.ts'), helper);
+const supportTest = await readFile(path.join(root, '../../scripts/pudimax-wall-structural-support.test.ts'), 'utf8');
+await writeFile(path.join(root, 'tests/wall-structural-support.test.ts'), supportTest);
 
 await insert('src/lib/utils/viewer3d/sceneWalls.ts',
   "import { ownColorCanvasTexture } from '$lib/utils/viewerTextures';\n",
