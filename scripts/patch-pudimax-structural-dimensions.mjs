@@ -64,7 +64,7 @@ await patchFile('src/lib/components/sidebar/BuildPanel.svelte',s=>{
 
 await patchFile('src/lib/components/viewer3d/ThreeViewer.svelte',s=>{
   let out=insert(s,"  import type { SavedViewHost } from '$lib/utils/viewer3d/savedViewCamera';\n",
-    "  import StructuralDimensionsToggle from '$lib/components/editor/StructuralDimensionsToggle.svelte';\n  import { showAllStructuralDimensions } from '$lib/stores/pudimaxStructuralDimensions';\n  import { createPudimaxStructuralDimensionOverlay } from '$lib/utils/pudimaxStructuralDimensions';\n",
+    "  import { showAllStructuralDimensions } from '$lib/stores/pudimaxStructuralDimensions';\n  import { createPudimaxStructuralDimensionOverlay } from '$lib/utils/pudimaxStructuralDimensions';\n",
     'createPudimaxStructuralDimensionOverlay','ThreeViewer.svelte');
   const buildAnchor="      if (model) { model.userData.pick = { kind: 'furniture', id: fi.id } satisfies PickTag; wallGroup.add(model); }";
   if(!out.includes('PUDIMAX ARCH: add dimensions to structural beams')) {
