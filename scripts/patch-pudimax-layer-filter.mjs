@@ -114,7 +114,7 @@ await patch('src/lib/components/editor/FloorPlanCanvas.svelte', source => {
     "  import PudimaxLayerFilter from './PudimaxLayerFilter.svelte';\n",
     "import PudimaxLayerFilter", 'FloorPlanCanvas.svelte');
   out = insert(out,
-    '  <p id="plan-keyboard-help" class="sr-only">{$t(\\'canvas.keyboardHelp\\')}</p>\n',
+    '  <p id="plan-keyboard-help" class="sr-only">{$t(\'canvas.keyboardHelp\')}</p>\n',
     '  <PudimaxLayerFilter />\n',
     '<PudimaxLayerFilter />', 'FloorPlanCanvas.svelte');
   return out;
