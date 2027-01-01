@@ -80,7 +80,11 @@ function makeDimensionSprite(text: string): THREE.Sprite {
 
 export function createPudimaxStructuralDimensionOverlay(item: FurnitureItem): THREE.Group | null {
   if (!isPudimaxStructuralBeam(item)) return null;
-  const {width,length,height}=structuralBeamDimensions(item);
+  const catalog=getCatalogItem(item.catalogId);
+  // The overlay is a child of the already-scaled model, so use unscaled local dimensions here.
+  const width=item.width ?? catalog?.width ?? 0;
+  const length=item.depth ?? catalog?.depth ?? 0;
+  const height=item.height ?? catalog?.height ?? 0;
   if (!(width>0 && length>0 && height>0)) return null;
   const group=new THREE.Group();
   group.name='PUDIMAX structural dimensions';
