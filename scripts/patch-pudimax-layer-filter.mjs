@@ -171,8 +171,8 @@ await patch('src/lib/utils/editor2d/hitTest.ts', source => {
 
 await patch('src/lib/utils/editor2d/pointerDown.ts', source => {
   let out = insert(source,
-    "import { findEntourageAt, positionOnWall } from '$lib/utils/hitTesting';\\n",
-    "import { pudimaxFilterAllows } from '$lib/utils/pudimaxElementFilter';\\n",
+    "import { findEntourageAt, positionOnWall } from '$lib/utils/hitTesting';\n",
+    "import { pudimaxFilterAllows } from '$lib/utils/pudimaxElementFilter';\n",
     "pudimaxFilterAllows", 'pointerDown.ts');
   const from = "findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs))";
   const to = "pudimaxFilterAllows('objects') ? findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs)) : null";
