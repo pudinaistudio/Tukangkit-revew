@@ -263,26 +263,30 @@ function metadataParts(a,instances){
   var crossCount=Math.max(2,Math.min(160,Math.ceil(innerLength/(Number(d.spacing)||.15))+1));
   for(var ci=0;ci<crossCount;ci++){var cx=x-innerLength/2+ci*innerLength/(crossCount-1);add(crossDia,crossDia,innerWidth,cx,z+barLevel,y,0x71879a,'continuous-footing-cross-bar','rod');}
  }else if(code==='POND-MENERUS-001'&&Number(d.length)>0&&Number(d.width)>0&&Number(d.height)>0){
-  // Pasangan batu kali: inti adukan menerus; batu besar tertanam pada muka dan kepala pasangan.
+  // Satu badan pasangan batu kali berbentuk balok; pola batu hanya berupa nat pada permukaan.
   var stoneLength=Number(d.length),stoneWidth=Number(d.width),stoneHeight=Number(d.height);
-  var rockColors=[0x77736b,0x91897b,0x686b68,0xa49a89,0x827d73],mortarColor=0x9b8c78;
-  var edge=Math.min(stoneLength,stoneWidth,stoneHeight)*.035;
-  add(stoneLength-edge*2,stoneHeight-edge*2,stoneWidth-edge*2,x,z+stoneHeight/2,y,mortarColor,'stone-mortar-core');
-  // Batu muka disusun saling mengunci dalam tiga lapis dan tertanam ke inti adukan.
-  var faceRows=3,faceCols=Math.max(3,Math.min(14,Math.ceil(stoneLength/.48)));
-  var cellL=(stoneLength-edge*2)/faceCols,cellH=(stoneHeight-edge*2)/faceRows;
-  for(var fr=0;fr<faceRows;fr++)for(var fc=0;fc<faceCols;fc++){
-   var seed=(fc*7+fr*3)%rockColors.length,rockL=cellL*(.78+(seed%3)*.035),rockH=cellH*(.76+(seed%2)*.07);
-   var stagger=(fr%2)*cellL*.22,rockX=x-stoneLength/2+edge+(fc+.5)*cellL+stagger;
-   var rockZ=z+edge+(fr+.5)*cellH,embed=Math.max(.025,stoneWidth*.055);
-   add(rockL,rockH,Math.min(stoneWidth*.34,stoneWidth*.22),rockX,rockZ,y-stoneWidth/2+embed,rockColors[seed],'stone-kali-lapisan-'+(fr+1),'rock',[((seed%3)-1)*.055,((seed%4)-1.5)*.045,((seed%2)-.5)*.06]);
+  var faceColor=0x9a9589,mortarLine=0x68675f;
+  add(stoneLength,stoneHeight,stoneWidth,x,z+stoneHeight/2,y,faceColor,'stone-masonry-solid-body');
+  // Garis nat dangkal membentuk pola batu kali tidak beraturan, rata dengan badan balok.
+  var joint=Math.max(.008,Math.min(stoneHeight,stoneWidth)*.018);
+  var frontY=y-stoneWidth/2-.001;
+  var rows=3,cols=Math.max(3,Math.min(14,Math.ceil(stoneLength/.48)));
+  var courseH=stoneHeight/rows;
+  for(var row=1;row<rows;row++){
+   add(stoneLength*.985,joint,joint,x,z+row*courseH,frontY,mortarLine,'stone-masonry-joint-horizontal');
   }
-  // Batu kepala di permukaan atas ikut tertanam ke adukan, bukan tampak mengambang.
-  var topRows=2,topCols=Math.max(2,Math.min(10,Math.ceil(stoneLength/.62))),topL=(stoneLength-edge*2)/topCols,topW=(stoneWidth-edge*2)/topRows;
-  for(var ty=0;ty<topRows;ty++)for(var tx=0;tx<topCols;tx++){
-   var topSeed=(tx*5+ty*2+1)%rockColors.length,topX=x-stoneLength/2+edge+(tx+.5)*topL+(ty%2)*topL*.16,topY=y-stoneWidth/2+edge+(ty+.5)*topW;
-   add(topL*.78,Math.max(.035,stoneHeight*.10),topW*.76,topX,z+stoneHeight-edge*.5,topY,rockColors[topSeed],'stone-kali-lapisan-'+(ty+1),'rock',[0,((topSeed%3)-1)*.035,((topSeed%2)-.5)*.04]);
+  for(var row=0;row<rows;row++){
+   var cell=stoneLength/cols,offset=(row%2)*cell*.42;
+   for(var col=1;col<cols;col++){
+    var jointX=x-stoneLength/2+col*cell+offset;
+    if(jointX>x+stoneLength/2-joint)continue;
+    add(joint,courseH*.94,joint,jointX,z+(row+.5)*courseH,frontY,mortarLine,'stone-masonry-joint-vertical');
+   }
   }
+  // Nat pada sisi ujung menjaga pola tetap terlihat saat pondasi diputar.
+  var sideX=x+stoneLength/2+.001,sideCell=stoneWidth/2;
+  for(var row=1;row<rows;row++)add(joint,stoneWidth*.985,joint,sideX,z+row*courseH,y,mortarLine,'stone-masonry-side-joint-horizontal');
+  add(joint,stoneHeight*.94,joint,sideX,z+stoneHeight/2,y-stoneWidth/2+sideCell,mortarLine,'stone-masonry-side-joint-vertical');
  }else if(code==='POND-PED-001'&&w>0&&modelDepth>0&&h>0){
   // Reinforced-concrete pedestal: wider footing neck, tapered shoulder and column bearing face.
   var pedBaseH=h*.30,pedNeckW=w*.62,pedNeckD=modelDepth*.62,pedNeckH=h*.58,capH=h*.12;
