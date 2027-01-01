@@ -54,6 +54,9 @@ jobs:
       - name: Add PUDIMAX ARCH 2D-only ruler tool
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-2d-ruler.mjs
+      - name: Apply PUDIMAX ARCH ground visibility controls
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-ground-visibility.mjs
       - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
         run: |
