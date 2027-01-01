@@ -15,7 +15,7 @@ function insert(source, marker, content, guard, file) {
   return source.slice(0, at) + content + source.slice(at);
 }
 
-const helper = String.raw\`import { get, writable } from 'svelte/store';
+const helper = String.raw`import { get, writable } from 'svelte/store';
 import type { FurnitureItem } from '$lib/models/types';
 
 export type PudimaxElementFilter = 'all' | 'walls' | 'doors' | 'windows' | 'structures' | 'stairs' | 'objects';
@@ -37,11 +37,11 @@ export function pudimaxFilterAllows(kind: 'walls' | 'doors' | 'windows' | 'struc
   if (filter === 'objects') return kind === 'objects' || (kind === 'furniture' && !!item && !isPudimaxStructuralFurniture(item));
   return filter === kind;
 }
-\`;
+`;
 await mkdir(path.join(root, 'src/lib/utils'), { recursive: true });
 await writeFile(path.join(root, 'src/lib/utils/pudimaxElementFilter.ts'), helper);
 
-const component = String.raw\`<script lang="ts">
+const component = String.raw`<script lang="ts">
   import { onDestroy } from 'svelte';
   import { pudimaxElementFilter, type PudimaxElementFilter } from '$lib/utils/pudimaxElementFilter';
 
@@ -104,7 +104,7 @@ const component = String.raw\`<script lang="ts">
     </svg>
   </button>
 </div>
-\`;
+`;
 await mkdir(path.join(root, 'src/lib/components/editor'), { recursive: true });
 await writeFile(path.join(root, 'src/lib/components/editor/PudimaxLayerFilter.svelte'), component);
 
