@@ -54,6 +54,9 @@ jobs:
       - name: Add PUDIMAX ARCH 2D-only ruler tool
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-2d-ruler.mjs
+      - name: Apply PUDIMAX ARCH ground visibility controls
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-ground-visibility.mjs
       - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
         run: |
@@ -264,6 +267,29 @@ jobs:
 
             // Switch to 3D and back to 2D to guard the shared editor mode workflow.
             await page.getByRole('button', { name: '3D', exact: true }).click();
+            await page.waitForTimeout(500);
+            // Soil visibility controls must work in the actual 3D canvas without changing the 2D/3D workflow.
+            const groundVisibilityButton = page.locator('[data-tk-ground-visibility]');
+            await expect(groundVisibilityButton).toBeVisible();
+            await groundVisibilityButton.click();
+            const groundPanel = page.locator('[data-tk-ground-panel]');
+            await expect(groundPanel).toBeVisible();
+            await groundPanel.locator('[data-tk-ground-mode="transparent"]').click();
+            await expect(groundPanel.locator('[data-tk-ground-mode="transparent"]')).toHaveAttribute('aria-pressed', 'true');
+            const groundSlider = groundPanel.locator('[data-tk-ground-slider]');
+            await groundSlider.evaluate((el) => {
+              el.value = '75';
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            await expect(groundPanel.locator('[data-tk-ground-value]')).toHaveText('75%');
+            await groundPanel.locator('[data-tk-ground-mode="hidden"]').click();
+            await expect(groundPanel.locator('[data-tk-ground-mode="hidden"]')).toHaveAttribute('aria-pressed', 'true');
+            await groundPanel.locator('[data-tk-ground-mode="normal"]').click();
+            await expect(groundPanel.locator('[data-tk-ground-mode="normal"]')).toHaveAttribute('aria-pressed', 'true');
+            await expect(groundPanel).toBeVisible();
+            await groundPanel.getByRole('button', { name: 'Tutup pengaturan tanah' }).click();
+            await expect(groundPanel).toHaveCount(0);
+            console.log('PASS: Ground Normal/Transparan 75%/Sembunyikan controls work in the 3D editor.');
             await page.waitForTimeout(500);
             await expect(editorFrame.locator('canvas').first()).toBeVisible();
             await page.getByRole('button', { name: '2D', exact: true }).click();

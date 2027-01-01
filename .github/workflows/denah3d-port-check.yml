@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - feature/denah3d-openplan3d-port
+      - feature/pudimax-ground-visibility
     paths:
       - '.gitmodules'
       - 'vendor/openplan3d-upstream'
       - 'vendor/openplan3d/**'
       - 'index.html'
+      - 'scripts/patch-pudimax-ground-visibility.mjs'
       - '.github/workflows/denah3d-port-check.yml'
   workflow_dispatch:
 
@@ -32,6 +34,9 @@ jobs:
       - name: Install upstream dependencies
         working-directory: vendor/openplan3d-upstream
         run: npm ci
+      - name: Apply PUDIMAX ARCH ground visibility controls
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-ground-visibility.mjs
       - name: Type and Svelte checks
         working-directory: vendor/openplan3d-upstream
         run: npm run check
