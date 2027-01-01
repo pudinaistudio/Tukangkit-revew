@@ -29,10 +29,12 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
   type Ruler = { id: string; kind: 'straight' | 'curve'; points: Point[] };
   let rulers = $state<Ruler[]>([]);
   let visible = $state(true);
-  let mode = $state<'straight' | 'curve'>('straight');
+  let mode = $state<'select' | 'straight' | 'curve'>('straight');
   let draft = $state<Point[]>([]);
   let dragDraft = $state(false);
   let moving: { ruler: number; point: number } | null = null;
+  let movingLine: { ruler: number; start: Point; original: Point[] } | null = null;
+  let activePointers = new Set<number>();
   let storageKey = '';
 
   function keyForFloor() {
@@ -114,7 +116,18 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
   }
   function down(e: PointerEvent) {
     if (!$pudimaxRulerActive || !visible) return;
+    activePointers.add(e.pointerId);
+    if(activePointers.size > 1) { draft=[]; dragDraft=false; moving=null; movingLine=null; return; }
+    const target=e.target as SVGElement;
     const hit=pointIndex(e);
+    const lineIndex=Number(target?.getAttribute?.('data-ruler'));
+    if(mode==='select') {
+      if(Number.isInteger(lineIndex) && target?.getAttribute?.('data-ruler') !== null && rulers[lineIndex]) {
+        movingLine={ruler:lineIndex,start:world(e),original:rulers[lineIndex].points.map(p=>({...p}))};
+        (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); e.preventDefault();
+      }
+      return;
+    }
     if(hit && rulers[hit.ruler]) { moving=hit; (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); e.preventDefault(); return; }
     const p=snapPoint(world(e));
     if(mode==='straight') { draft=[p]; dragDraft=true; }
@@ -124,6 +137,12 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
   }
   function move(e: PointerEvent) {
     const p=snapPoint(world(e));
+    if(activePointers.size > 1) return;
+    if(movingLine) {
+      const dx=p.x-movingLine.start.x, dy=p.y-movingLine.start.y;
+      rulers[movingLine.ruler].points=movingLine.original.map(q=>({x:q.x+dx,y:q.y+dy}));
+      rulers=[...rulers]; persist(); return;
+    }
     if(moving) {
       rulers[moving.ruler].points[moving.point]=p;
       rulers=[...rulers]; persist(); return;
@@ -131,6 +150,8 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
     if(dragDraft && draft.length===1) draft=[draft[0],p];
   }
   function up(e: PointerEvent) {
+    activePointers.delete(e.pointerId);
+    if(movingLine) { movingLine=null; persist(); return; }
     if(moving) { moving=null; persist(); return; }
     if(dragDraft && draft.length===2) {
       if(Math.hypot(draft[1].x-draft[0].x,draft[1].y-draft[0].y)>1) rulers=[...rulers,{id:crypto.randomUUID(),kind:'straight',points:draft}];
@@ -150,6 +171,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
 {#if $pudimaxRulerActive}
   <div class="absolute inset-0 z-30" data-pudimax-ruler-ui>
     <div class="absolute top-2 left-1/2 -translate-x-1/2 z-40 flex flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white/95 p-1.5 shadow-lg">
+      <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold {mode==='select'?'bg-blue-600 text-white':'bg-slate-100 text-slate-700'}" onclick={() => {mode='select';draft=[];dragDraft=false;}}>Select</button>
       <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold {mode==='straight'?'bg-blue-600 text-white':'bg-slate-100 text-slate-700'}" onclick={() => {mode='straight';draft=[];}}>Lurus</button>
       <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold {mode==='curve'?'bg-blue-600 text-white':'bg-slate-100 text-slate-700'}" onclick={() => {mode='curve';draft=[];}}>Melengkung</button>
       {#if mode==='curve'}<button type="button" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white" onclick={finishCurve}>Selesai titik</button>{/if}
@@ -163,7 +185,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
       style:touch-action="none">
       {#if visible}
         {#each rulers as ruler,ri (ruler.id)}
-          <path d={screenPath(ruler.points,ruler.kind)} fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-dasharray="7 4" vector-effect="non-scaling-stroke"/>
+          <path data-ruler={ri} d={screenPath(ruler.points,ruler.kind)} fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-dasharray="7 4" vector-effect="non-scaling-stroke"/>
           <text x={labelPoint(ruler.points).x} y={labelPoint(ruler.points).y} fill="#075985" stroke="white" stroke-width="3" paint-order="stroke" font-size="13" font-weight="700">{formatted(length(ruler.points,ruler.kind))}</text>
           {#each ruler.points as point,pi}
             <circle data-ruler={ri} data-point={pi} cx={ed.worldToScreen(point.x,point.y).x} cy={ed.worldToScreen(point.x,point.y).y} r="6" fill="#f8fafc" stroke="#0284c7" stroke-width="2"/>
@@ -178,7 +200,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
       {/if}
     </svg>
     <div class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-lg bg-slate-900/85 px-3 py-1.5 text-xs text-white pointer-events-none">
-      {mode==='straight'?'Tarik dari titik awal ke titik akhir.':'Ketuk beberapa titik, geser titik biru untuk membentuk lengkungan, lalu Selesai titik.'}
+      {mode==='select'?'Pilih garis lalu tarik untuk memindahkannya. Zoom kanvas gunakan dua jari.':mode==='straight'?'Tarik dari titik awal ke titik akhir.':'Ketuk beberapa titik, geser titik biru untuk membentuk lengkungan, lalu Selesai titik.'}
     </div>
   </div>
 {:else}
