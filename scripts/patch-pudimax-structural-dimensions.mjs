@@ -110,7 +110,7 @@ await patchFile('src/lib/components/viewer3d/ThreeViewer.svelte',s=>{
     out=out.replace('      unsubSel();\n','      unsubSel();\n      stopStructuralDimensionToggle();\n');
   }
   out=insert(out,'  <!-- 3D Toolbar Row -->\n',
-    '  <div class="absolute top-4 right-20 z-50"><StructuralDimensionsToggle /></div>\n',
+    '  <div class="absolute top-16 right-4 z-50"><StructuralDimensionsToggle /></div>\n',
     'StructuralDimensionsToggle /></div>','ThreeViewer.svelte');
   return out;
 });
