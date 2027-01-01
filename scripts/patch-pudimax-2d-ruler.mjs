@@ -201,8 +201,8 @@ patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
   if (!source.includes('data-pudimax-ruler-button')) {
     if (!source.includes(wallEnd)) throw new Error('BuildPanel Draw Wall insertion anchor missing');
     const button = \`        <button type="button" data-pudimax-ruler-button aria-label="Penggaris 2D" title="Penggaris 2D"
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {\\$pudimaxRulerActive ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
-          aria-pressed={\\$pudimaxRulerActive} onclick={() => pudimaxRulerActive.update(v => !v)}>
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {$pudimaxRulerActive ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+          aria-pressed={$pudimaxRulerActive} onclick={() => pudimaxRulerActive.update(v => !v)}>
           <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3z"/><path d="M7 7v4M11 7v2M15 7v4M19 7v2"/></svg>
           </div>
