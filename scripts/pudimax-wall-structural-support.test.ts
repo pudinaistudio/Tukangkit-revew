@@ -25,7 +25,7 @@ it('matches rotated sloof beams and rejects walls not fully supported', () => {
 it('snaps wall endpoints to a nearby structural footprint edge', () => {
   const column: FurnitureItem = {
     id: 'column', catalogId: 'concrete_column', position: {x:100,y:100}, rotation: 0,
-    width: 25, depth: 25, height: 300,
+    width: 25, depth: 25, height: 300, scale: { x: 1, y: 1, z: 1 },
   };
   expect(snapWallEndpointToStructure(floorWith([column]), {x:85,y:100}, 1)).toEqual({x:87.5,y:100});
   expect(snapWallEndpointToStructure(floorWith([column]), {x:0,y:0}, 1)).toEqual({x:0,y:0});
