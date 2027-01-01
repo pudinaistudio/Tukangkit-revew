@@ -66,6 +66,9 @@ jobs:
       - name: Add automatic wall joins to concrete and sloof support elevation
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-wall-structural-joins.mjs
+      - name: Fix PUDIMAX ARCH wall endpoint handles before generic dragging
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-wall-edit-handles.mjs
       - name: Add PUDIMAX ARCH 2D per-group visibility and selection filter
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-layer-filter.mjs
