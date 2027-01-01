@@ -63,6 +63,9 @@ jobs:
       - name: Prevent Draw Wall from responding to two-finger gestures
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-wall-touch.mjs
+      - name: Add PUDIMAX ARCH 2D per-group visibility and selection filter
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-layer-filter.mjs
       - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
         run: |
