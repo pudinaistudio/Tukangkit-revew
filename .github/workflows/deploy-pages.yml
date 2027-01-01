@@ -57,6 +57,9 @@ jobs:
       - name: Apply PUDIMAX ARCH ground visibility controls
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-ground-visibility.mjs
+      - name: Apply PUDIMAX ARCH structural beam dimensions in 2D and 3D
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-structural-dimensions.mjs
       - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
         run: |
