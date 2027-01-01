@@ -60,11 +60,14 @@ jobs:
       - name: Apply PUDIMAX ARCH structural beam dimensions in 2D and 3D
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-structural-dimensions.mjs
+      - name: Prevent Draw Wall from responding to two-finger gestures
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-wall-touch.mjs
       - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
         run: |
           npm run check
-          npm test -- tests/furniture-names.test.ts tests/set-objects.test.ts tests/object-taxonomy.test.ts tests/editor2d-drag-drop.test.ts tests/placement-arming.test.ts tests/furniture-plan-bounds.test.ts tests/furniture-stacking.test.ts tests/column-plan-geometry.test.ts tests/column-geometry.test.ts
+          npm test -- tests/furniture-names.test.ts tests/set-objects.test.ts tests/object-taxonomy.test.ts tests/editor2d-drag-drop.test.ts tests/placement-arming.test.ts tests/furniture-plan-bounds.test.ts tests/furniture-stacking.test.ts tests/editor2d-touch.test.ts tests/column-plan-geometry.test.ts tests/column-geometry.test.ts
       - name: Verify project save, reopen, and 3D persistence in Chromium
         working-directory: vendor/openplan3d-upstream
         run: |
