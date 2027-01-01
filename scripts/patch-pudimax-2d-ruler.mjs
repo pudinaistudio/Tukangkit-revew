@@ -219,11 +219,11 @@ patch('src/lib/components/editor/FloorPlanCanvas.svelte', (source) => {
   const importAnchor = "import ContextMenu from './ContextMenu.svelte';";
   if (!source.includes(importAnchor)) throw new Error('FloorPlanCanvas component import anchor missing');
   if (!source.includes("import PudimaxRulerOverlay from './PudimaxRulerOverlay.svelte';")) source = source.replace(importAnchor, importAnchor + "\n  import PudimaxRulerOverlay from './PudimaxRulerOverlay.svelte';");
-  const canvasAnchor = "  ></canvas>\n  <p id="plan-keyboard-help"";
+  const canvasAnchor = `  ></canvas>\n  <p id="plan-keyboard-help"`;
   if (!source.includes('PudimaxRulerOverlay')) throw new Error('Ruler overlay import missing');
   if (!source.includes('<PudimaxRulerOverlay')) {
     if (!source.includes(canvasAnchor)) throw new Error('FloorPlanCanvas canvas insertion anchor missing');
-    source = source.replace(canvasAnchor, "  ></canvas>\n  <PudimaxRulerOverlay {ed} />\n  <p id="plan-keyboard-help"");
+    source = source.replace(canvasAnchor, `  ></canvas>\n  <PudimaxRulerOverlay {ed} />\n  <p id="plan-keyboard-help"`);
   }
   return source;
 });
