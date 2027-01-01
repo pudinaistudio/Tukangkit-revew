@@ -9,7 +9,7 @@ function patch(path, edit) {
 
 const storePath = 'src/lib/stores/pudimaxRuler.ts';
 mkdirSync(dirname(storePath), { recursive: true });
-writeFileSync(storePath, \`import { writable } from 'svelte/store';
+writeFileSync(storePath, `import { writable } from 'svelte/store';
 
 // The ruler is a 2D-only drafting aid; it is deliberately not a FurnitureItem or 3D object.
 export const pudimaxRulerActive = writable(false);
@@ -17,7 +17,7 @@ export const pudimaxRulerActive = writable(false);
 
 const componentPath = 'src/lib/components/editor/PudimaxRulerOverlay.svelte';
 mkdirSync(dirname(componentPath), { recursive: true });
-writeFileSync(componentPath, String.raw\`<script lang="ts">
+writeFileSync(componentPath, String.raw`<script lang="ts">
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
   import { currentProject } from '$lib/stores/project';
