@@ -64,7 +64,7 @@ await patchFile('src/lib/components/viewer3d/ThreeViewer.svelte',s=>{
   if(!out.includes('PUDIMAX ARCH: add dimensions to structural beams')) {
     const block=[
       '      if (model) {',
-      '        model.userData.pick = { kind: \\'furniture\\', id: fi.id } satisfies PickTag;',
+      "        model.userData.pick = { kind: 'furniture', id: fi.id } satisfies PickTag",
       '        // Dimension guides are visual only; model geometry and stored quantities remain unchanged.',
       '        const dimensions = createPudimaxStructuralDimensionOverlay(fi);',
       '        if (dimensions) model.add(dimensions);',
