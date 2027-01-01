@@ -149,7 +149,7 @@ await patch('src/lib/utils/editor2d/drawPlan.ts', source => {
 
 await patch('src/lib/utils/editor2d/hitTest.ts', source => {
   let out = insert(source,
-    "import type { Editor2D } from './context';\n",
+    "import type { Editor2D, HandleType } from './context';\n",
     "import { pudimaxFilterAllows } from '$lib/utils/pudimaxElementFilter';\n",
     'pudimaxFilterAllows', 'hitTest.ts');
   const replacements = [
