@@ -197,7 +197,7 @@ patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
   const importAnchor = "import ObjectsPanel from './objects/ObjectsPanel.svelte';";
   if (!source.includes(importAnchor)) throw new Error('BuildPanel import anchor missing');
   if (!source.includes("import { pudimaxRulerActive } from '$lib/stores/pudimaxRuler';")) source = source.replace(importAnchor, importAnchor + "\n  import { pudimaxRulerActive } from '$lib/stores/pudimaxRuler';");
-  const wallEnd = "        </button>\n\n        <h3 class=\"text-xs font-semibold text-gray-400 uppercase mb-2 mt-3\">{$t('buildTools.structure')}</h3>";
+  const wallEnd = "        </button>\n\n        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t('buildTools.structure')}</h3>";
   if (!source.includes('data-pudimax-ruler-button')) {
     if (!source.includes(wallEnd)) throw new Error('BuildPanel Draw Wall insertion anchor missing');
     const button = `        <button type="button" data-pudimax-ruler-button aria-label="Penggaris 2D" title="Penggaris 2D"
@@ -210,7 +210,7 @@ patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
         </button>
 
 `;
-    source = source.replace(wallEnd, "        </button>\n\n" + button + "        <h3 class=\"text-xs font-semibold text-gray-400 uppercase mb-2 mt-3\">{$t('buildTools.structure')}</h3>");
+    source = source.replace(wallEnd, "        </button>\n\n" + button + "        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t('buildTools.structure')}</h3>");
   }
   return source;
 });
@@ -219,11 +219,11 @@ patch('src/lib/components/editor/FloorPlanCanvas.svelte', (source) => {
   const importAnchor = "import ContextMenu from './ContextMenu.svelte';";
   if (!source.includes(importAnchor)) throw new Error('FloorPlanCanvas component import anchor missing');
   if (!source.includes("import PudimaxRulerOverlay from './PudimaxRulerOverlay.svelte';")) source = source.replace(importAnchor, importAnchor + "\n  import PudimaxRulerOverlay from './PudimaxRulerOverlay.svelte';");
-  const canvasAnchor = "  ></canvas>\n  <p id=\"plan-keyboard-help\"";
+  const canvasAnchor = "  ></canvas>\n  <p id="plan-keyboard-help"";
   if (!source.includes('PudimaxRulerOverlay')) throw new Error('Ruler overlay import missing');
   if (!source.includes('<PudimaxRulerOverlay')) {
     if (!source.includes(canvasAnchor)) throw new Error('FloorPlanCanvas canvas insertion anchor missing');
-    source = source.replace(canvasAnchor, "  ></canvas>\n  <PudimaxRulerOverlay {ed} />\n  <p id=\"plan-keyboard-help\"");
+    source = source.replace(canvasAnchor, "  ></canvas>\n  <PudimaxRulerOverlay {ed} />\n  <p id="plan-keyboard-help"");
   }
   return source;
 });
