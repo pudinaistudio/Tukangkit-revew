@@ -29,6 +29,12 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
   type Ruler = { id: string; kind: 'straight' | 'curve'; points: Point[] };
   let rulers = $state<Ruler[]>([]);
   let visible = $state(true);
+  let undoStack: Ruler[][] = [];
+  let redoStack: Ruler[][] = [];
+  function cloneRulers(value: Ruler[]) { return value.map(r => ({...r, points:r.points.map(p => ({...p}))})); }
+  function recordHistory() { undoStack=[...undoStack,cloneRulers(rulers)].slice(-100); redoStack=[]; }
+  function undoRulers() { if(!undoStack.length) return; redoStack=[...redoStack,cloneRulers(rulers)]; rulers=cloneRulers(undoStack[undoStack.length-1]); undoStack=undoStack.slice(0,-1); persist(); }
+  function redoRulers() { if(!redoStack.length) return; undoStack=[...undoStack,cloneRulers(rulers)]; rulers=cloneRulers(redoStack[redoStack.length-1]); redoStack=redoStack.slice(0,-1); persist(); }
   let mode = $state<'select' | 'straight' | 'curve'>('straight');
   let draft = $state<Point[]>([]);
   let dragDraft = $state(false);
@@ -122,13 +128,14 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
     const hit=pointIndex(e);
     const lineIndex=Number(target?.getAttribute?.('data-ruler'));
     if(mode==='select') {
+      if(hit && rulers[hit.ruler]) { recordHistory(); moving=hit; (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); e.preventDefault(); return; }
       if(Number.isInteger(lineIndex) && target?.getAttribute?.('data-ruler') !== null && rulers[lineIndex]) {
-        movingLine={ruler:lineIndex,start:world(e),original:rulers[lineIndex].points.map(p=>({...p}))};
+        recordHistory(); movingLine={ruler:lineIndex,start:world(e),original:rulers[lineIndex].points.map(p=>({...p}))};
         (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); e.preventDefault();
       }
       return;
     }
-    if(hit && rulers[hit.ruler]) { moving=hit; (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); e.preventDefault(); return; }
+    if(hit && rulers[hit.ruler]) { recordHistory(); moving=hit; (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); e.preventDefault(); return; }
     const p=snapPoint(world(e));
     if(mode==='straight') { draft=[p]; dragDraft=true; }
     else { draft=[...draft,p]; }
@@ -154,19 +161,19 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
     if(movingLine) { movingLine=null; persist(); return; }
     if(moving) { moving=null; persist(); return; }
     if(dragDraft && draft.length===2) {
-      if(Math.hypot(draft[1].x-draft[0].x,draft[1].y-draft[0].y)>1) rulers=[...rulers,{id:crypto.randomUUID(),kind:'straight',points:draft}];
+      if(Math.hypot(draft[1].x-draft[0].x,draft[1].y-draft[0].y)>1) { recordHistory(); rulers=[...rulers,{id:crypto.randomUUID(),kind:'straight',points:draft}]; }
       draft=[]; dragDraft=false; persist();
     }
   }
   function finishCurve() {
-    if(draft.length>=2) rulers=[...rulers,{id:crypto.randomUUID(),kind:'curve',points:draft}];
+    if(draft.length>=2) { recordHistory(); rulers=[...rulers,{id:crypto.randomUUID(),kind:'curve',points:draft}]; }
     draft=[]; persist();
   }
   function undoPoint() {
     if (draft.length > 0) { draft=draft.slice(0,-1); return; }
-    if (rulers.length > 0) { rulers=rulers.slice(0,-1); persist(); }
+    undoRulers();
   }
-  function clearAll() { if(confirm('Hapus semua garis penggaris pada lantai ini?')) { rulers=[]; draft=[]; persist(); } }
+  function clearAll() { if(confirm('Hapus semua garis penggaris pada lantai ini?')) { if(rulers.length) recordHistory(); rulers=[]; draft=[]; persist(); } }
   function toggleVisible() { visible=!visible; persist(); }
   // The ruler overlay sits above the canvas, so the canvas touch handler cannot receive
   // pinch gestures while the ruler is active. Route two-finger gestures to the editor camera.
@@ -211,6 +218,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
       <button type="button" aria-label="Penggaris melengkung" title="Garis melengkung" class="w-9 h-9 flex items-center justify-center rounded-lg {mode==='curve'?'bg-blue-600 text-white':'bg-slate-100 text-slate-700'}" onclick={() => {mode='curve';draft=[];}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18c4-13 14-13 18-2"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="16" r="1.5"/></svg></button>
       {#if mode==='curve'}<button type="button" aria-label="Selesaikan garis lengkung" title="Selesai titik" class="w-9 h-9 flex items-center justify-center rounded-lg bg-blue-600 text-white" onclick={finishCurve}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></button>{/if}
       <button type="button" aria-label="Undo" title="Undo titik atau garis" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 text-slate-700" onclick={undoPoint}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M5 13a8 8 0 1 0 2-6L3 13"/></svg></button>
+      <button type="button" aria-label="Redo" title="Ulangi perubahan" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 text-slate-700" onclick={redoRulers}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M19 13a8 8 0 1 1-2-6l4 6"/></svg></button>
       <button type="button" aria-label={visible?'Sembunyikan penggaris':'Tampilkan penggaris'} title={visible?'Sembunyikan':'Tampilkan'} class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 text-slate-700" onclick={toggleVisible}>{#if visible}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>{:else}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m3 3 18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-4 4.7M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.6-.3 3.7-.8"/></svg>{/if}</button>
       <button type="button" aria-label="Hapus semua garis" title="Hapus semua" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 text-slate-700" onclick={clearAll}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>
       <button type="button" aria-label="Tutup penggaris" title="Tutup" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-800 text-white" onclick={cancel}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
