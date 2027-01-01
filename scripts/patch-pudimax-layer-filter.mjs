@@ -168,4 +168,19 @@ await patch('src/lib/utils/editor2d/hitTest.ts', source => {
   return out;
 });
 
+
+await patch('src/lib/utils/editor2d/pointerDown.ts', source => {
+  let out = insert(source,
+    "import { findEntourageAt, positionOnWall } from '$lib/utils/hitTesting';\\n",
+    "import { pudimaxFilterAllows } from '$lib/utils/pudimaxElementFilter';\\n",
+    "pudimaxFilterAllows", 'pointerDown.ts');
+  const from = "findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs))";
+  const to = "pudimaxFilterAllows('objects') ? findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs)) : null";
+  if (!out.includes(to)) {
+    if (!out.includes(from)) throw new Error('Entourage hit-test filter anchor missing');
+    out = out.replace(from, to);
+  }
+  return out;
+});
+
 console.log('PUDIMAX ARCH per-group 2D visibility and selection filter added.');
