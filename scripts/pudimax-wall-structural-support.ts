@@ -15,7 +15,7 @@ export function wallSupportElevation(floor: Pick<Floor, 'furniture'>, wall: Wall
   const wallHalf = Math.max(0, wall.thickness || 15) / 2;
   let best: { distance: number; top: number } | null = null;
   for (const item of floor.furniture) {
-    if (item.catalogId !== 'sloof_beam') continue;
+    if (item.catalogId !== 'sloof_beam' || item.customModelId) continue;
     const size = getFurnitureSize(item);
     if (![size.width, size.depth, size.height].every(Number.isFinite) || size.width <= 0 || size.depth <= 0 || size.height <= 0) continue;
     const angle = (item.rotation || 0) * Math.PI / 180;
