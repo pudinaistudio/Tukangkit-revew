@@ -13,6 +13,9 @@ const wall = (start: {x:number;y:number}, end: {x:number;y:number}): Wall =>
 it('raises a wall to the actual top of a matching sloof footprint', () => {
   expect(wallSupportElevation(floorWith([sloof]), wall({x:0,y:-150},{x:0,y:150}))).toBeCloseTo(-15);
 });
+it('adds the sloof item elevation to the actual support top', () => {
+  expect(wallSupportElevation(floorWith([{ ...sloof, elevation: 5 }]), wall({x:0,y:-150},{x:0,y:150}))).toBeCloseTo(-10);
+});
 it('matches rotated sloof beams and rejects walls not fully supported', () => {
   const rotated = { ...sloof, rotation: 90 };
   expect(wallSupportElevation(floorWith([rotated]), wall({x:150,y:0},{x:-150,y:0}))).toBeCloseTo(-15);
