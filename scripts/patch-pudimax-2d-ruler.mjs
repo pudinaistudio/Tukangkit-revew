@@ -185,10 +185,12 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
     const dist=Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY);
     const cx=(a.clientX+b.clientX)/2, cy=(a.clientY+b.clientY)/2;
     const rect=ed.canvas.getBoundingClientRect(), sx=cx-rect.left, sy=cy-rect.top;
+    const oldSx=pinch.cx-rect.left, oldSy=pinch.cy-rect.top;
     const nextZoom=Math.max(ed.minimumZoom,Math.min(10,ed.zoom*(dist/(pinch.dist||dist))));
-    const wx=(sx-ed.width/2)/ed.zoom+ed.camX, wy=(sy-ed.height/2)/ed.zoom+ed.camY;
-    ed.camX=wx-(sx-ed.width/2)/nextZoom-(cx-pinch.cx)/nextZoom;
-    ed.camY=wy-(sy-ed.height/2)/nextZoom-(cy-pinch.cy)/nextZoom;
+    // Keep the world point beneath the previous pinch midpoint anchored beneath the new midpoint.
+    const wx=(oldSx-ed.width/2)/ed.zoom+ed.camX, wy=(oldSy-ed.height/2)/ed.zoom+ed.camY;
+    ed.camX=wx-(sx-ed.width/2)/nextZoom;
+    ed.camY=wy-(sy-ed.height/2)/nextZoom;
     ed.zoom=nextZoom; ed.markDirty();
     pinch={dist,cx,cy};
   }
