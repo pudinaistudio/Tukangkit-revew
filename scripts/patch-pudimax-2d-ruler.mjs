@@ -168,7 +168,37 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
   }
   function clearAll() { if(confirm('Hapus semua garis penggaris pada lantai ini?')) { rulers=[]; draft=[]; persist(); } }
   function toggleVisible() { visible=!visible; persist(); }
-  function cancel() { draft=[]; dragDraft=false; moving=null; pudimaxRulerActive.set(false); }
+  // The ruler overlay sits above the canvas, so the canvas touch handler cannot receive
+  // pinch gestures while the ruler is active. Route two-finger gestures to the editor camera.
+  let pinch: { dist: number; cx: number; cy: number } | null = null;
+  function touchStart(e: TouchEvent) {
+    if (e.touches.length < 2) return;
+    e.preventDefault();
+    draft=[]; dragDraft=false; moving=null; movingLine=null; activePointers.clear();
+    const a=e.touches[0], b=e.touches[1];
+    pinch={dist:Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY),cx:(a.clientX+b.clientX)/2,cy:(a.clientY+b.clientY)/2};
+  }
+  function touchMove(e: TouchEvent) {
+    if (!pinch || e.touches.length < 2) return;
+    e.preventDefault();
+    const a=e.touches[0], b=e.touches[1];
+    const dist=Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY);
+    const cx=(a.clientX+b.clientX)/2, cy=(a.clientY+b.clientY)/2;
+    const rect=ed.canvas.getBoundingClientRect(), sx=cx-rect.left, sy=cy-rect.top;
+    const nextZoom=Math.max(ed.minimumZoom,Math.min(10,ed.zoom*(dist/(pinch.dist||dist))));
+    const wx=(sx-ed.width/2)/ed.zoom+ed.camX, wy=(sy-ed.height/2)/ed.zoom+ed.camY;
+    ed.camX=wx-(sx-ed.width/2)/nextZoom-(cx-pinch.cx)/nextZoom;
+    ed.camY=wy-(sy-ed.height/2)/nextZoom-(cy-pinch.cy)/nextZoom;
+    ed.zoom=nextZoom; ed.markDirty();
+    pinch={dist,cx,cy};
+  }
+  function touchEnd(e: TouchEvent) {
+    if (pinch) {
+      e.preventDefault();
+      if (e.touches.length < 2) pinch=null;
+    }
+  }
+  function cancel() { draft=[]; dragDraft=false; moving=null; movingLine=null; pinch=null; pudimaxRulerActive.set(false); }
 </script>
 
 {#if $pudimaxRulerActive}
@@ -185,6 +215,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
     </div>
     <svg class="absolute inset-0 h-full w-full" viewBox="0 0 {ed.width} {ed.height}" preserveAspectRatio="none"
       onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onpointerleave={up}
+      ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={touchEnd}
       style:touch-action="none">
       {#if visible}
         {#each rulers as ruler,ri (ruler.id)}
