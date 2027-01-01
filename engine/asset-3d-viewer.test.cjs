@@ -144,7 +144,7 @@ for(const [code,dimensions,roles] of [
 
 
 for(const [code,dimensions,roles] of [
- ['POND-MENERUS-001',{length:3,width:.6,height:.6},['stone-kali-lapisan-1','stone-kali-lapisan-3']],
+ ['POND-MENERUS-001',{length:3,width:.6,height:.6},['stone-masonry-solid-body','stone-masonry-joint-horizontal','stone-masonry-joint-vertical']],
  ['POND-PED-001',{width:.45,depth:.45,height:.6},['structural-concrete-body','foundation-pedestal-column-seat']],
  ['TUL-MENERUS-001',{length:3,width:.6,depth:.25,mainBarDiameter:.012,crossBarDiameter:.01,spacing:.15,cover:.04},['continuous-footing-longitudinal-bar','continuous-footing-cross-bar']],
  ['POND-GALIAN-001',{width:1.2,depth:1.2,height:1},['excavation-bottom','excavation-soil-left','excavation-cut-base']],
