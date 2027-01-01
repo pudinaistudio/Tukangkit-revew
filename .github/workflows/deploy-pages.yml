@@ -212,6 +212,21 @@ jobs:
             await referenceAsset.click();
             await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
             // Place the armed asset onto the actual 2D canvas and verify placement mode ends.
+            const filterToggle = page.locator('[data-tk-layer-filter-toggle]');
+            await expect(filterToggle).toBeVisible();
+            await filterToggle.click();
+            const filterPanel = page.locator('[data-tk-layer-filter-panel]');
+            await expect(filterPanel).toBeVisible();
+            await filterPanel.locator('[data-tk-layer-filter="walls"]').click();
+            await expect(filterPanel.locator('[data-tk-layer-filter="walls"]')).toHaveAttribute('aria-pressed', 'true');
+            await filterPanel.locator('[data-tk-layer-filter="structures"]').click();
+            await expect(filterPanel.locator('[data-tk-layer-filter="structures"]')).toHaveAttribute('aria-pressed', 'true');
+            await filterPanel.locator('[data-tk-layer-filter="all"]').click();
+            await expect(filterPanel.locator('[data-tk-layer-filter="all"]')).toHaveAttribute('aria-pressed', 'true');
+            await filterToggle.click();
+            await expect(filterPanel).toHaveCount(0);
+            console.log('PASS: 2D group filter drawer opens, switches between Walls/Structures/All, and closes.');
+
             const planCanvas = editorFrame.locator('canvas').first();
             const canvasBox = await planCanvas.boundingBox();
             if (!canvasBox || canvasBox.width < 120 || canvasBox.height < 120) throw new Error('The 2D plan canvas is not large enough to place an asset.');
