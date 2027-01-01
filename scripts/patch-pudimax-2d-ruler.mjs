@@ -162,7 +162,10 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
     if(draft.length>=2) rulers=[...rulers,{id:crypto.randomUUID(),kind:'curve',points:draft}];
     draft=[]; persist();
   }
-  function undoPoint() { draft=draft.slice(0,-1); }
+  function undoPoint() {
+    if (draft.length > 0) { draft=draft.slice(0,-1); return; }
+    if (rulers.length > 0) { rulers=rulers.slice(0,-1); persist(); }
+  }
   function clearAll() { if(confirm('Hapus semua garis penggaris pada lantai ini?')) { rulers=[]; draft=[]; persist(); } }
   function toggleVisible() { visible=!visible; persist(); }
   function cancel() { draft=[]; dragDraft=false; moving=null; pudimaxRulerActive.set(false); }
@@ -175,7 +178,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
       <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold {mode==='straight'?'bg-blue-600 text-white':'bg-slate-100 text-slate-700'}" onclick={() => {mode='straight';draft=[];}}>Lurus</button>
       <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold {mode==='curve'?'bg-blue-600 text-white':'bg-slate-100 text-slate-700'}" onclick={() => {mode='curve';draft=[];}}>Melengkung</button>
       {#if mode==='curve'}<button type="button" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white" onclick={finishCurve}>Selesai titik</button>{/if}
-      <button type="button" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs" onclick={undoPoint}>Undo titik</button>
+      <button type="button" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs" onclick={undoPoint}>Undo</button>
       <button type="button" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs" onclick={toggleVisible}>{visible?'Sembunyikan':'Tampilkan'}</button>
       <button type="button" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs" onclick={clearAll}>Hapus</button>
       <button type="button" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white" onclick={cancel}>Selesai</button>
@@ -193,7 +196,7 @@ writeFileSync(componentPath, String.raw`<script lang="ts">
         {/each}
       {/if}
       {#if draft.length>0}
-        <path d={screenPath(draft,mode)} fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+        <path d={screenPath(draft,mode==='curve'?'curve':'straight')} fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
         {#each draft as point}
           <circle cx={ed.worldToScreen(point.x,point.y).x} cy={ed.worldToScreen(point.x,point.y).y} r="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
         {/each}
