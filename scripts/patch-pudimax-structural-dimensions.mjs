@@ -48,12 +48,18 @@ await patchFile('src/lib/utils/editor2d/drawPlan.ts',s=>{
 });
 
 await patchFile('src/lib/components/editor/FloorPlanCanvas.svelte',s=>{
-  let out=insert(s,"  import ContextMenu from './ContextMenu.svelte';\n",
-    "  import StructuralDimensionsToggle from './StructuralDimensionsToggle.svelte';\n",
-    'import StructuralDimensionsToggle','FloorPlanCanvas.svelte');
-  return insert(out,'  <p id="plan-keyboard-help" class="sr-only">{$t(\'canvas.keyboardHelp\')}</p>',
-    '  <div class="absolute top-3 right-3 z-20 pointer-events-auto"><StructuralDimensionsToggle /></div>\n',
-    'StructuralDimensionsToggle />','FloorPlanCanvas.svelte');
+  return s;
+});
+
+
+await patchFile('src/lib/components/sidebar/BuildPanel.svelte',s=>{
+  let out=insert(s,"  import ObjectsPanel from './objects/ObjectsPanel.svelte';\n",
+    "  import StructuralDimensionsToggle from '$lib/components/editor/StructuralDimensionsToggle.svelte';\n",
+    'import StructuralDimensionsToggle','BuildPanel.svelte');
+  out=insert(out,"        <h3 class=\"text-xs font-semibold text-gray-400 uppercase mb-2 mt-3\">{$t('buildTools.annotate')}</h3>\n",
+    '        <div class="mb-2"><StructuralDimensionsToggle /></div>\n',
+    'StructuralDimensionsToggle />','BuildPanel.svelte');
+  return out;
 });
 
 await patchFile('src/lib/components/viewer3d/ThreeViewer.svelte',s=>{
@@ -109,9 +115,6 @@ await patchFile('src/lib/components/viewer3d/ThreeViewer.svelte',s=>{
       'const stopStructuralDimensionToggle','ThreeViewer.svelte');
     out=out.replace('      unsubSel();\n','      unsubSel();\n      stopStructuralDimensionToggle();\n');
   }
-  out=insert(out,'  <!-- 3D Toolbar Row -->\n',
-    '  <div class="absolute top-16 right-4 z-50"><StructuralDimensionsToggle /></div>\n',
-    'StructuralDimensionsToggle /></div>','ThreeViewer.svelte');
   return out;
 });
 
