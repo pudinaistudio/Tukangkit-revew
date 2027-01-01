@@ -200,7 +200,7 @@ patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
   const wallEnd = "        </button>\n\n        <h3 class=\"text-xs font-semibold text-gray-400 uppercase mb-2 mt-3\">{$t('buildTools.structure')}</h3>";
   if (!source.includes('data-pudimax-ruler-button')) {
     if (!source.includes(wallEnd)) throw new Error('BuildPanel Draw Wall insertion anchor missing');
-    const button = \`        <button type="button" data-pudimax-ruler-button aria-label="Penggaris 2D" title="Penggaris 2D"
+    const button = `        <button type="button" data-pudimax-ruler-button aria-label="Penggaris 2D" title="Penggaris 2D"
           class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {$pudimaxRulerActive ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
           aria-pressed={$pudimaxRulerActive} onclick={() => pudimaxRulerActive.update(v => !v)}>
           <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center" aria-hidden="true">
@@ -209,7 +209,7 @@ patch('src/lib/components/sidebar/BuildPanel.svelte', (source) => {
           <div class="text-left"><div class="font-medium">Penggaris</div><div class="text-xs text-gray-400">Panduan ukuran denah 2D</div></div>
         </button>
 
-\`;
+`;
     source = source.replace(wallEnd, "        </button>\n\n" + button + "        <h3 class=\"text-xs font-semibold text-gray-400 uppercase mb-2 mt-3\">{$t('buildTools.structure')}</h3>");
   }
   return source;
