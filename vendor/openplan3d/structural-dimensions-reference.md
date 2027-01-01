@@ -1,0 +1,1 @@
+Reference implementation note: PUDIMAX ARCH structural dimension code is applied to the pinned openPlan3D submodule at build time. The patch script lives in scripts/patch-pudimax-structural-dimensions.mjs.
