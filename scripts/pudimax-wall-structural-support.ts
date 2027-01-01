@@ -4,7 +4,6 @@ import { placedFurnitureY } from '$lib/utils/furnitureElevation';
 
 const STRUCTURAL_IDS = new Set([
   'concrete_column', 'concrete_beam', 'sloof_beam', 'ring_beam',
-  'pad_footing', 'strip_footing', 'concrete_slab',
 ]);
 
 /** A wall is raised only when one real sloof footprint supports its complete run. */
