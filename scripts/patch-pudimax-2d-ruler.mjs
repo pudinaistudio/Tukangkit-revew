@@ -13,7 +13,7 @@ writeFileSync(storePath, `import { writable } from 'svelte/store';
 
 // The ruler is a 2D-only drafting aid; it is deliberately not a FurnitureItem or 3D object.
 export const pudimaxRulerActive = writable(false);
-\`);
+`);
 
 const componentPath = 'src/lib/components/editor/PudimaxRulerOverlay.svelte';
 mkdirSync(dirname(componentPath), { recursive: true });
