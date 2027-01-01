@@ -20,6 +20,10 @@ async function insert(file, marker, value, guard) {
 
 const helper = await readFile(path.join(root, '../../scripts/pudimax-wall-structural-support.ts'), 'utf8');
 await writeFile(path.join(root, 'src/lib/utils/wallStructuralSupport.ts'), helper);
+await edit('src/lib/utils/furnitureElevation.ts',
+  "if (Object.prototype.hasOwnProperty.call(structuralBaseY, item.catalogId)) return structuralBaseY[item.catalogId];",
+  "if (Object.prototype.hasOwnProperty.call(structuralBaseY, item.catalogId)) return structuralBaseY[item.catalogId] + (typeof item.elevation === 'number' && Number.isFinite(item.elevation) ? item.elevation : 0);",
+  "return structuralBaseY[item.catalogId] +");
 const supportTest = await readFile(path.join(root, '../../scripts/pudimax-wall-structural-support.test.ts'), 'utf8');
 await writeFile(path.join(root, 'tests/wall-structural-support.test.ts'), supportTest);
 
@@ -52,6 +56,10 @@ await insert('src/lib/utils/editor2d/snapping.ts',
   "import { followingEndpoints } from '$lib/utils/wallLock';\n",
   "import { snapWallEndpointToStructure } from '$lib/utils/wallStructuralSupport';\n",
   'snapWallEndpointToStructure');
+await edit('src/lib/utils/editor2d/snapping.ts',
+  "  if (!ed.wallStart) return endPt;",
+  "  if (!ed.wallStart) return ed.currentSnapEnabled && !(ed.keyCursorOn && ed.keyCursorExact) && ed.currentFloor ? snapWallEndpointToStructure(ed.currentFloor, endPt, ed.zoom) : endPt;",
+  "if (!ed.wallStart) return ed.currentSnapEnabled");
 await edit('src/lib/utils/editor2d/snapping.ts',
   "  return endPt;\n}\n\nexport function typedWallLengthCm",
   "  if (ed.currentSnapEnabled && !(ed.keyCursorOn && ed.keyCursorExact) && ed.currentFloor) {\n    endPt = snapWallEndpointToStructure(ed.currentFloor, endPt, ed.zoom);\n  }\n  return endPt;\n}\n\nexport function typedWallLengthCm",
