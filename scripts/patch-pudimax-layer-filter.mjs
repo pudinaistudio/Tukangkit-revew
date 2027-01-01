@@ -175,7 +175,7 @@ await patch('src/lib/utils/editor2d/pointerDown.ts', source => {
     "import { pudimaxFilterAllows } from '$lib/utils/pudimaxElementFilter';\n",
     "pudimaxFilterAllows", 'pointerDown.ts');
   const from = "findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs))";
-  const to = "pudimaxFilterAllows('objects') ? findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs)) : null";
+  const to = "(pudimaxFilterAllows('objects') ? findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs)) : null)";
   if (!out.includes(to)) {
     if (!out.includes(from)) throw new Error('Entourage hit-test filter anchor missing');
     out = out.replace(from, to);
