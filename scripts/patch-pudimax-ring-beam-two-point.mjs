@@ -8,20 +8,22 @@ let source = await readFile(file, 'utf8');
 if (!source.includes('PUDIMAX ARCH: draw ring beams from two points')) {
   const importLine = "import { northArrowSelected } from '$lib/stores/northArrow';";
   if (!source.includes(importLine)) throw new Error('pointerDown import anchor missing');
-  source = source.replace(importLine, importLine + "\nimport { scaleFurniture } from '$lib/stores/project';
-import { snapRingBeamPointToStructure } from '$lib/utils/wallStructuralSupport';");
+  source = source.replace(
+    importLine,
+    importLine + "\nimport { scaleFurniture } from '$lib/stores/project';\nimport { snapRingBeamPointToStructure } from '$lib/utils/wallStructuralSupport';"
+  );
 
   const anchor = "  if (tool === 'furniture' && ed.currentPlacingId) {";
   if (!source.includes(anchor)) throw new Error('Furniture placement handler missing');
 
   const branch = [
     "  // PUDIMAX ARCH: draw ring beams from two points, just like a wall.",
-    "  // Each A-to-B pair creates one independent ring-beam member; the tool stays armed for the next segment.",
+    "  // Nearby wall centre-lines and column faces attract both endpoints on touch screens.",
     "  if (tool === 'furniture' && ed.currentPlacingId === 'ring_beam') {",
-    "    const rawPoint = { x: ed.snap(wp.x), y: ed.snap(wp.y) };
-    const point = ed.currentSnapEnabled
-      ? snapRingBeamPointToStructure(ed.currentFloor, rawPoint, ed.zoom, ed.wallStart ?? undefined)
-      : rawPoint;",
+    "    const rawPoint = { x: ed.snap(wp.x), y: ed.snap(wp.y) };",
+    "    const point = ed.currentSnapEnabled && ed.currentFloor",
+    "      ? snapRingBeamPointToStructure(ed.currentFloor, rawPoint, ed.zoom, ed.wallStart ?? undefined)",
+    "      : rawPoint;",
     "    if (!ed.wallStart) {",
     "      ed.wallStart = point;",
     "      ed.initialFitDone = true;",
@@ -34,14 +36,16 @@ import { snapRingBeamPointToStructure } from '$lib/utils/wallStructuralSupport';
     "        const start = ed.wallStart;",
     "        const end = horizontal ? { x: point.x, y: start.y } : { x: start.x, y: point.y };",
     "        const center = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };",
-    "        // Local depth axis points along +Y at 0 degrees; horizontal is +/-90.\n        const angle = horizontal ? (dx >= 0 ? -90 : 90) : (dy >= 0 ? 0 : 180);",
+    "        // Local depth axis points along +Y at 0 degrees; horizontal is +/-90.",
+    "        const angle = horizontal ? (dx >= 0 ? -90 : 90) : (dy >= 0 ? 0 : 180);",
     "        const catalog = getCatalogItem('ring_beam');",
     "        const baseDepth = Math.max(1, catalog?.depth ?? 300);",
     "        beginUndoGroup();",
     "        try {",
     "          const id = addFurniture('ring_beam', center);",
     "          rotateFurniture(id, angle);",
-    "          // Scale only the long axis; preserve the catalog width and height exactly.\n          scaleFurniture(id, { x: 1, y: Math.max(0.2, length / baseDepth) });",
+    "          // Scale only the long axis; preserve catalog width and height.",
+    "          scaleFurniture(id, { x: 1, y: Math.max(0.2, length / baseDepth) });",
     "          selectedElementId.set(id);",
     "        } finally {",
     "          endUndoGroup('Draw ring beam');",
@@ -59,4 +63,4 @@ import { snapRingBeamPointToStructure } from '$lib/utils/wallStructuralSupport';
   await writeFile(file, source);
 }
 
-console.log('PUDIMAX ring beam uses two-point drawing with magnetic wall-centreline and column-face snapping.');
+console.log('PUDIMAX ring beam drawing now snaps to nearby wall centre-lines and column faces.');
