@@ -1,4 +1,5 @@
 import type { Floor, Point, Wall } from '$lib/models/types';
+import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
 import { getFurnitureSize } from '$lib/utils/furnitureCatalog';
 import { placedFurnitureY } from '$lib/utils/furnitureElevation';
 
