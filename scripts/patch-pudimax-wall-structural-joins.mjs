@@ -52,6 +52,16 @@ await edit('src/lib/utils/viewer3d/sceneWalls.ts',
   "          bbMesh.position.set(cx + localX * Math.cos(angle), baseY, cy + localX * Math.sin(angle));\n          bbMesh.rotation.y = -angle;\n          bbMesh.userData.wallId = wall.id;",
   "bbMesh.userData.wallId = wall.id");
 
+await insert('src/lib/utils/editor2d/pointerMove.ts',
+  "import { magneticSnap, MAGNETIC_SNAP, snapFurnitureToWall } from './snapping';\n",
+  "import { snapWallEndpointToStructure } from '$lib/utils/wallStructuralSupport';\n",
+  'snapWallEndpointToStructure');
+
+await edit('src/lib/utils/editor2d/pointerMove.ts',
+  "        else if (ed.currentSnapEnabled && !pt.snappedToEndpoint && !pt.snappedToWall) pt = angleSnapWithin(other, pt, MAGNETIC_SNAP / ed.zoom);\n      }\n    }\n    moveWallEndpoint(ed.draggingWallEndpoint.wallId, ed.draggingWallEndpoint.endpoint, pt);",
+  "        else if (ed.currentSnapEnabled && !pt.snappedToEndpoint && !pt.snappedToWall) pt = angleSnapWithin(other, pt, MAGNETIC_SNAP / ed.zoom);\n        // Structural magnet also applies while moving an existing wall endpoint, not only while drawing.\n        if (!e.altKey && ed.currentSnapEnabled) pt = snapWallEndpointToStructure(ed.currentFloor, pt, ed.zoom, other);\n      }\n    }\n    moveWallEndpoint(ed.draggingWallEndpoint.wallId, ed.draggingWallEndpoint.endpoint, pt);",
+  "Structural magnet also applies while moving an existing wall endpoint");
+
 await insert('src/lib/utils/editor2d/snapping.ts',
   "import { followingEndpoints } from '$lib/utils/wallLock';\n",
   "import { snapWallEndpointToStructure } from '$lib/utils/wallStructuralSupport';\n",
