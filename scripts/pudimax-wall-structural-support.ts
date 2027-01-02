@@ -109,3 +109,42 @@ export function snapWallEndpointToStructure(
   }
   return best?.point ?? point;
 }
+
+
+/**
+ * Phone-friendly magnetic point for ring-beam drawing.
+ * Prefer the nearest wall centreline or structural face within 56 screen pixels.
+ * The second point uses the first point as a ray anchor, so the beam lands on the
+ * near face of a column instead of its centre or far face.
+ */
+export function snapRingBeamPointToStructure(
+  floor: Pick<Floor, 'furniture' | 'walls'>,
+  point: Point,
+  zoom: number,
+  anchor?: Point,
+): Point {
+  const structural = snapWallEndpointToStructure(floor, point, zoom, anchor);
+  const radius = 56 / Math.max(0.05, zoom);
+  let wallPoint: Point | null = null;
+  let wallDistance = radius;
+  for (const wall of floor.walls) {
+    const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y;
+    const length2 = dx * dx + dy * dy;
+    if (length2 < 1) continue;
+    const t = Math.max(0, Math.min(1, ((point.x - wall.start.x) * dx + (point.y - wall.start.y) * dy) / length2));
+    const candidate = { x: wall.start.x + t * dx, y: wall.start.y + t * dy };
+    const distance = Math.hypot(candidate.x - point.x, candidate.y - point.y);
+    if (distance >= wallDistance) continue;
+    if (anchor) {
+      const al = Math.hypot(anchor.x - wall.start.x, anchor.y - wall.start.y);
+      const ax = wall.end.x - wall.start.x, ay = wall.end.y - wall.start.y;
+      const cross = Math.abs(ax * (anchor.y - wall.start.y) - ay * (anchor.x - wall.start.x)) / Math.sqrt(length2);
+      if (cross > radius || al > Math.sqrt(length2) + radius) continue;
+    }
+    wallDistance = distance;
+    wallPoint = candidate;
+  }
+  const structuralDistance = Math.hypot(structural.x - point.x, structural.y - point.y);
+  if (wallPoint && wallDistance <= structuralDistance) return wallPoint;
+  return structural;
+}
