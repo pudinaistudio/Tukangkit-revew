@@ -32,3 +32,10 @@ it('snaps wall endpoints to a nearby structural footprint edge', () => {
   expect(snapWallEndpointToStructure(floorWith([column]), {x:90,y:100}, 1, {x:0,y:100})).toEqual({x:87.5,y:100});
   expect(snapWallEndpointToStructure(floorWith([column]), {x:0,y:0}, 1)).toEqual({x:0,y:0});
 });
+it('uses a phone-friendly magnetic reach for structural joins', () => {
+  const column: FurnitureItem = {
+    id: 'column', catalogId: 'concrete_column', position: {x:100,y:100}, rotation: 0,
+    width: 25, depth: 25, height: 300, scale: { x: 1, y: 1, z: 1 },
+  };
+  expect(snapWallEndpointToStructure(floorWith([column]), {x:150,y:100}, 1, {x:0,y:100})).toEqual({x:87.5,y:100});
+});
