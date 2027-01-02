@@ -30,7 +30,7 @@ if (!source.includes('PUDIMAX ARCH: draw ring beams from two points')) {
     "        const start = ed.wallStart;",
     "        const end = horizontal ? { x: point.x, y: start.y } : { x: start.x, y: point.y };",
     "        const center = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };",
-    "        // Furniture's local depth axis is its long axis (catalog depth = 300 cm).\n        // Match the 3D fitter's convention: rotation 0 points along +Y.\n        "        // Local depth axis points along +Y at 0 degrees; horizontal is +/-90.\n        const angle = horizontal ? (dx >= 0 ? -90 : 90) : (dy >= 0 ? 0 : 180);",
+    "        // Local depth axis points along +Y at 0 degrees; horizontal is +/-90.\n        const angle = horizontal ? (dx >= 0 ? -90 : 90) : (dy >= 0 ? 0 : 180);",
     "        const catalog = getCatalogItem('ring_beam');",
     "        const baseDepth = Math.max(1, catalog?.depth ?? 300);",
     "        beginUndoGroup();",
