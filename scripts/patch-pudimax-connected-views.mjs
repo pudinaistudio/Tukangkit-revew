@@ -23,6 +23,10 @@ await patch('src/lib/components/editor/PudimaxBuildingElevation.svelte', source 
   "  let floor = $derived(project ? project.floors.find(item => item.id === project.activeFloorId) ?? project.floors[0] ?? null : null);"
 ));
 await patch('src/lib/components/editor/PudimaxBuildingElevation.svelte', source => source.replace(
+  "  let floor = $derived(project ? project.floors.find(item => item.id === project.activeFloorId) ?? project.floors[0] ?? null : null);",
+  "  let floor = $derived(project?.floors.find(item => item.id === (project?.activeFloorId ?? '')) ?? project?.floors[0] ?? null);"
+));
+await patch('src/lib/components/editor/PudimaxBuildingElevation.svelte', source => source.replace(
   "  let sideName = $derived(label[(['north', 'east', 'south', 'west'] as CompassDirection[])[Math.round(targetBearing / 90) % 4]]);",
   "  let sideName = $derived(label[(['north', 'east', 'south', 'west'] as CompassDirection[])[((['north', 'east', 'south', 'west'] as CompassDirection[]).indexOf(front) + (view === 'back' ? 2 : view === 'left' ? 3 : view === 'right' ? 1 : 0)) % 4]]);"
 ));
