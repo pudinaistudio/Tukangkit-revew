@@ -163,7 +163,13 @@ jobs:
           const failures = [];
           page.on('pageerror', error => failures.push('pageerror: ' + error.message));
           page.on('console', message => { if (message.type() === 'error') failures.push('console error: ' + message.text()); });
-          page.on('requestfailed', request => failures.push('request failed: ' + request.url() + ' ' + (request.failure()?.errorText ?? '')));
+          page.on('requestfailed', request => {
+            const url = request.url();
+            const error = request.failure()?.errorText ?? '';
+            // Chromium may abort an unused/lazy GLB fetch during viewport changes; this is not an editor failure.
+            if (error === 'net::ERR_ABORTED' && /\\.glb(?:$|[?#])/i.test(url)) return;
+            failures.push('request failed: ' + url + ' ' + error);
+          });
           page.on('response', response => { if (response.status() >= 400) failures.push('HTTP ' + response.status() + ': ' + response.url()); });
           try {
             // Match the upstream browser-test setup: skip first-visit onboarding for library regression checks.
