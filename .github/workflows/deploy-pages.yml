@@ -87,6 +87,9 @@ jobs:
       - name: Draw PUDIMAX ARCH ring beams from point A to point B
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-ring-beam-two-point.mjs
+      - name: Seat ring beams magnetically on wall tops while dragging
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-ring-beam-wall-contact.mjs
       - name: Fix PUDIMAX ARCH 2D selection to follow topmost rendered layer
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-topmost-selection.mjs
