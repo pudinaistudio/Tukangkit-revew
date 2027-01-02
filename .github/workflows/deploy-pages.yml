@@ -321,7 +321,7 @@ jobs:
               if (id === 'ring_beam') {
                 // Ring beams are drawn as one A-to-B segment and the tool stays armed for another segment.
                 await editorFrame.mouse.click(placementBox.x + placementBox.width * (0.30 + i * 0.12), placementBox.y + placementBox.height * (0.34 + i * 0.06));
-                await expect(editorFrame.getByText(/Placing:/i)).toBeVisible();
+                await expect(editorFrame.getByText('Ring Balok Properties')).toBeVisible();
               } else {
                 await expect(editorFrame.locator('[data-live-announcer]')).toContainText(new RegExp(label + ' added'), { timeout: 10000 });
               }
