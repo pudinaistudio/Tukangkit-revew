@@ -30,11 +30,15 @@ await patch('src/lib/utils/editor2d/pointerMove.ts', source => {
 });
 
 await patch('src/lib/components/sidebar/PropertiesPanel.svelte', source => {
-  if (source.includes('PUDIMAX ARCH ring beam thickness property')) return source;
+  const wrong = '<span class="text-xs text-gray-500">{selectedFurniture.catalogId === \'ring_beam\' ? \'Ketebalan ring balok (ubah di Pengaturan)\' : $t(\'openingProperties.width\')} ({unitLabel()})</span> <!-- PUDIMAX ARCH ring beam thickness property -->';
+  if (source.includes(wrong)) source = source.replace(wrong, '<span class="text-xs text-gray-500">{$t(\'openingProperties.width\')} ({unitLabel()})</span>');
+  const section = source.indexOf('{:else if selectedFurniture}');
+  if (section < 0) throw new Error('Selected furniture properties section missing');
   const anchor = '<span class="text-xs text-gray-500">{$t(\'openingProperties.width\')} ({unitLabel()})</span>';
-  if (!source.includes(anchor)) throw new Error('Furniture width property label missing');
-  return source.replace(anchor,
-    '<span class="text-xs text-gray-500">{selectedFurniture.catalogId === \'ring_beam\' ? \'Ketebalan ring balok (ubah di Pengaturan)\' : $t(\'openingProperties.width\')} ({unitLabel()})</span> <!-- PUDIMAX ARCH ring beam thickness property -->');
+  const at = source.indexOf(anchor, section);
+  if (at < 0) throw new Error('Furniture width property label missing');
+  const replacement = '<span class="text-xs text-gray-500">{selectedFurniture.catalogId === \'ring_beam\' ? \'Ketebalan ring balok (ubah di Pengaturan)\' : $t(\'openingProperties.width\')} ({unitLabel()})</span> <!-- PUDIMAX ARCH ring beam thickness property -->';
+  return source.slice(0, at) + replacement + source.slice(at + anchor.length);
 });
 
 await patch('src/lib/utils/furnitureModels3d.ts', source => {
