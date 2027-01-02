@@ -152,3 +152,41 @@ export function snapRingBeamPointToStructure(
   if (anchor && Math.hypot(snapped.x - anchor.x, snapped.y - anchor.y) < 20) return point;
   return snapped;
 }
+
+
+/**
+ * Magnetic contact for ring beams: align their long axis with a nearby wall,
+ * centre their cross-section on the wall, and save the wall-top elevation.
+ * This is a real placement transform (not a 3D-only visual guess), so 2D and 3D
+ * consume identical saved coordinates.
+ */
+export function snapRingBeamToWallRun(
+  floor: Pick<Floor, 'furniture' | 'walls'>,
+  position: Point,
+  rotation: number,
+  beamLength: number,
+  zoom: number,
+): { position: Point; rotation: number; wallId: string; side: 'normal'; wallAngle: number; elevation: number } | null {
+  const radius = 64 / Math.max(0.05, zoom);
+  const angle = rotation * Math.PI / 180;
+  const axis = { x: -Math.sin(angle), y: Math.cos(angle) };
+  let best: { distance: number; position: Point; rotation: number; wallId: string; wallAngle: number; elevation: number } | null = null;
+  for (const wall of floor.walls) {
+    if (wall.curvePoint) continue;
+    const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y;
+    const length = Math.hypot(dx, dy);
+    if (length < Math.max(beamLength, 1)) continue;
+    const ux = dx / length, uy = dy / length;
+    if (Math.abs(ux * axis.x + uy * axis.y) < Math.cos(Math.PI / 12)) continue;
+    const along = Math.max(beamLength / 2, Math.min(length - beamLength / 2,
+      (position.x - wall.start.x) * ux + (position.y - wall.start.y) * uy));
+    const centre = { x: wall.start.x + ux * along, y: wall.start.y + uy * along };
+    const distance = Math.hypot(position.x - centre.x, position.y - centre.y);
+    if (distance > radius || (best && distance >= best.distance)) continue;
+    const wallAngle = Math.atan2(-ux, uy) * 180 / Math.PI;
+    const elevation = wallSupportElevation(floor, wall)
+      + Math.max(getWallStartHeight(wall), getWallEndHeight(wall));
+    best = { distance, position: centre, rotation: wallAngle, wallId: wall.id, wallAngle, elevation };
+  }
+  return best ? { ...best, side: 'normal' } : null;
+}
