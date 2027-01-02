@@ -49,9 +49,8 @@ await patch('src/lib/utils/furnitureModels3d.ts', source => {
   }
   const replacement = [
     "    case 'ring_beam': {",
-    '      // PUDIMAX ARCH ring beam is a shallow horizontal concrete member, not a wall panel.',
-    '      const beamHeight = Math.min(h, 35);',
-    "      createBuildingComponent(group, w, d, beamHeight, color, 'beam');",
+    '      // PUDIMAX ARCH ring beam uses the exact saved height so 2D and 3D dimensions agree.',
+    "      createBuildingComponent(group, w, d, h, color, 'beam');",
     '      break;',
     '    }',
     "    case 'concrete_beam':",
