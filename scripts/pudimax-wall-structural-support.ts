@@ -48,7 +48,8 @@ export function snapWallEndpointToStructure(
   zoom: number,
   anchor?: Point,
 ): Point {
-  const radius = 24 / Math.max(0.05, zoom);
+  // A wider screen-space magnetic zone makes structural joins practical on phone touchscreens.
+  const radius = 56 / Math.max(0.05, zoom);
   let best: { point: Point; distance: number; priority: number } | null = null;
   for (const item of floor.furniture) {
     if (!STRUCTURAL_IDS.has(item.catalogId)) continue;
