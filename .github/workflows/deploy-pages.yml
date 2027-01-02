@@ -78,6 +78,9 @@ jobs:
       - name: Fix PUDIMAX ARCH 2D selection to follow topmost rendered layer
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-topmost-selection.mjs
+      - name: Add PUDIMAX ARCH connected 2D building views and compass direction
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-connected-views.mjs
       - name: Run Svelte type and component checks
         working-directory: vendor/openplan3d-upstream
         run: |
