@@ -81,6 +81,9 @@ jobs:
       - name: Fit PUDIMAX ARCH ring beams between columns and above walls
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-ring-beam-fit.mjs
+      - name: Give PUDIMAX ARCH ring beams a beam profile and lock thickness while dragging
+        working-directory: vendor/openplan3d-upstream
+        run: node ../../scripts/patch-pudimax-ring-beam-editing.mjs
       - name: Fix PUDIMAX ARCH 2D selection to follow topmost rendered layer
         working-directory: vendor/openplan3d-upstream
         run: node ../../scripts/patch-pudimax-topmost-selection.mjs
