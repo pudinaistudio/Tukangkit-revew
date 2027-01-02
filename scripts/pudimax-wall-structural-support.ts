@@ -185,8 +185,10 @@ export function snapRingBeamToWallRun(
     const distance = Math.hypot(position.x - centre.x, position.y - centre.y);
     if (distance > radius || (best && distance >= best.distance)) continue;
     const wallAngle = Math.atan2(-ux, uy) * 180 / Math.PI;
-    const elevation = wallSupportElevation(floor, wall)
-      + Math.max(getWallStartHeight(wall), getWallEndHeight(wall));
+    // 3D wall meshes start at Y=0; furniture origins sit 1.5 cm above floor.
+    // Subtract that offset so the ring beam bottom meets the wall top exactly.
+    const wallTop = Math.max(getWallStartHeight(wall), getWallEndHeight(wall));
+    const elevation = Math.max(0, wallTop - 1.5);
     best = { distance, position: centre, rotation: wallAngle, wallId: wall.id, wallAngle, elevation };
   }
   return best ? { ...best, side: 'normal' } : null;
