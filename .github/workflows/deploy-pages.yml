@@ -238,15 +238,18 @@ jobs:
             const wallCheckbox = filterPanel.locator('[data-tk-layer-filter="walls"] input[type="checkbox"]');
             await wallCheckbox.uncheck();
             await expect(wallCheckbox).not.toBeChecked();
-            const structureCheckbox = filterPanel.locator('[data-tk-layer-filter="structures"] input[type="checkbox"]');
-            await structureCheckbox.uncheck();
-            await expect(structureCheckbox).not.toBeChecked();
+            const columnCheckbox = filterPanel.locator('[data-tk-layer-filter="columns"] input[type="checkbox"]');
+            await columnCheckbox.uncheck();
+            await expect(columnCheckbox).not.toBeChecked();
+            const ringBeamCheckbox = filterPanel.locator('[data-tk-layer-filter="ring_beams"] input[type="checkbox"]');
+            await ringBeamCheckbox.uncheck();
+            await expect(ringBeamCheckbox).not.toBeChecked();
             const allCheckbox = filterPanel.locator('[data-tk-layer-filter="all"] input[type="checkbox"]');
             await allCheckbox.check();
             await expect(allCheckbox).toBeChecked();
             await filterToggle.click();
             await expect(filterPanel).toHaveCount(0);
-            console.log('PASS: 2D group filter drawer opens, switches between Walls/Structures/All, and closes.');
+            console.log('PASS: 2D group filter drawer opens, switches between Walls/Columns/Ring beams/All, and closes.');
 
             const planCanvas = editorFrame.locator('canvas').first();
             const canvasBox = await planCanvas.boundingBox();
