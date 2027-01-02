@@ -37,34 +37,74 @@ export function wallSupportElevation(floor: Pick<Floor, 'furniture'>, wall: Wall
   return best?.top ?? 0;
 }
 
-/** Snap a wall endpoint to the nearest real structural footprint in the 2D plan. */
-export function snapWallEndpointToStructure(floor: Pick<Floor, 'furniture'>, point: Point, zoom: number): Point {
+/**
+ * Snap a wall endpoint to the face of the nearest structural footprint.
+ * When the other endpoint is known, use the wall's direction to select the correct
+ * entering face (especially important for square concrete columns).
+ */
+export function snapWallEndpointToStructure(
+  floor: Pick<Floor, 'furniture'>,
+  point: Point,
+  zoom: number,
+  anchor?: Point,
+): Point {
   const radius = 24 / Math.max(0.05, zoom);
-  let best: { point: Point; distance: number } | null = null;
+  let best: { point: Point; distance: number; priority: number } | null = null;
   for (const item of floor.furniture) {
     if (!STRUCTURAL_IDS.has(item.catalogId)) continue;
     const size = getFurnitureSize(item);
     if (![size.width, size.depth].every(Number.isFinite) || size.width <= 0 || size.depth <= 0) continue;
     const angle = (item.rotation || 0) * Math.PI / 180;
-    const dx = point.x - item.position.x, dy = point.y - item.position.y;
-    let lx = dx * Math.cos(angle) + dy * Math.sin(angle);
-    let ly = -dx * Math.sin(angle) + dy * Math.cos(angle);
-    const hw = size.width / 2, hd = size.depth / 2;
-    const inside = Math.abs(lx) <= hw && Math.abs(ly) <= hd;
-    if (inside) {
-      const toX = hw - Math.abs(lx), toY = hd - Math.abs(ly);
-      if (toX <= toY) lx = Math.sign(lx || 1) * hw;
-      else ly = Math.sign(ly || 1) * hd;
-    } else {
-      lx = Math.max(-hw, Math.min(hw, lx));
-      ly = Math.max(-hd, Math.min(hd, ly));
-    }
-    const candidate = {
-      x: item.position.x + lx * Math.cos(angle) - ly * Math.sin(angle),
-      y: item.position.y + lx * Math.sin(angle) + ly * Math.cos(angle),
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const toLocal = (p: Point) => {
+      const dx = p.x - item.position.x, dy = p.y - item.position.y;
+      return { x: dx * cos + dy * sin, y: -dx * sin + dy * cos };
     };
-    const distance = Math.hypot(candidate.x - point.x, candidate.y - point.y);
-    if (distance <= radius && (!best || distance < best.distance)) best = { point: candidate, distance };
+    const hw = size.width / 2, hd = size.depth / 2;
+    const p = toLocal(point);
+    let candidate: { x: number; y: number } | null = null;
+
+    if (anchor) {
+      const a = toLocal(anchor);
+      const dx = p.x - a.x, dy = p.y - a.y;
+      if (Math.hypot(dx, dy) > 0.001) {
+        const slab = (origin: number, direction: number, half: number): [number, number] | null => {
+          if (Math.abs(direction) < 1e-8) return Math.abs(origin) <= half ? [-Infinity, Infinity] : null;
+          const t1 = (-half - origin) / direction, t2 = (half - origin) / direction;
+          return [Math.min(t1, t2), Math.max(t1, t2)];
+        };
+        const sx = slab(a.x, dx, hw), sy = slab(a.y, dy, hd);
+        if (sx && sy) {
+          const entry = Math.max(sx[0], sy[0]), exit = Math.min(sx[1], sy[1]);
+          if (exit >= Math.max(0, entry)) {
+            const t = entry >= 0 ? entry : exit;
+            if (Number.isFinite(t)) candidate = { x: a.x + dx * t, y: a.y + dy * t };
+          }
+        }
+      }
+    }
+
+    if (!candidate) {
+      let lx = Math.max(-hw, Math.min(hw, p.x));
+      let ly = Math.max(-hd, Math.min(hd, p.y));
+      if (Math.abs(p.x) <= hw && Math.abs(p.y) <= hd) {
+        const toX = hw - Math.abs(p.x), toY = hd - Math.abs(p.y);
+        if (toX <= toY) lx = Math.sign(p.x || 1) * hw;
+        else ly = Math.sign(p.y || 1) * hd;
+      }
+      candidate = { x: lx, y: ly };
+    }
+
+    const world = {
+      x: item.position.x + candidate.x * cos - candidate.y * sin,
+      y: item.position.y + candidate.x * sin + candidate.y * cos,
+    };
+    const distance = Math.hypot(world.x - point.x, world.y - point.y);
+    if (distance > radius) continue;
+    const priority = item.catalogId === 'concrete_column' ? 0 : 1;
+    if (!best || priority < best.priority || (priority === best.priority && distance < best.distance)) {
+      best = { point: world, distance, priority };
+    }
   }
   return best?.point ?? point;
 }
