@@ -4,6 +4,12 @@ import path from 'node:path';
 const root = process.cwd();
 const file = path.join(root, 'src/lib/utils/editor2d/pointerMove.ts');
 let source = await readFile(file, 'utf8');
+const storeImport = "import { updateMeasurement, updateAnnotation, selectedElementIds";
+if (source.includes(storeImport) && !source.includes('updateFurniture')) {
+  const importLine = source.split('\n').find(line => line.startsWith(storeImport));
+  if (!importLine || !importLine.endsWith("from '$lib/stores/project';")) throw new Error('Project store import anchor missing');
+  source = source.replace(importLine, importLine.replace('updateRoom }', 'updateRoom, updateFurniture }'));
+}
 if (!source.includes('snapRingBeamToWallRun')) {
   const importAnchor = "import { northArrowSelected } from '$lib/stores/northArrow';";
   if (!source.includes(importAnchor)) throw new Error('pointerMove import anchor missing');
