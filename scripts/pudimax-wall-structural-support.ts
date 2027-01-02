@@ -123,7 +123,9 @@ export function snapRingBeamPointToStructure(
   zoom: number,
   anchor?: Point,
 ): Point {
-  const structural = snapWallEndpointToStructure(floor, point, zoom, anchor);
+  // Ring beams connect to columns, not to the faces of other beam members.
+  const columnsOnly = { furniture: floor.furniture.filter(item => item.catalogId === 'concrete_column'), walls: floor.walls } as Pick<Floor, 'furniture' | 'walls'>;
+  const structural = snapWallEndpointToStructure(columnsOnly, point, zoom, anchor);
   const radius = 56 / Math.max(0.05, zoom);
   let wallPoint: Point | null = null;
   let wallDistance = radius;
@@ -145,6 +147,8 @@ export function snapRingBeamPointToStructure(
     wallPoint = candidate;
   }
   const structuralDistance = Math.hypot(structural.x - point.x, structural.y - point.y);
-  if (wallPoint && wallDistance <= structuralDistance) return wallPoint;
-  return structural;
+  const snapped = wallPoint && wallDistance <= structuralDistance ? wallPoint : structural;
+  // Never let two taps collapse onto one magnetic point; retain the user's second point instead.
+  if (anchor && Math.hypot(snapped.x - anchor.x, snapped.y - anchor.y) < 20) return point;
+  return snapped;
 }
