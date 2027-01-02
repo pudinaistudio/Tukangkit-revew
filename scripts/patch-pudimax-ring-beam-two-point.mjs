@@ -10,8 +10,7 @@ if (!source.includes('PUDIMAX ARCH: draw ring beams from two points')) {
   if (!source.includes(importLine)) throw new Error('pointerDown import anchor missing');
   source = source.replace(
     importLine,
-    importLine + "\nimport { scaleFurniture, updateFurniture } from '$lib/stores/project';
-import { snapRingBeamToWallRun } from '$lib/utils/wallStructuralSupport';\nimport { snapRingBeamPointToStructure } from '$lib/utils/wallStructuralSupport';"
+    importLine + "\\nimport { scaleFurniture, updateFurniture } from '$lib/stores/project';\\nimport { snapRingBeamToWallRun, snapRingBeamPointToStructure } from '$lib/utils/wallStructuralSupport';"
   );
 
   const anchor = "  if (tool === 'furniture' && ed.currentPlacingId) {";
