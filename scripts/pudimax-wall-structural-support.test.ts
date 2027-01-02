@@ -28,5 +28,7 @@ it('snaps wall endpoints to a nearby structural footprint edge', () => {
     width: 25, depth: 25, height: 300, scale: { x: 1, y: 1, z: 1 },
   };
   expect(snapWallEndpointToStructure(floorWith([column]), {x:85,y:100}, 1)).toEqual({x:87.5,y:100});
+  expect(snapWallEndpointToStructure(floorWith([column]), {x:100,y:90}, 1, {x:100,y:0})).toEqual({x:100,y:87.5});
+  expect(snapWallEndpointToStructure(floorWith([column]), {x:90,y:100}, 1, {x:0,y:100})).toEqual({x:87.5,y:100});
   expect(snapWallEndpointToStructure(floorWith([column]), {x:0,y:0}, 1)).toEqual({x:0,y:0});
 });
