@@ -58,7 +58,7 @@ await insert('src/lib/utils/editor2d/snapping.ts',
   'snapWallEndpointToStructure');
 await edit('src/lib/utils/editor2d/snapping.ts',
   "  if (!ed.wallStart) return endPt;",
-  "  if (!ed.wallStart) return ed.currentSnapEnabled && !(ed.keyCursorOn && ed.keyCursorExact) && ed.currentFloor ? snapWallEndpointToStructure(ed.currentFloor, endPt, ed.zoom, ed.wallStart) : endPt;",
+  "  if (!ed.wallStart) return ed.currentSnapEnabled && !(ed.keyCursorOn && ed.keyCursorExact) && ed.currentFloor ? snapWallEndpointToStructure(ed.currentFloor, endPt, ed.zoom) : endPt;",
   "if (!ed.wallStart) return ed.currentSnapEnabled");
 await edit('src/lib/utils/editor2d/snapping.ts',
   "  return endPt;\n}\n\nexport function typedWallLengthCm",
